@@ -350,3 +350,18 @@ test("branch-guard: **宣言の名前**: 門は maynae.json だけの木も自�
   }
   assert.deepEqual(seen, [false, true]);
 });
+//   **More declaration names from the environment** (2026-12-02): a product that embeds maynae keeps its own old name /
+//   **宣言の名前を環境から足す**（2026-12-02）: maynae を取り込む製品が自分の古い名前を使える
+test("branch-guard: **MAYNAE_CONFIG_NAMES**: 足した名前だけの木の main の commit も止め、道の形の名前は捨てる", () => {
+  const d = join(BGS, "cfg-extra");
+  git("init", "-q", "-b", "main", d);
+  writeFileSync(join(d, "other.json"), "{}");
+  git("-C", d, "-c", "user.email=x@y", "-c", "user.name=x", "commit", "-q", "--allow-empty", "-m", "init");
+  try {
+    process.env.MAYNAE_CONFIG_NAMES = "../x.json, sub/other.json";
+    const pathLike = bgCommit("git commit -m x", d);
+    process.env.MAYNAE_CONFIG_NAMES = "x.json, other.json";
+    const named = bgCommit("git commit -m x", d);
+    assert.deepEqual([pathLike, named], [false, true]);
+  } finally { delete process.env.MAYNAE_CONFIG_NAMES; }
+});

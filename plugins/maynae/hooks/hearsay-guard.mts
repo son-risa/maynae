@@ -126,8 +126,13 @@ const CUT_ARGS = ["limit", "head_limit", "offset"];   // the argument that shows
 const FETCHERS = ["WebSearch", "WebFetch"];
 
 // 形1: quoting an outside claim / 外部の主張を引いている印（「から」と「の」が連なる形も受ける。「〜からの指摘」）
-const HEARSAY = new RegExp(`(外部|別セッション|向こう|そちら)${S}*(から|の)+${S}*(指摘|助言|報告|返信|メッセ|伝言|話|案|提案)|`
-  + `(外部|別セッション)(が|は)(言|書|指摘|報告)|(届いた|受け取った)(指摘|助言|報告|返信)|によると|とのこと`, "u");
+//   MAYNAE_HEARSAY_SOURCES: more names of outside sources, comma-separated (e.g. the name of another session). Read once when the gate
+//   loads; each name is matched as plain text, not as a pattern /
+//   MAYNAE_HEARSAY_SOURCES: 外部の出どころの名前を足す（カンマ区切り。別の会話の名前など）。門を読み込むときに 1 回だけ読み、名前は型でなく文字のまま当てる
+const reEscape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+const SOURCES = [...(process.env.MAYNAE_HEARSAY_SOURCES ?? "").split(",").map((s) => s.trim()).filter(Boolean).map(reEscape), "外部", "別セッション"].join("|");
+const HEARSAY = new RegExp(`(${SOURCES}|向こう|そちら)${S}*(から|の)+${S}*(指摘|助言|報告|返信|メッセ|伝言|話|案|提案)|`
+  + `(${SOURCES})(が|は)(言|書|指摘|報告)|(届いた|受け取った)(指摘|助言|報告|返信)|によると|とのこと`, "u");
 const ASSERT = /(だった|である|でした|します|なります|効く|正しい|確定)/u;   // asserting / 断定している印
 
 // 形2: tools that cut the output (Read limit= / Grep head_limit= too) / 出力を切る道具

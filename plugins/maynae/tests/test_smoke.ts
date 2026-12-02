@@ -102,6 +102,14 @@ test("(f1) hearsay asserted without checking blocks; the words are general (no i
   assert.equal(ledger(s, "hearsay-guard").at(-1)?.rule, "unverified_hearsay");
 }));
 
+test("(f2) MAYNAE_HEARSAY_SOURCES adds a source name, matched as plain text / 出どころの名前を足せる（型でなく文字のまま）", () => withDir((s) => {
+  const msg = "peer.a からの指摘で、原因は設定だった";
+  assert.ok(!isBlock(stop(s, msg)[1]), "no name added: passes / 足さなければ通る");
+  assert.ok(isBlock(run("Stop", s, { last_assistant_message: msg }, { env: { MAYNAE_HEARSAY_SOURCES: "peer.a" } })[1]), "added: blocks / 足せば止める");
+  assert.ok(!isBlock(run("Stop", s, { last_assistant_message: "peerxa からの指摘で、原因は設定だった" }, { env: { MAYNAE_HEARSAY_SOURCES: "peer.a" } })[1]),
+    "the dot is not a wildcard / 点は何にでも当たる印ではない");
+}));
+
 test('(c) cut output, then "0件です" blocks / 切った後の「0件です」は止める', () => withDir((s) => {
   assert.equal(bash(s, "grep -r foo . | head -5", "a\nb\nc\nd\ne\n")[0], 0);
   const [rc, out] = stop(s, "確かめました。0件です");
