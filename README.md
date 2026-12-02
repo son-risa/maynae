@@ -73,6 +73,8 @@ Each gate writes one line per decision to a ledger under `MAYNAE_STATE_DIR` (def
 
 Two settings help a product that embeds maynae under another name. `MAYNAE_CONFIG_NAMES` adds file names (comma-separated, no paths) that mark a repository as one the gates bind, next to `maynae.json`. `MAYNAE_HEARSAY_SOURCES` adds names of outside sources (comma-separated, matched as plain text) that hearsay-guard treats like "another session".
 
+Settings like these can also be written once as data: `data/env-defaults.json` next to `hooks/` holds `MAYNAE_*` names with string values, used when the environment does not set them. It is read on every call, so changing it needs no restart.
+
 Gate messages come in Japanese and English. The language is taken from `MAYNAE_LANG`, then `LC_ALL` / `LC_MESSAGES` / `LANG`, and defaults to English.
 
 ## Test
