@@ -69,6 +69,28 @@ export function applyCommand(table: Map<string, Work>, cmd: string): { seen: num
   return { seen, bad };
 }
 
+//   **Rows added without a work command: questions between conversations** (stage 0, 2026-12-02; the design letter's step 4).
+//   A question sent to another conversation adds a "peer" row, closed when that conversation writes back. A question received adds a
+//   "self" row, closed when a message is sent back to that conversation. A text is a question when it says "あなたに聞きます" or "I ask
+//   you", or has a line that ends with ? or ？ (the words are not judged further) /
+//   **仕事の命令なしに足す行: 会話どうしの問い**（段 0、2026-12-02。設計の便の順 4）。ほかの会話へ問いを送ると "peer" の行を足し、その会話から
+//   返事が来たら閉じる。問いを受けると "self" の行を足し、その会話へ送ったら閉じる。問いとは「あなたに聞きます」・"I ask you" を含むか、
+//   ? か ？ で終わる行がある文（それ以上は言葉を見ない）
+const QUESTION = /あなたに聞きます|\bI ask you\b|[?？][ \t]*$/mu;
+export const isQuestion = (text: string): boolean => QUESTION.test(text);
+
+/** Apply one message between conversations to the table (in place) / 会話どうしの 1 通を、表に当てる（表を書き換える） */
+export function applyPeerMessage(table: Map<string, Work>, dir: "sent" | "got", peer: string, text: string): void {
+  const ask = `ask:${peer}`, reply = `reply:${peer}`;
+  if (dir === "sent") {
+    table.delete(reply);
+    if (isQuestion(text)) table.set(ask, { id: ask, what: `${peer} への問いの答えを待つ`, wait: "peer" });
+  } else {
+    table.delete(ask);
+    if (isQuestion(text)) table.set(reply, { id: reply, what: `${peer} からの問いに答える`, wait: "self" });
+  }
+}
+
 export type Verdict = {
   /** Would a gate that stops have stopped here / 止める門なら、ここで止めたか */
   stop: boolean;
