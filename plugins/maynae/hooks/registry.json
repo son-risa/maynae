@@ -1,0 +1,105 @@
+{
+  "_why": [
+    "Which hook script each event and tool calls. dispatch.mts reads this file. / どの行事・どの道具で、どの門を呼ぶか。dispatch.mts がこの file を読む。"
+  ],
+  "PreToolUse": [
+    {
+      "matcher": "Bash",
+      "script": "cut-note.mts",
+      "role": "書き換える"
+    },
+    {
+      "matcher": "Write|Edit|NotebookEdit|Bash",
+      "script": "list-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "branch-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "rc-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "discard-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "npm-age-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash|Write|Edit|NotebookEdit",
+      "script": "transcript-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash|Read|Write|Edit|NotebookEdit|Glob|Grep",
+      "script": "secret-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "heavy-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "push-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "pr-guard.mts",
+      "role": "判定"
+    }
+  ],
+  "PostToolUse": [
+    {
+      "matcher": "Bash",
+      "script": "hearsay-guard.mts",
+      "role": "溜める"
+    },
+    {
+      "matcher": "Bash",
+      "script": "cut-note.mts",
+      "role": "添える",
+      "on_failure": true
+    },
+    {
+      "matcher": "Grep|Glob",
+      "script": "cut-note.mts",
+      "role": "添える",
+      "on_failure": true
+    }
+  ],
+  "Stop": [
+    {
+      "script": "hearsay-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "rc-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "push-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "stall-watch.mts",
+      "role": "数える"
+    }
+  ],
+  "SubagentStop": [
+    {
+      "script": "hearsay-guard.mts",
+      "role": "判定"
+    }
+  ]
+}

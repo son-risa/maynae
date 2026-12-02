@@ -1,0 +1,315 @@
+{
+ "_why": [
+  "The messages a gate shows when it stops, in Japanese and English. / 門が止めたときに出す文（日本語と英語）。",
+  "Entries named `cut-note.*` are short pieces that cut-note.mts joins; each is a {\"ja\", \"en\"} pair, and `{{name}}` is filled with a value. / `cut-note.*` は cut-note.mts がつなぐ短い文で、項目は {\"ja\", \"en\"} の対。`{{名前}}` に値が入る。"
+ ],
+ "truncated_claim": {
+  "title": "表示を途中で切る道具を使ったあとで、「全部」「無い」と書いています。",
+  "body": "切った先は見えていません。以前、検索結果の最初の 6 件だけを見て「0 件」と報告し、実は 7 件目に在ったことがありました。",
+  "ask": "切らずに数え直すか、どこまで見たかを 1 行（120 字まで）で書き添えてください。表や反省文は要りません。",
+  "example": "最初の 30 行だけ見ました。それより後ろは見ていません。",
+  "en": {
+   "title": "You wrote \"all\" or \"none\" after using a tool that cut the output.",
+   "body": "You did not see what was cut off. Once, only the first 6 search results were read and \"0 found\" was reported, while the 7th result had it.",
+   "ask": "Recount without cutting, or add how far you looked in one line (120 characters at most). No table or apology is needed.",
+   "example": "I only looked at the first 30 lines; I did not look beyond them."
+  }
+ },
+ "scope_unstated": {
+  "title": "「無い」「全部」と書いていますが、どこを探したかが書かれていません。",
+  "body": "以前、探す場所を一部に絞ったまま「無い」と報告して、実は別の場所に在ったことが何度かありました。たとえば、ある文書を読んでいる所をファイルの名前だけで探して「註で触れているだけ」と書いたところ、実際には試験がその文書を開いて中身を確かめていた、ということがありました。",
+  "ask": "そのため、「探した」と書くときは、どこを探して、どこは見ていないかを一言（1 行・120 字まで）添えてもらうようにしています。表や反省文は要りません。",
+  "example": "プログラムのファイルは全部探しました。文書のファイルは見ていません。",
+  "en": {
+   "title": "You wrote \"none\" or \"all\" but did not say where you searched.",
+   "body": "Several times, a search limited to part of the place reported \"none\", and the thing was elsewhere. For example, a document was searched only by file name and reported as \"mentioned only in comments\", while a test actually opened it and checked its content.",
+   "ask": "So when you write that you searched, please add where you searched and where you did not.",
+   "example": "I searched all program files; I did not look at the documents."
+  }
+ },
+ "cut-note.capped": {
+  "ja": "[出力が {{mb}}MB を超えたので、先頭 {{mb}}MB で止めました。全体の行数は数えていません",
+  "en": "[The output exceeded {{mb}}MB, so it was stopped at the first {{mb}}MB. The total line count was not counted"
+ },
+ "cut-note.all_shown": {
+  "ja": "[全体 $M 行を全部表示]",
+  "en": "[All $M line(s) shown]"
+ },
+ "cut-note.head_shown": {
+  "ja": "[全体 $M 行のうち 1〜{{b}} 行目を表示。{{b1}}〜$M 行目は見ていません]",
+  "en": "[Showing lines 1-{{b}} of $M. Lines {{b1}}-$M were not seen]"
+ },
+ "cut-note.capped_head": {
+  "ja": "{{capped}}。先頭 {{b}} 行を表示。それより後ろは見ていません]",
+  "en": "{{capped}}. Showing the first {{b}} lines; nothing after them was seen]"
+ },
+ "cut-note.tail_shown": {
+  "ja": "[全体 $M 行のうち $((M-{{b}}+1))〜$M 行目を表示。1〜$((M-{{b}})) 行目は見ていません]",
+  "en": "[Showing lines $((M-{{b}}+1))-$M of $M. Lines 1-$((M-{{b}})) were not seen]"
+ },
+ "cut-note.capped_tail": {
+  "ja": "{{capped}}。表示はその中での末尾で、本当の末尾ではありません]",
+  "en": "{{capped}}. What is shown is the end of that part, not the true end]"
+ },
+ "cut-note.lines_before": {
+  "ja": "1〜{{a1}} 行目",
+  "en": "lines 1-{{a1}}"
+ },
+ "cut-note.lines_after": {
+  "ja": "{{b1}}〜$M 行目",
+  "en": "lines {{b1}}-$M"
+ },
+ "cut-note.lines_join": {
+  "ja": "${U}と${R}",
+  "en": "${U} and ${R}"
+ },
+ "cut-note.sed_shown": {
+  "ja": "[全体 $M 行のうち {{a}}〜$L 行目を表示。${U}は見ていません]",
+  "en": "[Showing lines {{a}}-$L of $M. Not seen: ${U}]"
+ },
+ "cut-note.capped_sed": {
+  "ja": "{{capped}}。{{a}}〜{{b}} 行目を表示。それ以外は見ていません]",
+  "en": "{{capped}}. Showing lines {{a}}-{{b}}; nothing else was seen]"
+ },
+ "cut-note.tail_cols": {
+  "ja": "各行の後ろ、または途中から先は見ていません",
+  "en": "The end of each line, or the part after a point, was not seen"
+ },
+ "cut-note.tail_rows": {
+  "ja": "全体の行数は数えていません。切った先は見ていません",
+  "en": "The total line count was not counted, and what was cut off was not seen"
+ },
+ "cut-note.cut_sure": {
+  "ja": "[この結果は `{{shown}}` で切られています。{{tail}}]",
+  "en": "[This result was cut by `{{shown}}`. {{tail}}]"
+ },
+ "cut-note.cut_maybe": {
+  "ja": "[この結果は `{{shown}}` で切られている可能性があります。{{tail}}]",
+  "en": "[This result may have been cut by `{{shown}}`. {{tail}}]"
+ },
+ "cut-note.sep": {
+  "ja": "、",
+  "en": ", "
+ },
+ "cut-note.cut_parts": {
+  "ja": "[この結果のうち、{{named}} の段の出力は切られている可能性があります（他の段は切っていません）。切った段の{{said}}]",
+  "en": "[In this result, the output of {{named}} may have been cut (the other stages were not cut). For the cut stages: {{said}}]"
+ },
+ "cut-note.workdir": {
+  "ja": "作業場所",
+  "en": "the working directory"
+ },
+ "cut-note.grep_restr": {
+  "ja": "（{{k}}: {{v}} に限る）",
+  "en": " (limited to {{k}}: {{v}})"
+ },
+ "cut-note.grep_head": {
+  "ja": "[探した範囲: {{where}} の下{{restr}}（.gitignore で除かれた file は探していません）。語: `{{pattern}}`。",
+  "en": "[Searched: under {{where}}{{restr}} (files excluded by .gitignore were not searched). Pattern: `{{pattern}}`. "
+ },
+ "cut-note.grep_partial": {
+  "ja": "当たり {{tot}} file のうち {{shown}} file を表示。残り {{rest}} file は見ていません]",
+  "en": "{{tot}} files matched; {{shown}} shown. The remaining {{rest}} files were not seen]"
+ },
+ "cut-note.grep_all": {
+  "ja": "当たり {{tot}} file、全部表示]",
+  "en": "{{tot}} files matched, all shown]"
+ },
+ "cut-note.grep_limit": {
+  "ja": "表示の上限 {{lim}} で切られています。上限より後ろは見ていません]",
+  "en": "Cut at the display limit of {{lim}}. Nothing past the limit was seen]"
+ },
+ "cut-note.glob_head": {
+  "ja": "[探した範囲: パターン `{{pattern}}`（{{where}} の下。.gitignore で除かれた file も含む）。",
+  "en": "[Searched: pattern `{{pattern}}` (under {{where}}, including files excluded by .gitignore). "
+ },
+ "cut-note.glob_uncounted": {
+  "ja": "数え切れていません。表示は {{shown}} 件]",
+  "en": "Not fully counted. {{shown}} shown]"
+ },
+ "cut-note.glob_partial": {
+  "ja": "当たり {{tot}} 件のうち {{shown}} 件を表示。残り {{rest}} 件は見ていません]",
+  "en": "{{tot}} matched; {{shown}} shown. The remaining {{rest}} were not seen]"
+ },
+ "cut-note.glob_all": {
+  "ja": "当たり {{tot}} 件、全部表示]",
+  "en": "{{tot}} matched, all shown]"
+ },
+ "cut-note.grep_r": {
+  "ja": "grep -r の探した範囲: Claude Code の Bash では grep が ugrep に置き換えられていて、.gitignore で除かれた file・binary・.git の中は探していません。全部を探すなら `command grep -r` か、道を明示して渡す",
+  "en": "grep -r scope: in Claude Code's Bash, grep is replaced by ugrep, so files excluded by .gitignore, binaries and .git were not searched. To search everything, use `command grep -r` or pass the paths explicitly"
+ },
+ "cut-note.rg": {
+  "ja": "rg の探した範囲: 既定で .gitignore で除かれた file・隠し file・binary を探していません（`-uuu` で全部）",
+  "en": "rg scope: by default, files excluded by .gitignore, hidden files and binaries are not searched (`-uuu` for everything)"
+ },
+ "cut-note.skill": {
+  "ja": "［「無い」「全部」「確かめた」と書く前の作法は、スキル research-manners］",
+  "en": "[Before writing \"none\", \"all\" or \"checked\", see the skill research-manners]"
+ },
+ "hearsay-guard.tell_only": {
+  "ja": "範囲の断りの門（{{rule}}。いまは止めずに知らせるだけ）: {{title}}",
+  "en": "Scope gate ({{rule}}; for now it only tells, it does not stop): {{title}}"
+ },
+ "cut-note.sentence_sep": {
+  "ja": "。",
+  "en": ". "
+ },
+ "stop_rewrite": {
+  "_why": "Added after the ask of truncated_claim and scope_unstated. `whole` where only the last message comes back (claude -p, a subagent, an unknown entrypoint); `line` on the interactive screen, where the stopped answer stays in view / 範囲の断りの 2 つの止める文の後ろに足す。最後の文しか返らない所（claude -p・子の体・分からない入口）は whole、止められた答えが画面に残る対話の画面は line",
+  "whole": "書き直すときは、止められる前の答えの中身（一覧や数）も省かずに、答えをまるごと書き直してください。",
+  "line": "前の答えは画面に残っています。答えは書き直さず、範囲の 1 行だけを続けて書いてください。数え直して数が変わったときは、変わった数もその 1 行に書いてください。",
+  "en": {
+   "whole": "When you rewrite, repeat the whole answer, including the lists and numbers from before; do not send only the added line.",
+   "line": "Your earlier answer stays on the screen. Do not repeat it; add only one line on where you searched and where you did not. If a recount changed a number, put the new number in that line."
+  }
+ },
+ "hearsay-guard.tool_used": {
+  "ja": "使った道具: {{cmd}}",
+  "en": "The tool you used: {{cmd}}"
+ },
+ "hearsay-guard.partial_test_claim": {
+  "ja": "**一部の試験だけ走らせて、全体が通ったように書いている。**\n\n  走らせた: {{ran}} 本  ({{names}})\n  在る:     **{{total}} 本**\n\n「全部見たか」は機械で判定できないが、**「全部走らせたか」は数えられる。**\n\n例: 8本あるうち2本だけ走らせて「失敗 0」と書くと、**結論が合っていても、根拠が足りない。**\n\n**全部走らせるか、「この2本では」と範囲を書くこと。**",
+  "en": "**You ran only some of the tests and wrote as if all of them passed.**\n\n  Ran:    {{ran}}  ({{names}})\n  Exist:  **{{total}}**\n\nWhether you \"looked at everything\" cannot be judged by a machine, but **whether you \"ran everything\" can be counted.**\n\nExample: running 2 of 8 tests and writing \"0 failures\". **Even when the conclusion is right, the grounds are not enough.**\n\n**Run all of them, or state the scope (\"with these 2\").**"
+ },
+ "hearsay-guard.proxy_metric": {
+  "ja": "**合格を、分母なしで断定している。**\n\n  {{line}}\n\n「全部通った」は、**何本中いくつ**かが書かれていないと、「通った」なのか「**見ていない**」なのか読む側から区別が付かない。\n\n例: 検査器が **rc=3**（警告あり）なのに**「検査器 全スキル PASS」**と書く。**grep の行だけ見て rc を見ていない。**\n例: 一覧が **すべて緑**でも、それが**門を通らない指標**なら、拒否ではなく「**無**」として現れているだけかもしれない。\n\n**「N本中 N本」の形で書くこと。** 数えていないなら、数えてから書く。",
+  "en": "**You state a pass without a denominator.**\n\n  {{line}}\n\n\"All passed\" without **how many out of how many** does not let the reader tell \"passed\" from \"**not looked at**\".\n\nExample: a checker returns **rc=3** (with warnings), yet **\"checker: all skills PASS\"** is written. **Only the grep lines were read, not the rc.**\nExample: a list is **all green**, but if it is **a measure that no gate passes through**, a denial shows up only as \"**nothing**\".\n\n**Write it as \"N of N\".** If you have not counted, count first."
+ },
+ "hearsay-guard.unverified_hearsay": {
+  "ja": "**外部から届いた話を、確かめずに断定している。**\n\nこのターンで、実行を1回もしていない（Bash / 試験を走らせていない）。\n\n外部の助言が、確かめると覆った例:\n  「`tools:` を空にするのが安全」→ **逆だった**\n  「574行で差分を取った」→ **測っていなかった**\n  「試験は0件（grep 済み）」→ **`head -6` で切られていた**（同上）\n\n**どれも、受け取った側が実装を確かめて初めて分かった。**\n\n**確かめてから書くか、「未検証」「伝聞」と断ること。**",
+  "en": "**You state something that came from outside without checking it.**\n\nThis turn ran nothing (no Bash, no tests).\n\nOutside advice that was overturned once it was checked:\n  \"Emptying `tools:` is safe\" → **it was the opposite**\n  \"Diffed the 574 lines\" → **it was not measured** (the sender withdrew it)\n  \"0 tests (grep done)\" → **the output was cut by `head -6`** (same)\n\n**Each was found only when the receiver checked the code.**\n\n**Check it before writing, or say \"unverified\" / \"hearsay\".**"
+ },
+ "base.crashed_deny": {
+  "ja": "**この層のフックが落ちた。** 強制する層は、落ちたら拒否する。\n\n{{tail}}\n\n**フックを直してから起動すること。**",
+  "en": "**A hook in this layer crashed.** An enforcing layer denies when it crashes.\n\n{{tail}}\n\n**Fix the hook before starting again.**"
+ },
+ "base.crashed_block": {
+  "ja": "**この層のフックが落ちた。** 落ちたフックは通したフックと区別が付かないので、通さずに差し戻す。\n\n{{tail}}\n\n**フックを直してから続けること。**",
+  "en": "**A hook in this layer crashed.** A crashed hook cannot be told from one that let the call pass, so this is sent back instead.\n\n{{tail}}\n\n**Fix the hook before going on.**"
+ },
+ "dispatch.base_missing": {
+  "ja": "**土台の `hooks/lib/gate.mts` が無い。** 門は落ちたときの閉じ方をそこから取り込むので、無いまま呼ぶと**落ちても黙って通る。**\n\n  配布物が欠けている。**`hooks/lib/gate.mts` を戻してから続けること。**",
+  "en": "**The base `hooks/lib/gate.mts` is missing.** The gates take how to close on a crash from it, so without it **a crash would pass silently.**\n\n  The distribution is incomplete. **Restore `hooks/lib/gate.mts` before going on.**"
+ },
+ "dispatch.crashed": {
+  "ja": "**フックの受け口が落ちた。** 落ちた受け口は、通した受け口と区別が付かない。**登録した門がまとめて止まる**ので、通さない。\n\n  {{why}}\n\n**`hooks/dispatch.mts` か `hooks/registry.json` を直してから続けること。**",
+  "en": "**The hook entry point crashed.** A crashed entry point cannot be told from one that let the call pass. **Every registered gate stops working at once**, so this is not let through.\n\n  {{why}}\n\n**Fix `hooks/dispatch.mts` or `hooks/registry.json` before going on.**"
+ },
+ "list-guard.unlisted": {
+  "ja": "**一覧に無いものを書こうとしている。** この file に書けるのは、人が決めた一覧（MAYNAE_LIST）に載っているものだけ。\n\n  一覧に無いもの: {{items}}\n\n**一覧に載っているものに書き直すこと。** 一覧に足すべきだと思うなら、書かずに人へ伝えること（一覧を直すのは人の手）。",
+  "en": "**You are about to write something that is not on the list.** This file may hold only what is on the list a person decided (MAYNAE_LIST).\n\n  Not on the list: {{items}}\n\n**Rewrite it with what is on the list.** If you think it belongs on the list, do not write it; tell a person (only a person edits the list)."
+ },
+ "list-guard.list_readonly": {
+  "ja": "**一覧の file（{{file}}）は書き換えられない。** 一覧は人が選ぶもので、AI は読むだけ。通す語は無い。\n\n**足したいもの・消したいものがあれば、書かずに人へ伝えること。**",
+  "en": "**The list file ({{file}}) cannot be changed.** A person chooses what is on the list; the AI only reads it. No word lets this pass.\n\n**If something should be added or removed, do not write it; tell a person.**"
+ },
+ "list-guard.list_unreadable": {
+  "ja": "**一覧（MAYNAE_LIST）が読めないか、形が違う。** list-guard は今回の書き込みを判定していない（止めてもいない）。一覧は `{\"watch\": \"正規表現\", \"items\": [\"もの\", ...]}` の形の JSON。人へ伝えること。",
+  "en": "**The list (MAYNAE_LIST) cannot be read or has the wrong shape.** list-guard did not judge this write (and did not stop it). The list is JSON of the form `{\"watch\": \"regular expression\", \"items\": [\"thing\", ...]}`. Tell a person."
+ },
+ "transcript-guard.transcript_write": {
+  "ja": "**会話の記録（~/.claude/projects の .jsonl）に書く呼び出しです。**\n\n当たった所: {{hits}}\n\n記録を書くのは Claude Code だけです。門は利用者の一言（`allow DISCARD` など）を記録から読むので、AI が行を書き足すと、利用者が言っていない一言を作れてしまいます。だから AI には記録に書かせません（2026-11-23 の決め）。通す語はありません。\n\n記録を読むだけの呼び出し（cat・grep・tail、置き場の外への写し）と memory/ の file は通ります。置き場の中で会話の folder の名を変える mv は通ります。",
+  "en": "**This call writes to a conversation transcript (a .jsonl under ~/.claude/projects).**\n\nMatched: {{hits}}\n\nOnly Claude Code writes the transcript. The gates read the user's words (such as `allow DISCARD`) from it, so a line the AI appends could make up a word the user never wrote. So the AI does not write to the transcript (decided 2026-11-23). No word lets this pass.\n\nCalls that only read the transcript (cat, grep, tail, a copy out of the folder) and files under memory/ pass. Renaming a session's folder inside the transcript folder with mv passes."
+ },
+ "discard-guard.uncommitted": {
+  "ja": "**未コミットの変更が {{count}}件あり、この操作はそれを捨てます。**\n\n  出そうとしたもの: {{kinds}}\n\n{{listing}}\n\n**同じ形で2回踏んでいます。どちらも自分で消しました。**\n  2026-08-22  `git reset --hard` → 直しかけの作業と検査1件。作り直した\n  2026-08-23  `git checkout -- docs/11` → 試しに入れた変更を戻すつもりで、\n              **同じファイルの未コミットの本編も戻した**\n\n**2回とも「元に戻す」つもりでした。** 戻す対象は直前に試した変更だけの\nつもりで、**同じ場所に本編が乗っていることを見ていません。**\n\n**先に退避してください。**\n  git stash -u          → 捨てずに退避する（取り戻せる）\n  git diff > /tmp/x.patch\n\n**本当に捨てるなら、同じコマンドに `allow DISCARD` を書いてください。**",
+  "en": "**There are {{count}} uncommitted changes, and this operation throws them away.**\n\n  What you tried: {{kinds}}\n\n{{listing}}\n\n**This has happened twice in the same form. Both times we lost the work ourselves.**\n  2026-08-22  `git reset --hard` → lost work in progress and one check; rebuilt them\n  2026-08-23  `git checkout -- docs/11` → meant to undo a trial change,\n              **also undid uncommitted main work in the same file**\n\n**Both times the intent was to \"undo\".** Only the last trial change was meant to go,\nand **nobody looked at whether main work sat in the same place.**\n\n**Set it aside first.**\n  git stash -u          → set aside instead of discarding (recoverable)\n  git diff > /tmp/x.patch\n\n**If you really mean to discard, write `allow DISCARD` in the same command.**"
+ },
+ "branch-guard.commit_on_trunk": {
+  "ja": "**本流（{{branch}}）の上で commit しようとしている。**\n\n`git commit` は**どの枝に居るかを一度も聞かない**。\n枝は足元に在り、**切り直すには自分で思い出す**必要がある。\n\n**先に枝を切ること。**\n  `git switch -c <枝>`\n\n**本当に本流へ入れるなら `allow MAIN` と書くこと。台帳に残る。**",
+  "en": "**You are about to commit on the trunk ({{branch}}).**\n\n`git commit` **never asks which branch you are on**.\nThe branch is under your feet, and **you have to remember to cut it yourself**.\n\n**Cut a branch first.**\n  `git switch -c <branch>`\n\n**If you really mean to commit to the trunk, write `allow MAIN`. It stays in the ledger.**"
+ },
+ "branch-guard.merged_branch": {
+  "ja": "**`{{branch}}` は、すでに main に取り込まれた枝です。**\n\n  積んでいるコミット: **{{ahead}}件**\n\nここに押しても、**その分は main に入りません。**\n`git push` は成功し、GitHub も受け取ります。**壊れるのは「main に入ったつもり」という読みだけ**で、それは下流から見て正常と区別が付きません。\n\n**同じ形で3回、足した分が main に入りませんでした。**\n\n**main から新しい枝を切って、拾い直してください。**\n  git checkout main && git pull\n  git checkout -b <新しい枝>\n  git cherry-pick {{remote}}..HEAD",
+  "en": "**`{{branch}}` is a branch that has already been merged into main.**\n\n  Commits on it: **{{ahead}}**\n\nPushing here **does not put them into main.**\n`git push` succeeds and GitHub accepts it. **The only thing that breaks is the belief that it went into main**, and downstream cannot tell that from normal.\n\n**This happened 3 times in the same form: what was added never reached main.**\n\n**Cut a new branch from main and pick the commits up again.**\n  git checkout main && git pull\n  git checkout -b <new branch>\n  git cherry-pick {{remote}}..HEAD"
+ },
+ "rc-guard.missing_flag": {
+  "ja": "**在らない旗を、既定値で覆っている。**\n\n  {{tool}} に `-c` は **この実行系に無い**（rc=2）。\n  そのうえで `|| echo <数>` か `| xargs echo` で覆っているので、\n  **道具が落ちても、数が出たように見える。**\n\n**実例（2026-08-23）**\n  `pgrep -cf '[O]rbStack' 2>/dev/null || echo 0` → **0**\n  そのまま「プロセス0本」と報告された。\n  **実際は12時間 2,048MB 走っていた。**\n\n**次のどれかにすること。**\n  `pgrep -f <式> | wc -l` で数える（**旗に頼らない**）\n  `2>/dev/null` を外す（**落ちたことが見える**）\n  既定値を外す（**測れなかったことが残る**）",
+  "en": "**A flag that does not exist is covered by a default value.**\n\n  {{tool}} has **no `-c` on this system** (rc=2).\n  It is also covered with `|| echo <number>` or `| xargs echo`, so\n  **even when the tool fails, it looks as if a number came out.**\n\n**Example (2026-08-23)**\n  `pgrep -cf '[O]rbStack' 2>/dev/null || echo 0` → **0**\n  It was reported as \"0 processes\".\n  **In fact it had been running for 12 hours at 2,048 MB.**\n\n**Do one of these.**\n  Count with `pgrep -f <pattern> | wc -l` (**do not rely on the flag**)\n  Remove `2>/dev/null` (**the failure becomes visible**)\n  Remove the default (**the failure to measure stays visible**)"
+ },
+ "rc-guard.after_pipe": {
+  "ja": "**パイプの後ろで `$?` を読んでいる。**\n\n  {{segment}}\n\n`$?` は**パイプラインの最後の要素**の終了値を返す。`| head` `| tail` `| grep` を挟むと、**測っている当の道具の rc は消える。**\n\n実例（こちら、2026-08-22）: `./check.sh … | tail -4; echo \"rc=$?\"` が **rc=0** と出た。それは `tail` の値で、**本当は rc=3** だった。WARN 2件を見落とした。\n\n**次のどれかにすること。**\n  `${PIPESTATUS[0]}` で先頭の rc を取る\n  `set -o pipefail` を先に置く\n  出力をファイルに落としてから読む（切らずに済む）",
+  "en": "**You read `$?` after a pipe.**\n\n  {{segment}}\n\n`$?` returns the exit status of **the last element of the pipeline**. With `| head`, `| tail` or `| grep` in between, **the rc of the tool you are measuring is lost.**\n\nExample (here, 2026-08-22): `./check.sh … | tail -4; echo \"rc=$?\"` printed **rc=0**. That was the value of `tail`; **the real value was rc=3**. Two WARNs were missed.\n\n**Do one of these.**\n  Take the first rc with `${PIPESTATUS[0]}`\n  Put `set -o pipefail` first\n  Write the output to a file and read it (no need to cut)"
+ },
+ "heavy-guard.cargo_running": {
+  "ja": "**cargo の build か試験が、もう走っています。**\n\n打とうとした命令: {{what}}\n走っているもの: {{running}}\n\n同時に走らせると、負荷とディスクが一気に増えます（2026-11-25 に 3 本同時で負荷 33・空き 2 GB まで落ちた）。走っている cargo が終わってから打ってください。通す語はありません。",
+  "en": "**A cargo build or test is already running.**\n\nCommand you were about to run: {{what}}\nRunning: {{running}}\n\nRunning them at once drives load and disk use up fast (on 2026-11-25 three at once pushed the load to 33 and free space down to 2 GB). Run it after the running cargo ends. No word lets this pass."
+ },
+ "heavy-guard.low_disk": {
+  "ja": "**ディスクの空きが {{free}} GB で、下限の {{min}} GB より少ないので、重い命令を止めました。**\n\n打とうとした命令: {{what}}\n\n空きが少ないまま build や試験を回すと、スワップが伸ばせず OS が止まることがあります（2026-10-12 に起きた）。合流済みの作業木や build の出力を消して空きを作ってから打ってください。下限は環境変数 MAYNAE_HEAVY_MIN_FREE_GB で変えられます（0 で空きを見ない）。",
+  "en": "**The disk has {{free}} GB free, under the minimum of {{min}} GB, so the heavy command was stopped.**\n\nCommand you were about to run: {{what}}\n\nBuilding or testing with little free space can stop the OS when swap cannot grow (it happened on 2026-10-12). Free some space first (remove merged worktrees or build outputs), then run it. The minimum is set by the environment variable MAYNAE_HEAVY_MIN_FREE_GB (0 turns the space check off)."
+ },
+ "secret-guard.secret": {
+  "ja": "**秘密が入っている場所を触ろうとしている。**\n\n  当たった形: `{{hit}}`\n  対象:      {{target}}\n\n**読むだけでも止めます。** 書き込みは戻せますが、**読み取りは値が会話の記録に入り、戻せません。**\n\n**公開鍵（`.pub`）と雛形（`.example` / `.sample`）は通ります。**\n\n**本当に要るなら、同じ命令に `allow SECRET` と書いてください。**書けば通り、**書いた事実は台帳に残ります。**",
+  "en": "**You are about to touch a place that holds secrets.**\n\n  Matched pattern: `{{hit}}`\n  Target:          {{target}}\n\n**Even reading is stopped.** A write can be undone, but **a read puts the value into the conversation log and cannot be undone.**\n\n**Public keys (`.pub`) and templates (`.example` / `.sample`) pass.**\n\n**If you really need it, write `allow SECRET` in the same command.** It will pass, and **the fact that you wrote it stays in the ledger.**"
+ },
+ "secret-guard.secret_cut_s": {
+  "ja": "\n\n**鍵の名前だけを見るなら、`cut` に `-s` を足せば通ります**（`cut -s -d= -f1 <file>`）。`-s` が無いと、「=」の無い行（複数行の値の続きなど）が丸ごと出ます。",
+  "en": "\n\n**To see only the key names, add `-s` to `cut` and it passes** (`cut -s -d= -f1 <file>`). Without `-s`, a line with no \"=\" (such as the rest of a value over several lines) comes out whole."
+ },
+ "pr-guard.other_repo": {
+  "ja": "**別のリポジトリに PR を立てようとしている。**\n\n  `-R {{repo}}`{{flags}}\n  こちらで読める HEAD: `{{sha}}`（{{cwd}}）\n  こちらの `origin`: `{{origin}}`\n\n**判定に使える sha と、PR に入る中身が別物です。**\nそのリポジトリの作業ツリーに `cd` してから立てるか、本当に要らないなら `allow NOREVIEW` と書いてください（**引用の外に**書くこと）。",
+  "en": "**You are about to open a PR in another repository.**\n\n  `-R {{repo}}`{{flags}}\n  HEAD readable here: `{{sha}}` ({{cwd}})\n  `origin` here: `{{origin}}`\n\n**The sha used for judging and the content that goes into the PR are different things.**\n`cd` into that repository's working tree before opening it, or if it is really not needed, write `allow NOREVIEW` (**outside quotes**)."
+ },
+ "pr-guard.unreviewed": {
+  "ja": "**読んだ記録が無いまま着地しようとしています**（`gh pr {{gate}}`。HEAD `{{sha12}}`・指紋 `{{key12}}`・置き場 `{{review_dir}}`）。\n下書き（`gh pr create --draft`）なら記録なしで立てられます。ready・merge・下書きでない create は、この枝の木で `git diff main...HEAD` を読み、次の記録を残してから打ってください。誰が書いてもよく、先の記録が在れば読んでから `READ_PRIOR=1` で足します（上書きしない）。\n\n```\nmkdir -p '{{review_dir}}' && python3 -c \"\nimport json,os,sys,time\np=os.path.join(r'{{review_dir}}',r'{{key_or_sha}}.json')\nme={'by':'<誰が>','at':time.strftime('%Y-%m-%dT%H:%M:%S%z'),\n    'session':'<読んだセッションのid。**別の文脈で読んだなら、その id**>',\n    'partial':False,   # <この記録を内容の判定者として数えないなら True。読まなかった範囲が在るだけなら False>\n    'note':'<何を見たか。partial=True なら、なぜ判定者として数えないか>'}\nif os.path.exists(p):\n    r=json.load(open(p,encoding='utf-8'))\n    print('先の記録:',r.get('by'),r.get('session'),'|',r.get('note'))\n    if not os.environ.get('READ_PRIOR'): sys.exit('**読んでから、READ_PRIOR=1 を付けて足す**')\n    me['read_prior']=True\n    r.setdefault('notes',[]).append(me)\nelse:\n    r=dict(sha='{{sha}}',key='{{fpkey}}',**me)\njson.dump(r,open(p,'w'),ensure_ascii=False)\"\n```\n\n本当に要らないなら、同じ命令の引用の外に `allow NOREVIEW` と書けば通ります（台帳に残ります）。",
+  "en": "**About to land without a review record** (`gh pr {{gate}}`; HEAD `{{sha12}}`, fingerprint `{{key12}}`, records in `{{review_dir}}`).\nA draft (`gh pr create --draft`) needs no record. For ready, merge, or a non-draft create, read `git diff main...HEAD` in this branch's tree and leave the record below first. Anyone may write it; if a prior record exists, read it and add with `READ_PRIOR=1` (do not overwrite).\n\n```\nmkdir -p '{{review_dir}}' && python3 -c \"\nimport json,os,sys,time\np=os.path.join(r'{{review_dir}}',r'{{key_or_sha}}.json')\nme={'by':'<who>','at':time.strftime('%Y-%m-%dT%H:%M:%S%z'),\n    'session':'<id of the session that read it. **If read in another context, that id**>',\n    'partial':False,   # <True if this record should not count as a content judge. False if some parts were just not read>\n    'note':'<what you looked at. If partial=True, why it should not count as a judge>'}\nif os.path.exists(p):\n    r=json.load(open(p,encoding='utf-8'))\n    print('prior record:',r.get('by'),r.get('session'),'|',r.get('note'))\n    if not os.environ.get('READ_PRIOR'): sys.exit('**read it, then add with READ_PRIOR=1**')\n    me['read_prior']=True\n    r.setdefault('notes',[]).append(me)\nelse:\n    r=dict(sha='{{sha}}',key='{{fpkey}}',**me)\njson.dump(r,open(p,'w'),ensure_ascii=False)\"\n```\n\nIf it is really not needed, write `allow NOREVIEW` outside any quotes in the same command (it stays in the ledger)."
+ },
+ "push-guard.held": {
+  "ja": "**押していない commit が {{ahead}}件ある。PR #{{pr}} は開いている。**\n\nこのままだと、**利用者がマージした瞬間に、溜めた分が落ちる。**\n\n**3回踏んだ。**\n  溜めた commit がマージに間に合わず、PR を立て直した\n\n**2つの機構が噛み合って害になっている。**\n  押す側 「CI が走っている間は溜めろ」\n  利用者  PR をマージする\n  → **溜めた分が落ちる**\n\n**押すこと。** CI が走っているなら、`gh run list --branch {{branch}}` で見て `gh run cancel <id>`。\n**溜めたままターンを終えないこと** —— 終えた時点で、いつマージされてもおかしくない。",
+  "en": "**There are {{ahead}} commits not pushed. PR #{{pr}} is open.**\n\nAs things stand, **the held commits are lost the moment the user merges.**\n\n**This happened 3 times.**\n  held commits missed the merge, and the PR was opened again\n\n**Two mechanisms mesh into harm.**\n  The pusher  \"hold while CI is running\"\n  The user    merges the PR\n  → **the held commits are lost**\n\n**Push.** If CI is running, look with `gh run list --branch {{branch}}` and `gh run cancel <id>`.\n**Do not end the turn while holding** — from that moment it can be merged at any time."
+ },
+ "push-guard.unchecked": {
+  "ja": "**手元で CI と同じものを通していない。**\n\n  {{why}}\n\n**CI は5〜6分かかる。落ちるたびに利用者を待たせる。**\n2026-08-24 に2本落とした。**どちらも手元で出せたもの**だった。例:\n  文書に固定パス（その版の検査を走らせていなかった）\n\n**次を通してから押すこと。**\n  （手元の CI の道具。通ると <state>/ci-local.json に印を書くもの）\n  （CI と同じ段をそのまま）",
+  "en": "**You have not passed the same checks as CI locally.**\n\n  {{why}}\n\n**CI takes 5–6 minutes. Every failure keeps the user waiting.**\nTwo failed on 2026-08-24. **Both could have been found locally.** For example:\n  a fixed path in a document (that version's checks had not been run)\n\n**Pass this before pushing.**\n  (your local CI tool, which writes the stamp <state>/ci-local.json when it passes)\n  (the same stages as CI)"
+ },
+ "push-guard.ci_running": {
+  "ja": "**この枝（`{{branch}}`）で、CI がまだ {{live}}本走っている。**\n\n押すたびに1本積まれる。1本 5〜6分なので、**小刻みに押すと待ち時間がそのぶん伸びる。**\n2026-08-22 に6回押して、**6本・約30分**になった。\n\n**溜めてから1回押すこと。**\n  手元で試験を通しておき、指摘が出そろってから押す\n  指摘をまとめてから押す\n\n**急ぐなら、走っているものを止めてから押す。**\n  `gh run list --branch {{branch}}` で見て、`gh run cancel <id>`",
+  "en": "**CI is still running {{live}} times on this branch (`{{branch}}`).**\n\nEach push adds one. One takes 5–6 minutes, so **pushing in small steps makes the wait that much longer.**\nOn 2026-08-22, 6 pushes made **6 runs, about 30 minutes**.\n\n**Gather changes and push once.**\n  Pass the tests locally, and push when the findings are all in\n  Push once the findings are gathered\n\n**If in a hurry, stop the running ones before pushing.**\n  Look with `gh run list --branch {{branch}}`, then `gh run cancel <id>`"
+ },
+ "push-guard.merged_branch": {
+  "ja": "**この枝（`{{branch}}`）は、もう main に入っている。**\n\n`origin/{{branch_ref}}` は `origin/main` の祖先である。**そこへ押しても、main には入らない。**\n\n2026-08-22 に2回踏んだ。どちらも**査読が見つけた欠陥の修正**だった。\n  1回目: マージの**10分後**に押した → 査読で見つかった修正が main に入らなかった\n  2回目: 同じ形 → 査読で見つかった別の修正が main に入らなかった\n\n**新しい枝を切ること。**\n  `git switch -c <新しい枝>` してから押す",
+  "en": "**This branch (`{{branch}}`) is already in main.**\n\n`origin/{{branch_ref}}` is an ancestor of `origin/main`. **Pushing there does not put anything into main.**\n\nThis happened twice on 2026-08-22. Both were **fixes for defects found in review**.\n  First: pushed **10 minutes after** the merge → a fix found in review did not reach main\n  Second: the same shape → another fix found in review did not reach main\n\n**Cut a new branch.**\n  `git switch -c <new branch>`, then push"
+ },
+ "pr-guard.flags_note": {
+  "ja": "（旗は **{{n}}個**。`gh` は**後勝ち**）",
+  "en": " (**{{n}} flags**. In `gh`, **the last one wins**)"
+ },
+ "pr-guard.unreadable": {
+  "ja": "（読めない）",
+  "en": "(unreadable)"
+ },
+ "push-guard.why_not_run": {
+  "ja": "走らせていない",
+  "en": "not run"
+ },
+ "push-guard.why_other_content": {
+  "ja": "この中身では走らせていない",
+  "en": "not run on this content"
+ },
+ "push-guard.why_failed": {
+  "ja": "落ちたまま（{{n}}段）",
+  "en": "still failing ({{n}} stages)"
+ },
+ "pr-guard.pr_head_missing": {
+  "ja": "**着地させる PR の HEAD（`{{head12}}`）が、この clone に在りません**（`gh pr {{gate}}`。木の HEAD は `{{sha12}}`）。\n読んだ記録は PR の HEAD の中身で引くので、`git fetch` してから打ち直してください。",
+  "en": "**The PR's HEAD (`{{head12}}`) is not in this clone** (`gh pr {{gate}}`; the tree's HEAD is `{{sha12}}`).\nThe review record is looked up by the PR HEAD's content, so run `git fetch` and try again."
+ },
+ "pr-guard.repair_left": {
+  "ja": "**今の木の査読の記録（{{rec}}）に、直してからの指摘（kind: repair）が残っている**（`gh pr {{gate}}`）。\n\n  残っている指摘: {{ids}}\n\nrepair は、守る範囲の中の入力から誤った出力を出して見せた指摘で、「直してから」の意味です。直す commit を足し、新しい木で査読の記録を取り直してから着地すること。\n\nそれでも着地するなら、同じ命令に `allow REPAIR` と書くこと（`--body` や `--title` の引用の中は数えない）。通した repair の id は台帳に残る",
+  "en": "**The review record of the current tree ({{rec}}) still has findings that must be fixed first (kind: repair)** (`gh pr {{gate}}`).\n\n  Findings left: {{ids}}\n\nA repair is a finding shown to give a wrong output from an input inside the scope; it means \"fix this first\". Add a commit that fixes it, get a new review record for the new tree, then land.\n\nTo land anyway, write `allow REPAIR` in the same command (text inside the quotes of `--body` or `--title` is not counted). The ids of the repairs let through stay in the ledger"
+ },
+ "pr-guard.unreviewed_note": {
+  "ja": "**この PR（{{gate}}）には、査読の記録がありません。**（HEAD `{{sha12}}`、記録の置き場 `{{review_dir}}`）\n  この repo は査読を求めていないので、**止めていません。** 求めるなら、根の maynae.json に `\"review\": {\"required\": true}` と書きます。\n",
+  "en": "**This PR ({{gate}}) has no review record.** (HEAD `{{sha12}}`, record folder `{{review_dir}}`)\n  This repo does not require review, so it is **not stopped**. To require it, write `\"review\": {\"required\": true}` in maynae.json at the root.\n"
+ },
+ "pr-guard.same_session_review": {
+  "ja": "**この PR のレビューの記録は、いまと同じセッションが書いています。**\n  記録: `{{hit}}`  by `{{by}}`\n  **止めていません。** ただし「別の文脈が読んだ」とは区別が付きません。\n  この門の拒否の文面は、記録を作る1行をそのまま印字します ——\n  **打てば、差分を1文字も読まずに開きます**。\n",
+  "en": "**The review record for this PR was written by this same session.**\n  Record: `{{hit}}`  by `{{by}}`\n  **Not stopped.** But it cannot be told apart from \"another context read it\".\n  This gate's denial prints, word for word, the one command line that creates the record —\n  **typing it opens the PR without reading a single character of the diff**.\n"
+ },
+ "npm-age-guard.npm_age_bypass": {
+  "ja": "**npm の 3 日待ち（min-release-age）を外す・短くする命令です。そのターンの利用者の一言が要ります。**\n\n当たった形: {{hits}}\n\nnpm の `min-release-age` を 3 日以上にしておくと（この門は 3 日を下限に見ます）、npm は出てから 3 日たっていない版を入れません。出たばかりの版は乗っ取られていることがあり、それを避ける守りは npm のこの設定だけで、旗 1 つで外れます。だから**AI が勝手に外しません**。安全の直しのために新しい版を早く入れるときも、利用者の `allow NPM` が要ります。\n\n3 日たった版で足りるなら、版を指定し直してください（例: `npm view <名前> time` で出た日を見て選ぶ）。どうしても新しい版が要るなら、理由を利用者に伝えてください。利用者が、そのターンの自分の発言に `allow NPM` と書けば通ります（台帳に残ります）。Claude の文・ほかのセッションから届いた文・自動の知らせの中の語は数えません。",
+  "en": "**This command takes npm's 3-day release wait (min-release-age) off or shortens it. It needs a word from the user in this turn.**\n\nMatched: {{hits}}\n\nWith npm's `min-release-age` at 3 days or more (this gate takes 3 days as the floor), npm does not install a version younger than 3 days. A fresh release may be hijacked, and this npm setting is the only guard against it; one flag takes it off. So **the AI must not take it off by itself**. Installing a newer version early for a security fix also needs the user's `allow NPM`.\n\nIf a version at least 3 days old will do, pin that version (for example, check release dates with `npm view <name> time`). If a newer version is really needed, tell the user why. It passes when the user writes `allow NPM` in their own message in this turn (it is recorded). The word in Claude's text, a message relayed from another session, or an automatic notice does not count."
+ }
+}

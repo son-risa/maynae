@@ -1,0 +1,84 @@
+# maynae
+
+Claude Code のプラグインです。中身は、作法（skill）・点検器・門（フック）の 3 種類です。
+
+## 作法（skill）
+
+- **`plain-writing`**: 読み手に向けた文書や報告を書くときの手順です。先に読み手を決めること、分かりにくい文の型ごとの点検、たとえの選び方、報告の書き方（主張ごとに出所を添える・探した所を名指す・断りは短く）を扱います。
+- **`report-manners`**: 仕事の結果やいまの状態を返すときの手順です。1 行目に「進めている・待っている・止まっていた・済んだ」と、いま何を待っているかを書き、表で段ごとの残り分数と根拠を示します。返す前に、してはいけないこと 11 項目で点検します。
+- **`research-manners`**: 「無い」「それで全部」「確かめた」と言う前に、探す・数える・確かめるための手順です。探す前に何をどこまで探すかを決め、探した所と探していない所を書きます。返す前に、してはいけないこと 10 項目で点検します。
+
+## 分かりやすさの点検器
+
+`bin/plain-lint.mjs` は、文書のうち機械で見つけられる分かりにくい形を、行番号つきで挙げます。定義の無い内部の名前や番号・略語・長い 1 文・書き手の経緯・選択肢の無い問い・いくつかの日本語の言い回しです。当たりは読んで決める候補で、判定ではありません。日本語の無い文の行は数えて刷ります（英語の文書が、日本語の点検が当たらないだけで「きれい」に見えないように）。`--medium mail|handwritten|word|slide|message` を付けると、文を写す先に合わせた点検を足します。読むだけで、終了値はいつも 0 です。
+
+```
+node plugins/maynae/bin/plain-lint.mjs [--json] [--medium <名前>] <文書.md>
+```
+
+## 門（フック）
+
+- **`hearsay-guard.mts`**: Claude がターンを終えるときに動きます。出力を切った後（`| head` など）や、どこを探したかを書かずに「無い」「全部」と書いた返事、試験の一部だけを走らせて「全部通った」と書いた返事などを止めます。範囲か断りを一言書けば通ります。
+- **`cut-note.mts`**: Bash の命令の最後が単純な `| head -N`・`| tail -N`・`| sed -n 'A,Bp'` のとき、同じ行を見せたうえで「[全体 57 行のうち 1〜5 行目を表示。6〜57 行目は見ていません]」のような 1 行を添える形に書き換えます。ほかの切り方や、Grep・Glob の結果、`grep -r`・`rg` には、見せていない所・探していない所を一言添えます。何も止めません。
+- **`discard-guard.mts`**: `git checkout -- <道>`・`git restore`・`git reset --hard` が、commit していない作業を捨てるときに止めます。これらは黙って消すので、後から「捨てた」と「最初から無かった」の区別が付きません。そのターンの人の一言 `allow DISCARD` で通ります。
+- **`stall-watch.mts`**: 返事の終わりのたびに、残っている仕事を動かす物が何も無いかを数えます（`: work add ID 文` で足し、`: work done ID` で閉じていない行があり、裏で走っている作業が 0 のとき）。段 0 は台帳に 1 行書くだけで、止めません。
+- **`rc-guard.mts`**: 切る・絞る道具（`| head`・`| tail`・`| grep` など）で終わるパイプの後ろで `$?` を読むのを止めます。そこでの `$?` は最後の道具の終了値で、測りたい道具のものではないので、失敗が成功に見えます。
+- **`transcript-guard.mts`**: 会話の記録に AI が書き込むのを止めます。門は人の一言（`allow DISCARD` など）を記録から読むので、書き込んだ行が人の言葉として通ってしまうためです。
+- **`branch-guard.mts`**: マージ済みの枝に積んで押すのを止めます（足した分が main に届かない）。根に `maynae.json` がある repo では、`main`・`master` の上の commit も止めます（人の一言 `allow MAIN` で通ります）。
+- **`secret-guard.mts`**: 秘密の file（鍵・トークン・資格情報の file・OS の鍵束の中のサインイン）の値を、AI が読める所へ出す操作を止めます。Bash でも file の道具でも、読む・刷る・写す・送るが対象です。名前を書く・file を並べる・探す語に書くことは通します。確かに読めない命令は、命令全体に当てて判じます。
+- **`heavy-guard.mts`**: 作業中の folder のディスクの空きが `MAYNAE_HEAVY_MIN_FREE_GB`（既定 10。`0` で見ない）より少ないときの重い build・試験（cargo・npm・yarn・pnpm・bun）と、cargo が走っている間の 2 本目の重い cargo の命令を止めます。通す語はありません。空きを作るか、走っている cargo が終わるのを待ちます。
+- **`push-guard.mts`**: 押してはいけない時の `git push` を止めます。マージ済みの枝への押し、Actions の run が走っている間の押し、下書きでない開いた PR がある枝に commit を溜めたままの押しが対象です。根の `maynae.json` に `"ci"` の鍵がある repo では、手元の CI が今の中身で通った印（`<state>/ci-local.json`）が無い押しも止めます。鍵が無ければ印は求めません。
+- **`pr-guard.mts`**: 読んだ記録が無いままの着地（下書きでない `gh pr create`・`gh pr ready`・`gh pr merge`）を止めます。記録は `<state>/review/<中身の鍵>.json` で、止めたときに書き方を示します。下書きの PR は記録なしで立てられます。人の一言 `allow NOREVIEW` で通ります（台帳に残ります）。止めるのは査読を求めた所だけです: 根の `maynae.json` の `"review": {"required": true}`、または `MAYNAE_REVIEW_REQUIRED=1`（`0` で切り、file より先に効きます）。ほかでは止めずに知らせます。
+- **`npm-age-guard.mts`**: npm の出てからの待ち（`min-release-age`、3 日）を外す・短くする Bash の命令を止めます。環境変数 `npm_config_min_release_age`・`npm_config_before`、npm と npx の `--min-release-age`・`--before`、その設定の `npm config set|delete` が対象です。そのターンの人自身の発言に `allow NPM` があれば通ります（台帳に残ります）。
+- **`list-guard.mts`**: 人が選ぶ門です。人が一覧を JSON の file に書き、`MAYNAE_LIST` でその file を指します。
+
+  ```json
+  { "watch": "\\b(ABC-[0-9]+)\\b", "items": ["ABC-12", "ABC-40"] }
+  ```
+
+  `watch` は、一覧が扱うものを文の中から見つける正規表現です（最初の組、組が無ければ当たり全体）。Write・Edit で、見張るものが増え、それが `items` に**無い**ときは止めます。一覧の file そのものへの書き込みも止め、通す語はありません。一覧を直すのは人の手だけです。`MAYNAE_LIST` が無いときは寝ています。
+
+## 台帳を人に渡す前に隠す道具
+
+`send/mask_log.ts` は、名簿に載った欄だけを写した台帳を作ります。名簿に無い決まった語は `other` に、識別子は塩つきの hash に置き換え、自由な文は書かず、時刻は分までにします。`~/.config/maynae/send.json` に自分の決まり（`{"drop": [...], "hash": [...]}`）を置くと、写しをさらに減らせます。減らす向きにしか効かず、ほかの鍵があれば何も書かずに止まります。表示するのは数だけで、値は出しません。
+
+```
+node plugins/maynae/send/mask_log.ts IN OUT [--day YYYY-MM-DD]
+```
+
+## 要るもの
+
+`.ts`・`.mts` を直に動かせる Node.js 22.18 以降です。依存も、組み立ての手順もありません。
+
+## 入れ方
+
+```
+/plugin marketplace add son-risa/maynae
+/plugin install maynae@maynae
+```
+
+入れた後に Claude Code を起動し直してください。
+
+## 門の枠組み
+
+`hooks/hooks.json` は、すべての行事を受け口 `hooks/dispatch.mts` 1 本に配線します。どの行事・どの道具でどの門を呼ぶかは、`hooks/registry.json` に書いたデータで決まります。
+
+```json
+"Stop": [{ "script": "hearsay-guard.mts" }]
+```
+
+門を足すときは、`hooks/` に script を置いて `registry.json` に 1 行足します。起動し直す必要はありません。複数の門が止めたときは、`dispatch.mts` が理由を全部並べて 1 つにまとめます。落ちた門は、通さずに止めます。共通の部品は `hooks/lib/gate.mts` にあります。
+
+門は判定ごとに 1 行を台帳に残します。置き場は `MAYNAE_STATE_DIR` で、既定は `~/.local/state/maynae/guard.jsonl` です。止めずにしばらく様子を見たいときは、`MAYNAE_OBSERVE` に終わりの日付（`YYYY-MM-DD`）を入れます。その日までは、門は台帳に書くだけです。ほかの値では、ふつうに止めます。
+
+門の文は日本語と英語があります。言語は `MAYNAE_LANG`、次に `LC_ALL`・`LC_MESSAGES`・`LANG` の順で決まり、どれも無ければ英語です。
+
+## 試験
+
+```
+node --test plugins/maynae/tests/test_smoke.ts plugins/maynae/tests/test_plain_lint.ts
+```
+
+## ライセンス
+
+Apache-2.0。`LICENSE` を見てください。

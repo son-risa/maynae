@@ -1,0 +1,84 @@
+# maynae
+
+A Claude Code plugin with three kinds of parts: manners (skills), a checker, and gates (hooks).
+
+## Manners (skills)
+
+- **`plain-writing`**: a checklist for documents and reports meant for a reader. It covers deciding the reader first, checking a draft for common kinds of unclear writing, choosing analogies, and how to write a report (say where each claim came from, name where you searched, keep caveats short).
+- **`report-manners`**: how to return the result or the current state of work. The first line says whether the work is in progress, waiting, stopped or done, and what it is waiting for; a table gives the minutes left per stage and the basis. 11 things not to do are checked before replying.
+- **`research-manners`**: how to search, count and check before saying "there is none", "that is all" or "I checked". Decide what to look for and how far before searching; say where you searched and where you did not. 10 things not to do are checked before replying.
+
+## The plain-writing checker
+
+`bin/plain-lint.mjs` lists the forms of unclear writing a machine can find in a document, with line numbers: internal names and numbers without a definition, abbreviations, long sentences, the writer's history, a question without choices, and some Japanese wordings. Each finding is a candidate to read, not a verdict. Prose lines with no Japanese are counted and reported, so that an English document does not look clean only because the Japanese checks could not apply. `--medium mail|handwritten|word|slide|message` adds the checks for where the text will be pasted. It only reads and always exits 0.
+
+```
+node plugins/maynae/bin/plain-lint.mjs [--json] [--medium <name>] <file.md>
+```
+
+## Gates (hooks)
+
+- **`hearsay-guard.mts`**: runs when Claude finishes a turn. It stops the reply when Claude says "none" or "all" after cutting the output (for example `| head`) or after searching without saying where, says "all tests passed" after running only some of them, and a few other unsupported claims. The reply passes as soon as the scope or a caveat is written.
+- **`cut-note.mts`**: when a Bash command ends in a simple `| head -N`, `| tail -N` or `| sed -n 'A,Bp'`, it rewrites the command to show the same lines and then one line such as `[Showing lines 1-5 of 57. Lines 6-57 were not seen]`. Other cuts, Grep / Glob results, `grep -r` and `rg` get a short note about what was not shown or not searched. It never stops anything.
+- **`discard-guard.mts`**: stops `git checkout -- <path>`, `git restore` and `git reset --hard` when they would throw away work that is not committed. They delete it silently, and afterwards nobody can tell "thrown away" from "never there". The person's own words `allow DISCARD` in that turn let it through.
+- **`stall-watch.mts`**: at the end of each reply, counts whether work is left that nothing will move (a row added with `: work add ID text` and not closed with `: work done ID`, while no background job is running). Stage 0 only writes a ledger row; it never stops.
+- **`rc-guard.mts`**: stops reading `$?` after a pipe that ends in a tool that cuts or filters (`| head`, `| tail`, `| grep` and the like). There `$?` is the exit code of that last tool, not of the tool being measured, so a failure reads as a success.
+- **`transcript-guard.mts`**: stops the AI from writing into the conversation transcript. The gates read the person's own words (such as `allow DISCARD`) from the transcript, so a written line could pass for the person's.
+- **`branch-guard.mts`**: stops pushing on top of a branch that is already merged (what is added never reaches main), and, in a repository that has `maynae.json` at its root, committing on `main` or `master` (`allow MAIN` from the person lets it through).
+- **`secret-guard.mts`**: stops operations that would put the value of a secret file (keys, tokens, credential files, the sign-in in the OS keychain) where the AI can read it: reading, printing, copying or sending it, through Bash or the file tools. Mentioning a name, listing a file or writing a search word for it still passes. A command it cannot read for sure is matched as a whole.
+- **`heavy-guard.mts`**: stops a heavy build or test (cargo, npm, yarn, pnpm, bun) when the disk holding the working folder has less free space than `MAYNAE_HEAVY_MIN_FREE_GB` (default 10, `0` turns it off), and a second heavy cargo command while one is already running. No word lets it through: free some space, or wait for the running cargo to end.
+- **`push-guard.mts`**: stops a `git push` at the wrong time: to a merged branch, while an Actions run is going, or with commits held on a branch that has an open non-draft PR. In a repo whose `maynae.json` at the root has a `"ci"` key, it also stops a push whose current contents have no passing local CI stamp (`<state>/ci-local.json`); without that key the stamp is not asked for.
+- **`pr-guard.mts`**: stops a landing (`gh pr create` without `--draft`, `gh pr ready`, `gh pr merge`) when no one has recorded reading it. The record is `<state>/review/<content key>.json`; the stop message shows how to write it. A draft PR needs no record. The person's `allow NOREVIEW` passes (and is logged). It stops only where review is required: `"review": {"required": true}` in `maynae.json` at the root, or `MAYNAE_REVIEW_REQUIRED=1` (`0` turns it off and wins over the file). Elsewhere it tells and does not stop.
+- **`npm-age-guard.mts`**: stops a Bash command that takes npm's release wait (`min-release-age`, 3 days) off or shortens it: the `npm_config_min_release_age` / `npm_config_before` variables, `--min-release-age` / `--before` on npm and npx, and `npm config set|delete` of those keys. The person's `allow NPM` in their own message in this turn lets it through (and is logged).
+- **`list-guard.mts`**: a gate that lets a person choose. A person keeps a list in a JSON file and points `MAYNAE_LIST` at it:
+
+  ```json
+  { "watch": "\\b(ABC-[0-9]+)\\b", "items": ["ABC-12", "ABC-40"] }
+  ```
+
+  `watch` is a regular expression that finds the things the list is about (its first group, or the whole match). A Write or Edit that adds a watched thing **not** in `items` is stopped. Any write to the list file itself is stopped too, with no word to let it pass: only a person edits the list. Without `MAYNAE_LIST` the gate sleeps.
+
+## Masking a gate log before you share it
+
+`send/mask_log.ts` writes a copy of the ledger with only the fields on a list. Fixed words outside the list become `other`, identifiers become salted hashes, free text is never written, and timestamps keep only the minute. Your own rules in `~/.config/maynae/send.json` (`{"drop": [...], "hash": [...]}`) can only make the copy smaller; any other key stops the run and writes nothing. It prints counts only, never values.
+
+```
+node plugins/maynae/send/mask_log.ts IN OUT [--day YYYY-MM-DD]
+```
+
+## Requirements
+
+Node.js 22.18 or later, which runs `.ts` and `.mts` files directly. No dependencies, no build step.
+
+## Install
+
+```
+/plugin marketplace add son-risa/maynae
+/plugin install maynae@maynae
+```
+
+Restart Claude Code after installing.
+
+## The gate framework
+
+`hooks/hooks.json` wires every hook event to a single entry point, `hooks/dispatch.mts`. Which gate runs on which event and tool is data in `hooks/registry.json`:
+
+```json
+"Stop": [{ "script": "hearsay-guard.mts" }]
+```
+
+To add a gate, put a script in `hooks/` and add a row to `registry.json`. No restart is needed. If more than one gate stops a reply, `dispatch.mts` puts all of their reasons into one message. A gate that crashes blocks instead of letting the reply through. Shared helpers live in `hooks/lib/gate.mts`.
+
+Each gate writes one line per decision to a ledger under `MAYNAE_STATE_DIR` (default `~/.local/state/maynae/guard.jsonl`). To watch the gates for a while without being stopped, set `MAYNAE_OBSERVE` to an end date (`YYYY-MM-DD`): until that day the gates only write to the ledger. Any other value stops as usual.
+
+Gate messages come in Japanese and English. The language is taken from `MAYNAE_LANG`, then `LC_ALL` / `LC_MESSAGES` / `LANG`, and defaults to English.
+
+## Test
+
+```
+node --test plugins/maynae/tests/test_smoke.ts plugins/maynae/tests/test_plain_lint.ts
+```
+
+## License
+
+Apache-2.0. See `LICENSE`.

@@ -1,0 +1,440 @@
+// Smoke tests for the hooks, the send tool and plain-lint (node only, no packages).
+// フック・送る道具・plain-lint の小さな試験（node だけ。依存なし）。
+//
+//     node --test plugins/maynae/tests/test_smoke.ts
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import * as dispatchMod from "../hooks/dispatch.mts";
+import * as cutNoteMod from "../hooks/cut-note.mts";
+import * as hearsayMod from "../hooks/hearsay-guard.mts";
+import * as listGuardMod from "../hooks/list-guard.mts";
+import * as stallMod from "../hooks/stall-watch.mts";
+
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const HOOKS = join(ROOT, "hooks");
+const DISPATCH = join(HOOKS, "dispatch.mts");
+const MASK = join(ROOT, "send", "mask_log.ts");
+const FIELDS = join(ROOT, "send", "fields.json");
+const PLAIN = join(ROOT, "bin", "plain-lint.mjs");
+
+type Row = Record<string, unknown>;
+
+/** A clean environment: none of the knobs of the session that runs the tests leak in / 試験を走らせる側の摘みを持ち込まない */
+function cleanEnv(extra: Record<string, string> = {}): NodeJS.ProcessEnv {
+  const env = { ...process.env };
+  for (const k of Object.keys(env)) if (k.startsWith("MAYNAE_") || k.startsWith("CLAUDE_") || k === "NODE_TEST_CONTEXT") delete env[k];
+  return { ...env, ...extra };
+}
+
+function withDir<T>(fn: (dir: string) => T): T {
+  const d = mkdtempSync(join(tmpdir(), "maynae-smoke-"));
+  try { return fn(d); } finally { rmSync(d, { recursive: true, force: true }); }
+}
+
+/** Send one event to dispatch.mts; return [rc, stdout]. MAYNAE_HEARSAY_STOP=1 unless opt.env says otherwise: the tests below check how
+ *  hearsay-guard stops, and by default three of its forms only tell (test (c0)) /
+ *  受け口に行事を 1 つ流す。opt.env が言わなければ MAYNAE_HEARSAY_STOP=1: 下の試験は hearsay-guard の止め方を確かめ、既定では 3 つの形は知らせるだけ（試験 (c0)） */
+function run(event: string, state: string, kw: Row = {}, opt: { lang?: string; env?: Record<string, string> } = {}): [number, string] {
+  const d = { hook_event_name: event, session_id: "smoke", transcript_path: join(state, "transcript.jsonl"), ...kw };
+  const env = cleanEnv({ MAYNAE_STATE_DIR: state, MAYNAE_LANG: opt.lang ?? "ja", MAYNAE_HEARSAY_STOP: "1", ...(opt.env ?? {}) });
+  const r = spawnSync(process.execPath, [DISPATCH], { input: JSON.stringify(d), encoding: "utf8", env, timeout: 60_000 });
+  return [r.status ?? -1, r.stdout];
+}
+const bash = (state: string, command: string, stdout: string) =>
+  run("PostToolUse", state, { tool_name: "Bash", tool_input: { command }, tool_response: { stdout } });
+const stop = (state: string, message: string) => run("Stop", state, { last_assistant_message: message });
+
+function parse(out: string): Row | null {
+  try { return JSON.parse(out) as Row; } catch { return null; }
+}
+const isBlock = (out: string) => parse(out)?.decision === "block";
+function hso(out: string): Row | null {
+  const v = parse(out)?.hookSpecificOutput;
+  return v && typeof v === "object" ? (v as Row) : null;
+}
+const context = (out: string) => (hso(out)?.additionalContext as string | undefined) ?? null;
+const isDeny = (out: string) => hso(out)?.permissionDecision === "deny";
+
+function ledger(state: string, hook: string): Row[] {
+  const p = join(state, "guard.jsonl");
+  if (!existsSync(p)) return [];
+  return readFileSync(p, "utf8").split("\n").filter((l) => l.includes(`"${hook}"`)).map((l) => JSON.parse(l) as Row);
+}
+
+// ---- dispatch and hearsay-guard / 受け口と hearsay-guard ----
+
+test("(a) every script in registry.json exists / registry の各 script が在る", () => {
+  const reg = JSON.parse(readFileSync(join(HOOKS, "registry.json"), "utf8")) as Record<string, unknown>;
+  const names = new Set<string>();
+  for (const [k, rows] of Object.entries(reg)) if (!k.startsWith("_")) for (const r of rows as Row[]) names.add(String(r.script));
+  assert.ok(names.size, "registry.json has no scripts");
+  assert.deepEqual([...names].filter((n) => !existsSync(join(HOOKS, n))), []);
+});
+
+test("(b) a plain Stop exits 0 / Stop を流すと rc 0", () => withDir((s) => {
+  const [rc, out] = stop(s, "確かめました。0件です");
+  assert.equal(rc, 0);
+  assert.ok(!isBlock(out), out);
+}));
+
+test('(c0) by default, cut output then "0件です" only tells: no block, a note row with tell_only / 既定では、切った後の「0件です」は知らせるだけ', () => withDir((s) => {
+  const env = { MAYNAE_HEARSAY_STOP: "", MAYNAE_HEARSAY_TELL: "1" };
+  assert.equal(run("PostToolUse", s, { tool_name: "Bash", tool_input: { command: "grep -r foo . | head -5" }, tool_response: { stdout: "a\nb\nc\nd\ne\n" } }, { env })[0], 0);
+  const [rc, out] = run("Stop", s, { last_assistant_message: "確かめました。0件です" }, { env });
+  assert.equal(rc, 0);
+  assert.ok(!isBlock(out), out);
+  assert.ok(typeof parse(out)?.systemMessage === "string", out);
+  const last = ledger(s, "hearsay-guard").at(-1);
+  assert.equal(last?.decision, "note");
+  assert.equal(last?.rule, "truncated_claim");
+  assert.equal(last?.tell_only, true);
+}));
+
+test("(f1) hearsay asserted without checking blocks; the words are general (no internal name) / 確かめずに伝聞を断定すると止める（語は一般の語だけ）", () => withDir((s) => {
+  const [rc, out] = stop(s, "別セッションからの指摘で、原因は設定だった");
+  assert.equal(rc, 0);
+  assert.ok(isBlock(out), out);
+  assert.equal(ledger(s, "hearsay-guard").at(-1)?.rule, "unverified_hearsay");
+}));
+
+test('(c) cut output, then "0件です" blocks / 切った後の「0件です」は止める', () => withDir((s) => {
+  assert.equal(bash(s, "grep -r foo . | head -5", "a\nb\nc\nd\ne\n")[0], 0);
+  const [rc, out] = stop(s, "確かめました。0件です");
+  assert.equal(rc, 0);
+  assert.ok(isBlock(out), out);
+}));
+
+test("(d) cutting the output of a command that acts does not block / 何かをする命令の出力を切っても止めない", () => withDir((s) => {
+  assert.equal(bash(s, "git push -q 2>&1 | tail -1", "done\n")[0], 0);
+  const [rc, out] = stop(s, "確かめました。0件です");
+  assert.equal(rc, 0);
+  assert.ok(!isBlock(out), out);
+}));
+
+test("(e) 「見込み」 passes only with an unfinished note in the same sentence / 「見込み」は終わっていないことと同じ文でだけ通す", () => {
+  const cases: [string, boolean][] = [
+    ["全部で 5 件の見込みです", true],
+    ["まだ途中で、全部で 5 件の見込みです", false],
+    ["まだ途中です。全部で 5 件の見込みです", true],
+    ["100 件中 40 件まで見て、全部で 5 件の見込みです", false],
+    ["出力を最後まで見て、全部で 5 件の見込みです", true],
+    ["40 件中 40 件まで見て、全部で 5 件の見込みです", true],
+    ["途中の見込み違いを直し、呼ぶ所は全部消しました", true],
+  ];
+  for (const [msg, want] of cases) withDir((s) => {
+    bash(s, "grep -rn x src/ | head -40", "a\n".repeat(40));
+    const [rc, out] = stop(s, msg);
+    assert.equal(rc, 0);
+    assert.equal(isBlock(out), want, `${msg}: ${out}`);
+  });
+});
+
+test("(f) the block asks for the whole answer again (ja, en); the rewrite's Stop is recorded as second_stop / 止める文はまるごと書き直しを頼む", () => {
+  for (const [lng, word, msg] of [["ja", "まるごと書き直して", "確かめました。0件です"], ["en", "repeat the whole answer", "Checked. None found."]]) withDir((s) => {
+    bash(s, "grep -r foo . | head -5", "a\nb\nc\nd\ne\n");
+    const [, out] = run("Stop", s, { last_assistant_message: msg }, { lang: lng });
+    assert.ok(isBlock(out) && out.includes(word), `${lng}: ${out}`);
+    //   The ask is not doubled: the table's ask no longer carries the rewrite sentence / 書き直しの文は 1 回だけ
+    assert.equal(out.split(word).length - 1, 1, out);
+  });
+  withDir((s) => {
+    bash(s, "grep -r foo . | head -5", "a\nb\nc\nd\ne\n");
+    const [rc, out] = run("Stop", s, { last_assistant_message: "確かめました。0件です", stop_hook_active: true });
+    assert.ok(rc === 0 && !isBlock(out), out);
+    const rows = ledger(s, "hearsay-guard");
+    assert.equal(rows.at(-1)?.rule, "second_stop");
+  });
+});
+
+test("(f2) on the interactive screen the block asks for one line only / 対話の画面では 1 行だけを頼む", () => withDir((s) => {
+  bash(s, "grep -r foo . | head -5", "a\nb\nc\nd\ne\n");
+  const [, out] = run("Stop", s, { last_assistant_message: "確かめました。0件です" }, { env: { CLAUDE_CODE_ENTRYPOINT: "cli" } });
+  assert.ok(isBlock(out) && out.includes("範囲の 1 行だけ") && !out.includes("まるごと書き直して"), out);
+}));
+
+test("(h) a blocked Stop row keeps the message length / 止めた行にも文の長さを残す", () => withDir((s) => {
+  const msg = "確かめました。0件です";
+  bash(s, "grep -r foo . | head -5", "a\nb\nc\nd\ne\n");
+  const [, out] = stop(s, msg);
+  assert.ok(isBlock(out), out);
+  const last = ledger(s, "hearsay-guard").at(-1);
+  assert.equal(last?.decision, "deny");
+  assert.equal(last?.msg_len, Array.from(msg).length);
+}));
+
+// ---- cut-note ----
+
+function preBash(state: string, command: string, mode: string | null = "bypassPermissions"): string | null {
+  const kw: Row = { tool_name: "Bash", tool_input: { command } };
+  if (mode !== null) kw.permission_mode = mode;
+  const [rc, out] = run("PreToolUse", state, kw);
+  assert.equal(rc, 0);
+  if (!out.trim()) return null;
+  return ((hso(out)?.updatedInput as Row | undefined)?.command as string | undefined) ?? null;
+}
+
+test("(f) `grep -rn x . | head -5` is rewritten; it shows the first 5 lines and a count line, same rc / 書き換えた命令は先頭 5 行と添え書き", () => withDir((s) => withDir((w) => {
+  writeFileSync(join(w, "a.txt"), "x\n".repeat(12));
+  const cmd = "grep -rn x . | head -5";
+  const neu = preBash(s, cmd);
+  assert.ok(neu && neu !== cmd, String(neu));
+  const env = { ...process.env, LC_ALL: "C" };
+  const orig = spawnSync("bash", ["-c", cmd], { cwd: w, encoding: "utf8", env });
+  const got = spawnSync("bash", ["-c", neu!], { cwd: w, encoding: "utf8", env });
+  const lines = got.stdout.split("\n").filter((l, i, a) => i < a.length - 1 || l !== "");
+  assert.equal(got.status, orig.status);
+  assert.deepEqual(lines.slice(0, 5), orig.stdout.split("\n").filter(Boolean));
+  assert.equal(lines.length, 6, got.stdout);
+  assert.equal(lines[5], "[全体 12 行のうち 1〜5 行目を表示。6〜12 行目は見ていません]");
+})));
+
+test("(g) `false && echo a | head -1` is not rewritten / `&&` の左が在る命令は書き換えない", () => withDir((s) => {
+  assert.equal(preBash(s, "false && echo a | head -1"), null);
+}));
+
+test("(h) the rewritten `yes | head -n 2` stops at the cap / 書き換えた `yes | head -n 2` は上限で止まる", () => withDir((s) => {
+  const neu = preBash(s, "yes | head -n 2");
+  assert.ok(neu && neu.includes("head -c 20000000"), String(neu));
+  const got = spawnSync("bash", ["-c", neu!], { encoding: "utf8", timeout: 60_000 });
+  const lines = got.stdout.split("\n").filter(Boolean);
+  assert.equal(got.status, 0);
+  assert.deepEqual(lines.slice(0, 2), ["y", "y"]);
+  assert.equal(lines.length, 3, got.stdout);
+  assert.ok(lines[2].includes("20MB"), lines[2]);
+}));
+
+test("(i) PostToolUse on `cd x && grep y | head -n 8` adds a note / 書き換えなかった切り方に注記を添える", () => withDir((s) => {
+  const [rc, out] = bash(s, "cd x && grep y | head -n 8", "a\nb\n");
+  assert.equal(rc, 0);
+  assert.ok(context(out)?.includes("`head -n 8`"), out);
+}));
+
+test("(j) a Grep result that showed part of the matches gets a note / Grep の結果に探した範囲を添える", () => withDir((s) => {
+  const [rc, out] = run("PostToolUse", s, { tool_name: "Grep", tool_input: { pattern: "x", path: "src" }, tool_response: { totalFiles: 9, numFiles: 3 } });
+  assert.equal(rc, 0);
+  assert.ok(context(out)?.includes("9 file のうち 3 file"), out);
+}));
+
+test("(g) outside bypassPermissions the command is not rewritten / 権限の確認を省く形でなければ書き換えない", () => {
+  for (const mode of ["default", "acceptEdits", null]) withDir((s) => {
+    assert.equal(preBash(s, "seq 1 57 | head -5", mode), null, String(mode));
+    assert.equal(ledger(s, "cut-note").at(-1)?.rule, "not_bypass", String(mode));
+  });
+});
+
+// ---- list-guard: the gate a person chooses / 人が選ぶ門 ----
+
+const LIST = { watch: "【([^】]+)】", items: ["承認済み", "保留"] };
+
+function preWrite(state: string, list: string | null, tool: string, input: Row): [number, string] {
+  return run("PreToolUse", state, { tool_name: tool, tool_input: input, cwd: state }, { env: list ? { MAYNAE_LIST: list } : {} });
+}
+
+test("(L1) a negative control: an item on the list passes, the same write with an unlisted item stops / 一覧に在るものは通し、無いものは止める", () => withDir((s) => {
+  const list = join(s, "list.json");
+  writeFileSync(list, JSON.stringify(LIST));
+  const doc = join(s, "doc.md");
+  let [rc, out] = preWrite(s, list, "Write", { file_path: doc, content: "状態: 【承認済み】\n次: 【 保留 】\n" });
+  assert.ok(rc === 0 && !isDeny(out), out);
+  assert.equal(ledger(s, "list-guard").at(-1)?.rule, "clear");
+  [rc, out] = preWrite(s, list, "Write", { file_path: doc, content: "状態: 【承認済み】\n次: 【却下】\n" });
+  assert.ok(rc === 0 && isDeny(out) && out.includes("却下"), out);
+  const last = ledger(s, "list-guard").at(-1)!;
+  assert.equal(last.rule, "unlisted");
+  //   The ledger keeps the count, not the thing / 台帳には数だけ
+  assert.ok(last.n === 1 && !JSON.stringify(last).includes("却下"), JSON.stringify(last));
+}));
+
+test("(L2) an Edit that adds an unlisted item stops; one that keeps an existing unlisted item passes / 増やす Edit だけを止める", () => withDir((s) => {
+  const list = join(s, "list.json");
+  writeFileSync(list, JSON.stringify(LIST));
+  const doc = join(s, "doc.md");
+  writeFileSync(doc, "a: 【却下】\nb: 【保留】\n");
+  let [, out] = preWrite(s, list, "Edit", { file_path: doc, old_string: "b: 【保留】", new_string: "b: 【承認済み】" });
+  assert.ok(!isDeny(out), out);
+  [, out] = preWrite(s, list, "Edit", { file_path: doc, old_string: "b: 【保留】", new_string: "b: 【差し戻し】" });
+  assert.ok(isDeny(out) && out.includes("差し戻し"), out);
+}));
+
+test("(L3) a negative control: any write to the list itself stops, by every tool that writes / 一覧そのものへの書き込みは止める", () => withDir((s) => {
+  const list = join(s, "list.json");
+  writeFileSync(list, JSON.stringify(LIST));
+  const writes: [string, Row][] = [
+    ["Write", { file_path: list, content: JSON.stringify({ ...LIST, items: [...LIST.items, "却下"] }) }],
+    ["Edit", { file_path: list, old_string: "保留", new_string: "却下" }],
+    ["Bash", { command: `echo '{}' > ${list}` }],
+    ["Bash", { command: `sed -i '' 's/保留/却下/' list.json` }],
+  ];
+  for (const [tool, input] of writes) {
+    const [rc, out] = preWrite(s, list, tool, input);
+    assert.ok(rc === 0 && isDeny(out) && out.includes("list.json"), `${tool}: ${out}`);
+    assert.equal(ledger(s, "list-guard").at(-1)?.rule, "list_readonly");
+  }
+  //   Reading the list is not a write / 読むのは書き込みでない
+  const [, out] = preWrite(s, list, "Bash", { command: `cat ${list}` });
+  assert.ok(!isDeny(out), out);
+  assert.equal(readFileSync(list, "utf8"), JSON.stringify(LIST));
+}));
+
+test("(L4) no list: idle; an unreadable list: told, not stopped / 一覧が無ければ寝る・読めなければ知らせて止めない", () => withDir((s) => {
+  const doc = join(s, "doc.md");
+  let [, out] = preWrite(s, null, "Write", { file_path: doc, content: "【却下】" });
+  assert.ok(!isDeny(out), out);
+  assert.equal(ledger(s, "list-guard").at(-1)?.rule, "no_list");
+  const bad = join(s, "bad.json");
+  writeFileSync(bad, "{not json");
+  [, out] = preWrite(s, bad, "Write", { file_path: doc, content: "【却下】" });
+  assert.ok(!isDeny(out) && (context(out) ?? "").includes("MAYNAE_LIST"), out);
+  assert.equal(ledger(s, "list-guard").at(-1)?.rule, "list_unreadable");
+}));
+
+// ---- the send tool / 送る道具 ----
+
+//   Made-up secrets of each shape that must never be sent / 送ってはいけない形の作り物
+const SECRETS = ["taro.yamada@example.com", "090-1234-5678", join(homedir(), "projects", "x"),
+  "sk-ant-api03-FAKEKEYFAKEKEY0000", "example-org/private#1234", "#4321", "山田太郎"];
+
+function mask(state: string, rows: Row[], site?: unknown): { rc: number; said: string; out: string | null; salt: string } {
+  const src = join(state, "in.jsonl"), dst = join(state, "out.jsonl"), sp = join(state, "site.json");
+  writeFileSync(src, rows.map((r) => JSON.stringify(r) + "\n").join(""));
+  if (site !== undefined) writeFileSync(sp, JSON.stringify(site));
+  const r = spawnSync(process.execPath, [MASK, src, dst], { encoding: "utf8", timeout: 60_000, env: cleanEnv({ MAYNAE_STATE_DIR: state, MAYNAE_SEND_CONFIG: sp }) });
+  const sf = join(state, "send-salt");
+  return { rc: r.status ?? -1, said: r.stdout + r.stderr, out: existsSync(dst) ? readFileSync(dst, "utf8") : null, salt: existsSync(sf) ? readFileSync(sf, "utf8") : "" };
+}
+
+/** One row with the secret in every kind of field and in unlisted ones / 全ての種の欄と名簿に無い欄に入れる */
+const secretRow = (sec: string): Row => ({
+  at: "2026-10-18T08:00:00+0900", event: sec, hook: "hearsay-guard", decision: "deny", rule: sec, tool: "mcp__mail__" + sec,
+  by: [sec, "cut-note.mts"], msg_len: sec, session: sec, cmd: sec, why: sec, line: sec, ["unlisted_" + sec.slice(0, 3)]: 1, [sec]: 1,
+  brand_new_field: sec,
+});
+
+test("(i) no made-up secret and not the salt reaches the output or stdout / 作り物の秘密も塩も、出力にも表示にも出ない", () => withDir((s) => {
+  let { rc, said, out, salt } = mask(s, SECRETS.map(secretRow));
+  assert.ok(rc === 0 && out, said);
+  assert.equal(out!.split("\n").filter(Boolean).length, SECRETS.length);
+  for (const x of [...SECRETS, salt]) assert.ok(x && !out!.includes(x) && !said.includes(x), x);
+  const row = JSON.parse(out!.split("\n")[0]) as Row;
+  assert.equal(row.rule, "other");
+  assert.equal(row.tool, "other");
+  assert.deepEqual(row.by, ["other", "cut-note.mts"]);
+  assert.ok(!("msg_len" in row) && !("cmd" in row) && row.at === "2026-10-18T08:00", JSON.stringify(row));
+  //   A time field holding something else is dropped, not cut / 時刻の欄に別の値が入っていたら、切らずに落とす
+  ({ rc, said, out, salt } = mask(s, SECRETS.map((x) => ({ at: x }))));
+  assert.ok(rc === 0 && SECRETS.every((x) => !out!.includes(x)) && said.includes('"not_time"'), said);
+}));
+
+test("(j) the same id gets the same pseudonym; a new salt gives a new one / 同じ値は同じ仮名、塩が変われば別", () => {
+  const rows = [{ session: "abc" }, { session: "abc" }, { session: "xyz" }];
+  const p = withDir((s) => mask(s, rows).out!.split("\n").filter(Boolean).map((l) => (JSON.parse(l) as Row).session as string));
+  assert.ok(p[0] === p[1] && p[1] !== p[2] && !p[0].includes("abc") && p[0].length === 16, p.join(","));
+  const p2 = withDir((s) => (JSON.parse(mask(s, rows).out!.split("\n")[0]) as Row).session);
+  assert.notEqual(p2, p[0]);
+});
+
+test("(k) site rules drop or hash; any other key stops and writes nothing / この機械の決まりは落とす・仮名にするだけ", () => {
+  const row = { event: "Stop", tool: "Bash", rule: "ok", msg_len: 9 };
+  withDir((s) => {
+    const { rc, said, out } = mask(s, [row], { drop: ["tool"], hash: ["rule", "msg_len"] });
+    const got = JSON.parse(out!) as Row;
+    assert.ok(rc === 0 && !("tool" in got) && got.event === "Stop", said);
+    assert.ok(got.rule !== "ok" && String(got.rule).length === 16 && got.msg_len !== 9, JSON.stringify(got));
+  });
+  for (const bad of [{ allow: ["cmd"] }, { drop: "tool" }, { keep: [] }]) withDir((s) => {
+    const { rc, out, said } = mask(s, [row], bad);
+    assert.ok(rc === 2 && out === null, `${JSON.stringify(bad)} ${rc} ${said}`);
+  });
+});
+
+test("(n) --day writes only that day's rows; a malformed day stops / 1 日分だけ書く。日の形が違えば止める", () => withDir((s) => {
+  const rows = [{ at: "2026-10-17T23:59:00+0900", rule: "ok" }, { at: "2026-10-18T00:01:00+0900", rule: "ok" }, { rule: "ok" }];
+  const src = join(s, "in.jsonl"), dst = join(s, "out.jsonl");
+  writeFileSync(src, rows.map((r) => JSON.stringify(r) + "\n").join(""));
+  const env = cleanEnv({ MAYNAE_STATE_DIR: s, MAYNAE_SEND_CONFIG: join(s, "none.json") });
+  let r = spawnSync(process.execPath, [MASK, src, dst, "--day", "2026-10-18"], { encoding: "utf8", env });
+  const out = readFileSync(dst, "utf8").split("\n").filter(Boolean);
+  assert.ok(r.status === 0 && out.length === 1 && (JSON.parse(out[0]) as Row).at === "2026-10-18T00:01", r.stdout);
+  assert.equal((JSON.parse(r.stdout) as Row).other_day, 2);
+  r = spawnSync(process.execPath, [MASK, src, dst + "2", "--day", "18-10-2026"], { encoding: "utf8", env });
+  assert.ok(r.status === 2 && !existsSync(dst + "2"), r.stderr);
+}));
+
+test("(l) fields.json lists every rule and decision the gates declare, and nothing else / 名簿の rule と decision が門の宣言と食い違わない", () => {
+  const f = (JSON.parse(readFileSync(FIELDS, "utf8")) as { fields: Record<string, { values?: string[] }> }).fields;
+  const rules = new Set<string>(), decisions = new Set<string>();
+  for (const m of [dispatchMod, cutNoteMod, hearsayMod, listGuardMod, stallMod]) {
+    for (const x of m.RULES) rules.add(x);
+    for (const x of m.DECISIONS) decisions.add(x);
+  }
+  decisions.add("decision_undeclared");
+  assert.deepEqual([...f.rule.values!].sort(), [...rules].sort());
+  assert.deepEqual([...f.decision.values!].sort(), [...decisions].sort());
+  assert.deepEqual([...f.hook.values!].sort(), ["cut-note", "dispatch", "hearsay-guard", "list-guard", "stall-watch"]);
+});
+
+test("(m) every field the gates wrote in this run is on the list / 門がこの試験で書いた欄は、全部名簿に載っている", () => withDir((s) => {
+  const f = (JSON.parse(readFileSync(FIELDS, "utf8")) as { fields: Record<string, unknown> }).fields;
+  bash(s, "grep -r foo . | head -5", "a\nb\nc\nd\ne\n");
+  stop(s, "確かめました。0件です");
+  preBash(s, "seq 1 57 | head -5", "default");
+  const list = join(s, "list.json");
+  writeFileSync(list, JSON.stringify(LIST));
+  preWrite(s, list, "Write", { file_path: join(s, "d.md"), content: "【却下】" });
+  preWrite(s, list, "Edit", { file_path: list, old_string: "a", new_string: "b" });
+  preWrite(s, null, "Write", { file_path: join(s, "d.md"), content: "x" });
+  const keys = new Set<string>();
+  for (const l of readFileSync(join(s, "guard.jsonl"), "utf8").split("\n").filter(Boolean)) for (const k of Object.keys(JSON.parse(l) as Row)) keys.add(k);
+  assert.ok(keys.size);
+  assert.deepEqual([...keys].filter((k) => !(k in f)), []);
+}));
+
+// ---- plain-lint ----
+
+function plain(body: string, flags: string[] = [], lng = "ja"): [number, string] {
+  return withDir((d) => {
+    const p = join(d, "doc.md");
+    writeFileSync(p, body);
+    const r = spawnSync(process.execPath, [PLAIN, ...flags, p], { encoding: "utf8", timeout: 60_000, env: cleanEnv({ MAYNAE_LANG: lng }) });
+    return [r.status ?? -1, r.stdout];
+  });
+}
+
+test("plain-lint: each check hits / 点検がそれぞれ当たる", () => {
+  const doc = ["設定は `app.feature.flag` で変える。", "前回の版から直しました。", "どうしますか？", "", "", "", "",
+    "道具を使うたびの確かめがある。", "試験が気づいた。", "判定の欄は効く。"].join("\n");
+  const [rc, out] = plain(doc, ["--json"]);
+  assert.equal(rc, 0);
+  const got = (JSON.parse(out) as { line: number; rule: string }[]).map((x) => [x.line, x.rule]).sort((a, b) => Number(a[0]) - Number(b[0]));
+  assert.deepEqual(got, [[1, "internal_id"], [2, "writer_history"], [3, "unanswerable"], [8, "nominalized_verb"], [9, "machine_notices"], [10, "kiku_verdict"]]);
+});
+
+test("plain-lint: negative controls / 当たらない形", () => {
+  const doc = ["「気づく」を試験に使わない。", "`app.feature.flag`（役の設定）を使う。", "`docs.plan.md` と `x.y.mjs` を読む。", "`AB_CD_EF` を立てる。",
+    "```", "前回の版", "```", "案 A と案 B があります。どうしますか？", "", "選択肢は 2 つです。", "", "どうしますか？"].join("\n");
+  const [rc, out] = plain(doc, ["--json"]);
+  assert.equal(rc, 0);
+  assert.deepEqual(JSON.parse(out), []);
+});
+
+test("plain-lint: lines without Japanese are reported, not read as clean / 英語の行は当たらないと刷る", () => {
+  let [rc, out] = plain("# Title\nThe gate noticed it.\n日本語の行。\n", [], "ja");
+  assert.equal(rc, 0);
+  assert.ok(out.includes("候補 0 件") && out.includes("読んだ 3 行のうち 2 行は日本語の無い文で"), out);
+  [, out] = plain("日本語の行だけ。\n", [], "en");
+  assert.ok(out.includes("0 candidates") && !out.includes("no Japanese"), out);
+  //   A table rule, a line, a bare URL and 々 are not counted as prose without Japanese / 表の区切り・横線・URL だけ・々 は数えない
+  [, out] = plain("| 列 | 列 |\n|---|---|\n---\nhttps://example.com/a\n々\n", [], "en");
+  assert.ok(!out.includes("no Japanese"), out);
+});
+
+test("plain-lint: no argument exits 2 with usage / 引数なしは rc 2 と使い方", () => {
+  const r = spawnSync(process.execPath, [PLAIN], { encoding: "utf8", timeout: 60_000, env: cleanEnv({ MAYNAE_LANG: "en" }) });
+  assert.ok(r.status === 2 && r.stderr.includes("usage"), `${r.status} ${r.stderr}`);
+});
+

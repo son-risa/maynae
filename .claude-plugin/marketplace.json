@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "maynae",
+  "description": "Writing and reporting manners for Claude Code, enforced by hooks.",
+  "owner": {
+    "name": "株式会社リーサ"
+  },
+  "plugins": [
+    {
+      "name": "maynae",
+      "description": "Writing and reporting manners for Claude Code, with a small hook framework and an example gate that stops unscoped \"none\" or \"all\" claims.",
+      "category": "workflow",
+      "source": "./plugins/maynae"
+    }
+  ]
+}

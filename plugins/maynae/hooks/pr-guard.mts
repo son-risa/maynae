@@ -1,0 +1,665 @@
+// pr-guard — **do not land a PR before it is reviewed.**
+// pr-guard —— **読み終わる前に PR を着地させない。**
+//
+//   Moved from pr-guard.py on 2026-11-05 (moved to TS). The rules and the order of the checks are the same; the history
+//   of each rule stays in the comments below and in git (pr-guard.py up to 0.65.x).
+//   2026-11-05 に pr-guard.py から移した。規則と検査の順は同じ。規則ごとの経緯は下の註と git
+//   （0.65.x までの pr-guard.py）に残る。
+//
+//   Why / なぜ要るか (2026-08-30): in another repository three PRs were merged before review, **while the rule already existed** — a
+//   reminder does not fix it. The harm is the cost of redoing (one PR's 12 findings were redone afterwards; another subject took 10
+//   rounds). The diagnosis "green CI shows the merge button and people press it" was withdrawn later (it fitted 1 of 4).
+//   別のリポジトリで 3 回、レビュー前に PR がマージされた。**3 回ともルールは在った**（注意喚起では直らない）。害はやり直しの費用。
+//   「緑になるとボタンが出て押される」という診断は後で取り下げられた（4 本中 1 本しか当てはまらない）。
+//
+//   What it checks / 何を見るか: **a landing** (`gh pr ready`, `gh pr merge`, or `gh pr create` that is not a draft) is stopped when
+//   there is no record that someone read **the current contents**. A draft (`--draft`, `ready --undo`) passes without a record
+//   (2026-09-04: the gate moved from "create" to "landing"; the working rule is "push as a draft, ready after the review converges").
+//   着地（`gh pr ready`／`gh pr merge`／下書きでない `gh pr create`）を、いまの中身について読んだ記録が無ければ止める。下書きは通す。
+//
+//     record   <STATE>/review/<content key>.json (also found by <sha>.json: older records are named by sha)
+//     記録     <STATE>/review/<中身の指紋>.json（<sha>.json でも引ける。古い形の記録は sha で名づく）
+//     escape   `allow NOREVIEW` outside quotes (it passes, and the ledger keeps it) / 逃げ道は引用の外の `allow NOREVIEW`（台帳に残る）
+//
+//   Anyone may write the record (the owner, another session, a reviewer); the gate looks only at whether one exists, not at who or at its content
+//   (looking at the content would make the gate a reviewer). It does not look at CI (push-guard does).
+//   記録は誰が書いてもよい。見るのは在るか無いかだけ（中身を見ると門が査読者になる）。CI は見ない（push-guard が見る）。
+//
+//   **Every git repository is looked at** (2026-08-30): this gate reads a per-user record folder, not a repo's artifact. Where it acts
+//   is counted (`x_dir`, not `x_repo`: `x_repo` is the `-R` value of other_repo). Since 2026-12-02 a landing without a record
+//   stops only where review is required (reviewRequired); elsewhere it is told, not stopped.
+//   **どの git リポジトリも見る。** どこで効いたかを `x_dir` に数える（`x_repo` は other_repo の `-R` の値）。2026-12-02 から、
+//   記録の無い着地を止めるのは査読を求めた所だけ（reviewRequired）。ほかでは止めずに知らせる。
+//
+//   The key is **the contents' fingerprint** (2026-08-30), the same count as push-guard and the tool that writes the record: with HEAD's sha only, a
+//   dirty tree kept the stamp and `--amend` with the same contents lost it — both the wrong way round.
+//   印は中身の指紋（push-guard・記録を書く道具と同じ数え方）。HEAD の sha だけでは両方向とも家の流儀と逆だった。
+//
+//   Fail closed: **when the gate crashes it denies**, under the event name the Python gate used (an empty event name reads as
+//   PreToolUse, so a crash with no event name still denies).
+//   失敗方針は閉じる: **落ちたら拒否する。** 行事名が空なら PreToolUse と読む（Python の門と同じ。行事名の無い入力で落ちても止める）。
+//
+//   **Python's regular expressions, kept in JS** (the same as the other TS gates): `\w`, `\b` → `[\p{L}\p{N}_]` and look-arounds; `\s`,
+//   `\S` → PY_WS; Python's `$` → `(?=\n?$)`; lengths in code points ([:12], [:40], [:120]).
+//   **Python の正規表現を JS で保つ**（ほかの TS の門と同じ）。
+// 見つけた所: 別のリポジトリでの実測（2026-08-30）／ 周知の依頼は利用者
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { close, deny, falsy, isEntry, noteCrash, pyShlexSplit, PY_WS, recorder, run, segments, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
+import {
+  commandHit, contentKey, findWords, isDict, originRepo, payloads, pyExists, pyExpanduser, pyGet, pyIsdir, pyIsfile, pyIter, pyJoin,
+  pyError, pyJsonParse, pyRun, pyStr, pyStrip, pyType, repoConfig, splitRepo,
+} from "./push-guard.mts";
+
+//   Re-exported for the contract test (the key of this tree, counted as this gate counts it) / 契約試験が呼ぶ（この門と同じ数え方の鍵）
+export { contentKey };
+
+const HOOK = "pr-guard";
+const W = "\\p{L}\\p{N}_";
+const NB = `(?<![${W}])`;               // Python's \b before a word character / 語の字の前の \b
+const NA = `(?![${W}])`;                // Python's \b after a word character / 語の字の後の \b
+const S = `[${PY_WS}]`;                  // Python's \s / Python の \s
+const NS = `[^${PY_WS}]`;                // Python's \S / Python の \S
+
+//   The state folder is decided in one place (2026-09-16, ②2d): when the record writer's writes and this gate's reads split, every landing
+//   stops / 置き場は土台が 1 箇所で決める（記録を書く道具の書く先と、この門の読む先が割れると着地が全部止まる）
+export const reviewDir = (): string => process.env.MAYNAE_REVIEW_DIR ?? join(stateDir(), "review");
+
+//   **Unreadable: any place counts** (2026-09-04): `bash -c 'gh pr create --title "x'` has an open quote, shlex cannot read it, and a
+//   pattern that needs a separator before `gh` misses it after `'` (it passed, measured with a record) — so the word alone stops /
+//   **読めないときは区切りを問わない。** 引用が閉じていないと shlex が読めず、区切り付きの綴りでは `'` の直後の `gh` に当たらない
+export const PR_LOOSE = new RegExp(`${NB}gh${S}+pr${S}+create${NA}`, "u");
+export const ALLOW = new RegExp(`${NB}allow${S}+NOREVIEW${NA}`, "u");
+//   Branch 3 of the review loop: landing while the tree's record still has a repair, knowingly. **Looked at after the record is
+//   read** (NOREVIEW is looked at before, so the ledger could not tell "no record, escaped" from "landed knowing the repair") /
+//   査読の輪の枝 3: repair が残るのを承知で着地する逃げ道。**記録を読んだ後で見る**
+export const ALLOW_REPAIR = new RegExp(`${NB}allow${S}+REPAIR${NA}`, "u");
+//   **The escape is looked for outside quotes** (2026-08-30, independent review): `--body` and `--title` are part of the command, and a
+//   body explaining this gate passed it (measured at char 744 of a 1,924-char letter) and was counted as "escaped on purpose" /
+//   **引用の中を外してから逃げ道を探す。** この器を説明する文を本文に貼るだけで素通りし、台帳には「意図して逃げた」と残った
+export const QUOTED = /'[^']*'|"[^"]*"/gu;
+//   **A separator inside quotes is not a separator** (2026-09-03, borrowed from rc-guard's unquoted()): only the separators are masked,
+//   not the whole quote (masking `--title`'s words would disagree with ALLOW's "only inside quotes" count) /
+//   **区切りの記号は、引用の中では区切りではない。** 区切りだけを伏せる（中身を丸ごと伏せると ALLOW の数え方と食い違う）
+const SEP_IN_Q = /[\n;&|]/gu;
+
+//   **`cd X && gh pr create`: X first** (2026-08-30, independent review; the same form as push-guard): otherwise the judged contents and
+//   the PR's contents differ / **`cd X &&` の X を優先する**（判定した中身と PR の中身が別物になる）
+export const CD = new RegExp(`(?:^|[\\n;&|]${S}*)cd${S}+([^${PY_WS};&|]+)`, "u");
+//   **`-R owner/repo` cannot be judged with this tree's contents**: the fallback when the shell cannot be read, stopping side /
+//   **`-R owner/repo` はこちらの中身では判定できない**（殻が読めないときの落とし先。止める側）
+export const REPO_FLAG = new RegExp(`(?:^|${S})(?:-R|--repo)(?:[=${PY_WS}]+)(${NS}+)`, "gu");
+
+//   The decisions this gate can give: six words shared by every gate (2026-08-31; five outcome words plus deny) /
+//   この機構が出しうる決定名（全フック共通の 6 語）
+export const DECISIONS = [
+  "crash",   // the gate could not do its work / 機構が仕事をできなかった
+  "deny",    // stopped / 止めた
+  "idle",    // the premise does not hold yet / 前提が立たない
+  "note",    // counted only / 数えただけ
+  "pass",    // judged and passed / 判定して通した
+  "skip",    // out of scope / 管轄外
+] as const;
+
+//   The branches of this gate (the `rule` field; unique within the gate) / この機構が持つ枝（`rule` 欄に入る）
+export const RULES = [
+  "allow_in_quotes",
+  "allow_noreview",
+  "draft",        // a draft is not a landing; passes without a record (2026-09-04) / 下書きは着地ではない
+  "no_repo",
+  "not_applicable",
+  "not_bash",
+  "not_create",
+  "other_repo",
+  "reviewed",
+  "same_repo",
+  "unreviewed",
+  "unreviewed_not_required",   // no record where review is not required: told, not stopped (2026-12-02) / 査読を求めない所の記録なし（止めずに知らせる）
+  "repair_left",            // the tree's record still has a kind: repair finding (2026-10-11) / repair が残る
+  "allow_repair",           // landed knowing the repair (allow REPAIR) / repair を承知で着地した
+  "head",                   // the PR's HEAD differs from the tree's; the record was looked up by the PR's contents (2026-10-20) / PR の HEAD の中身で引いた
+  "head_missing",           // the PR's HEAD is not in this clone (asks for a fetch) / PR の HEAD がこの clone に無い
+  "undeclared",   // a spelling outside the declaration / 宣言に無い綴りが来たとき
+  //   **Every gate gives the cross-cutting branches** (2026-08-31) / 横断する枝は全部の門が出す
+  "decision_undeclared",
+  "hook_crashed",
+] as const;
+
+export const record = recorder(HOOK, DECISIONS, RULES);   // exported for the contract test / 契約試験が払い出すため
+
+// ---- small Python pieces / Python の小さな部品 ----
+
+/** s[:n] in code points / 符号位置で s[:n] */
+const cut = (s: string, n: number): string => [...s].slice(0, n).join("");
+
+/** `git -C cwd …` (5 s): the stripped output, or null on **any** failure (pr-guard's own git catches every exception) /
+ *  `git -C cwd …`（5 秒）。どんな失敗も null（pr-guard の git はすべての例外を受ける） */
+export function git(cwd: unknown, ...a: string[]): string | null {
+  try {
+    const r = pyRun(["git", "-C", cwd, ...a], undefined, 5);
+    return r.status === 0 ? pyStrip(r.stdout) : null;
+  } catch { return null; }
+}
+
+/** A copy with **only the separators** inside quotes masked; **the length does not change** (2026-09-03, measured: the stopping
+ *  side looked inside quotes while the passing side did not — four false stops, one on the very command reporting it). `bash -c "…"`
+ *  still passes through (the quote follows `"`, not a separator; it was open before this) /
+ *  引用符の中の**区切りの記号だけ**を伏せた写し。**長さは変えない。**（止める側だけが引用の中を見ていた。誤発火 4 通り） */
+export function unquoted(cmd: unknown): string {
+  if (typeof cmd !== "string") throw new TypeError(`expected string or bytes-like object, got '${pyType(cmd)}'`);
+  return cmd.replace(QUOTED, (m) => m.replace(SEP_IN_Q, " "));
+}
+
+/** Python's `QUOTED.sub(" ", cmd)`: the command with every quote replaced by one space / 引用を空白 1 つに置き換えた命令 */
+const bare = (cmd: string): string => cmd.replace(QUOTED, " ");
+
+// ---- the PR a landing selects / 着地が選ぶ PR ----
+
+//   Flags of `gh pr merge|ready` that take the next word as a value (not taken for the PR) / 次の語を値に取る旗（選ぶ PR の語と取り違えない）
+const VAL_FLAGS_LAND = new Set(["-R", "--repo", "-b", "--body", "-F", "--body-file", "-t", "--subject", "--match-head-commit", "-A", "--author-email"]);
+const LAND_SEG = new RegExp(`${NB}gh${S}+pr${S}+(?:merge|ready)${NA}([^;&|\\n]*)`, "du");
+
+/** The words after `gh pr merge|ready` in its step, or null / `gh pr merge|ready` の段の語 */
+function landWords(cmd: string): string[] | null {
+  const m = LAND_SEG.exec(unquoted(cmd));
+  if (!m) return null;
+  const [s, e] = m.indices![1]!;
+  return pyShlexSplit(cmd.slice(s, e));
+}
+
+/** The PR word (number, branch or URL) of `gh pr merge|ready`; "" when not written (gh then picks the branch's PR) /
+ *  `gh pr merge|ready` で選んだ PR の語。書いていなければ ""（gh はいまの枝の PR を選ぶ） */
+export function prSelector(cmd: string): string {
+  const toks = landWords(cmd);
+  if (!toks) return "";
+  let skip = false;
+  for (const t of toks) {
+    if (skip) skip = false;
+    else if (VAL_FLAGS_LAND.has(t)) skip = true;
+    else if (!t.startsWith("-")) return t;
+  }
+  return "";
+}
+
+/** The `--repo`/`-R` value of `gh pr merge|ready`; "" when not written (gh reads this clone's default repo) /
+ *  `gh pr merge|ready` の `--repo`/`-R` の値。書いていなければ "" */
+export function prRepo(cmd: string): string {
+  const toks = landWords(cmd);
+  if (!toks) return "";
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    if ((t === "-R" || t === "--repo") && i + 1 < toks.length) return toks[i + 1];
+    if (t.startsWith("--repo=")) return t.slice("--repo=".length);
+  }
+  return "";
+}
+
+/** The sha of the landing PR's HEAD (`gh pr view`), or null (the caller then judges by the tree, as before). **What lands is the PR's
+ *  HEAD, not the session's tree** (2026-10-20, pillar 3: the clone on another branch landed another PR with the tree's record). **`--repo`
+ *  is passed too** (a user's report: without it gh looks up the same number upstream) /
+ *  着地させる PR の HEAD の sha。読めなければ null。**着地するのは PR の HEAD**。**`--repo` も渡す** */
+export function prHead(cwd: unknown, cmd: string): string | null {
+  const sel = prSelector(cmd);
+  const repo = prRepo(cmd);
+  let out: string;
+  let status: number | null;
+  try {
+    const r = pyRun(["gh", "pr", "view", ...(sel ? [sel] : []), ...(repo ? ["-R", repo] : []), "--json", "headRefOid", "-q", ".headRefOid"],
+      cwd as string, 15);
+    out = pyStrip(r.stdout || "");
+    status = r.status;
+  } catch { return null; }
+  return status === 0 && /^[0-9a-f]{40}$/u.test(out) ? out : null;
+}
+
+// ---- the fingerprint of a commit / commit の中身の指紋 ----
+
+/** posixpath.normpath on a byte string held as latin1 / latin1 で持つ byte 列の posixpath.normpath */
+function normpath(p: string): string {
+  if (!p) return ".";
+  const lead = p.startsWith("/") ? (p.startsWith("//") && !p.startsWith("///") ? 2 : 1) : 0;
+  const out: string[] = [];
+  for (const c of p.split("/")) {
+    if (!c || c === ".") continue;
+    if (c !== ".." || (!lead && !out.length) || (out.length && out[out.length - 1] === "..")) out.push(c);
+    else if (out.length) out.pop();
+  }
+  const s = "/".repeat(lead) + out.join("/");
+  return s || ".";
+}
+const bdir = (p: string): string => {
+  const i = p.lastIndexOf("/") + 1;
+  let head = p.slice(0, i);
+  if (head && head !== "/".repeat(head.length)) head = head.replace(/\/+$/u, "");
+  return head;
+};
+const bjoin = (a: string, b: string): string => b.startsWith("/") ? b : !a || a.endsWith("/") ? a + b : a + "/" + b;
+const L1 = (s: string): Buffer => Buffer.from(s, "latin1");
+
+/** **A commit's contents** as one key, counted as contentKey counts the tree (name and sha256 of the contents), from git's objects.
+ *  null when the commit is not in this clone or cannot be read; a submodule is null (its count does not match the tree's; the stopping
+ *  side). **A symlink is counted by what it points to**, as the tree's side does (a user's report: four symlinks read as "not in the
+ *  clone"): inside the commit its blob, outside the file on disk, a folder or nothing `?` /
+ *  **commit の中身**の指紋。contentKey と同じ数え方を git の物から取る。無い・読めない・submodule は null。
+ *  **symlink は指す先の中身で数える**（commit の中なら blob、外なら disk の file、dir・無いなら `?`） */
+export function commitKey(root: unknown, commit: string): string | null {
+  let ls;
+  try {
+    ls = spawnSync("git", ["ls-tree", "-r", "-z", "--full-tree", commit], { cwd: root as string, timeout: 30000, maxBuffer: 1 << 30, stdio: ["ignore", "pipe", "pipe"] });
+  } catch { return null; }
+  if (ls.error || ls.status !== 0 || !ls.stdout?.length) return null;
+  const ents: [string, string, boolean][] = [];
+  for (const row of ls.stdout.toString("latin1").split("\0")) {
+    if (!row) continue;
+    const tab = row.indexOf("\t");
+    const [mode, typ, oid] = row.slice(0, tab).split(" ");
+    if (typ !== "blob") return null;
+    ents.push([row.slice(tab + 1), oid, mode === "120000"]);
+  }
+  let cat;
+  try {
+    cat = spawnSync("git", ["cat-file", "--batch"], { cwd: root as string, input: ents.map((e) => e[1]).join("\n") + "\n", timeout: 60000, maxBuffer: 1 << 30 });
+  } catch { return null; }
+  if (cat.error) return null;
+  const buf = cat.stdout;
+  const body = new Map<string, Buffer>();
+  let pos = 0;
+  for (const [name] of ents) {
+    const nl = buf.indexOf(0x0a, pos);
+    if (nl < 0) throw pyError("ValueError", "subsection not found");
+    const head = buf.subarray(pos, nl).toString("latin1").split(" ");
+    if (head.length !== 3 || head[1] !== "blob") return null;
+    const size = Number(head[2]);
+    body.set(name, buf.subarray(nl + 1, nl + 1 + size));
+    pos = nl + 1 + size + 1;
+  }
+  const links = new Set(ents.filter((e) => e[2]).map((e) => e[0]));
+  const rootB = Buffer.from(root as string, "utf8").toString("latin1");   // os.fsencode(root), held as latin1 / latin1 で持つ
+  const readDisk = (p: string): Buffer | null => {
+    try { return readFileSync(L1(bjoin(rootB, p))); } catch { return null; }
+  };
+  const follow = (name0: string): Buffer | null => {
+    let name = name0;
+    for (let k = 0; k < 16; k++) {
+      if (!links.has(name)) {
+        if (body.has(name)) return body.get(name)!;
+        return readDisk(name);   // a link to an untracked file reads the disk, as the tree's side does / 追跡外を指すなら disk を読む
+      }
+      const tgt = body.get(name)!.toString("latin1");
+      const p = tgt.startsWith("/") ? tgt : normpath(bjoin(bdir(name), tgt));
+      if (p.startsWith("/") || p === ".." || p.startsWith("../")) return readDisk(p);
+      name = p;
+    }
+    return null;
+  };
+  const h = createHash("sha256");
+  for (const [name] of ents) {
+    h.update(L1(name));
+    const data = follow(name);
+    h.update(data === null ? Buffer.from("?") : createHash("sha256").update(data).digest());
+  }
+  return h.digest("hex");
+}
+
+// ---- the review loop's rounds (advice only) / 査読の輪の巡（助言だけ） ----
+
+/** The entry of the tool that counts rounds (the TS core): the target repo's side (CLAUDE_PROJECT_DIR), then four folders up from hooks
+ *  (the same order as the other tools that look for it) / 巡を数える道具の入口（対象の repo の側、次に hooks から 4 つ上） */
+export function roundsCore(): string | null {
+  const rel = join("packages", "core", "bin", "review-rounds.ts");
+  const here = dirname(fileURLToPath(import.meta.url));
+  for (const base of [process.env.CLAUDE_PROJECT_DIR || "", dirname(dirname(dirname(here)))]) {
+    if (base && pyIsfile(pyJoin(base, rel))) return pyJoin(base, rel);
+  }
+  return null;
+}
+
+/** Python's `"advice" in out` for a JSON value (a number, a bool or null raises TypeError) / JSON の値への `"advice" in out` */
+function adviceIn(out: unknown): boolean {
+  if (isDict(out)) return Object.hasOwn(out, "advice");
+  if (Array.isArray(out) || typeof out === "string") return out.includes("advice");
+  throw pyError("TypeError", `argument of type '${pyType(out)}' is not iterable`);
+}
+
+/** Branch 3 of the review loop: the round, advice and field errors copied to the ledger. **Never used to decide** (only the record's kind
+ *  decides: a tool failing at the landing gate would stop the landing itself). On failure x_round_error tells empty from 0. Waits 5 s
+ *  (dispatch cuts each gate at 10 s and a cut gate passes). A JSON error's text is node's, not Python's /
+ *  査読の輪の枝 3: 台帳に写す巡・助言・欄の誤り。**止めるかどうかには使わない**。落ちたら x_round_error。待ちは 5 秒。
+ *  JSON の誤りの文は node のもの（Python の文とは違う） */
+export function roundInfo(key: string, cwd: unknown): Record<string, unknown> {
+  const core = roundsCore();
+  if (!core) return { x_round: "", x_advice: "", x_round_error: "core_missing" };
+  let out: unknown;
+  try {
+    const argv = ["node", core, "--key", key, "--repo", cwd, "--json"];
+    for (const a of argv) if (typeof a !== "string") throw new TypeError(`expected str, bytes or os.PathLike object, not ${pyType(a)}`);
+    const r = spawnSync("node", argv.slice(1) as string[], { encoding: "utf8", timeout: 5000, killSignal: "SIGKILL", stdio: ["ignore", "pipe", "pipe"],
+      env: { ...process.env, MAYNAE_REVIEW_DIR: reviewDir() } });
+    if (r.error) {
+      const code = (r.error as { code?: string }).code;
+      if (code === "ETIMEDOUT") throw new Error(`Command '[${argv.map((a) => `'${a}'`).join(", ")}]' timed out after 5 seconds`);
+      if (code === "ENOENT") throw new Error("[Errno 2] No such file or directory: 'node'");
+      throw r.error;
+    }
+    out = pyJsonParse(r.stdout || "{}");
+    //   Python's `rc != 0 or "advice" not in out`: the membership is not evaluated when rc is not 0 / rc が 0 でなければ中身を見ない
+    if (r.status !== 0 || !adviceIn(out)) throw new Error(cut(pyStrip(r.stderr || `rc=${r.status}`), 120));
+  } catch (e) {
+    return { x_round: "", x_advice: "", x_round_error: cut(e instanceof Error ? e.message : String(e), 120) || "crash" };
+  }
+  const probs = pyGet(out, "problems");
+  const parts = falsy(probs) ? [] : pyIter(probs);
+  parts.forEach((p, i) => { if (typeof p !== "string") throw pyError("TypeError", `sequence item ${i}: expected str instance, ${pyType(p)} found`); });
+  return { x_round: pyGet(out, "round"), x_advice: pyGet(out, "advice"), x_round_problems: cut((parts as string[]).join(","), 120) };
+}
+
+// ---- `-R`, landing and drafts / `-R`・着地・下書き ----
+
+//   **The flags that take a value**; every other flag is a switch (2026-09-03, independent review): the list used to be the switches, so
+//   an unknown flag skipped `-R` and passed. The reverse makes an unknown flag run the check (a false stop is in the ledger; a false pass
+//   is not) / **値を取る旗の名簿。** これ以外は真偽と見なす（未知の旗の既定が「通す側」だった）
+export const VALUE_FLAGS = new Set(["--title", "-t", "--body", "-b", "--body-file", "-F", "--base", "-B", "--head", "-H", "--repo", "-R",
+  "--assignee", "-a", "--label", "-l", "--milestone", "-m", "--project", "-p", "--reviewer", "-r", "--template", "-T"]);
+//   **The shape of a repository**: `[HOST/]OWNER/REPO` or a URL / リポジトリの形
+export const REPO_SHAPE = new RegExp(`^(?:[a-zA-Z][a-zA-Z0-9+.-]*://|[${W}.@-]+[:/])?[${W}.-]+/[${W}.-]+(?:\\.git)?(?=\\n?$)`, "u");
+
+/** Every `-R`/`--repo` value of the `gh pr create` steps, or null when the shell cannot be read (the caller falls back to REPO_FLAG on
+ *  the raw command, the stopping side). **Read after unwrapping** (2026-09-03): gh's flags are last-wins and prose `-R` is not a flag.
+ *  A step that carries a command (`bash -c '…'`) is read inside too (2026-09-04, pass-through ⑦), and `gh` need not be first
+ *  (`timeout 60 gh pr create …`) /
+ *  `gh pr create` の段の `-R`／`--repo` の値を全部返す。読めなければ null。**ほどいてから読む。** 中に命令を持つ段は中身も読む */
+export function repoFlags(cmd: string): string[] | null {
+  const segs = segments(cmd);
+  if (segs === null) return null;
+  const out: string[] = [];
+  for (const seg of segs) {
+    for (const inner of payloads(seg)) {
+      const got = repoFlags(inner);
+      if (got === null) return null;
+      out.push(...got);
+    }
+    const at = findWords(seg, ["gh", "pr", "create"]);
+    if (at < 0) continue;
+    let i = at + 3;
+    while (i < seg.length) {
+      const t = seg[i];
+      //   **The word after a value flag is its value** (2026-09-03): `--body "-R"` read `-R` as a flag / 値を取る旗の次の語は値
+      if (VALUE_FLAGS.has(seg[i - 1])) { i++; continue; }
+      if ((t === "-R" || t === "--repo") && i + 1 < seg.length) {
+        out.push(seg[i + 1]);
+        i += 2;
+        continue;
+      }
+      for (const pre of ["-R=", "--repo=", "-R"]) {
+        if (t.startsWith(pre) && t.length > pre.length) {
+          //   **A joined flag is read only when it has a repository's shape** (2026-09-03): "no space" was a proxy that fails in Japanese
+          //   (`--body "-Rを渡すと上流に立つ"` was stopped) / くっついた形は、リポジトリの形をしているときだけ読む
+          const v = t.slice(pre.length);
+          if (REPO_SHAPE.test(v)) out.push(v);
+          break;
+        }
+      }
+      i++;
+    }
+  }
+  return out;
+}
+
+const LANDING: [string, string[]][] = [["ready", ["gh", "pr", "ready"]], ["merge", ["gh", "pr", "merge"]]];
+const LANDING_LOOSE = new RegExp(`${NB}gh${S}+pr${S}+(ready|merge)${NA}`, "u");
+
+//   **Whether a landing without a record stops** (2026-12-02): `MAYNAE_REVIEW_REQUIRED` "1" / "0" first, then the settings file's
+//   `"review": {"required": true|false}`, then REVIEW_DEFAULT. Not required: told, not stopped /
+//   **記録の無い着地を止めるか**（2026-12-02）。`MAYNAE_REVIEW_REQUIRED` の "1"・"0" が先、次に設定 file の
+//   `"review": {"required": true|false}`、最後に REVIEW_DEFAULT。求めないなら止めずに知らせる
+const REVIEW_DEFAULT = false;
+export function reviewRequired(top: string): boolean {
+  const e = process.env.MAYNAE_REVIEW_REQUIRED;
+  if (e === "1") return true;
+  if (e === "0") return false;
+  const rv = repoConfig(top).review;
+  const v = isDict(rv) ? rv.required : undefined;
+  return typeof v === "boolean" ? v : REVIEW_DEFAULT;
+}
+
+/** `ready` or `merge` when `gh pr ready` / `gh pr merge` stands as a command, else null. Read with the same unwrapping as create;
+ *  unreadable falls back to the loose spelling, the stopping side (2026-09-04) /
+ *  `gh pr ready`／`gh pr merge` が命令として在ればその語。読めなければ区切りを問わない綴りに落とす */
+export function landingGate(cmd: string): string | null {
+  for (const [name, words] of LANDING) {
+    const hit = commandHit(cmd, words);
+    if (hit === null) {
+      const m = LANDING_LOOSE.exec(cmd);
+      return m ? m[1] : null;
+    }
+    if (hit) return name;
+  }
+  return null;
+}
+
+const DRAFT_FLAGS = ["--draft", "-d"];
+const GH_TRUE = new Set(["1", "t", "T", "true", "TRUE", "True"]);   // the spellings gh (Go's ParseBool) reads as true / gh が真と読む綴り
+
+/** Whether the word is the draft flag: `--draft`/`-d`, or `--draft=<v>`/`-d=<v>` read **as gh reads it** (2026-09-05: `--draft=false`
+ *  passed as a draft). An unreadable spelling is not a draft (needs a record; the stopping side) /
+ *  この語は下書きの旗か。`=<値>` は gh と同じ綴りで解く。読めない綴りは下書きと読まない */
+function draftToken(t: string): boolean {
+  if (DRAFT_FLAGS.includes(t)) return true;
+  for (const f of DRAFT_FLAGS) if (t.startsWith(f + "=")) return GH_TRUE.has(t.slice(f.length + 1));
+  return false;
+}
+
+/** A draft: `gh pr create --draft`/`-d`, `gh pr ready --undo`. Unreadable: false (the stopping side) / 下書きか。読めなければ false */
+export function draftFlag(cmd: string, gate: string): boolean {
+  const segs = segments(cmd);
+  if (segs === null) return false;
+  for (const seg of segs) {
+    const at = findWords(seg, ["gh", "pr", gate]);
+    if (at < 0) continue;
+    const rest = seg.slice(at + 3);
+    if (gate === "create" && rest.some(draftToken)) return true;
+    if (gate === "ready" && rest.includes("--undo")) return true;
+  }
+  return false;
+}
+
+/** **Is there a record that someone read these contents?** The record and the key that found it. Two keys (2026-08-30): the contents'
+ *  key (the house way) and the sha (kept so older records stay readable). **An unreadable record is the same as none** (breaking a
+ *  record must not be an escape), and so is one that is not an object /
+ *  **この中身を読んだ記録が在るか。** 読めない記録・object でない記録は「無い」と同じ */
+export function reviewed(...keys: (string | null)[]): [Payload | null, string | null] {
+  for (const k of keys) {
+    if (!k) continue;
+    const p = join(reviewDir(), k + ".json");
+    if (!pyExists(p)) continue;
+    let r: unknown;
+    try { r = pyJsonParse(UTF8.decode(readFileSync(p))); } catch { continue; }
+    if (isDict(r)) return [r, k];
+  }
+  return [null, null];
+}
+
+// ---- the gate / 門 ----
+
+function main(d: Payload): void {
+  const event = falsy(d.hook_event_name) ? "PreToolUse" : d.hook_event_name;
+  try {
+    gate(d, event);
+  } catch (e) {
+    //   **A crash closes** under the event the Python gate used (an empty name reads as PreToolUse) / 落ちたら閉じる（空の行事名は PreToolUse）
+    const why = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
+    noteCrash(HOOK, d, why.slice(0, 300));
+    close(typeof event === "string" ? event : "", why, HOOK, !falsy(d.stop_hook_active));
+  }
+}
+
+function gate(d: Payload, event: unknown): void {
+  if (event !== "PreToolUse") { record(d, "skip", "not_applicable"); return; }
+  if (d.tool_name !== "Bash") { record(d, "skip", "not_bash"); return; }
+  const ti = d.tool_input;
+  const c0 = pyGet(falsy(ti) ? {} : ti, "command");
+  const cmd = (falsy(c0) ? "" : c0) as string;
+  //   **Only separators outside quotes count**; CD uses the same / 区切りは引用の外のものだけ数える
+  const shell = unquoted(cmd);
+  //   **Unwrap before matching** (2026-09-04): by spelling it missed six prefixes (timeout, env, nice, an absolute path …) and read
+  //   heredoc bodies as commands. Unreadable: the raw spelling, quotes included, the stopping side. **The gate is the landing**
+  //   (2026-09-04): `ready`, `merge`, and `create` without `--draft` /
+  //   **ほどいてから当てる。** 読めなければ引用の中も含めた生の綴りに当てる（止める側）。**門は着地**
+  let hit = commandHit(cmd, ["gh", "pr", "create"]);
+  if (hit === null) hit = PR_LOOSE.test(cmd);
+  const g = hit ? "create" : landingGate(cmd);   // create / ready / merge / null
+  if (!g) { record(d, "skip", "not_create"); return; }
+
+  //   **`cd X &&`: X first** (2026-08-30) / `cd X &&` の X を先に見る
+  let cwd: unknown = falsy(d.cwd) ? process.cwd() : d.cwd;
+  const cdm = CD.exec(shell);
+  if (cdm) {
+    let t = pyExpanduser(cdm[1].replace(/^['"]+|['"]+$/gu, ""));
+    if (!t.startsWith("/")) t = pyJoin(cwd, t);
+    if (pyIsdir(t)) cwd = t;
+  }
+
+  //   **`-R owner/repo`: this tree's contents cannot judge it**; read every value after unwrapping (gh is last-wins) /
+  //   `-R` はこちらの中身では判定できない。ほどいてから全部の値を見る
+  let rfs = repoFlags(cmd);
+  if (rfs === null) rfs = [...cmd.matchAll(REPO_FLAG)].map((m) => m[1]);   // unreadable: the raw spelling / 読めなければ生の綴り
+
+  let sha = git(cwd, "rev-parse", "HEAD") || "";
+  if (!sha && !rfs.length) {
+    //   **Not a git tree: out of scope** — unless `-R` is given (2026-09-04, pass-through ⑥: `cd /tmp && gh pr create -R other`) /
+    //   git ツリーでなければ管轄外。ただし `-R` が在れば管轄
+    record(d, "skip", "no_repo");
+    return;
+  }
+
+  //   **The escape counts only outside quotes** (2026-08-30). When a record exists and has repairs, their ids are copied too /
+  //   **逃げ道は引用の外に書かれたときだけ効く。** 記録に repair が残れば id も写す
+  if (ALLOW.test(bare(cmd))) {
+    const [nr] = reviewed(contentKey(cwd as string), sha);
+    const nrf = nr && Array.isArray(nr.findings) ? nr.findings : [];
+    record(d, "pass", "allow_noreview", { sha: sha.slice(0, 12), x_repair_ids: cut(nrf.filter((x) => isDict(x) && x.kind === "repair")
+      .map((x) => pyStr(pyGet(x, "id"))).join(","), 120) });
+    return;
+  }
+  //   **Only inside quotes**: not an escape, the words got into the body. Not passed; counted / 引用の中にだけ在る。通さない。数える
+  if (ALLOW.test(cmd)) record(d, "pass", "allow_in_quotes", { sha: sha.slice(0, 12) });
+
+  if (rfs.length) {
+    //   **A flag equal to cwd's origin can be judged with this tree** (2026-09-03: a fork repo whose rules require `-R` on every call).
+    //   Hosts are compared too. Outside a tree origin is empty and everything is bad /
+    //   **短旗が cwd の origin と同じなら、こちらの中身で判定できる。** ホストも比べる
+    const og = originRepo(cwd);
+    const badList = rfs.filter((x) => { const [h, n] = splitRepo(x); return !(og[1] && h === og[0] && n === og[1]); });
+    if (!badList.length) {
+      record(d, "pass", "same_repo", { sha: sha.slice(0, 12), x_repo: cut(og.join("/"), 60), n_flags: rfs.length });
+    } else {
+      record(d, "deny", "other_repo", { sha: sha.slice(0, 12), x_repo: cut(badList[0], 60), n_flags: rfs.length });
+      deny(text("pr-guard.other_repo", { repo: badList[0], flags: rfs.length > 1 ? text("pr-guard.flags_note", { n: rfs.length }) : "",
+        sha: sha.slice(0, 12), cwd, origin: og[1] ? og.join("/") : text("pr-guard.unreadable") }));
+      return;
+    }
+  }
+
+  //   **A draft needs no record** (2026-09-04); `-R other` was checked above (no drafts to another repo either) /
+  //   **下書きは記録なしで立てられる。** `-R 他所` の検査は手前で済ませてある
+  if (draftFlag(cmd, g)) { record(d, "pass", "draft", { sha: sha.slice(0, 12), x_gate: g }); return; }
+
+  let key = contentKey(cwd as string);
+  //   **What lands is the PR's HEAD** (2026-10-20, pillar 3): when it differs from the tree's, the record is looked up by its contents;
+  //   when that commit is not in this clone it stops (a fetch makes it readable); when the PR cannot be read, the tree as before /
+  //   **着地するのは PR の HEAD。** 違えば PR の HEAD の中身で引く。clone に無ければ止める
+  if (g === "merge" || g === "ready") {
+    const ph = prHead(cwd, cmd);
+    if (ph && ph !== sha) {
+      const pk = commitKey(cwd, ph);
+      if (pk === null) {
+        record(d, "deny", "head_missing", { sha: sha.slice(0, 12), x_head: ph.slice(0, 12), x_gate: g });
+        deny(text("pr-guard.pr_head_missing", { gate: g, head12: ph.slice(0, 12), sha12: sha.slice(0, 12) }));
+        return;
+      }
+      record(d, "note", "head", { sha: sha.slice(0, 12), x_head: ph.slice(0, 12), x_gate: g });
+      key = pk;
+      sha = ph;
+    }
+  }
+  const [r, hitKey] = reviewed(key, sha);
+  //   An empty record `{}` is no record (the Python gate's `if r:`; ts-pr review, medium 1) / 空の記録 `{}` は無いと同じ（旧の `if r:`）
+  if (r && !falsy(r)) {
+    //   **The gate's own refusal text is an escape** (2026-08-30, from two sides): one line against a review round. Not stopped yet;
+    //   counted first — the record's session against this session (`unknown` for older records: counted, not blamed) /
+    //   **拒否の文面がそのまま抜け道。** まず数える（記録を書いた session と、いま着地させる session を比べる）
+    const me = falsy(d.session_id) ? "" : d.session_id;
+    const sess = pyGet(r, "session");
+    const bySess = falsy(sess) ? "" : pyStr(sess);
+    const same = !bySess ? "unknown" : bySess === me ? "same" : "other";
+    const rn = pyGet(r, "notes");
+    const notes = (falsy(rn) ? [] : pyIter(rn)).filter(isDict) as Payload[];
+    const all = [r, ...notes];
+    //   **Branch 3 of the review loop** (2026-10-11): a new-form record (with findings) that still has kind: repair does not land.
+    //   Only the record's JSON decides (no git, no core). findings that is there but not a list is marked `malformed` (not stopped) /
+    //   **査読の輪の枝 3。** repair が残れば着地させない。決めるのは記録の JSON だけ
+    const fnd = Array.isArray(r.findings) ? r.findings : null;
+    const ri: Record<string, unknown> = fnd !== null ? roundInfo(hitKey!, cwd) : {};
+    const kinds = new Map<string, number>();
+    if (Object.hasOwn(r, "findings") && fnd === null) kinds.set("malformed", 1);
+    for (const x of fnd || []) if (isDict(x)) { const k = pyStr(pyGet(x, "kind")); kinds.set(k, (kinds.get(k) ?? 0) + 1); }
+    const rep = (fnd || []).filter((x) => isDict(x) && x.kind === "repair").map((x) => pyStr(pyGet(x, "id")));
+    const rget = (k: string): unknown => Object.hasOwn(ri, k) ? ri[k] : "";
+    if (rep.length) {
+      const row = { sha: sha.slice(0, 12), key: (key || "").slice(0, 12), x_gate: g, x_repair_ids: cut(rep.join(","), 120),
+        x_round: rget("x_round"), x_advice: rget("x_advice"), x_round_error: rget("x_round_error") };
+      if (ALLOW_REPAIR.test(bare(cmd))) record(d, "pass", "allow_repair", row);
+      else {
+        record(d, "deny", "repair_left", row);
+        deny(text("pr-guard.repair_left", { gate: g, ids: rep.join(", "), rec: cut(hitKey || "", 12) }));
+        return;
+      }
+    }
+    const byOf = (x: Payload): string => cut(pyStr(pyGet(x, "by")), 40);
+    record(d, "pass", "reviewed", { sha: sha.slice(0, 12),
+      x_round: rget("x_round"), x_advice: rget("x_advice"), x_round_error: rget("x_round_error"),
+      x_findings: cut([...kinds.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, n]) => `${k}:${n}`).join(","), 80),
+      key: (key || "").slice(0, 12),
+      x_hit: hitKey === key ? "key" : "sha",
+      x_gate: g,
+      x_same_session: same,
+      //   `x_` is written by the caller too (the contract test reads the calls; two guards) / 呼び出し側でも `x_` を付ける
+      x_by: byOf(r),
+      x_at: cut(pyStr(pyGet(r, "at")), 32),
+      //   **The second and later readers too** (2026-09-04): how many notes, how many said read_prior, every name (each cut to 40 first) /
+      //   2 人目以降も台帳に出す（各人を 40 字に切ってから繋ぐ）
+      x_notes: notes.length,
+      x_read_prior: notes.filter((n) => !falsy(pyGet(n, "read_prior"))).length,
+      x_by_all: cut(all.map(byOf).join("|"), 200),
+      //   **The scope as a field** (2026-09-04): `partial` means "do not count this record as a judge of substance"; a record without it
+      //   is false (39 older records were full reviews but one) / **範囲を欄で持つ。** 欄が無い旧い記録は false
+      x_partial: !falsy(pyGet(r, "partial")),
+      x_partial_all: all.map((x) => (falsy(pyGet(x, "partial")) ? "0" : "1")).join("|") });
+    if (same === "same") {
+      //   **Passed, but shown on the spot** (2026-08-30, after a reviewer's point): not stopped, visible now, counted later /
+      //   **通すが、その場で見せる。** 止めない・その場で見える・台帳に残る
+      process.stdout.write(text("pr-guard.same_session_review", { hit: cut(hitKey || "", 12), by: byOf(r) }));
+    }
+    return;
+  }
+
+  //   **Stopped where review is required** (2026-12-02; before, in any repository); where it acted is counted in `x_dir` (2026-09-03:
+  //   `x_repo` is the `-R` value, and the two were misread) / **査読を求めた所で止める**（2026-12-02。前はどの repo でも）。鍵は `x_dir`
+  const top = pyStrip(git(cwd, "rev-parse", "--show-toplevel") || "");
+  if (!reviewRequired(top)) {
+    //   **Not required here: told, not stopped** (2026-12-02) / **ここでは求めていない: 止めずに知らせる**
+    record(d, "note", "unreviewed_not_required", { sha: sha.slice(0, 12), key: (key || "").slice(0, 12), dir: reviewDir(),
+      x_dir: top ? cut(top.slice(top.lastIndexOf("/") + 1), 40) : "", x_gate: g });
+    process.stdout.write(text("pr-guard.unreviewed_note", { gate: g, sha12: sha.slice(0, 12), review_dir: reviewDir() }));
+    return;
+  }
+  record(d, "deny", "unreviewed", { sha: sha.slice(0, 12), key: (key || "").slice(0, 12), dir: reviewDir(),
+    x_dir: top ? cut(top.slice(top.lastIndexOf("/") + 1), 40) : "", x_gate: g });
+  deny(text("pr-guard.unreviewed", { gate: g, sha12: sha.slice(0, 12), key12: (key || "").slice(0, 12), review_dir: reviewDir(),
+    key_or_sha: key || sha, sha, fpkey: key || "" }));
+}
+
+if (isEntry(import.meta.url)) await run(HOOK, main);

@@ -1,0 +1,32 @@
+# Runs the plugin's tests on every pull request and on every push to main.
+# Node runs the .ts / .mts files directly (type stripping, Node 22.18 or later), so nothing is installed and nothing is built.
+# NODE_TEST_CONTEXT is taken out of the environment: a test that starts `node --test` inside a test would otherwise report to the
+# outer run and exit 0 even when its own tests fail.
+# The actions are pinned to commit SHAs (the tag is in the comment).
+# PR のたびと main への push のたびに、plugin の試験を走らせる。
+# node は .ts・.mts を直に走らせる（型を外す機能。Node 22.18 以上）ので、何も入れず、何も組み立てない。
+# NODE_TEST_CONTEXT は環境から外す。外さないと、試験の中で起こした `node --test` が外側の走行に報告し、中の試験が落ちても rc 0 で終わる。
+# actions は commit の sha で固定する（tag は註に書く）。
+name: test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24.11.1
+      - name: node --test
+        run: env -u NODE_TEST_CONTEXT node --test plugins/maynae/tests/*.ts
