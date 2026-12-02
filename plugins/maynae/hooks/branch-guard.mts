@@ -108,7 +108,11 @@ const SHELL_BREAK = /[|&;<>()\n]/u;
 //   `env [-i] [X=1] bash <<EOF` の頭は env。その後ろの殻を見る（2026-10-18、査読 M1）。値を取る選択肢（`-u X`・`-C dir`・`-S str`）も飛ばす（査読 N3）
 const ENV_SHELL = new RegExp(`(?<!${W})env${S}+(?:-[uCS]${S}+${NS}+${S}+|-${NS}+${S}+|[A-Za-z_]${W}*=${NS}*${S}+)*(?:${NS}*/)?(?:ba|z|k|da|fi)?sh${NW}`, "u");
 const SHELLS = new Set(["bash", "sh", "dash", "zsh", "ksh", "fish"]);   // _base.SHELLS
-const CONFIG_NAMES = ["maynae.json"];                   // _base.CONFIG_NAMES
+//   MAYNAE_CONFIG_NAMES: more file names that declare "this repo is mine", comma-separated, read on each call (e.g. a renamed product's old name). A name
+//   with a slash or ".." is dropped: it is a name at the top of the repo, not a path /
+//   MAYNAE_CONFIG_NAMES: 「自分の repo」と宣言する file の名前を足す（カンマ区切り。呼ぶたびに読む。改名前の古い名前など）。「/」や「..」を含む名前は捨てる（repo の根の名前で、道ではない）
+const configNames = (): string[] => ["maynae.json", ...(process.env.MAYNAE_CONFIG_NAMES ?? "").split(",").map((s) => s.trim())
+  .filter((s) => s && !s.includes("/") && !s.includes(".."))];   // _base.CONFIG_NAMES (read on each call)
 
 /** Python's type name of a JSON value, for the crash text / JSON の値の Python の型の名（落ちたときの文に） */
 const pyType = (v: unknown): string => Array.isArray(v) ? "list" : typeof v === "string" ? "str" : typeof v === "boolean" ? "bool"
@@ -366,7 +370,7 @@ function main(d: Payload): void {
     for (const cm of mcmd.matchAll(COMMIT)) {
       const cwd = targetCwd(d, cmd, mcmd, cm);
       const top = git(cwd, "rev-parse", "--show-toplevel") || "";
-      const mine = !!top && CONFIG_NAMES.some((n) => isFile(pyJoin(top, n)));
+      const mine = !!top && configNames().some((n) => isFile(pyJoin(top, n)));
       const br = git(cwd, "rev-parse", "--abbrev-ref", "HEAD") || "";
       //   The deny branch comes first, so no deny follows the skip row before the next return (a reader of the ledger relies on it)
       //   / 止める枝を先に置く。skip の行の後、次の return までに deny が来ない形にする（台帳を読む側がそう読む）

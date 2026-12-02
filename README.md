@@ -71,6 +71,8 @@ To add a gate, put a script in `hooks/` and add a row to `registry.json`. No res
 
 Each gate writes one line per decision to a ledger under `MAYNAE_STATE_DIR` (default `~/.local/state/maynae/guard.jsonl`). To watch the gates for a while without being stopped, set `MAYNAE_OBSERVE` to an end date (`YYYY-MM-DD`): until that day the gates only write to the ledger. Any other value stops as usual.
 
+Two settings help a product that embeds maynae under another name. `MAYNAE_CONFIG_NAMES` adds file names (comma-separated, no paths) that mark a repository as one the gates bind, next to `maynae.json`. `MAYNAE_HEARSAY_SOURCES` adds names of outside sources (comma-separated, matched as plain text) that hearsay-guard treats like "another session".
+
 Gate messages come in Japanese and English. The language is taken from `MAYNAE_LANG`, then `LC_ALL` / `LC_MESSAGES` / `LANG`, and defaults to English.
 
 ## Test
