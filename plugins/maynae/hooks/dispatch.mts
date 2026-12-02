@@ -34,6 +34,26 @@ const pyFalsy = (v: unknown): boolean =>
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REGISTRY = join(HERE, "registry.json");
 const GATE_LIB = join(HERE, "lib", "gate.mts");
+
+//   **Settings a product writes once, as data** (data/env-defaults.json next to hooks/): a key named MAYNAE_* with a string value is put in
+//   the environment when the environment does not have it, before anything below reads it, so the gates (each in a worker that gets this
+//   environment) see it too. The environment wins. Other keys are left alone (a "_why" key can explain the file). hooks.json is read only
+//   at start-up; this file is read on every call, so a product changes a setting without a restart
+//   **製品が 1 度書いておく設定をデータで**（hooks/ の隣の data/env-defaults.json）: MAYNAE_* の名前で値が文字列の鍵を、環境に無いときだけ環境に置く。
+//   下で読むより前に置くので、門（この環境を受け取る worker で走る）にも届く。環境が勝つ。ほかの鍵は触らない（「_why」で説明を書ける）。
+//   hooks.json は起動時にしか読まれないが、この file は呼ぶたびに読むので、設定を替えても開き直しが要らない
+export const ENV_DEFAULTS = join(dirname(HERE), "data", "env-defaults.json");
+/** Put the defaults in env; returns why the file could not be read, or null (no file is not an error) /
+ *  既定を env に置く。読めなかった理由か null を返す（file が無いのは誤りでない） */
+export function envDefaults(path: string, env: NodeJS.ProcessEnv): string | null {
+  if (!existsSync(path)) return null;
+  let v: unknown;
+  try { v = JSON.parse(readFileSync(path, "utf8")); } catch (e) { return String(e); }
+  if (!isObj(v)) return "not an object";
+  for (const [k, x] of Object.entries(v)) if (/^MAYNAE_[A-Z0-9_]+$/u.test(k) && typeof x === "string" && env[k] === undefined) env[k] = x;
+  return null;
+}
+const ENV_DEFAULTS_BAD = envDefaults(ENV_DEFAULTS, process.env);
 export const PER_GUARD_TIMEOUT_MS = 10_000;   // the value hooks.json gave each gate before the entry existed / 受け口の前に hooks.json が門ごとに与えていた値
 
 let RAW = "";
@@ -138,6 +158,7 @@ export const RULES = [
   "undeclared",
   "decision_undeclared",
   "hook_crashed",
+  "env_defaults_bad",    // data/env-defaults.json is there but is not a JSON object (the defaults are not used) / 既定の file が在るが JSON の object でない
 ] as const;   // the same form as the gates / 門と同じ形
 const RULE_SET = new Set<string>(RULES);
 
@@ -452,6 +473,8 @@ async function main(): Promise<void> {
   STOP_ACTIVE = !pyFalsy(D.stop_hook_active);
 
   noteVersion();
+  //   A broken defaults file is not silent: the settings it meant are missing from every gate / 壊れた既定の file は黙らない（意図した設定がどの門にも無い）
+  if (ENV_DEFAULTS_BAD) record("note", "env_defaults_bad", { path: ENV_DEFAULTS, why: ENV_DEFAULTS_BAD });
   const scripts = loadWiring();
   if (!scripts.length) finish();
 

@@ -73,6 +73,7 @@
     "clear",
     "crashed",
     "decision_undeclared",
+    "env_defaults_bad",
     "gate_version",
     "guard_broken",
     "hedged",

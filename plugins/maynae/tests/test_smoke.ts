@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -108,6 +108,33 @@ test("(f2) MAYNAE_HEARSAY_SOURCES adds a source name, matched as plain text / �
   assert.ok(isBlock(run("Stop", s, { last_assistant_message: msg }, { env: { MAYNAE_HEARSAY_SOURCES: "peer.a" } })[1]), "added: blocks / 足せば止める");
   assert.ok(!isBlock(run("Stop", s, { last_assistant_message: "peerxa からの指摘で、原因は設定だった" }, { env: { MAYNAE_HEARSAY_SOURCES: "peer.a" } })[1]),
     "the dot is not a wildcard / 点は何にでも当たる印ではない");
+}));
+
+test("(f3) data/env-defaults.json gives MAYNAE_* settings to the gates; the environment wins / 既定の file が門に設定を渡す。環境が勝つ", () => withDir((s) => {
+  //   A copy of the plugin, so the file sits where a product would put it / plugin の写しに置く（製品が置く場所と同じ）
+  const root = join(s, "plugin");
+  cpSync(ROOT, root, { recursive: true, filter: (p) => !p.includes("node_modules") });
+  mkdirSync(join(root, "data"), { recursive: true });
+  const put = (t: string) => writeFileSync(join(root, "data", "env-defaults.json"), t);
+  const msg = "peer.a からの指摘で、原因は設定だった";
+  const go = (env: Record<string, string> = {}) => {
+    const d = { hook_event_name: "Stop", session_id: "smoke", transcript_path: join(s, "transcript.jsonl"), last_assistant_message: msg };
+    return spawnSync(process.execPath, [join(root, "hooks", "dispatch.mts")], { input: JSON.stringify(d), encoding: "utf8", timeout: 60_000,
+      env: cleanEnv({ MAYNAE_STATE_DIR: s, MAYNAE_LANG: "ja", MAYNAE_HEARSAY_STOP: "1", ...env }) }).stdout;
+  };
+  assert.ok(!isBlock(go()), "no file: passes / file が無ければ通る");
+  put(JSON.stringify({ _why: "a note", MAYNAE_HEARSAY_SOURCES: "peer.a", OTHER: "x", MAYNAE_N: 1 }));
+  assert.ok(isBlock(go()), "the file adds the name: blocks / file が名前を足せば止める");
+  assert.ok(!isBlock(go({ MAYNAE_HEARSAY_SOURCES: "other" })), "the environment wins / 環境が勝つ");
+  put("{ not json");
+  assert.ok(!isBlock(go()), "a broken file adds nothing / 壊れた file は何も足さない");
+  assert.ok(ledger(s, "dispatch").some((r) => r.rule === "env_defaults_bad"), "and says so in the ledger / 台帳にそう残す");
+  const env: NodeJS.ProcessEnv = { MAYNAE_A: "set" };
+  put(JSON.stringify({ MAYNAE_A: "file", MAYNAE_B: "file", maynae_c: "x", PATH: "/x", MAYNAE_D: ["x"] }));
+  assert.equal(dispatchMod.envDefaults(join(root, "data", "env-defaults.json"), env), null);
+  assert.deepEqual(env, { MAYNAE_A: "set", MAYNAE_B: "file" }, "only unset MAYNAE_* strings / 環境に無い MAYNAE_* の文字列だけ");
+  put("[]");
+  assert.equal(dispatchMod.envDefaults(join(root, "data", "env-defaults.json"), {}), "not an object");
 }));
 
 test('(c) cut output, then "0件です" blocks / 切った後の「0件です」は止める', () => withDir((s) => {
