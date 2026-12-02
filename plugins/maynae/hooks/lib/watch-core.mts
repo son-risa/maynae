@@ -40,7 +40,11 @@ const unquote = (s: string): string => {
  *  （wait の値が違う・知らない ID の done。落とさずに数える） */
 export function applyCommand(table: Map<string, Work>, cmd: string): { seen: number; bad: number } {
   let seen = 0, bad = 0;
-  for (const raw of cmd.split("\n")) {   // one command per line: `;` may be part of the text / 1 行に 1 つ（`;` は文の中にありうる）
+  //   One command per line; `;` may be part of the text. A `;` or `&&` followed by another `: work` starts a new command, since a
+  //   joined line was read as one long text before (2026-12-02: 4 lines in a live ledger) /
+  //   1 行に 1 つ（`;` は文の中にありうる）。ただし `;`・`&&` の直後に `: work` が続けば、そこで次の命令とする（つないだ行が 1 つの長い文に読まれていた。2026-12-02、本物の台帳で 4 行）
+  const lines = cmd.split("\n").flatMap((l) => l.split(/[ \t]*(?:;|&&)[ \t]*(?=:[ \t]+work[ \t])/u));
+  for (const raw of lines) {
     const line = raw.replace(/\r$/u, "");
     if (!HEAD.test(line)) continue;
     seen++;

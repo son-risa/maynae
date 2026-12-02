@@ -60,6 +60,14 @@ test("stall-watch 芯: 仕事の命令でない行は見ない（`:` の無い w
   assert.deepEqual(tableOf(": work add a x; y").map((w) => w.what), ["x; y"]);
 });
 
+test("stall-watch 芯: `;`・`&&` の直後に `: work` が続けば、次の命令として読む（つないだ行が 1 つの長い文になっていた。2026-12-02）", () => {
+  assert.deepEqual(tableOf(': work add a "x; y"; : work wait a human && : work add b z').map((w) => [w.id, w.what, w.wait]),
+    [["a", "x; y", "human"], ["b", "z", "self"]]);
+  assert.equal(tableOf(": work add a x;: work done a").length, 0);
+  const t = new Map();
+  assert.deepEqual(core.applyCommand(t, "echo hi; : work add c y; : work done nope"), { seen: 2, bad: 1 });
+});
+
 // ---- the Claude Code adapter / Claude Code の口 ----
 
 const line = (o: Row) => JSON.stringify(o);
