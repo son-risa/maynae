@@ -130,6 +130,40 @@ test("stall-watch 口: 子の行（isSidechain）の仕事の命令は数えな�
   assert.equal(gate.readTranscript([...l, q("human")]).running, 1);
 });
 
+test("stall-watch 芯: 会話どうしの問いは行を足す（送った問い＝peer、受けた問い＝self）。返事・答えで閉じる（2026-12-02）", () => {
+  assert.ok(core.isQuestion("確かめました。\nあなたに聞きます: 入れ直せますか"));
+  assert.ok(core.isQuestion("どちらにしますか？\n"));
+  assert.ok(!core.isQuestion("受けました。公開したら一言ください。"));
+  const t = new Map<string, import("../hooks/lib/watch-core.mts").Work>();
+  core.applyPeerMessage(t, "sent", "peer-a", "入れ直せますか？");
+  assert.deepEqual([...t.values()].map((w) => [w.id, w.wait]), [["ask:peer-a", "peer"]]);
+  core.applyPeerMessage(t, "got", "peer-a", "受けました。");
+  assert.equal(t.size, 0);
+  core.applyPeerMessage(t, "got", "peer-a", "どちらの版に縛りますか？");
+  assert.equal(core.judge([...t.values()], 0).rule, "would_stop");
+  core.applyPeerMessage(t, "sent", "peer-a", "03a78d3 です。");
+  assert.equal(t.size, 0);
+});
+
+test("stall-watch 口: 相手の便は user の行と添え物（peer）の両方から読み、宛先と名前を同じ相手に寄せる・拒まれた送信は数えない", () => {
+  const got = (body: string) => `Another Claude session sent a message:\n<cross-session-message from="bridge:s1" from-name="peer-a" from-mode="bypass">\n${body}\n</cross-session-message>\n\nThis came from another Claude session?`;
+  const userGot = (body: string) => line({ type: "user", message: { content: got(body) } });
+  const queuedGot = (body: string) => line({ type: "attachment", attachment: { type: "queued_command", origin: { kind: "peer" }, prompt: got(body) } });
+  const send = (id: string, to: string, message: string) => use(id, "SendMessage", { to, message });
+  //   The wrapper's own trailing "?" is outside the tags and is not read / 包みの文の「?」はタグの外なので読まない
+  assert.equal(gate.readTranscript([userGot("受けました。")]).open.length, 0);
+  const asked = [userGot("どちらにしますか？")];
+  assert.deepEqual(gate.readTranscript(asked).open.map((w) => [w.id, w.wait]), [["reply:peer-a", "self"]]);
+  assert.equal(gate.readTranscript([queuedGot("どちらにしますか？")]).open.length, 1);
+  //   Answered through the address, not the name / 名前でなく宛先へ答えても閉じる
+  assert.equal(gate.readTranscript([...asked, send("m1", "bridge:s1", "前のほうです。"), result("m1", "ok")]).open.length, 0);
+  assert.equal(gate.readTranscript([...asked, send("m1", "bridge:s1", "前のほうです。"), err("m1", "refused")]).open.length, 1);
+  //   A question sent waits on the peer, and its reply closes it / 送った問いは相手待ち、返事で閉じる
+  const out = [send("m2", "peer-a", "あなたに聞きます: 入れ直せますか"), result("m2", "ok")];
+  assert.deepEqual(gate.readTranscript(out).open.map((w) => w.wait), ["peer"]);
+  assert.equal(gate.readTranscript([...out, queuedGot("入れ直しました。")]).open.length, 0);
+});
+
 /** Call the gate's main with a transcript; what it printed and the rows it wrote / 会話の記録を渡して main を呼ぶ。刷った文と書いた行 */
 function stop(lines: string[] | null, event = "Stop"): { out: string; rows: Row[] } {
   const tp = join(wk, `t-${Math.random()}.jsonl`);

@@ -24,7 +24,7 @@
 //   少なく出る。行に tail_cut を書く）。
 import { statSync } from "node:fs";
 import { falsy, isEntry, noteCrash, recorder, run, tailLines, type Payload } from "./lib/gate.mts";
-import { applyCommand, judge, type Work } from "./lib/watch-core.mts";
+import { applyCommand, applyPeerMessage, judge, type Work } from "./lib/watch-core.mts";
 
 const HOOK = "stall-watch";
 
@@ -70,6 +70,8 @@ export function readTranscript(lines: string[]): { open: Work[]; running: number
   const asked = new Map<string, boolean>();          // tool-use id -> asked for the background (run_in_background) / 裏を頼んだか
   const started = new Map<string, string | null>();  // tool-use id -> task id / 呼び出しの id -> 作業の id
   const endedTask = new Set<string>(), endedUse = new Set<string>();
+  const alias = new Map<string, string>();                    // a peer's address -> its name / 相手の宛先 -> 名前
+  const pendingSend = new Map<string, [string, string]>();   // tool-use id -> [to, message] until its result / 結果が来るまでの送る便
   let crons = 0, workLines = 0, badLines = 0;
   for (const l of lines) {
     let j: { type?: unknown; isSidechain?: boolean; message?: { content?: unknown }; attachment?: { type?: unknown; prompt?: unknown; origin?: { kind?: unknown } } };
@@ -80,14 +82,26 @@ export function readTranscript(lines: string[]): { open: Work[]; running: number
     //   ターンの途中に届いた知らせは、user の行でなく添え物（queued_command、origin の kind が "task-notification"）として書かれる
     //   （2026-12-02: この会話の知らせのうち 63 件がこの形）
     const att = j.attachment;
-    const queued = j.type === "attachment" && att && att.type === "queued_command" && att.origin?.kind === "task-notification"
-      && typeof att.prompt === "string" ? [att.prompt] : [];
+    //   A message from another conversation that arrives mid-turn is a queued_command too, with origin kind "peer" (2026-12-02: 16 in
+    //   this conversation; 68 more came as user lines) / ほかの会話からの便も、ターンの途中なら origin の kind が "peer" の queued_command
+    //   （2026-12-02: この会話で 16 件。ほかに 68 件が user の行）
+    const queued = j.type === "attachment" && att && att.type === "queued_command"
+      && (att.origin?.kind === "task-notification" || att.origin?.kind === "peer") && typeof att.prompt === "string" ? [att.prompt] : [];
     if (j.type !== "user" && j.type !== "assistant" && !queued.length) continue;
     const c = j.message?.content;
     if (j.type === "user" || queued.length) {
       const texts = queued.length ? queued : typeof c === "string" ? [c] : Array.isArray(c)
         ? (c as Block[]).filter((x) => x && x.type === "text" && typeof (x as { text?: unknown }).text === "string").map((x) => (x as { text: string }).text) : [];
       for (const t of texts) {
+        for (const m of t.matchAll(/<cross-session-message\b([^>]*)>([\s\S]*?)(?:<\/cross-session-message>|$)/gu)) {
+          //   The same peer is named by its address (from) or its name (from-name); a reply is sent to either, so both lead to the name /
+          //   同じ相手が宛先（from）でも名前（from-name）でも呼ばれる。返事はどちらにも送れるので、両方を名前に寄せる
+          const name = /\bfrom-name="([^"]+)"/u.exec(m[1])?.[1], from = /\bfrom="([^"]+)"/u.exec(m[1])?.[1];
+          const peer = name ?? from;
+          if (!peer) continue;
+          if (from) alias.set(from, peer);
+          applyPeerMessage(table, "got", peer, m[2].split("<artifact-content-authored-by-others")[0]);
+        }
         if (!/^\s*<task-notification>/u.test(t)) continue;
         for (const m of t.matchAll(/<task-id>([A-Za-z0-9_-]+)<\/task-id>/gu)) endedTask.add(m[1]);
         for (const m of t.matchAll(/<tool-use-id>([A-Za-z0-9_-]+)<\/tool-use-id>/gu)) endedUse.add(m[1]);
@@ -106,8 +120,14 @@ export function readTranscript(lines: string[]): { open: Work[]; running: number
         }
         asked.set(b.id, inp.run_in_background === true);
         if (b.name === "TaskStop" && typeof inp.task_id === "string") endedTask.add(inp.task_id);
+        if (b.name === "SendMessage" && typeof inp.to === "string" && typeof inp.message === "string") pendingSend.set(b.id, [inp.to, inp.message]);
         if (b.name === "CronCreate") crons++;
         if (b.name === "CronDelete") crons = Math.max(0, crons - 1);
+      } else if (b.type === "tool_result" && typeof b.tool_use_id === "string" && pendingSend.has(b.tool_use_id)) {
+        //   A message counts once it was sent (a refused SendMessage was not) / 送れた便だけを数える（拒まれた SendMessage は送っていない）
+        const [to, msg] = pendingSend.get(b.tool_use_id)!;
+        pendingSend.delete(b.tool_use_id);
+        if ((b as { is_error?: unknown }).is_error !== true) applyPeerMessage(table, "sent", alias.get(to) ?? to, msg);
       } else if (b.type === "tool_result" && typeof b.tool_use_id === "string" && asked.has(b.tool_use_id) && !started.has(b.tool_use_id)) {
         if ((b as { is_error?: unknown }).is_error === true) continue;   // refused: never started / 拒まれた。始まっていない
         const t = typeof b.content === "string" ? b.content : JSON.stringify(b.content ?? "");
