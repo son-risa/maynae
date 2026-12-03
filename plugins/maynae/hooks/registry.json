@@ -67,6 +67,11 @@
       "matcher": "*",
       "script": "lang-guard.mts",
       "role": "数える"
+    },
+    {
+      "matcher": "*",
+      "script": "file-watch.mts",
+      "role": "控える"
     }
   ],
   "PostToolUse": [
@@ -101,6 +106,11 @@
       "matcher": "*",
       "script": "lang-guard.mts",
       "role": "数える"
+    },
+    {
+      "script": "file-watch.mts",
+      "role": "判定",
+      "on_failure": true
     }
   ],
   "Stop": [
@@ -139,6 +149,10 @@
     {
       "script": "plain-note.mts",
       "role": "数える"
+    },
+    {
+      "script": "file-watch.mts",
+      "role": "判定"
     }
   ],
   "SubagentStop": [
@@ -159,6 +173,10 @@
     {
       "script": "plain-note.mts",
       "role": "数える"
+    },
+    {
+      "script": "file-watch.mts",
+      "role": "控える"
     }
   ],
   "SessionStart": [
