@@ -311,5 +311,133 @@
  "npm-age-guard.npm_age_bypass": {
   "ja": "**npm の 3 日待ち（min-release-age）を外す・短くする命令です。そのターンの利用者の一言が要ります。**\n\n当たった形: {{hits}}\n\nnpm の `min-release-age` を 3 日以上にしておくと（この門は 3 日を下限に見ます）、npm は出てから 3 日たっていない版を入れません。出たばかりの版は乗っ取られていることがあり、それを避ける守りは npm のこの設定だけで、旗 1 つで外れます。だから**AI が勝手に外しません**。安全の直しのために新しい版を早く入れるときも、利用者の `allow NPM` が要ります。\n\n3 日たった版で足りるなら、版を指定し直してください（例: `npm view <名前> time` で出た日を見て選ぶ）。どうしても新しい版が要るなら、理由を利用者に伝えてください。利用者が、そのターンの自分の発言に `allow NPM` と書けば通ります（台帳に残ります）。Claude の文・ほかのセッションから届いた文・自動の知らせの中の語は数えません。",
   "en": "**This command takes npm's 3-day release wait (min-release-age) off or shortens it. It needs a word from the user in this turn.**\n\nMatched: {{hits}}\n\nWith npm's `min-release-age` at 3 days or more (this gate takes 3 days as the floor), npm does not install a version younger than 3 days. A fresh release may be hijacked, and this npm setting is the only guard against it; one flag takes it off. So **the AI must not take it off by itself**. Installing a newer version early for a security fix also needs the user's `allow NPM`.\n\nIf a version at least 3 days old will do, pin that version (for example, check release dates with `npm view <name> time`). If a newer version is really needed, tell the user why. It passes when the user writes `allow NPM` in their own message in this turn (it is recorded). The word in Claude's text, a message relayed from another session, or an automatic notice does not count."
+ },
+ "bell-guard.no_letter": {
+  "ja": "**{{n}}字。中身はメッセージではなく、便に書くこと。**\n\n```\nnode {{handoff_mts}} new <差出> <宛先> <件名>\n  → 便を書く\nnode {{handoff_mts}} compose <便>\n  → **尾つきの呼び鈴の文を組み立てる。送らない。**\n    送るのは SendMessage。**組み立てただけでは届かない**\n```\n\n**会話は消える。便は残る。**\n\n  2026-08-21 の実測   SendMessage **74通**、呼び鈴 **0通**\n  measure の3通       **10,264字 = 便の34%**\n  その中に            **便に書いていない発見が4件**埋まっていた\n\n**{{limit}}字未満なら通る。** 便の**尾**（末尾60字、空白を除く）を貼っても通る（いま便は **{{letters}}本**）。\n便の名を書いたなら、その便の最後の行（{{tail_min}}字に足りなければ前の行も）を貼っても通る。空白・記号・全角半角は見ない。\n尾は `handoff.py compose` が出す。**便を読まないと書けない。**",
+  "en": "**{{n}} characters. Put the content in a letter, not in the message.**\n\n```\nnode {{handoff_mts}} new <from> <to> <subject>\n  → write the letter\nnode {{handoff_mts}} compose <letter>\n  → **builds the bell text with the tail. It does not send.**\n    Sending is SendMessage. **Building it does not deliver it**\n```\n\n**Conversations disappear. Letters stay.**\n\n  Measured 2026-08-21   SendMessage **74**, bells **0**\n  The 3 messages from measure   **10,264 characters = 34% of the letters**\n  Inside them           **4 findings that were in no letter**\n\n**Under {{limit}} characters passes.** Pasting the letter's **tail** (last 60 characters, not counting spaces) also passes (there are **{{letters}}** letters now).\nWhen the letter's name is written, pasting its last line (and the lines before it, up to {{tail_min}} characters) also passes. Spaces, marks and full / half width are not looked at.\nThe tail comes from `handoff.py compose`. **You cannot write it without reading the letter.**"
+ },
+ "intent-guard.unprobed": {
+  "ja": "**設計の意図を断定しているのに、否定する側を探していない。**\n\n  書いた語: 「{{word}}」\n  このターンで探した反証源: **0件**\n\n**同じ形で3回踏んでいる。3回とも取り消した。**\n  2026-08-21  qm 「組織の下限が消えるのは**上流のバグ**」\n              → 上流は編集可能として設計していた\n  2026-08-22  qm 「承認の鍵が正規表現なので**穴がある**」\n              → 試験がその挙動を assert していた。**開けば1分**\n  2026-08-23  こちら 「変異器が**複製の外に書いている**」\n              → 対照を走らせたら ✗0。**自分の編集が原因**\n\n**3回とも、否定する側の材料が在った。探していないだけである。**\n\n**先に探すこと。**\n  試験    その挙動を assert している試験が無いか grep する\n  対照    条件を1つ外した走行と比べる\n  仕様    そう書いてある文書が無いか探す\n\n**探せないなら、断って書くこと**（「試験は見ていない」「確かめていない」）。\nそれでも通すなら `allow INTENT` と書くこと。**台帳に残る。**",
+  "en": "**You state a design intent as fact, but did not look for evidence against it.**\n\n  Word you wrote: \"{{word}}\"\n  Sources of counter-evidence searched this turn: **0**\n\n**This happened 3 times in the same form. All 3 were retracted.**\n  2026-08-21  qm: \"the org floor disappears because of an **upstream bug**\"\n              → upstream had designed it to be editable\n  2026-08-22  qm: \"the approval key is a regex, so **there is a hole**\"\n              → a test asserted that behavior. **One minute to open it**\n  2026-08-23  here: \"the mutator **writes outside the copy**\"\n              → a control run showed ✗0. **Our own edit was the cause**\n\n**All 3 times, the counter-evidence was there. It just was not searched for.**\n\n**Search first.**\n  Tests    grep for a test that asserts the behavior\n  Control  compare with a run that drops one condition\n  Spec     look for a document that says so\n\n**If you cannot search, say so when you write it** (\"I did not look at the tests\", \"not verified\").\nTo pass anyway, write `allow INTENT`. **It stays in the ledger.**"
+ },
+ "lang-guard.description": {
+  "ja": "**道具の説明が英語になっている。**次からは説明も日本語で書くこと（説明は利用者の画面に出る）。\n  説明: {{desc}}",
+  "en": "**The tool's description is in English.** From now on, write descriptions in Japanese too (the user sees them).\n  Description: {{desc}}"
+ },
+ "lang-guard.english": {
+  "ja": "**このターンの利用者への文が、英語になっている。日本語でまとめ直すこと。**\n\n  英語ばかりの文 {{english}} 本 ／ 見た文 {{judged}} 本（日本語の文字 {{ja}} ／ 英字 {{latin}}。コード・URL・道は数えていない）\n\n**直前の入力（英語の自動の知らせ・道具の出力）の言語に引きずられている。**\n2026-09-29〜30 に、利用者から「日本語で」と 10 回以上言われた。\n\n同じ中身を、日本語のふつうの文で書き直すこと。\n利用者が英語を頼んだのなら、返事の中に `allow LANG` と書く（台帳に残る）。",
+  "en": "**Your text to the user this turn is in English. Rewrite it in Japanese.**\n\n  Mostly-English passages {{english}} / passages checked {{judged}} (Japanese characters {{ja}} / Latin letters {{latin}}; code, URLs and paths are not counted)\n\n**You are being pulled by the language of the last input (an automatic English notice or tool output).**\nOn 2026-09-29 and 30, the user asked for \"Japanese, please\" more than 10 times.\n\nRewrite the same content in plain Japanese.\nIf the user asked for English, write `allow LANG` in the reply (it stays in the ledger)."
+ },
+ "lang-guard.expired": {
+  "ja": "\n\n（数えるだけの摘み `MAYNAE_REPLY_LANG_OBSERVE={{knob}}` は期限が切れているので、止めた。続けて数えるだけにするなら、終わりの日付 YYYY-MM-DD を書く。要らなければ行を消す。）",
+  "en": "\n\n(The count-only knob `MAYNAE_REPLY_LANG_OBSERVE={{knob}}` has expired, so this was stopped. To keep only counting, write an end date YYYY-MM-DD; if it is not needed, delete the line.)"
+ },
+ "lang-guard.undated": {
+  "ja": "日本語の門: このターンに英語の文が {{english}} 本あったが、`MAYNAE_REPLY_LANG_OBSERVE=1` なので数えるだけにした。**この摘みには期限が無い。** 終わりの日付 YYYY-MM-DD を書くか、行を消すこと。次の版からは、日付の無い「1」は期限切れと読んで止める。",
+  "en": "Language gate: {{english}} English passages this turn, only counted because `MAYNAE_REPLY_LANG_OBSERVE=1`. **This knob has no end date.** Write an end date YYYY-MM-DD or delete the line. From the next version, \"1\" without a date is read as expired and stops."
+ },
+ "lang-guard.chinese": {
+  "ja": "**このターンの利用者への文に、中国語の文がある。日本語でまとめ直すこと。**\n\n  中国語と読んだ文 {{chinese}} 本（中国語にしかない字を持つ文。コード・URL・道・引用は数えていない）\n\n**直前の入力（英語の知らせ・道具の出力）に引きずられて、日本語でも英語でもない言語に落ちている。**\n2026-11-18、ある機械でブラウザの道具の合間に簡体字の文が出た。\n\n同じ中身を、仮名を交えたふつうの日本語で書き直すこと。\n利用者が中国語を頼んだのなら、返事の中に `allow LANG` と書く（台帳に残る）。",
+  "en": "**Your text to the user this turn has Chinese in it. Rewrite it in Japanese.**\n\n  Passages read as Chinese {{chinese}} (with characters used only in Chinese; code, URLs, paths and quotes are not counted)\n\n**You were pulled by the input just before (an English notice, a tool's output) into a language that is neither Japanese nor English.**\nOn 2026-11-18, a Simplified Chinese sentence came out on one machine between browser tools.\n\nWrite the same content again in ordinary Japanese, with kana.\nIf the user asked for Chinese, write `allow LANG` in the reply (it stays in the ledger)."
+ },
+ "lang-guard.chinese_midturn": {
+  "ja": "**道具の合間に書いた文が、中国語になっている。**次の文から日本語で書くこと。（中国語と読んだ文 {{chinese}} 本）\nこのままターンを終えると、終わりで止めてまとめ直させる。",
+  "en": "**The text you wrote between tools is in Chinese.** Write in Japanese from the next text on. ({{chinese}} passages read as Chinese)\nIf the turn ends like this, it is stopped at the end and summed up again."
+ },
+ "lang-guard.undated_chinese": {
+  "ja": "日本語の門: このターンに中国語の文が {{chinese}} 本あったが、`MAYNAE_REPLY_LANG_OBSERVE=1` なので数えるだけにした。**この摘みには期限が無い。** 終わりの日付 YYYY-MM-DD を書くか、行を消すこと。次の版からは、日付の無い「1」は期限切れと読んで止める。",
+  "en": "Language gate: {{chinese}} Chinese passages this turn, only counted because `MAYNAE_REPLY_LANG_OBSERVE=1`. **This knob has no end date.** Write an end date YYYY-MM-DD or delete the line. From the next version, \"1\" without a date is read as expired and stops."
+ },
+ "lang-guard.midturn": {
+  "ja": "**道具の合間に書いた文が、英語になっている。**次の文から日本語で書くこと。（日本語の文字 {{ja}} ／ 英字 {{latin}}）\nこのままターンを終えると、終わりで止めてまとめ直させる。",
+  "en": "**The text you wrote between tools is in English.** Write in Japanese from the next text on. (Japanese characters {{ja}} / Latin letters {{latin}})\nIf the turn ends like this, it is stopped at the end and summed up again."
+ },
+ "compact-note.title": {
+  "ja": "# 圧縮の前の便（compact-note）",
+  "en": "# Note written before compaction (compact-note)"
+ },
+ "compact-note.at": {
+  "ja": "時刻",
+  "en": "time"
+ },
+ "compact-note.branch": {
+  "ja": "枝と HEAD",
+  "en": "branch and HEAD"
+ },
+ "compact-note.unreadable": {
+  "ja": "会話の記録を読めませんでした（{{why}}）",
+  "en": "Could not read the transcript ({{why}})"
+ },
+ "compact-note.handoffs": {
+  "ja": "触れた便",
+  "en": "Letters touched"
+ },
+ "compact-note.edits": {
+  "ja": "直近に書いた file",
+  "en": "Files written recently"
+ },
+ "compact-note.users": {
+  "ja": "直近の利用者自身の発言（新しい順）",
+  "en": "The user's own recent messages (newest first)"
+ },
+ "compact-note.none": {
+  "ja": "（無し）",
+  "en": "(nothing)"
+ },
+ "compact-note.dropped": {
+  "ja": "（機密らしい形が入っていた発言 {{n}} 件は写していません）",
+  "en": "({{n}} message(s) that looked like they held a secret were not copied)"
+ },
+ "compact-note.inject_head": {
+  "ja": "**会話が圧縮されました。圧縮の前に書いた便を読み直してください。**全文はここ: `{{path}}`",
+  "en": "**The conversation was compacted. Re-read the note written before compaction.** The full text is here: `{{path}}`"
+ },
+ "compact-note.inject_more": {
+  "ja": "（ここで切りました。続きは `{{path}}` に）",
+  "en": "(Cut here. The rest is in `{{path}}`)"
+ },
+ "token-advice.found_none": {
+  "ja": "設定が無く、既定の約 967K で圧縮されます",
+  "en": "not set; the default is about 967K"
+ },
+ "token-advice.found_value": {
+  "ja": "いまの値は {{value}}、出所は {{where}}",
+  "en": "the current value is {{value}}, from {{where}}"
+ },
+ "token-advice.setting_user": {
+  "ja": "**{{brand}} token-advice: 自動圧縮の窓を {{rec}} トークンにすることを勧めます**（{{found}}）。トークンを減らすためです。`~/.claude/settings.json` に次の 2 行を足すと、次の起動から効きます（この知らせは設定を変えていません）:\n  \"autoCompactWindow\": {{rec}},\n  \"env\": {\"CLAUDE_CODE_AUTO_COMPACT_WINDOW\": \"{{rec}}\"}",
+  "en": "**{{brand}} token-advice: setting the auto-compact window to {{rec}} tokens is recommended** ({{found}}). This saves tokens. Add these 2 lines to `~/.claude/settings.json`; they take effect from the next start (this notice did not change any setting):\n  \"autoCompactWindow\": {{rec}},\n  \"env\": {\"CLAUDE_CODE_AUTO_COMPACT_WINDOW\": \"{{rec}}\"}"
+ },
+ "token-advice.setting_model": {
+  "ja": "{{brand}} token-advice: 自動圧縮の設定は {{found}}。推奨は {{rec}} トークンで、書き方は settings.json に `\"autoCompactWindow\": {{rec}}` と `\"env\": {\"CLAUDE_CODE_AUTO_COMPACT_WINDOW\": \"{{rec}}\"}`。利用者には画面で同じ知らせが出ている。利用者の許しなく設定の file を書き換えないこと。",
+  "en": "{{brand}} token-advice: the auto-compact setting is {{found}}. The recommended value is {{rec}} tokens, written in settings.json as `\"autoCompactWindow\": {{rec}}` and `\"env\": {\"CLAUDE_CODE_AUTO_COMPACT_WINDOW\": \"{{rec}}\"}`. The user sees the same notice on screen. Do not rewrite any settings file without the user's permission."
+ },
+ "token-advice.context": {
+  "ja": "**{{brand}} token-advice: 文脈が約 {{man}} 万トークンになりました**（{{tokens}} トークン）。区切りで便を書いて新しい会話に切り替えるか、/compact を使ってください（この段の知らせはこの会話で 1 回だけ）",
+  "en": "**{{brand}} token-advice: the context is now about {{man}}0K tokens** ({{tokens}} tokens). At a good break, write a handoff note and switch to a new conversation, or use /compact (this notice is shown once per level in this conversation)"
+ },
+ "token-advice.context_setting": {
+  "ja": "。自動圧縮の設定が無いか {{rec}} より大きいので、`~/.claude/settings.json` に `\"autoCompactWindow\": {{rec}}` を足すと、次の起動から {{rec}} トークンで圧縮されます",
+  "en": ". Auto-compact is unset or above {{rec}}; adding `\"autoCompactWindow\": {{rec}}` to `~/.claude/settings.json` compacts at {{rec}} tokens from the next start"
+ },
+ "progress-note.reply": {
+  "ja": "{{brand}} progress-note: 利用者が進み具合を聞いたか、進めている作業と同じことを頼みました。skill の report-manners の形で返してください。1 行目は「進めています。いまは○○を待っています（あと約 N 分）」。続けて、仕事ごとに 状態・残り分数・根拠（1 行）の表を付けます。済んだ仕事も表に残し、確かめたことだけを書きます。「承知しました」だけで終えないでください",
+  "en": "{{brand}} progress-note: the user asked about progress, or asked for work already under way. Reply in the report-manners skill's form. First line: \"In progress. Now waiting for X (about N more minutes).\" Then a table with, for each work item, its state, remaining minutes, and a one-line basis. Keep finished items in the table and state only what you checked. Do not end with just an acknowledgement"
+ },
+ "progress-guard.rewrite": {
+  "ja": "**利用者が進み具合を聞いた（「{{word}}」）のに、返事に{{missing}}がありません。**\n\n利用者は、何を待てばよいかと、あと何分かを知りたがっています。報告の作法（report-manners）の形で、答えをまるごと書き直してください。\n\n1 行目の見本:\n進めています。いまは○○を待っています（あと約 N 分）。\n\n表の見出し:\n| 仕事 | 状態 | 残り | 根拠 |\n|---|---|---|---|\n\n残りの欄は「約 N 分」のように分で書きます。止める前の答えの中身（済んだこと・数・頼みごと）は省かないでください。反省文は要りません",
+  "en": "**The user asked about progress (\"{{word}}\"), but the reply lacks {{missing}}.**\n\nThe user wants to know what is being waited on and how many more minutes. Rewrite the whole answer in the report-manners form.\n\nSample first line:\nIn progress. Now waiting for X (about N more minutes).\n\nTable header:\n| Work | State | Remaining | Basis |\n|---|---|---|---|\n\nWrite the remaining column in minutes, such as about N min. Keep everything the earlier answer said (what is done, numbers, requests). No apology is needed"
+ },
+ "progress-guard.miss_head": {
+  "ja": "「進めています。いまは」で始まる 1 行目",
+  "en": "a first line starting with \"In progress. Now waiting for\""
+ },
+ "progress-guard.miss_table": {
+  "ja": "残り分数の欄（「残り」の見出しと分の数）を持つ表",
+  "en": "a table with a remaining-minutes column (a \"Remaining\" header and minutes)"
+ },
+ "plain-note.ask": {
+  "ja": "{{brand}} plain-note: この発言は、人に渡す文（手紙・メール・メッセージ・案内など）の相談と読みました。返事は skill plain-writing の手順で書き、次の 2 つを守ってください。① 読み手と使い道（手書き・メール・Word などの文書・スライド・スマホのメッセージ）が分からなければ、選択肢を示して 1 回だけ聞く。② 渡す文面は ```文面:<使い道> の囲みに入れる（例 ```文面:手書き）。囲みの中は使い道に合わせる（手書きとメッセージは記号・箇条書き・太字を使わず 1 行を短く、メールは件名と結びを入れる）。どの文も、1 文を短く・内部の番号や定義していない略語を使わない・動詞を名詞にしない。",
+  "en": "{{brand}} plain-note: this request reads as asking for a text for other people (a letter, mail, message, notice). Write the reply following the skill plain-writing, and keep two things. (1) If the reader and the medium (handwritten, mail, a Word-like document, slides, a phone message) are unclear, ask once with choices. (2) Put the text to hand over in a fenced block ```draft:<medium> (e.g. ```draft:mail). Inside it, fit the medium (handwritten and messages: no symbols, bullets or bold, short lines; mail: a subject and a closing). Everywhere: short sentences, no internal IDs or undefined abbreviations, no verbs turned into nouns."
  }
 }

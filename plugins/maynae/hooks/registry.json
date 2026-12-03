@@ -57,6 +57,16 @@
       "matcher": "Bash",
       "script": "pr-guard.mts",
       "role": "判定"
+    },
+    {
+      "matcher": "SendMessage",
+      "script": "bell-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "*",
+      "script": "lang-guard.mts",
+      "role": "数える"
     }
   ],
   "PostToolUse": [
@@ -76,6 +86,21 @@
       "script": "cut-note.mts",
       "role": "添える",
       "on_failure": true
+    },
+    {
+      "matcher": "*",
+      "script": "intent-guard.mts",
+      "role": "溜める"
+    },
+    {
+      "matcher": "Write|Edit",
+      "script": "plain-note.mts",
+      "role": "数える"
+    },
+    {
+      "matcher": "*",
+      "script": "lang-guard.mts",
+      "role": "数える"
     }
   ],
   "Stop": [
@@ -94,12 +119,62 @@
     {
       "script": "stall-watch.mts",
       "role": "数える"
+    },
+    {
+      "script": "lang-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "intent-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "token-advice.mts",
+      "role": "数える"
+    },
+    {
+      "script": "progress-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "plain-note.mts",
+      "role": "数える"
     }
   ],
   "SubagentStop": [
     {
       "script": "hearsay-guard.mts",
       "role": "判定"
+    },
+    {
+      "script": "intent-guard.mts",
+      "role": "判定"
+    }
+  ],
+  "UserPromptSubmit": [
+    {
+      "script": "progress-note.mts",
+      "role": "数える"
+    },
+    {
+      "script": "plain-note.mts",
+      "role": "数える"
+    }
+  ],
+  "SessionStart": [
+    {
+      "script": "compact-note.mts",
+      "role": "数える"
+    },
+    {
+      "script": "token-advice.mts",
+      "role": "数える"
+    }
+  ],
+  "PreCompact": [
+    {
+      "script": "compact-note.mts",
+      "role": "数える"
     }
   ]
 }

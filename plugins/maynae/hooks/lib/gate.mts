@@ -137,6 +137,12 @@ export function stateDir(env: Env = process.env): string {
   return env.MAYNAE_STATE_DIR || join(env.XDG_STATE_HOME || join(homedir(), ".local", "state"), "maynae");
 }
 
+/** The name at the head of a notice ("maynae token-advice: …"): MAYNAE_BRAND, else "maynae". A product that takes the gates in shows
+ *  its own name / 知らせの頭の名前（「maynae token-advice: …」）: MAYNAE_BRAND、無ければ "maynae"。門を取り込む製品は自分の名前を出す */
+export function brand(env: Env = process.env): string {
+  return env.MAYNAE_BRAND || "maynae";
+}
+
 /** The path of a per-turn mark under <state>/<folder>/ (session_id, transcript_path, agent_id; only letters, digits, - and _).
  *  A gate that writes a mark and a gate that reads it both take the path from here /
  *  ターンごとの印の道（<状態の置き場>/<folder>/。session_id・transcript_path・agent_id。字は英数・`-`・`_` だけ）。
