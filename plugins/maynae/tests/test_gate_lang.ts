@@ -29,6 +29,9 @@ process.env.MAYNAE_STATE_DIR = join(wk, "state");
 process.env.XDG_STATE_HOME = wk;
 process.env.CLAUDE_PLUGIN_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 process.env.MAYNAE_REPLY_LANG = "ja";
+//   The gate's own notices are checked in Japanese, so their language is fixed too: GitHub's CI has no Japanese LANG and the notices
+//   came out in English there (2026-12-03) / 門の知らせも日本語で確かめるので、文の言語も固定する（GitHub の CI には日本語の LANG が無く英語で出た）
+process.env.MAYNAE_LANG = "ja";
 //   **The count-only flag is left empty** (2026-09-30): with `MAYNAE_REPLY_LANG_OBSERVE=1` in the user's settings.json env, the test
 //   inherited it and 4 checks of "stops" went red (on the local CI only; GitHub's CI has no such env)
 //   **数えるだけの旗は空にしておく**（2026-09-30）。利用者が settings.json の env に `MAYNAE_REPLY_LANG_OBSERVE=1` を
