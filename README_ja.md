@@ -30,6 +30,7 @@ node plugins/maynae/bin/plain-lint.mjs [--json] [--medium <名前>] <文書.md>
 - **`push-guard.mts`**: 押してはいけない時の `git push` を止めます。マージ済みの枝への押し、Actions の run が走っている間の押し、下書きでない開いた PR がある枝に commit を溜めたままの押しが対象です。根の `maynae.json` に `"ci"` の鍵がある repo では、手元の CI が今の中身で通った印（`<state>/ci-local.json`）が無い押しも止めます。鍵が無ければ印は求めません。
 - **`pr-guard.mts`**: 読んだ記録が無いままの着地（下書きでない `gh pr create`・`gh pr ready`・`gh pr merge`）を止めます。記録は `<state>/review/<中身の鍵>.json` で、止めたときに書き方を示します。下書きの PR は記録なしで立てられます。人の一言 `allow NOREVIEW` で通ります（台帳に残ります）。止めるのは査読を求めた所だけです: 根の `maynae.json` の `"review": {"required": true}`、または `MAYNAE_REVIEW_REQUIRED=1`（`0` で切り、file より先に効きます）。ほかでは止めずに知らせます。
 - **`npm-age-guard.mts`**: npm の出てからの待ち（`min-release-age`、3 日）を外す・短くする Bash の命令を止めます。環境変数 `npm_config_min_release_age`・`npm_config_before`、npm と npx の `--min-release-age`・`--before`、その設定の `npm config set|delete` が対象です。そのターンの人自身の発言に `allow NPM` があれば通ります（台帳に残ります）。
+- **`file-watch.mts`**: repo が名指しした file を、AI が書き換えないように見張ります。中身の良し悪しは見ません。根の `maynae.json` に `{"file_watch": {"files": ["ledger/promises.json"], "allow_word": "allow LEDGER"}}` のように書きます。書きうる道具の前と後で file の指紋を取り、変わっていれば止め、戻すまで返事の終わりでも止め続けます。そのターンの人自身の発言に許す語（既定は `allow FILE`）があるとき、または HEAD が履歴に在った中身へ動いただけのとき（前の版の checkout など）は通します。`file_watch` の無い repo は見張りません。
 - **`list-guard.mts`**: 人が選ぶ門です。人が一覧を JSON の file に書き、`MAYNAE_LIST` でその file を指します。
 
   ```json
