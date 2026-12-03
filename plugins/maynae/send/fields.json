@@ -448,6 +448,9 @@
   },
   "left": {
    "kind": "D"
+  },
+  "probes": {
+   "kind": "D"
   }
  }
 }
