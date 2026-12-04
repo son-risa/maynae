@@ -451,6 +451,12 @@
   },
   "probes": {
    "kind": "D"
+  },
+  "agent_type": {
+   "kind": "D"
+  },
+  "agent_id": {
+   "kind": "D"
   }
  }
 }

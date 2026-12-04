@@ -4,6 +4,16 @@
   ],
   "PreToolUse": [
     {
+      "matcher": "*",
+      "script": "body-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Agent",
+      "script": "payload-guard.mts",
+      "role": "判定"
+    },
+    {
       "matcher": "Bash",
       "script": "cut-note.mts",
       "role": "書き換える"
@@ -42,6 +52,16 @@
       "matcher": "Bash|Read|Write|Edit|NotebookEdit|Glob|Grep",
       "script": "secret-guard.mts",
       "role": "判定"
+    },
+    {
+      "matcher": "Agent",
+      "script": "review-recorder.mts",
+      "role": "数える"
+    },
+    {
+      "matcher": "Skill",
+      "script": "review-recorder.mts",
+      "role": "数える"
     },
     {
       "matcher": "Bash",
@@ -166,6 +186,10 @@
     }
   ],
   "UserPromptSubmit": [
+    {
+      "script": "review-recorder.mts",
+      "role": "数える"
+    },
     {
       "script": "progress-note.mts",
       "role": "数える"
