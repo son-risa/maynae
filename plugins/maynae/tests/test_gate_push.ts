@@ -584,3 +584,58 @@ test("push-guard: **設定 file に \"ci\" が在る repo では、印が無け�
   const r = rulesOf(cfgPush(JSON.stringify({ ci: {} })));
   assert.ok(r.includes("deny/unchecked"), r);
 });
+
+// ---- **`gh run rerun` of a pull_request run after main moved** (2026-12-04) / main が進んだ後の pull_request の走り直し ----
+//   A gh on PATH answers `run view` with FAKE_RUN, the repo's default branch with "main", and the commits after the run with
+//   FAKE_MOVED (FAKE_GH_FAIL=1 makes every call fail) / PATH の先の gh が、run view に FAKE_RUN、既定の枝に main、走行より後の commit の数に FAKE_MOVED を返す
+const { rerunTarget } = await import(pathToFileURL(GATE).href) as
+  { rerunTarget: (c: string) => { id: string | null; repo: string | null } | null };
+test("push-guard: rerunTarget は `gh run rerun` の番号と -R を読み、ほかの命令は null", () => {
+  assert.deepEqual(rerunTarget("gh run rerun 42 --failed -R o/x"), { id: "42", repo: "o/x" });
+  assert.deepEqual(rerunTarget("cd /tmp && gh run rerun --repo=o/y 7"), { id: "7", repo: "o/y" });
+  assert.deepEqual(rerunTarget("gh run rerun --job 99"), { id: null, repo: null });
+  assert.equal(rerunTarget("git push origin topic"), null);
+  assert.equal(rerunTarget("gh run list --limit 3"), null);
+});
+test("push-guard: **pull_request の走行を、main が進んだ後に走り直そうとしたら止め、閉じて開き直す手順を示す**。main が動いていない・push の走行・gh が答えないときは通す", () => {
+  const d = join(wk, "rerun");
+  const bin = fakeGh(join(d, "bin"), [
+    'if [ -n "$FAKE_GH_FAIL" ]; then exit 1; fi',
+    'case "$*" in',
+    '  "run view"*) printf "%s" "$FAKE_RUN";;',
+    '  *"/commits?"*) printf "%s" "$FAKE_MOVED";;',
+    '  "api repos/"*) printf "main";;',
+    '  *) exit 1;;',
+    'esac',
+  ].join("\n"));
+  mkdirSync(d, { recursive: true });
+  withPath(bin);
+  const lg = join(d, "g.jsonl");
+  process.env.MAYNAE_GUARD_LOG = lg;
+  const go = (cmd: string, run: Row, moved: string, fail = false): [boolean, string, unknown[][]] => {
+    if (existsSync(lg)) unlinkSync(lg);
+    process.env.FAKE_RUN = JSON.stringify(run);
+    process.env.FAKE_MOVED = moved;
+    if (fail) process.env.FAKE_GH_FAIL = "1"; else delete process.env.FAKE_GH_FAIL;
+    try {
+      const out = call({ hook_event_name: "PreToolUse", tool_name: "Bash", session_id: "T-rr", cwd: d, tool_input: { command: cmd } });
+      return [/"permissionDecision":\s*"deny"/u.test(out), out, rowsOf(lg).filter((x) => x.hook === "push-guard").map((x) => [x.decision, x.rule])];
+    } finally { delete process.env.FAKE_RUN; delete process.env.FAKE_MOVED; delete process.env.FAKE_GH_FAIL; }
+  };
+  const pr = { event: "pull_request", headBranch: "topic", createdAt: "2026-12-04T07:00:00Z" };
+  const stale = go("gh run rerun 47277417175 --failed -R o/x", pr, "2");
+  assert.ok(stale[0] && stale[1].includes("閉じて開き直す") && stale[1].includes("予約し直す"), stale[1].slice(0, 300));
+  assert.deepEqual(stale[2], [["deny", "rerun_stale"]]);
+  const fresh = go("gh run rerun 47277417175 -R o/x", pr, "0");
+  assert.ok(!fresh[0]);
+  assert.deepEqual(fresh[2].filter((r) => String(r[1]).startsWith("rerun")), [["pass", "rerun_ok"]]);
+  const push = go("gh run rerun 5 -R o/x", { ...pr, event: "push" }, "3");
+  assert.ok(!push[0]);
+  assert.deepEqual(push[2].filter((r) => String(r[1]).startsWith("rerun")), [["pass", "rerun_not_pr"]]);
+  const down = go("gh run rerun 5 -R o/x", pr, "3", true);
+  assert.ok(!down[0]);
+  assert.deepEqual(down[2].filter((r) => String(r[1]).startsWith("rerun")), [["pass", "rerun_unknown"]]);
+  const noid = go("gh run rerun", pr, "3");
+  assert.ok(!noid[0]);
+  assert.deepEqual(noid[2].filter((r) => String(r[1]).startsWith("rerun")), [["pass", "rerun_unknown"]]);
+});
