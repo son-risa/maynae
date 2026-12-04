@@ -802,12 +802,18 @@ export function pyJsonParse(t: string): unknown {
 }
 // ---- the repo's settings file / repo の設定 file ----
 
-//   The settings file at a tree's root: the first of these names that is a file / 木の根の設定 file。先に在る名前を読む
-const CONFIG_NAMES = ["maynae.json"];
+//   The settings file at a tree's root: the first of these names that is a file. MAYNAE_CONFIG_NAMES adds names (comma-separated) next
+//   to maynae.json, read on each call; a name with "/" or ".." is dropped (a name at the root, not a path). The same reading as
+//   branch-guard and file-watch (2026-12-04: a product that kept its old settings name could not give push-guard its "ci" key) /
+//   木の根の設定 file。先に在る名前を読む。MAYNAE_CONFIG_NAMES は maynae.json の隣に名前を足す（カンマ区切り。呼ぶたびに読む）。「/」「..」を
+//   含む名前は捨てる（根の名前で、道ではない）。branch-guard・file-watch と同じ読み方（2026-12-04: 古い設定の名前のままの製品が、push-guard に
+//   "ci" の鍵を渡せなかった）
+const configNames = (): string[] => ["maynae.json", ...(process.env.MAYNAE_CONFIG_NAMES ?? "").split(",").map((s) => s.trim())
+  .filter((s) => s && !s.includes("/") && !s.includes(".."))];
 /** The repo's settings at `top`: {} when there is no file, or it is not a JSON object / 根の設定。file が無い・object でなければ {} */
 export function repoConfig(top: string): Payload {
   if (!top) return {};
-  for (const n of CONFIG_NAMES) {
+  for (const n of configNames()) {
     const p = pyJoin(top, n);
     if (!pyIsfile(p)) continue;
     let j: unknown;

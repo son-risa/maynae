@@ -554,10 +554,10 @@ test("push-guard: **落ちた印では押させない**", () => {
 //   every push. With "ci" and no stamp, it stops. A merged branch still stops either way (that part does not read the settings)
 //   "ci" が無ければ（設定 file が無い・鍵が無い）印を求めない: 手元 CI の走らせ役の無い repo で押しが全部止まらない。"ci" が在って印が無ければ止める。
 //   マージ済みの枝は、どちらでも止める（そこは設定を読まない）
-function cfgPush(cfg: string | null): Row[] {
+function cfgPush(cfg: string | null, name = "maynae.json", names?: string): Row[] {
   const d = join(wk, `cfg${ppN++}`);
   git("init", "-q", "-b", "main", d);
-  if (cfg !== null) writeFileSync(join(d, "maynae.json"), cfg);
+  if (cfg !== null) writeFileSync(join(d, name), cfg);
   writeFileSync(join(d, "a.txt"), "a");
   git("-C", d, "add", "-A");
   git("-C", d, "commit", "-q", "-m", "init");
@@ -565,11 +565,14 @@ function cfgPush(cfg: string | null): Row[] {
   const st = join(wk, `cfgst${ppN++}`);
   mkdirSync(st);
   const lg = join(st, "g.jsonl");
-  const keep = [process.env.MAYNAE_STATE_DIR, process.env.MAYNAE_GUARD_LOG];
+  const keep = [process.env.MAYNAE_STATE_DIR, process.env.MAYNAE_GUARD_LOG, process.env.MAYNAE_CONFIG_NAMES];
   process.env.MAYNAE_STATE_DIR = st;
   process.env.MAYNAE_GUARD_LOG = lg;
+  if (names === undefined) delete process.env.MAYNAE_CONFIG_NAMES; else process.env.MAYNAE_CONFIG_NAMES = names;
   try { call(bashPayload("git push origin x", d, "T-cfg")); } finally {
-    [process.env.MAYNAE_STATE_DIR, process.env.MAYNAE_GUARD_LOG] = keep;
+    for (const [k, v] of [["MAYNAE_STATE_DIR", keep[0]], ["MAYNAE_GUARD_LOG", keep[1]], ["MAYNAE_CONFIG_NAMES", keep[2]]] as const) {
+      if (v === undefined) delete process.env[k]; else process.env[k] = v;
+    }
   }
   return rowsOf(lg);
 }
@@ -583,6 +586,14 @@ test("push-guard: **設定 file が無い・\"ci\" が無い repo では、印�
 test("push-guard: **設定 file に \"ci\" が在る repo では、印が無ければ押しを止める**", () => {
   const r = rulesOf(cfgPush(JSON.stringify({ ci: {} })));
   assert.ok(r.includes("deny/unchecked"), r);
+});
+//   2026-12-04: MAYNAE_CONFIG_NAMES adds a settings name, as for branch-guard; a path-like name is dropped /
+//   MAYNAE_CONFIG_NAMES で設定の名前を足せる（branch-guard と同じ）。道に見える名前は捨てる
+test("push-guard: **MAYNAE_CONFIG_NAMES で足した名前の設定 file の \"ci\" も読む**（道に見える名前は読まない）", () => {
+  const ci = JSON.stringify({ ci: {} });
+  assert.ok(rulesOf(cfgPush(ci, "old.json", "old.json")).includes("deny/unchecked"), "足した名前で読む");
+  assert.ok(rulesOf(cfgPush(ci, "old.json")).includes("skip/no_ci_mirror"), "足さなければ読まない");
+  assert.ok(rulesOf(cfgPush(ci, "old.json", "./old.json")).includes("skip/no_ci_mirror"), "「/」を含む名前は捨てる");
 });
 
 // ---- **`gh run rerun` of a pull_request run after main moved** (2026-12-04) / main が進んだ後の pull_request の走り直し ----
