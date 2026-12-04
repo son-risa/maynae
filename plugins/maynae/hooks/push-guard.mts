@@ -502,7 +502,7 @@ function rerunGate(d: Payload, cmd: string, cwd: string): boolean {
   if (t.id === null) { record(d, "pass", "rerun_unknown", { why: "no_id" }); return false; }
   const f = rerunFacts(cwd, t.id, t.repo);
   if (f === null) { record(d, "pass", "rerun_unknown", { run: t.id }); return false; }   // **cannot judge: pass** / 判定できないときは通す
-  if (f.event !== "pull_request") { record(d, "pass", "rerun_not_pr", { run: t.id, event: f.event }); return false; }
+  if (f.event !== "pull_request") { record(d, "pass", "rerun_not_pr", { run: t.id, run_event: f.event }); return false; }
   if (f.moved === null) { record(d, "pass", "rerun_unknown", { run: t.id, why: "main_unknown" }); return false; }
   if (f.moved === 0) { record(d, "pass", "rerun_ok", { run: t.id }); return false; }
   record(d, "deny", "rerun_stale", { run: t.id, branch: f.branch, moved: f.moved });

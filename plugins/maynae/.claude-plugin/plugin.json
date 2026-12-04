@@ -1,6 +1,6 @@
 {
   "name": "maynae",
-  "version": "0.20.2",
+  "version": "0.20.3",
   "description": "Writing, reporting and research manners for Claude Code, a plain-writing checker, and a small hook framework with gates: one stops unscoped \"none\" or \"all\" claims, one lets a person choose what the AI may write.",
   "license": "Apache-2.0"
 }
