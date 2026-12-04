@@ -86,6 +86,21 @@ actually   **it was in another CSV. 353 items could be restored**
 
 If you can search more widely than specified, search widely and **say so.**
 
+## When the task asks for a review record
+
+Some tasks ask you to return (or write) the review record that the landing gate reads (`<state>/review/<content key>.json`).
+**A problem you found goes in `findings`, one entry each, not in the sentence of `note`.** The round counter reads only `findings`;
+a problem written in `note` counts as "0 findings" and the loop closes with it unfixed. **Round 1 also needs `scope`.**
+
+```
+scope      {"files": ["<the files you read>"], "inputs": "<who can make this code's input, by what path>"}
+findings   [{"id": "<short name>", "file": "<path>", "find": "<the text of the line, not its number>",
+             "kind": "repair | insurance | unpinned", "evidence": "<the basis: which line, or which command's output>"}]
+```
+
+**This actually happened** (2026-12-04): two reviewers wrote the problems only in `note`, and the record had no `scope`. The template
+they were given had neither field. The tool answered "0 findings, closed", and the next round could not be started.
+
 ## Say when a basis was not checked
 
 ```

@@ -10,6 +10,7 @@ goals:
   - before researching, decide what to look for, how far to search, and how to check
   - before replying, check against the 10 NG items
   - return the searched scope and the unsearched scope together with the result
+  - before fixing a bug, write its definition, the steps that make it, and the place to fix
 constraints: []   # no constraints imposed from outside (laws, terms, customer rules are outside this skill)
 ---
 
@@ -46,3 +47,11 @@ For parts of 1 and 10 (saying "none" or "all" after a search without stating the
 ## 3. How to reply
 - With the result, write one line each for **the searched scope**, **the unsearched scope** and **how you found it**.
 - Follow the reporting rules of skill plain-writing (put caveats in the sentence, in a few words; breakdowns go in a separate record).
+
+## 4. Before fixing a bug: define it, write the steps, choose the place
+Before a fix, or before reporting that something was checked, write these three in order.
+1. **Define the bug.** Who, in which state, gets what, and what should happen instead. Write the state as the shape of the data; do not restate it in everyday words.
+2. **Write the steps that truly make that state.** One operation per line, and check in the code how each one changes the state (that nothing else clears it first). Then remove the fix and see the same steps turn red.
+3. **Choose the place to fix.** Compare where the state is born with the shared layer that should judge it, and fix where it works at the root. When the report comes from someone else, ask how it came to be (who wrote it, why it was missing, whether it could have been avoided) before choosing.
+
+What happened: a bug was "a notice reaches a person who is still on the list but can no longer read the conversation". It was restated as "a person removed from the group" and checked by removing them from the list. The check was green but never went through the fix, and the explanation was wrong too.
