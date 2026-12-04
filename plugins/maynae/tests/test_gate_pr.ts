@@ -49,7 +49,7 @@ process.env.MAYNAE_LANG = "ja";
 process.env.GIT_CONFIG_NOSYSTEM = "1";
 process.env.GIT_CONFIG_GLOBAL = "/dev/null";
 process.env.PATH = BIN0 + ":" + (process.env.PATH ?? "");
-for (const k of ["MAYNAE_OBSERVE", "MAYNAE_REVIEW_DIR", "MAYNAE_GUARD_LOG", "CLAUDE_PROJECT_DIR", "READ_PRIOR"]) delete process.env[k];
+for (const k of ["MAYNAE_OBSERVE", "MAYNAE_REVIEW_DIR", "MAYNAE_GUARD_LOG", "CLAUDE_PROJECT_DIR", "READ_PRIOR", "MAYNAE_REVIEW_DEFAULT"]) delete process.env[k];
 //   The tests below judge the stopping side, so review is required for all of them; the tests at the end judge the switch itself /
 //   下の試験は止める側を見るので、全部で査読を求める。切り替えそのものは末尾の試験が見る
 process.env.MAYNAE_REVIEW_REQUIRED = "1";
@@ -945,7 +945,7 @@ test("**pr-guard: findings の欄が無い古い形の記録は止めずに通�
 //   stops; the knob MAYNAE_REVIEW_REQUIRED "0" wins over the file /
 //   設定 file も摘みも無ければ、止めずに知らせる（note の行と、標準出力の文）。設定 file の "review": {"required": true} なら止める。
 //   摘み MAYNAE_REVIEW_REQUIRED の "0" は file より先に効く
-function unreviewedWith(name: string, cfg: string | null, knob: string | undefined): [string, string[]] {
+function unreviewedWith(name: string, cfg: string | null, knob: string | undefined, dflt?: string): [string, string[]] {
   const repo = join(wk, name);
   mkdirSync(repo);
   git(repo, "init", "-q");
@@ -961,6 +961,7 @@ function unreviewedWith(name: string, cfg: string | null, knob: string | undefin
   const env: Record<string, string | undefined> = { ...process.env, MAYNAE_REVIEW_DIR: rdir, MAYNAE_GUARD_LOG: log,
     MAYNAE_STATE_DIR: join(wk, name + "-state"), CLAUDE_PROJECT_DIR: repo, MAYNAE_REVIEW_REQUIRED: knob };
   if (knob === undefined) delete env.MAYNAE_REVIEW_REQUIRED;
+  if (dflt !== undefined) env.MAYNAE_REVIEW_DEFAULT = dflt;
   delete env.CLAUDE_PLUGIN_ROOT;
   const r = spawnSync(process.execPath, [GATE], { cwd: repo, input: JSON.stringify(payload), encoding: "utf8", env });
   const rows = existsSync(log) ? readFileSync(log, "utf8").split("\n").filter(Boolean).map((x) => JSON.parse(x)) : [];
@@ -978,5 +979,19 @@ test("pr-guard: **設定 file の \"review\": {\"required\": true} なら、記�
   const [out, rows] = unreviewedWith("req", cfg, undefined);
   assert.ok(out.includes('"deny"') && rows.includes("deny_unreviewed"), `${out.slice(0, 160)} ／ ${rows}`);
   const [out0, rows0] = unreviewedWith("req0", cfg, "0");
+  assert.ok(!out0.includes('"deny"') && rows0.includes("note_unreviewed_not_required"), `${out0.slice(0, 160)} ／ ${rows0}`);
+});
+
+//   **The default knob comes after the repo's file** (2026-12-05): a product that takes the gates in can stop by default, and a repo that
+//   says "required": false is still told only. The first knob still wins over both /
+//   **既定の摘みは repo の設定 file の後**（2026-12-05）。門を取り込む製品は既定で止められ、"required": false と書いた repo は知らせだけのまま。
+//   最初の摘みは両方より先
+test("pr-guard: **MAYNAE_REVIEW_DEFAULT の \"1\" は、設定 file の無い repo で止め、\"required\": false の repo では知らせだけ**（最初の摘みはどちらより先）", () => {
+  const [out, rows] = unreviewedWith("dflt1", null, undefined, "1");
+  assert.ok(out.includes('"deny"') && rows.includes("deny_unreviewed"), `${out.slice(0, 160)} ／ ${rows}`);
+  const off = JSON.stringify({ review: { required: false } });
+  const [outF, rowsF] = unreviewedWith("dflt1-file", off, undefined, "1");
+  assert.ok(!outF.includes('"deny"') && rowsF.includes("note_unreviewed_not_required"), `${outF.slice(0, 160)} ／ ${rowsF}`);
+  const [out0, rows0] = unreviewedWith("dflt1-knob0", null, "0", "1");
   assert.ok(!out0.includes('"deny"') && rows0.includes("note_unreviewed_not_required"), `${out0.slice(0, 160)} ／ ${rows0}`);
 });

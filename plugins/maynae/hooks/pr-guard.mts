@@ -412,9 +412,12 @@ const LANDING: [string, string[]][] = [["ready", ["gh", "pr", "ready"]], ["merge
 const LANDING_LOOSE = new RegExp(`${NB}gh${S}+pr${S}+(ready|merge)${NA}`, "u");
 
 //   **Whether a landing without a record stops** (2026-12-02): `MAYNAE_REVIEW_REQUIRED` "1" / "0" first, then the settings file's
-//   `"review": {"required": true|false}`, then REVIEW_DEFAULT. Not required: told, not stopped /
+//   `"review": {"required": true|false}`, then `MAYNAE_REVIEW_DEFAULT` "1" / "0", then REVIEW_DEFAULT. Not required: told, not
+//   stopped. `MAYNAE_REVIEW_DEFAULT` (2026-12-05) is for a product that takes the gates in and stops by default: unlike the first knob,
+//   a repo's own file still wins over it /
 //   **記録の無い着地を止めるか**（2026-12-02）。`MAYNAE_REVIEW_REQUIRED` の "1"・"0" が先、次に設定 file の
-//   `"review": {"required": true|false}`、最後に REVIEW_DEFAULT。求めないなら止めずに知らせる
+//   `"review": {"required": true|false}`、次に `MAYNAE_REVIEW_DEFAULT` の "1"・"0"、最後に REVIEW_DEFAULT。求めないなら止めずに知らせる。
+//   `MAYNAE_REVIEW_DEFAULT`（2026-12-05）は、門を取り込んで既定で止めたい製品のため。最初の摘みと違い、repo の設定 file がこれより先に効く
 const REVIEW_DEFAULT = false;
 export function reviewRequired(top: string): boolean {
   const e = process.env.MAYNAE_REVIEW_REQUIRED;
@@ -422,7 +425,11 @@ export function reviewRequired(top: string): boolean {
   if (e === "0") return false;
   const rv = repoConfig(top).review;
   const v = isDict(rv) ? rv.required : undefined;
-  return typeof v === "boolean" ? v : REVIEW_DEFAULT;
+  if (typeof v === "boolean") return v;
+  const dv = process.env.MAYNAE_REVIEW_DEFAULT;
+  if (dv === "1") return true;
+  if (dv === "0") return false;
+  return REVIEW_DEFAULT;
 }
 
 /** `ready` or `merge` when `gh pr ready` / `gh pr merge` stands as a command, else null. Read with the same unwrapping as create;
