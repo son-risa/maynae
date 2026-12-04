@@ -201,6 +201,17 @@ export function pyIter(c: unknown): unknown[] {
 /** Python's `==` of a JSON value and a str / JSON の値と str の `==` */
 const eqStr = (v: unknown, s: string): boolean => typeof v === "string" && v === s;
 
+/** round(x, 1) as a str of "%.1f": the exact value, ties to even / "%.1f"（正確な値で、ちょうど半分は偶数へ） */
+export function pyFixed1(x: number): string {
+  if (Number.isInteger(x * 4) && !Number.isInteger(x * 2)) {   // x*10 ends in .5 exactly / x*10 がちょうど .5
+    const f = Math.floor(x * 10);
+    const n = f % 2 === 0 ? f : f + 1;
+    return (n / 10).toFixed(1);
+  }
+  return x.toFixed(1);
+}
+export const pyRound1 = (x: number): number => Number(pyFixed1(x));
+
 /** Strict UTF-8 with Python's words for the first broken byte / 厳密な UTF-8。最初の壊れた byte を Python と同じ文で言う */
 function utf8Check(b: Uint8Array): void {
   const fail = (s: number, e: number, why: string): never => {
