@@ -473,3 +473,30 @@ test("plain-lint: no argument exits 2 with usage / 引数なしは rc 2 と使�
   assert.ok(r.status === 2 && r.stderr.includes("usage"), `${r.status} ${r.stderr}`);
 });
 
+
+// ---- a gate's plain text reaches the model (2026-12-04) / 門の素の文がモデルに届く ----
+test("dispatch: plain text on PreToolUse/PostToolUse is wrapped as additionalContext; JSON and other events stay / 素の文は注記に包む", () => {
+  const [w] = dispatchMod.wrapPlain(["**note** text"], "PreToolUse");
+  assert.deepEqual(JSON.parse(w), { hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: "**note** text" } });
+  assert.equal(JSON.parse(dispatchMod.wrapPlain(["x"], "PostToolUse")[0]).hookSpecificOutput.hookEventName, "PostToolUse");
+  const j = JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: "a" } });
+  assert.deepEqual(dispatchMod.wrapPlain([j], "PreToolUse"), [j]);
+  assert.deepEqual(dispatchMod.wrapPlain(["x"], "UserPromptSubmit"), ["x"]);
+  assert.deepEqual(dispatchMod.wrapPlain(["x"], "Stop"), ["x"]);
+});
+
+test("dispatch: pr-guard's 'no record, not stopped' reaches the model as a note through the entry (repo without a settings file) / 査読を求めない repo の知らせが注記で届く", () => {
+  withDir((dir) => {
+    const repo = join(dir, "repo"), state = join(dir, "state");
+    mkdirSync(repo); mkdirSync(state);
+    const g = (...a: string[]) => spawnSync("git", ["-C", repo, ...a], { encoding: "utf8", env: cleanEnv() });
+    g("init", "-q", "-b", "work"); writeFileSync(join(repo, "a.txt"), "a\n"); g("add", "-A");
+    g("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "a");
+    const [rc, out] = run("PreToolUse", state, { tool_name: "Bash", cwd: repo, tool_input: { command: "gh pr create --title x --body y" } },
+      { env: { CLAUDE_PROJECT_DIR: repo } });
+    assert.equal(rc, 0);
+    assert.ok(!isDeny(out), out.slice(0, 200));
+    const c = context(out);
+    assert.ok(c !== null && c.includes("止めていません"), `the note must be JSON additionalContext, not plain text / ${out.slice(0, 200)}`);
+  });
+});
