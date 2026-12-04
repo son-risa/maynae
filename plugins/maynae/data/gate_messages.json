@@ -316,6 +316,10 @@
   "ja": "**{{n}}字。中身はメッセージではなく、便に書くこと。**\n\n```\nnode {{handoff_mts}} new <差出> <宛先> <件名>\n  → 便を書く\nnode {{handoff_mts}} compose <便>\n  → **尾つきの呼び鈴の文を組み立てる。送らない。**\n    送るのは SendMessage。**組み立てただけでは届かない**\n```\n\n**会話は消える。便は残る。**\n\n  2026-08-21 の実測   SendMessage **74通**、呼び鈴 **0通**\n  measure の3通       **10,264字 = 便の34%**\n  その中に            **便に書いていない発見が4件**埋まっていた\n\n**{{limit}}字未満なら通る。** 便の**尾**（末尾60字、空白を除く）を貼っても通る（いま便は **{{letters}}本**）。\n便の名を書いたなら、その便の最後の行（{{tail_min}}字に足りなければ前の行も）を貼っても通る。空白・記号・全角半角は見ない。\n尾は `handoff.py compose` が出す。**便を読まないと書けない。**",
   "en": "**{{n}} characters. Put the content in a letter, not in the message.**\n\n```\nnode {{handoff_mts}} new <from> <to> <subject>\n  → write the letter\nnode {{handoff_mts}} compose <letter>\n  → **builds the bell text with the tail. It does not send.**\n    Sending is SendMessage. **Building it does not deliver it**\n```\n\n**Conversations disappear. Letters stay.**\n\n  Measured 2026-08-21   SendMessage **74**, bells **0**\n  The 3 messages from measure   **10,264 characters = 34% of the letters**\n  Inside them           **4 findings that were in no letter**\n\n**Under {{limit}} characters passes.** Pasting the letter's **tail** (last 60 characters, not counting spaces) also passes (there are **{{letters}}** letters now).\nWhen the letter's name is written, pasting its last line (and the lines before it, up to {{tail_min}} characters) also passes. Spaces, marks and full / half width are not looked at.\nThe tail comes from `handoff.py compose`. **You cannot write it without reading the letter.**"
  },
+ "bell-guard.no_letter_bare": {
+  "ja": "**{{n}}字。中身はメッセージではなく、便に書くこと。**\n\n**会話は消える。便は残る。**\n\n  2026-08-21 の実測   SendMessage **74通**、呼び鈴 **0通**\n  measure の3通       **10,264字 = 便の34%**\n  その中に            **便に書いていない発見が4件**埋まっていた\n\n**{{limit}}字未満なら通る。** 便の**尾**（末尾60字、空白を除く）を貼っても通る（いま便は **{{letters}}本**）。\n便の名を書いたなら、その便の最後の行（{{tail_min}}字に足りなければ前の行も）を貼っても通る。空白・記号・全角半角は見ない。\n**尾は、便を読まないと書けない。**",
+  "en": "**{{n}} characters. Put the content in a letter, not in the message.**\n\n**Conversations disappear. Letters stay.**\n\n  Measured 2026-08-21   SendMessage **74**, bells **0**\n  The 3 messages from measure   **10,264 characters = 34% of the letters**\n  Inside them           **4 findings that were in no letter**\n\n**Under {{limit}} characters passes.** Pasting the letter's **tail** (last 60 characters, not counting spaces) also passes (there are **{{letters}}** letters now).\nWhen the letter's name is written, pasting its last line (and the lines before it, up to {{tail_min}} characters) also passes. Spaces, marks and full / half width are not looked at.\n**You cannot write the tail without reading the letter.**"
+ },
  "intent-guard.unprobed": {
   "ja": "**設計の意図を断定しているのに、否定する側を探していない。**\n\n  書いた語: 「{{word}}」\n  このターンで探した反証源: **0件**\n\n**同じ形で3回踏んでいる。3回とも取り消した。**\n  2026-08-21  qm 「組織の下限が消えるのは**上流のバグ**」\n              → 上流は編集可能として設計していた\n  2026-08-22  qm 「承認の鍵が正規表現なので**穴がある**」\n              → 試験がその挙動を assert していた。**開けば1分**\n  2026-08-23  こちら 「変異器が**複製の外に書いている**」\n              → 対照を走らせたら ✗0。**自分の編集が原因**\n\n**3回とも、否定する側の材料が在った。探していないだけである。**\n\n**先に探すこと。**\n  試験    その挙動を assert している試験が無いか grep する\n  対照    条件を1つ外した走行と比べる\n  仕様    そう書いてある文書が無いか探す\n\n**探せないなら、断って書くこと**（「試験は見ていない」「確かめていない」）。\nそれでも通すなら `allow INTENT` と書くこと。**台帳に残る。**",
   "en": "**You state a design intent as fact, but did not look for evidence against it.**\n\n  Word you wrote: \"{{word}}\"\n  Sources of counter-evidence searched this turn: **0**\n\n**This happened 3 times in the same form. All 3 were retracted.**\n  2026-08-21  qm: \"the org floor disappears because of an **upstream bug**\"\n              → upstream had designed it to be editable\n  2026-08-22  qm: \"the approval key is a regex, so **there is a hole**\"\n              → a test asserted that behavior. **One minute to open it**\n  2026-08-23  here: \"the mutator **writes outside the copy**\"\n              → a control run showed ✗0. **Our own edit was the cause**\n\n**All 3 times, the counter-evidence was there. It just was not searched for.**\n\n**Search first.**\n  Tests    grep for a test that asserts the behavior\n  Control  compare with a run that drops one condition\n  Spec     look for a document that says so\n\n**If you cannot search, say so when you write it** (\"I did not look at the tests\", \"not verified\").\nTo pass anyway, write `allow INTENT`. **It stays in the ledger.**"
@@ -447,5 +451,73 @@
  "file-watch.stop": {
   "ja": "**見張りの file が、元の中身に戻っていません。**\n\n{{files}}\n\nこの file は repo の設定（`file_watch`）で名指しされていて、AI が自分の判断で書き換えないことになっています。道具の間か、道具の外（後ろで走る命令など）で変わりました。\n\n**書き換える前の中身に戻してください。** 変えてよいかを決めるのは利用者です。利用者が自分の発言に {{word}} と書けば通ります。変えたことは返事に書いて、利用者に伝えてください。",
   "en": "**A watched file is not back to its content before.**\n\n{{files}}\n\nThis file is named in the repository's settings (`file_watch`): the AI does not change it on its own. It changed during a tool call or outside one (a command running in the background, for example).\n\n**Put back the content it had before.** Whether it may change is the person's call: if the person writes {{word}} in their own message, it passes. Tell the person in the reply that it changed."
+ },
+ "body-guard.drafter": {
+  "ja": "下書きの読み手は、**道具を1つも使いません。** 材料は課題文の中にすべて入っています。材料の外を読むと、人の答えと比べる意味が無くなります。（道具ゼロの体はプラットフォームが作らせないため、ここで拒否しています）",
+  "en": "The drafter **uses no tools at all.** All the material is in the task text. Reading outside it makes the comparison with the human answer meaningless. (The platform does not allow a body with zero tools, so the call is refused here.)"
+ },
+ "body-guard.blind": {
+  "ja": "目隠しの読み手は、**道具を1つも使いません。** 渡された文面だけを見てください。指し示されているファイルを開いた時点で、この検査は成立しなくなります。（道具ゼロの体はプラットフォームが作らせないため、ここで拒否しています）",
+  "en": "The blind reader **uses no tools at all.** Look only at the text you were given. Once you open a file it points to, this check no longer holds. (The platform does not allow a body with zero tools, so the call is refused here.)"
+ },
+ "body-guard.transcript": {
+  "ja": "**会話のやりとりが入っている場所を読もうとしている。**\n  対象: {{target}}\n\n読むと、依頼者の見立てを持ったまま働くことになります。この構成は「文脈を渡さない」ことで成り立っているので、取りに行った時点でその前提が消えます。\n\n**書かれて残された成果物は読んでよく、会話は読んではいけません。**迷ったら読まずに、「読まなかった」と書いてください。\n\n**探すなら、家の folder 全体（`~`）でなく、依頼者のリポジトリと `~/handoff` を道で名指してください。**除く glob（`!**/.claude/projects/**`）を付けても、会話の記録の名を含むので止まります。",
+  "en": "**You are about to read a place that holds the conversation.**\n  Target: {{target}}\n\nReading it means working with the requester's view in mind. This setup works because the context is not passed on; going to get it removes that premise.\n\n**Artifacts that were written down and kept may be read; the conversation may not.** If unsure, do not read it, and write that you did not.\n\n**To search, name the requester's repository and `~/handoff` as paths instead of the whole home folder (`~`).** An exclusion glob (`!**/.claude/projects/**`) is still stopped, because it names the conversation store."
+ },
+ "body-guard.context_full": {
+  "ja": "**この体の文脈が {{tokens}} トークンになり、上限の {{limit}} を超えました。**この呼び出しは 1 回だけ止めています。\n\n文脈が大きいまま続けると、道具を使うたびに同じ量を読み直して高くつきます。次の順で終えてください。\n\n1. ここまでにやったこと・確かめたこと・残りの仕事を、`~/handoff` に便として書く（file の名前に日付と仕事の名前を入れる）\n2. 依頼者への返事に、便の道と残りの仕事を書いて終える\n\n依頼者が新しい体に残りを頼みます。次の呼び出しからは止めないので、便は書けます。",
+  "en": "**This body's context is now {{tokens}} tokens, over the limit of {{limit}}.** This call is refused once.\n\nContinuing with a large context re-reads the same amount on every tool call and costs a lot. Finish in this order.\n\n1. Write what you did, what you checked and what remains as a handoff letter in `~/handoff` (put the date and the task's name in the file name)\n2. End with a reply to the requester that gives the letter's path and the remaining work\n\nThe requester will give the rest to a new body. Calls are not refused from the next one on, so you can write the letter."
+ },
+ "payload-guard.leading_task": {
+  "ja": "**課題文に、こちらの結論と、注意の向け先が両方入っている。**\n\n  結論     「{{conclusion}}」\n  向け先   「{{focus}}」\n\nこの2つが揃うと、**体は探す前に探す先を決められる。**\n独立に判断させる前提が崩れ、**当たっても偶然と区別が付かない。**\n\n記録された失念で **3回**踏んでいる（`SKILL.md` の表）。\n2026-08-21 まで**専用の検査が無く、素通りしていた。**\n\n**見立ては課題文から外し、材料と問いだけを渡すこと。**\n見立てを検証したいなら、**それを命題にして門番に掛けること。**",
+  "en": "**The task text contains both our conclusion and where to look.**\n\n  Conclusion  \"{{conclusion}}\"\n  Look at     \"{{focus}}\"\n\nWith both, **the body can decide where to look before searching.**\nThe premise of an independent judgment breaks, and **a hit cannot be told from luck.**\n\nRecorded lapses show this **3 times** (the table in `SKILL.md`).\nUntil 2026-08-21 **there was no dedicated check, and it slipped through.**\n\n**Take the view out of the task text; pass only the material and the question.**\nTo test the view, **make it a proposition and put it to the gatekeeper.**"
+ },
+ "payload-guard.missing_material": {
+  "ja": "**渡そうとしている材料が、実在しない。**\n\n  見つからない: {{missing}}\n\n渡した材料が実在しないと、体は「そこには何も無い」と読む。\n**「無い」と「見に行けなかった」が、下流から区別できない。**\n\n実測（2026-08-20）: 評価集合の対照に、その版に存在しないファイルを指定した。体は「存在しないため判定できない」と正しく答えたが、**採点器はそれを「欠陥なし」と読んだ。**\n\n**パスを直すか、「まだ無い」と断ること。**",
+  "en": "**The material you are about to pass does not exist.**\n\n  Not found: {{missing}}\n\nIf the material does not exist, the body reads \"there is nothing there\".\n**Downstream cannot tell \"none\" from \"could not go and look\".**\n\nMeasured (2026-08-20): a control in an evaluation set named a file that did not exist in that version. The body correctly answered \"cannot judge because it does not exist\", but **the scorer read it as \"no defect\".**\n\n**Fix the path, or say \"not there yet\".**"
+ },
+ "payload-guard.payload_label": {
+  "ja": "突き合わせに渡すものに、体の名前（`{{name}}`）が入っている。\n\n{{why}}\n\n**出所のラベルを外して、混ぜてから渡すこと。**どれが誰のものかは、渡した側が別に持っておく。",
+  "en": "What you pass to the clusterer contains a body's name (`{{name}}`).\n\n{{why}}\n\n**Remove the source labels and mix before passing.** Keep track of which is whose on your side."
+ },
+ "payload-guard.payload": {
+  "ja": "{{who}} に渡すものに、**{{kind}}**が入っている（`{{hit}}`）。\n\n{{why}}\n\n**渡すものから外すこと。** 外せないなら、その体に渡すべきものではない。",
+  "en": "What you pass to {{who}} contains **{{kind}}** (`{{hit}}`).\n\n{{why}}\n\n**Remove it from what you pass.** If you cannot, it should not go to that body."
+ },
+ "payload-guard.kind_verdict": {
+  "ja": "望ましい判定",
+  "en": "the desired verdict"
+ },
+ "payload-guard.kind_issue": {
+  "ja": "争点",
+  "en": "the point in dispute"
+ },
+ "payload-guard.kind_source": {
+  "ja": "出所のラベル",
+  "en": "source labels"
+ },
+ "payload-guard.kind_other": {
+  "ja": "他の体の判定",
+  "en": "another body's verdict"
+ },
+ "payload-guard.why_verdict": {
+  "ja": "審査する体に答えを渡している。**4回やって、4回目は門番自身に指摘された。** 行を消したら判定が反転している",
+  "en": "You are giving the answer to a body that judges. **It was done 4 times, and the 4th time the gatekeeper itself pointed it out.** Removing the line flipped the verdict"
+ },
+ "payload-guard.why_issue": {
+  "ja": "追試者が争点を知ると、**期待に合う手順を選ぶ。** 確かめる事実だけを渡すこと",
+  "en": "When the replicator knows the point in dispute, **it chooses steps that fit the expectation.** Pass only the facts to check"
+ },
+ "payload-guard.why_source": {
+  "ja": "突き合わせが出所を知ると、**どれが誰の判定か分かる。** 伏せることがこの役の値打ち",
+  "en": "When the clusterer knows the sources, **it can tell whose verdict is whose.** Hiding that is what this role is worth"
+ },
+ "payload-guard.why_other": {
+  "ja": "査読者が他の体の判定を知ると、**独立に到達したと言えなくなる。** 同じ資料を渡し、判定は別々に取ること",
+  "en": "When a reviewer knows another body's verdict, **it can no longer be said to have reached it independently.** Pass the same material and take verdicts separately"
+ },
+ "review-recorder.crashed": {
+  "ja": "**この層のフックが落ちた。** 数える層でも、落ちたら拒否する。\n**黙って死ぬと「審査0件」が「起きなかった」と読まれる。**\n\n  {{hook}}: {{why}}",
+  "en": "**A hook in this layer crashed.** Even a counting layer denies when it crashes.\n**Dying silently makes \"0 reviews\" read as \"nothing happened\".**\n\n  {{hook}}: {{why}}"
  }
 }

@@ -269,15 +269,23 @@ function main(d: Payload): void {
   //   The letter tool is shown by a real path, not a path inside one repo (a repo path did not exist in another worktree, so the command
   //   could not be put together as shown; 2026-10-03) /
   //   便の器は実際の道で案内する。ある repo の中の道は別の作業木には無く、案内どおりに組み立てられなかった（2026-10-03）
-  deny(text("bell-guard.no_letter", { n, limit: N, letters: ts.size, tail_min: TAIL_MIN, handoff_mts: handoffTool() }));
+  //   With no letter tool set, or a tool that is not there, the text leaves out the commands (it would show a command that cannot run)
+  //   便の器が設定されていない・指す file が無いときは、命令の行を出さない（走らない命令を案内することになる）
+  const tool = handoffTool();
+  deny(tool === null
+    ? text("bell-guard.no_letter_bare", { n, limit: N, letters: ts.size, tail_min: TAIL_MIN })
+    : text("bell-guard.no_letter", { n, limit: N, letters: ts.size, tail_min: TAIL_MIN, handoff_mts: tool }));
 }
 
 /** The letter tool shown in the deny text: MAYNAE_HANDOFF_TOOL, a path relative to the plugin folder (the folder that holds hooks/) or
- *  an absolute one; scripts/handoff.mts by default. A product that takes this gate in from another folder names its own tool here /
- *  止める文で案内する便の器: MAYNAE_HANDOFF_TOOL（plugin の置き場、つまり hooks/ の上からの道か、絶対の道）。既定は scripts/handoff.mts。
- *  この門を別の置き場に取り込む製品は、自分の器をここで指す */
-export function handoffTool(env: NodeJS.ProcessEnv = process.env): string {
-  return resolve(dirname(dirname(fileURLToPath(import.meta.url))), env.MAYNAE_HANDOFF_TOOL || join("scripts", "handoff.mts"));
+ *  an absolute one. null when it is not set or names no file (this plugin ships no letter tool, so there is no default). A product
+ *  that has a letter tool names it here /
+ *  止める文で案内する便の器: MAYNAE_HANDOFF_TOOL（plugin の置き場、つまり hooks/ の上からの道か、絶対の道）。
+ *  設定が無い・指す file が無いときは null（この plugin は便の器を配らないので、既定は無い）。便の器を持つ製品が、ここで指す */
+export function handoffTool(env: NodeJS.ProcessEnv = process.env): string | null {
+  if (!env.MAYNAE_HANDOFF_TOOL) return null;
+  const p = resolve(dirname(dirname(fileURLToPath(import.meta.url))), env.MAYNAE_HANDOFF_TOOL);
+  try { return statSync(p).isFile() ? p : null; } catch { return null; }
 }
 
 //   Exported on its own line for test_gate_bell.ts, which calls it in its own process. The contract test finds `function main(` at the

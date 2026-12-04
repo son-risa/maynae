@@ -15,7 +15,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, isAbsolute, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 //   Start from a clean environment: no knob of the session that runs the tests leaks in / 試験を走らせる側の摘みを持ち込まない
@@ -36,6 +36,12 @@ const LOG = join(wk, "state", "guard.jsonl");
 process.env.CLAUDE_PLUGIN_ROOT = PLUGIN;
 process.env.MAYNAE_STATE_DIR = join(wk, "state");
 delete process.env.MAYNAE_GUARD_LOG;
+//   A stand-in letter tool, so the stopping text carries the commands (the checks below tell a judgment from a crash by "handoff.mts" in it)
+//   便の器の代わり。止めた文に命令の行が入る（下の検査は、文の中の「handoff.mts」で判定と落ちたときを見分ける）
+const TOOL = join(wk, "tools", "handoff.mts");
+mkdirSync(dirname(TOOL), { recursive: true });
+writeFileSync(TOOL, "// stand-in / 代わり\n");
+process.env.MAYNAE_HANDOFF_TOOL = TOOL;
 after(() => { rmSync(wk, { recursive: true, force: true }); });
 
 type Main = (d: Record<string, unknown>) => void;
@@ -76,28 +82,40 @@ test("bell-guard: **便の尾が在れば、長くても通す**（尾は便を�
   assert.ok(!(await bell("あ".repeat(1500) + TAIL)).includes("deny"));
 });
 //   The letter tool the stopping text points to is a real, absolute path (2026-10-03: in another work tree an in-repo path did not
-//   exist, and the instructions could not be followed). By default it is scripts/handoff.mts in the plugin folder; MAYNAE_HANDOFF_TOOL
-//   names another one, relative to the plugin folder or absolute (a product that takes the gate in from another folder)
+//   exist, and the instructions could not be followed). MAYNAE_HANDOFF_TOOL names it, relative to the plugin folder or absolute. When it
+//   is not set, or names no file, the text leaves the commands out (this plugin ships no letter tool); the rest of the text is the same
 //   止めた文が案内する便の器は、実際の絶対の道（2026-10-03、別の作業木では repo の中の道が在らず、案内どおりに組み立てられなかった）。
-//   既定は plugin の置き場の scripts/handoff.mts。MAYNAE_HANDOFF_TOOL で別の器を指す（plugin の置き場からの道か、絶対の道。門を別の置き場に取り込む製品のため）
-test("bell-guard: **止めた文が案内する便の器は絶対の道**。既定は plugin の scripts/handoff.mts、MAYNAE_HANDOFF_TOOL で差し替える", async () => {
-  const shown = async (): Promise<string[]> => {
-    let why = "";
-    try { why = JSON.parse(await bell("あ".repeat(1500))).hookSpecificOutput.permissionDecisionReason; } catch { /* empty / 空 */ }
-    return [...new Set([...why.matchAll(/node (\S+handoff\.mts) /gu)].map((m) => m[1]))].sort();
-  };
-  const tool = join(wk, "tools", "handoff.mts");
-  mkdirSync(dirname(tool), { recursive: true });
-  writeFileSync(tool, "// stand-in / 代わり\n");
+//   MAYNAE_HANDOFF_TOOL で指す（plugin の置き場からの道か、絶対の道）。設定が無い・指す file が無いときは命令の行を出さない
+//   （この plugin は便の器を配らない）。ほかの文は同じ
+const reason = async (): Promise<string> => {
+  try { return JSON.parse(await bell("あ".repeat(1500))).hookSpecificOutput.permissionDecisionReason; } catch { return ""; }
+};
+const shown = async (): Promise<string[]> =>
+  [...new Set([...(await reason()).matchAll(/node (\S+handoff\.mts) /gu)].map((m) => m[1]))].sort();
+test("bell-guard: **止めた文が案内する便の器は絶対の道**。MAYNAE_HANDOFF_TOOL で指す（plugin の置き場からの道か、絶対の道）", async () => {
   try {
-    delete process.env.MAYNAE_HANDOFF_TOOL;
-    assert.deepEqual(await shown(), [resolve(PLUGIN, "scripts", "handoff.mts")], "default / 既定");
-    process.env.MAYNAE_HANDOFF_TOOL = tool;
     const abs = await shown();
-    assert.ok(abs.length === 1 && abs[0] === tool && isAbsolute(abs[0]) && existsSync(abs[0]) && statSync(abs[0]).isFile(), JSON.stringify(abs));
-    process.env.MAYNAE_HANDOFF_TOOL = join("..", "..", "elsewhere", "handoff.mts");
-    assert.deepEqual(await shown(), [resolve(PLUGIN, "..", "..", "elsewhere", "handoff.mts")], "relative to the plugin folder / plugin の置き場から");
-  } finally { delete process.env.MAYNAE_HANDOFF_TOOL; }
+    assert.ok(abs.length === 1 && abs[0] === TOOL && isAbsolute(abs[0]) && existsSync(abs[0]) && statSync(abs[0]).isFile(), JSON.stringify(abs));
+    const rel = join(wk, "plug", "tools", "handoff.mts");
+    mkdirSync(dirname(rel), { recursive: true });
+    writeFileSync(rel, "// stand-in / 代わり\n");
+    process.env.MAYNAE_HANDOFF_TOOL = relative(PLUGIN, rel);
+    assert.ok(!isAbsolute(process.env.MAYNAE_HANDOFF_TOOL));
+    assert.deepEqual(await shown(), [rel], "relative to the plugin folder / plugin の置き場から");
+  } finally { process.env.MAYNAE_HANDOFF_TOOL = TOOL; }
+});
+test("bell-guard: **便の器の設定が無い・指す file が無いなら、命令の行を出さずに止める**（ほかの文は同じ）", async () => {
+  try {
+    const full = await reason();
+    for (const v of [undefined, join(wk, "tools", "missing.mts")]) {
+      if (v === undefined) delete process.env.MAYNAE_HANDOFF_TOOL; else process.env.MAYNAE_HANDOFF_TOOL = v;
+      const bare = await reason();
+      assert.ok(bare.length > 0 && !bare.includes("handoff") && !bare.includes("```"), `${String(v)}: ${bare.slice(0, 200)}`);
+      //   The judgment is the same: the opening line and the passing rule stay / 判定は同じ: 頭の行と、通る決まりは残る
+      assert.equal(bare.split("\n")[0], full.split("\n")[0]);
+      assert.ok(full.includes("```") && full.includes(TOOL), full.slice(0, 200));
+    }
+  } finally { process.env.MAYNAE_HANDOFF_TOOL = TOOL; }
 });
 test("bell-guard: 799字は通す（境目）", async () => {
   assert.ok(!(await bell("x".repeat(799))).includes("deny"));
