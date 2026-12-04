@@ -650,3 +650,23 @@ test("push-guard: **pull_request の走行を、main が進んだ後に走り直
   assert.ok(!noid[0]);
   assert.deepEqual(noid[2].filter((r) => String(r[1]).startsWith("rerun")), [["pass", "rerun_unknown"]]);
 });
+
+// ---- **pushTargets: where a command pushes** (2026-12-04) / 命令がどこへ押すか ----
+//   Exported for a product's own gate (e.g. one that checks deferred tests) / 製品の自分の門のために外へ出す
+const { pushTargets } = await import(pathToFileURL(GATE).href) as
+  { pushTargets: (cmd: unknown, cwd: unknown) => { targets: [string, string | null][] | null; deleting?: string[] } };
+test("pushTargets: **押さない・消すだけ・cd・-C・同じ命令で作った枝** を読み分ける", () => {
+  const r = join(wk, `pt${ppN++}`);
+  git("init", "-q", "-b", "main", r);
+  writeFileSync(join(r, "a.txt"), "a");
+  git("-C", r, "add", "-A");
+  git("-C", r, "commit", "-q", "-m", "init");
+  git("-C", r, "checkout", "-q", "-b", "cur");
+  assert.deepEqual(pushTargets("git status", r), { targets: null });
+  assert.deepEqual(pushTargets("echo 'git push'", r), { targets: null });
+  assert.deepEqual(pushTargets("git push origin --delete old", r), { targets: null, deleting: ["old"] });
+  assert.deepEqual(pushTargets("git push -u origin cur", r).targets, [[r, "cur"]]);
+  assert.deepEqual(pushTargets(`cd ${r} && git push`, wk).targets, [[r, "cur"]]);
+  assert.deepEqual(pushTargets(`git -C ${r} push origin other`, wk).targets, [[r, "other"]]);
+  assert.deepEqual(pushTargets("git switch -c made && git push -u origin HEAD", r).targets?.map(([, b]) => b), ["made"]);
+});
