@@ -898,10 +898,25 @@ function main(d: Payload): void {
   const cmd = falsy(cmd0) ? "" : cmd0;
   //   `gh run rerun` first; it returns only when it stops (2026-12-04) / 先に `gh run rerun`。止めたときだけ返る
   if (typeof cmd === "string" && rerunGate(d, cmd, typeof d.cwd === "string" && d.cwd ? d.cwd : process.cwd())) return;
+  const t = pushTargets(cmd, falsy(d.cwd) ? process.cwd() : d.cwd);
+  if (t.targets === null) {
+    if (t.deleting === undefined) record(d, "skip", "not_push");
+    else record(d, "skip", "not_push", { deleting: t.deleting });   // only deletes: nothing is written / 消すだけ。何も書かない
+    return;
+  }
+  for (const [w, b] of t.targets) if (judgePush(d, w, b, cmd as string)) return;
+}
+
+/** **Where a command pushes**: the [dir, branch] pairs it writes, in order, or targets null when it is not a push (deleting: the
+ *  branches it only deletes). Exported so that a product's own gate can judge the same pushes without reading the command again
+ *  (2026-12-04: a product gate that checks deferred tests before a push) /
+ *  **命令がどこへ押すか**: 書き込む [dir, 枝] の組を順に。push でなければ targets は null（deleting: 消すだけの枝）。製品が自分の門で、
+ *  命令を読み直さずに同じ押しを判じられるように外へ出す（2026-12-04: 押す前に持ち越しの試験を見る製品の門） */
+export function pushTargets(cmd: unknown, cwd0: unknown): { targets: [string, string | null][] | null; deleting?: string[] } {
   //   **Unwrapped before matching** (2026-09-04; the same reason as pr-guard) / ほどいてから当てる
   let hit = commandHit(cmd, ["git", "push"]);
   const c = cmd as string;
-  let cwd: unknown = falsy(d.cwd) ? process.cwd() : d.cwd;
+  let cwd: unknown = cwd0;
   let steps = hit === null || typeof cwd !== "string" ? null : pushSteps(c, cwd);
   if (steps !== null && steps.length < [...maskDataBodies(c).matchAll(PUSH_ANY)].length) steps = null;
   //   `git -C X push` (2026-10-20): the words do not stand side by side, so commandHit misses it. Read by the steps; the spelling is
@@ -910,21 +925,14 @@ function main(d: Payload): void {
   if (hit === null) hit = PUSH_LOOSE.test(c) || new RegExp(GIT_C_PUSH.source, "u").test(c);
   else if (steps === null) hit = hit || new RegExp(GIT_C_PUSH.source, "u").test(maskDataBodies(c));
   else hit = hit || steps.length > 0;
-  if (!hit) {
-    record(d, "skip", "not_push");
-    return;
-  }
+  if (!hit) return { targets: null };
   if (steps !== null && steps.length) {
     const deletes = steps.flatMap((s) => s.deletes);
     const seen = new Set<string>();
     const targets = steps.flatMap((s) => s.branches.map((b) => [s.dir, b] as [string, string | null]))
       .filter(([w, b]) => !seen.has(w + "\u0000" + b) && !!seen.add(w + "\u0000" + b));
-    if (!targets.length) {
-      record(d, "skip", "not_push", { deleting: deletes });   // only deletes: nothing is written / 消すだけ。何も書かない
-      return;
-    }
-    for (const [w, b] of targets) if (judgePush(d, w, b ?? currentBranch(w, c), c)) return;
-    return;
+    if (!targets.length) return { targets: null, deleting: deletes };
+    return { targets: targets.map(([w, b]) => [w, b ?? currentBranch(w, c)] as [string, string | null]) };
   }
 
   //   `cd X && git push`: X first; a relative path from the session's cwd (2026-10-20) / X を優先。相対の道はセッションの cwd から
@@ -939,8 +947,7 @@ function main(d: Payload): void {
     const p = p0.startsWith("/") ? p0 : pyJoin(cwd, p0);
     if (pyIsdir(p)) cwd = p;
   }
-  const branch = currentBranch(cwd, c);
-  judgePush(d, cwd as string, branch, c);   // a str here: git() failed on anything else / git() が型を確かめた
+  return { targets: [[cwd as string, currentBranch(cwd, c)]] };   // a str here: git() failed on anything else / git() が型を確かめた
 }
 
 /** The branch checked out in the dir, or **a branch made in the same command before the push** (2026-10-01), unless the branch moves
