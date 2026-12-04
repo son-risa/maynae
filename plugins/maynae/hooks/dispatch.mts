@@ -416,6 +416,22 @@ function noteVersion(): void {
   } catch { /* best effort / 残せる限り */ }
 }
 
+/** **A gate's plain-text output becomes a note the model reads** on the events where Claude Code does not hand plain stdout to the
+ *  model (PreToolUse, PostToolUse: it goes only to the transcript). Without this, pr-guard's "no review record, not stopped" reached
+ *  the transcript but not the model (2026-12-04, found by running a fresh session with the published plugin). Other events keep
+ *  plain text as it is (UserPromptSubmit and SessionStart hand it to the model) /
+ *  **門の素の文の出力を、モデルが読む注記にする**。Claude Code が素の stdout をモデルに渡さない行事（PreToolUse・PostToolUse。会話の記録にだけ残る）で。
+ *  これが無いと、pr-guard の「査読の記録なし・止めていない」は会話の記録に残るだけでモデルに届かなかった（2026-12-04、公開版を入れた試しの会話で見つけた）。
+ *  ほかの行事では素の文のまま（UserPromptSubmit・SessionStart はモデルに渡す） */
+export const PLAIN_TO_CONTEXT = new Set(["PreToolUse", "PostToolUse"]);
+export function wrapPlain(lines: string[], event: string = EVENT): string[] {
+  if (!PLAIN_TO_CONTEXT.has(event)) return lines;
+  return lines.map((line) => {
+    try { JSON.parse(line); return line; } catch { /* plain text / 素の文 */ }
+    return JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: line } });
+  });
+}
+
 /** **Two or more JSON lines with a note, a user message or a hookSpecificOutput are merged into one**: two JSON lines may
  *  not be read. Notes join with "\n\n", user messages with "\n"; other fields keep the first; hookEventName is the event /
  *  **注記・利用者向けの知らせ・hookSpecificOutput を出す JSON が 2 つ以上なら 1 つに束ねる**（2 行の JSON は読まれない恐れ）。注記は "\n\n"、知らせは改行で連結し、
@@ -550,7 +566,7 @@ async function main(): Promise<void> {
     finish(blockJson(head + reasons.map(([s, w], i) => `\n────────── ${i + 1}/${reasons.length}  ${s}\n\n${w}`).join("\n")));
   }
 
-  passthru = mergeContexts(passthru);
+  passthru = mergeContexts(wrapPlain(passthru));
   finish(passthru.join("\n"));
 }
 
