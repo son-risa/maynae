@@ -99,6 +99,10 @@ export const RULES = [
   "ok_after_runs",
   "on_trunk",
   "pr_unknown",
+  "rerun_not_pr",          // `gh run rerun` of a run that is not pull_request / pull_request でない走行の走り直し
+  "rerun_ok",              // a pull_request run, main not moved since / pull_request の走行で、その後 main は動いていない
+  "rerun_stale",           // a pull_request run after main moved: the rerun would reuse the old merge / main が進んだ後: 古い merge を使い回す
+  "rerun_unknown",         // no id, or gh could not answer: passed / 番号が無い・gh が答えない: 通す
   "runs_unknown",
   "unchecked",
   "undecidable",
@@ -423,6 +427,87 @@ export function commandHit(cmd: unknown, words: string[], depth = 0): boolean | 
     }
   }
   return false;
+}
+
+// ---- **`gh run rerun` of a pull_request run after main moved** (2026-12-04) ----
+//   A pull_request run checks out the merge commit fixed when the event fired (`refs/pull/N/merge` at that time), and a rerun reuses
+//   it. On 2026-12-04 (another repository's PR) a rerun meant to pick up a fix that had just landed on main ran on the main from
+//   before the fix ("Merge c67ec23 into 20439fcb2") and failed the same way. Stopped only when the run is a pull_request run **and the
+//   default branch has commits newer than the run**: with main unmoved, a rerun is the right way to retry a flaky step. The push
+//   judgement below is not touched: this part returns before it only when it stops /
+//   ---- **main が進んだ後の、pull_request の走行の `gh run rerun`**（2026-12-04）----
+//   pull_request の走行は、出来事が起きたときの merge の版（その時点の `refs/pull/N/merge`）を取り出し、走り直しはそれを使い回す。2026-12-04
+//   （別の repo の PR）に、main に入ったばかりの直しを拾うつもりの走り直しが直す前の main の上で走り（"Merge c67ec23 into 20439fcb2"）、
+//   同じ所で落ちた。止めるのは **pull_request の走行で、かつ、既定の枝にその走行より新しい commit があるとき**だけ。main が動いていなければ、
+//   走り直しはたまたま落ちた段をもう一度試す正しい手。下の push の判定には触れない（止めるときだけ、その前で返る）
+
+/** The run id and `-R` repo of the first `gh run rerun` in a command; null when there is none or it cannot be read; id null when
+ *  no id is named (gh asks which run) / 命令の中の最初の `gh run rerun` の走行の番号と `-R` の repo。無い・読めないなら null */
+export function rerunTarget(cmd: string): { id: string | null; repo: string | null } | null {
+  const segs = segments(cmd);
+  if (segs === null) return null;
+  for (const seg of segs) {
+    const at = findWords(seg, ["gh", "run", "rerun"]);
+    if (at < 0) continue;
+    let id: string | null = null, repo: string | null = null;
+    const rest = seg.slice(at + 3);
+    for (let k = 0; k < rest.length; k++) {
+      const a = rest[k];
+      if (a === "-R" || a === "--repo" || a === "-j" || a === "--job") {
+        if (a === "-R" || a === "--repo") repo = rest[k + 1] ?? null;
+        k++;
+        continue;
+      }
+      if (a.startsWith("--repo=")) { repo = a.slice(7); continue; }
+      if (a.startsWith("-")) continue;
+      if (id === null && /^[0-9]+$/u.test(a)) id = a;
+    }
+    return { id, repo };
+  }
+  return null;
+}
+
+/** What the gate needs about a run: its event, branch, start, and how many commits the default branch has after the start (null:
+ *  unknown). null when gh cannot answer / 走行の出来事・枝・始まり、既定の枝に始まりより新しい commit が何本あるか */
+export function rerunFacts(cwd: string, id: string, repo: string | null):
+  { event: string; branch: string; created: string; moved: number | null; repo: string } | null {
+  const rp = repo || originRepo(cwd).join("/");
+  if (!rp || rp === "/" || rp.startsWith("/") || rp.endsWith("/")) return null;
+  const gh = (...a: string[]): string | null => {
+    try {
+      const r = pyRun(["gh", ...a], cwd, 8);
+      return r.status === 0 ? (r.stdout || "").trim() : null;
+    } catch (e) {
+      if ((e as PyErr).kind === "os" || (e as PyErr).kind === "sub") return null;
+      throw e;
+    }
+  };
+  const v = gh("run", "view", id, "--repo", rp, "--json", "event,headBranch,createdAt");
+  if (v === null) return null;
+  let o: unknown;
+  try { o = JSON.parse(v); } catch { return null; }
+  const event = String(pyGet(o, "event") ?? ""), branch = String(pyGet(o, "headBranch") ?? ""), created = String(pyGet(o, "createdAt") ?? "");
+  if (event !== "pull_request" || !created) return { event, branch, created, moved: null, repo: rp };
+  const def = gh("api", `repos/${rp}`, "--jq", ".default_branch");
+  if (!def) return { event, branch, created, moved: null, repo: rp };
+  const n = gh("api", `repos/${rp}/commits?sha=${encodeURIComponent(def)}&since=${encodeURIComponent(created)}&per_page=5`, "--jq", "length");
+  const moved = n !== null && /^[0-9]+$/u.test(n) ? Number(n) : null;
+  return { event, branch, created, moved, repo: rp };
+}
+
+/** Judge a `gh run rerun`; true when it stopped (the caller returns) / `gh run rerun` を判じる。止めたら true */
+function rerunGate(d: Payload, cmd: string, cwd: string): boolean {
+  const t = rerunTarget(cmd);
+  if (t === null) return false;
+  if (t.id === null) { record(d, "pass", "rerun_unknown", { why: "no_id" }); return false; }
+  const f = rerunFacts(cwd, t.id, t.repo);
+  if (f === null) { record(d, "pass", "rerun_unknown", { run: t.id }); return false; }   // **cannot judge: pass** / 判定できないときは通す
+  if (f.event !== "pull_request") { record(d, "pass", "rerun_not_pr", { run: t.id, event: f.event }); return false; }
+  if (f.moved === null) { record(d, "pass", "rerun_unknown", { run: t.id, why: "main_unknown" }); return false; }
+  if (f.moved === 0) { record(d, "pass", "rerun_ok", { run: t.id }); return false; }
+  record(d, "deny", "rerun_stale", { run: t.id, branch: f.branch, moved: f.moved });
+  deny(text("push-guard.rerun_stale", { run: t.id, branch: f.branch, moved: f.moved >= 5 ? "5+" : String(f.moved), repo: f.repo }));
+  return true;
 }
 
 // ---- **What a push writes: the repo and the branches** (2026-11-21, a second judge's reading: 18 of 30 stops were false) ----
@@ -805,6 +890,8 @@ function main(d: Payload): void {
   const ti = falsy(d.tool_input) ? {} : d.tool_input;
   const cmd0 = pyGet(ti, "command");
   const cmd = falsy(cmd0) ? "" : cmd0;
+  //   `gh run rerun` first; it returns only when it stops (2026-12-04) / 先に `gh run rerun`。止めたときだけ返る
+  if (typeof cmd === "string" && rerunGate(d, cmd, typeof d.cwd === "string" && d.cwd ? d.cwd : process.cwd())) return;
   //   **Unwrapped before matching** (2026-09-04; the same reason as pr-guard) / ほどいてから当てる
   let hit = commandHit(cmd, ["git", "push"]);
   const c = cmd as string;

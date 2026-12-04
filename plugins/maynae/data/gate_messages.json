@@ -280,6 +280,10 @@
   "ja": "（読めない）",
   "en": "(unreadable)"
  },
+ "push-guard.rerun_stale": {
+  "ja": "**この走り直し（run {{run}}）は、main に入った直しを拾わない。**\n\npull_request の走行は、出来事が起きたときの merge の版（`refs/pull/N/merge`）で走り、走り直しはその版を使い回す。この走行の後に、既定の枝へ commit が {{moved}} 本入っている。\n\n2026-12-04 に踏んだ。直しが main に入った後に走り直したら、直す前の main の上で走り、同じ試験がまた落ちた（試しの repo でも同じ形を確かめた）。\n\n**代わりに、PR を閉じて開き直す。**\n  1. `gh pr list --repo {{repo}} --head {{branch}}` で PR の番号 N を見る\n  2. `gh pr close N && gh pr reopen N`（開き直しで merge の版が作り直され、新しい main の上で走る）\n  3. 新しい走行の記録の `Merge X into Y` の Y が今の main か見る。古ければ、少し置いてもう一度 2 をする（main に入った直後は古いことがある）\n  4. **自動の合流を予約していたなら、予約し直す。** 閉じると予約は外れる（下書きの状態は変わらない。承認がどうなるかは確かめていない）\n\n**枝に main を取り込んだり、押し直したりしない。** 査読の記録の鍵が変わる。\n衝突のある PR には merge の版が無いので、この手順は当たらない（衝突を先に解く）。\nmain が動いていなければ、走り直しは止めない（たまたま落ちた段をもう一度試すのは正しい）。",
+  "en": "**This rerun (run {{run}}) will not pick up the fix that landed on main.**\n\nA pull_request run uses the merge commit fixed when the event fired (`refs/pull/N/merge`), and a rerun reuses it. The default branch has {{moved}} commit(s) newer than this run.\n\nHit on 2026-12-04: a rerun after the fix landed ran on the main from before the fix, and the same test failed again (the same was seen in a trial repo).\n\n**Close and reopen the PR instead.**\n  1. `gh pr list --repo {{repo}} --head {{branch}}` to find the PR number N\n  2. `gh pr close N && gh pr reopen N` (reopening rebuilds the merge ref, and the run uses the new main)\n  3. check that Y in the new run's `Merge X into Y` is the current main. If it is old, wait a little and do 2 again (right after a merge it can be old)\n  4. **If auto-merge was set, set it again.** Closing removes it (draft state stays; what happens to approvals was not checked)\n\n**Do not merge main into the branch or push again.** The review record's key changes.\nA PR with conflicts has no merge ref, so this does not apply (resolve the conflicts first).\nWith main unmoved, a rerun is not stopped (retrying a flaky step is right)."
+ },
  "push-guard.why_not_run": {
   "ja": "走らせていない",
   "en": "not run"
