@@ -4,6 +4,11 @@
   ],
   "PreToolUse": [
     {
+      "matcher": "Agent",
+      "script": "peer-guard.mts",
+      "role": "判定"
+    },
+    {
       "matcher": "*",
       "script": "body-guard.mts",
       "role": "判定"
@@ -96,6 +101,11 @@
   ],
   "PostToolUse": [
     {
+      "matcher": "Agent",
+      "script": "peer-guard.mts",
+      "role": "溜める"
+    },
+    {
       "matcher": "Bash",
       "script": "hearsay-guard.mts",
       "role": "溜める"
@@ -134,6 +144,10 @@
     }
   ],
   "Stop": [
+    {
+      "script": "peer-guard.mts",
+      "role": "判定"
+    },
     {
       "script": "hearsay-guard.mts",
       "role": "判定"
@@ -183,6 +197,10 @@
     {
       "script": "intent-guard.mts",
       "role": "判定"
+    },
+    {
+      "script": "peer-guard.mts",
+      "role": "溜める"
     }
   ],
   "UserPromptSubmit": [
@@ -204,6 +222,10 @@
     }
   ],
   "SessionStart": [
+    {
+      "script": "peer-guard.mts",
+      "role": "溜める"
+    },
     {
       "script": "compact-note.mts",
       "role": "数える"

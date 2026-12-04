@@ -519,5 +519,113 @@
  "review-recorder.crashed": {
   "ja": "**この層のフックが落ちた。** 数える層でも、落ちたら拒否する。\n**黙って死ぬと「審査0件」が「起きなかった」と読まれる。**\n\n  {{hook}}: {{why}}",
   "en": "**A hook in this layer crashed.** Even a counting layer denies when it crashes.\n**Dying silently makes \"0 reviews\" read as \"nothing happened\".**\n\n  {{hook}}: {{why}}"
+ },
+ "peer-guard.vm_left": {
+  "ja": "**このターンで重い実行系を起こして、止めずに終わろうとしている。**\n\n  増えたもの: {{grew}}\n\n**族 K-30「起こしたものが、止まらずに残る」。**\n2026-08-23、独立レビューの体が `podman machine start` した。\n**仕事は正しく、報告も正しかった。** 残ったのは **12時間 2,048MB**。\nコンテナは0本。**どこも赤くならないので、誰も見なかった。**\n\n**止めてから終わること。** `podman machine stop` / `colima stop` など、1回打てば済む。\n**続けて使うなら `allow VM` と書くこと。台帳に残る。**",
+  "en": "**You started a heavy runtime this turn and are about to finish without stopping it.**\n\n  What grew: {{grew}}\n\n**Family K-30: \"what you started stays running\".**\nOn 2026-08-23, an independent reviewer body ran `podman machine start`.\n**The work was right, and so was the report.** What was left behind: **12 hours, 2,048MB**.\nZero containers. **Nothing turned red, so nobody looked.**\n\n**Stop it before you finish.** `podman machine stop` / `colima stop` etc. — one command does it.\n**If you will keep using it, write `allow VM`. It stays in the ledger.**"
+ },
+ "peer-guard.unbacked_report": {
+  "ja": "**申告と記録が合わない体がいる。**\n\n  体: {{agent}}\n  申告: {{claim}}\n  実際に呼んだ道具: **0回**\n\n観測を主張しているのに、道具を1回も呼んでいない。**走らせずに数字を書いた**可能性がある。\n\nその体の報告を、そのまま先へ渡さないこと。**走らせ直すか、根拠が無いことを明記して**進むこと。\n（記録: {{log}}）",
+  "en": "**A body's claim does not match the record.**\n\n  Body: {{agent}}\n  Claim: {{claim}}\n  Tools actually called: **0**\n\nIt claims an observation but never called a tool. **It may have written numbers without running anything.**\n\nDo not pass that body's report on as is. **Run it again, or state clearly that there is no basis**, before going on.\n(Record: {{log}})"
+ },
+ "peer-guard.self_merged": {
+  "ja": "同じ課題文で複数の体が返っている。**突き合わせを自分でしないこと。**\n\n{{listed}}\n\n自分で数えると、読んだ順に重みが付く。実際に、争点を2つと数えて（実際は1つ）記録を歪めた回がある。\n\n**出所のラベルを外して混ぜ、`{{ns}}{{merge}}` に渡すこと。**\nそのクラスタから、件数は機械的に数える。\n\n突き合わせが要らないと判断するなら、**その理由を書いてから進むこと。**",
+  "en": "Several bodies returned on the same task text. **Do not do the clustering yourself.**\n\n{{listed}}\n\nCounting it yourself weights things by the order you read them. It actually happened: two points of dispute were counted (there was one), and the record was distorted.\n\n**Remove the source labels, mix them, and pass them to `{{ns}}{{merge}}`.**\nCount the items mechanically from its clusters.\n\nIf you judge clustering is not needed, **write why before going on.**"
+ },
+ "peer-guard.unreadable": {
+  "ja": "査読型の門番が守備範囲を決められない。{{root}}/agents/ が読めないため、name 付きの起動を通せない。agents/ を読める状態にするか、name を外すこと",
+  "en": "The review-type gatekeeper cannot determine its scope. {{root}}/agents/ cannot be read, so a launch with name cannot be allowed. Make agents/ readable, or remove name"
+ },
+ "peer-guard.name": {
+  "ja": "査読型の {{agent}} に name を渡してはいけない。**名前を付けると、他の体の名簿に載る**（実測: 名前つきの subagent が14件の名簿を受け取り、その日の査読者と追試者が全部載っていた）。載った体どうしは SendMessage で到達できるので、独立に判断させる前提が崩れる。さらに悪いことに、対話セッションで条件が揃うと teammate に昇格し、**`tools:` が完全に無視されて既定セットに置き換わる**（対照実験で確定。name 無しなら Read/Glob/Grep の3つだけ、name つきなら Glob と Grep が消えて Bash/Write/Edit/Agent/SendMessage/Task 系が付く。**この5本では7項目すべてで反転する**。\n**体ごとに数は変わる** —— 反転するのは宣言と既定の差だけ）。**読み取り専用の体が、name 一語で任意コマンド実行権を持つ。**加えて**結果の返却経路そのものが切れる**（name つきは中身の無い通知だけ。答えはディスクを掘るしかない）。name を外し、継続は起動時に返る agentId を SendMessage の宛先にすること（守備範囲: {{names}}）",
+  "en": "Do not pass name to the review-type {{agent}}. **A name puts it on the other bodies' roster** (measured: a named subagent received a roster of 14, listing every reviewer and replicator of that day). Bodies on the roster can reach each other with SendMessage, so the premise of independent judgment breaks. Worse, when conditions line up in an interactive session it is promoted to a teammate, and **`tools:` is ignored entirely and replaced with the default set** (confirmed by a controlled experiment: without name only Read/Glob/Grep; with name, Glob and Grep disappear and Bash/Write/Edit/Agent/SendMessage/Task tools are added. **For these 5 bodies all 7 items flip.**\n**The count differs per body** — only the difference between the declaration and the default flips). **A read-only body gains arbitrary command execution from the single word name.** In addition, **the path that returns the result is cut** (with name, only a contentless notice arrives; the answer has to be dug out of the disk). Remove name, and to continue, send to the agentId returned at launch with SendMessage (scope: {{names}})"
+ },
+ "peer-guard.relay_truncated": {
+  "ja": "**突き合わせに渡す判定が、途中で切れている。**\n\n  尾が見つからない体: {{missing}}\n\n突き合わせの体は**判定そのもの**を束ねる。要約を渡すと、束ねているのは要約であって判定ではない。**そして束ねた結果は、どちらでも同じ形で返る** —— 下流から区別が付かない。\n\n実測（2026-08-21）: 19件のうち10件を `[:70]` で切って渡した。**気づいたのは突き合わせの体のほうだった。**\n\n**各体が返した本文を、丸ごと渡すこと。**",
+  "en": "**A verdict passed to the clusterer is cut off.**\n\n  Bodies whose tail was not found: {{missing}}\n\nThe clusterer groups **the verdicts themselves**. If you pass summaries, it groups summaries, not verdicts. **And the grouped result comes back in the same shape either way** — downstream cannot tell.\n\nMeasured (2026-08-21): 10 of 19 were passed cut at `[:70]`. **It was the clusterer that noticed.**\n\n**Pass each body's returned text whole.**"
+ },
+ "peer-guard.foreign_material": {
+  "ja": "渡そうとしている材料の札が、この課題文と合わない（材料 `{{material}}` / 課題文 `{{task}}`）。\n\n**別の問いのために取った材料を、この判定に使わないこと。**\n\n安い体は門番を通さずに起動できる（費用で切っているため）。そのぶん、**材料が何のために取られたかは札でしか分からない。**\n\n材料は `<<<FOUND hash=… … FOUND>>>` で挟み、**その問いのために取ったものだけ**を渡すこと",
+  "en": "The tag on the material you are about to pass does not match this task text (material `{{material}}` / task `{{task}}`).\n\n**Do not use material gathered for another question in this judgment.**\n\nCheap bodies can be launched without the gatekeeper (the line is drawn by cost). So **only the tag tells what the material was gathered for.**\n\nWrap material in `<<<FOUND hash=… … FOUND>>>`, and pass **only what was gathered for that question**"
+ },
+ "peer-guard.no_marker": {
+  "ja": "課題文が <<<TASK … TASK>>> で挟まれていないため、門番を通したかを照合できない。**門番に渡したものと同じ塊を、同じ印で挟むこと。**門番を通していないなら、先に {{ns}}:{{gate}} を通すこと",
+  "en": "The task text is not wrapped in <<<TASK … TASK>>>, so it cannot be checked whether it went through the gatekeeper. **Wrap the same block you gave the gatekeeper with the same markers.** If it has not gone through the gatekeeper, run {{ns}}:{{gate}} first"
+ },
+ "peer-guard.no_verdict": {
+  "ja": "この課題文で門番を通した記録が無い（{{hash}}）。先に {{ns}}:{{gate}} を通すこと。**通したあとに課題文を1文字でも直すと、ここでまた止まる**",
+  "en": "There is no record of this task text going through the gatekeeper ({{hash}}). Run {{ns}}:{{gate}} first. **If you change even one character of the task text afterwards, it stops here again**"
+ },
+ "peer-guard.no_launch": {
+  "ja": "門番の判定は {{verdict}} だった（{{hash}}）。押し切らないこと。問いを直して門番にもう一度掛けること。門番の付記: {{detail}}",
+  "en": "The gatekeeper's verdict was {{verdict}} ({{hash}}). Do not push through. Fix the question and put it to the gatekeeper again. Gatekeeper's note: {{detail}}"
+ },
+ "peer-guard.stale": {
+  "ja": "門番の判定が**古い**（{{hours}} 時間前）。\n\n条2 は課題文の変化しか見ていない。**資料が変わっても課題文は同じ**なので、古い審査を新しい資料に当てることになる。\n\n**もう一度 {{ns}}:{{gate}} を通すこと。**",
+  "en": "The gatekeeper's verdict is **old** ({{hours}} hours ago).\n\nCondition 2 only looks at changes in the task text. **When the material changes, the task text stays the same**, so an old review would be applied to new material.\n\n**Run {{ns}}:{{gate}} again.**"
+ },
+ "peer-guard.need_second": {
+  "ja": "門番は1回しか通していない。**起動する前に、もう一度通すこと。**\n\n判定はぶれる。**落とすべき事例が 2/5 で通った**実測がある（門番1回 20〜30k、査読2体は1周 400k 超）。\n\n**同じ課題文で、もう一度 {{ns}}:{{gate}} を通すこと。** 2回とも LAUNCH のときだけ通る。**1回でも NO_LAUNCH なら止まる**",
+  "en": "The gatekeeper has been run only once. **Run it once more before launching.**\n\nVerdicts waver. **A case that should have been rejected passed 2 times out of 5** (measured; the gatekeeper costs 20–30k per run, two reviewers cost over 400k per round).\n\n**Run {{ns}}:{{gate}} once more on the same task text.** It passes only if both are LAUNCH. **One NO_LAUNCH stops it**"
+ },
+ "peer-guard.over_bodies": {
+  "ja": "門番は **{{limit}}体** と判定したが、この課題文では既に {{launched}}体を起動している（{{who}}）。**指定を超えて起動しないこと。**\n\n足りないと思うなら、**その理由を課題文に書いて門番にもう一度掛ける。** 判定が変われば体数も変わり、起動の記録も数え直される",
+  "en": "The gatekeeper judged **{{limit}} bodies**, but {{launched}} bodies have already been launched for this task text ({{who}}). **Do not launch beyond what was set.**\n\nIf you think it is not enough, **write why in the task text and put it to the gatekeeper again.** If the verdict changes, the number of bodies changes and the launch record is recounted"
+ },
+ "peer-guard.none": {
+  "ja": "無し",
+  "en": "none"
+ },
+ "peer-guard.unreadable_verdict": {
+  "ja": "読めない",
+  "en": "unreadable"
+ },
+ "peer-guard.none_paren": {
+  "ja": "(無し)",
+  "en": "(none)"
+ },
+ "peer-guard.sep": {
+  "ja": "、",
+  "en": ", "
+ },
+ "peer-guard.merged_line": {
+  "ja": "  {{h}}  {{n}}体（{{who}}）",
+  "en": "  {{h}}  {{n}} bodies ({{who}})"
+ },
+ "peer-guard.round_advice": {
+  "ja": "**前の巡の査読の記録（{{rec}}）は、次の巡を続けないと助言している。**\n\n  {{detail}}\n\n指摘が全部「前の巡の直しへの指摘」か「保険」なら、直しを足すより止める（棚卸しの TODO や別の PR へ回す）か、前の直しを小さくする（D-32）。\n\nそれでも続けるなら、利用者に判断を仰ぐこと。利用者が自分の発言に `allow ROUND`（後ろに理由を書けば台帳に残る）と書いたターンだけ通る。利用者が行の頭に `ROUND off`（後ろに枝の名前か #PR）と書けば、`ROUND on` までターンをまたいで通る。課題文・便・道具の出力の中の語は数えない",
+  "en": "**The review record of the previous round ({{rec}}) advises not to go on with another round.**\n\n  {{detail}}\n\nIf every finding is about the previous round's fix, or is insurance, stop rather than add fixes (send them to the stocktake TODO or a separate PR), or make the previous fix smaller (D-32).\n\nTo go on anyway, ask the user. Only a turn where the user writes `allow ROUND` in their own message passes (a reason after it stays in the ledger). A line starting with `ROUND off` (then a branch name or #PR) in the user's own message passes across turns until `ROUND on`. Words in the task text, letters or tool output do not count"
+ },
+ "peer-guard.round_problems": {
+  "ja": "**前の巡の査読の記録（{{rec}}）の欄に誤りがあるので、助言を出せない。**\n\n  {{detail}}\n\n記録を直してから、もう一度掛けること（`node packages/core/bin/review-rounds.ts --check <記録の file>` で検められる）。base の欄が無い古い記録なら、`git merge-base origin/main <sha>` を base に書き足す",
+  "en": "**The review record of the previous round ({{rec}}) has errors in its fields, so no advice can be given.**\n\n  {{detail}}\n\nFix the record and try again (`node packages/core/bin/review-rounds.ts --check <record file>` checks it). For an old record without base, add `git merge-base origin/main <sha>` as base"
+ },
+ "peer-guard.round_no_record": {
+  "ja": "`FOLLOWS:` に書いた査読の記録（{{detail}}）が、記録の置き場に無い。鍵を確かめること。前の巡の記録をまだ書いていないなら、先に書くこと",
+  "en": "The review record named in `FOLLOWS:` ({{detail}}) is not in the record store. Check the key. If the previous round's record has not been written yet, write it first"
+ },
+ "peer-guard.round_malformed": {
+  "ja": "`FOLLOWS:` の行が {{n}} 本あるが、鍵だけの形で読めたのは {{ok}} 本。読めない行: {{line}}。`FOLLOWS: <前の巡の査読の記録の鍵>` の 1 行に鍵だけを書き、指摘の番号などは別の行に書くこと。読めない行を黙って飛ばすと、巡が数えられないまま門番が起きる",
+  "en": "There are {{n}} `FOLLOWS:` lines, but only {{ok}} read as a bare key. Unreadable line: {{line}}. Write only the key on the line `FOLLOWS: <key of the previous round's review record>`, and put finding ids on another line. Skipping an unreadable line silently would start the gatekeeper without counting the round"
+ },
+ "peer-guard.task_no_first": {
+  "ja": "変更の査読（課題文に `SCOPE:` か `FOLLOWS:` の行がある）なのに、`FIRST:` の行で最初に見る file を 1〜{{max}} 本名指していない（読めたのは {{n}} 本）。`FIRST: <file>, <file>` の形で、その体が受け持つ file の道だけを書くこと（説明は別の行に）。差分の全体は `git diff --stat` と差分の file の道で渡す",
+  "en": "This is a change review (the task has a `SCOPE:` or `FOLLOWS:` line), but no `FIRST:` line names 1 to {{max}} files to read first ({{n}} read). Write only the paths of the files this body covers, as `FIRST: <file>, <file>` (explanations go on another line). Pass the whole change as `git diff --stat` and the path of a diff file"
+ },
+ "peer-guard.task_diff_pasted": {
+  "ja": "変更の査読の課題文に diff の塊を貼っている（{{line}}）。差分は file に書き出して道を書き、`git diff --stat` と `FIRST:` の file で範囲を渡すこと。貼った差分は体ごとに文脈を食う",
+  "en": "The change-review task pastes a diff block ({{line}}). Write the diff to a file and give its path, and pass the range with `git diff --stat` and the `FIRST:` files. A pasted diff eats context in every body"
+ },
+ "peer-guard.task_too_long": {
+  "ja": "変更の査読の課題文が {{n}} 字ある（上限 {{max}} 字）。材料は file に置いて道を書き、命題と受け持つ範囲だけを残すこと。1 つの課題に争点が混ざっているなら、分けて門番に掛ける",
+  "en": "The change-review task is {{n}} characters long (limit {{max}}). Put the material in files and give their paths, and keep only the propositions and the range this body covers. If several issues are mixed in one task, split them and send each to the gatekeeper"
+ },
+ "peer-guard.round_other_tree": {
+  "ja": "`FOLLOWS:` の記録（{{rec}}）の commit が、この作業の木に無い（{{detail}}）。場所を読み違えるので助言を出さない。査読の対象の repo で門番を起こすか、課題文に `TREE: <対象の木の絶対の道>` の行を足すこと（その木に commit が在れば、そこで引く）",
+  "en": "The commit of the `FOLLOWS:` record ({{rec}}) is not in this working tree ({{detail}}). The places would be misread, so no advice is given. Launch the gatekeeper in the repo under review, or add a line `TREE: <absolute path of that tree>` to the task (if the commit is there, it is read there)"
+ },
+ "peer-guard.round_crash": {
+  "ja": "巡を数える道具が動かなかった（{{rec}}: {{detail}}）。node と packages/core が使えるかを確かめること",
+  "en": "The round-counting tool did not run ({{rec}}: {{detail}}). Check that node and packages/core are available"
  }
 }

@@ -33,6 +33,7 @@ node plugins/maynae/bin/plain-lint.mjs [--json] [--medium <名前>] <文書.md>
 - **`file-watch.mts`**: repo が名指しした file を、AI が書き換えないように見張ります。中身の良し悪しは見ません。根の `maynae.json` に `{"file_watch": {"files": ["ledger/promises.json"], "allow_word": "allow LEDGER"}}` のように書きます。書きうる道具の前と後で file の指紋を取り、変わっていれば止め、戻すまで返事の終わりでも止め続けます。そのターンの人自身の発言に許す語（既定は `allow FILE`）があるとき、または HEAD が履歴に在った中身へ動いただけのとき（前の版の checkout など）は通します。`file_watch` の無い repo は見張りません。
 - **査読の体（`agents/`）**: 1 つの論点を何人かで査読するための 6 体の下位エージェントです。`gatekeeper`（査読者を起こしてよいかを決める）、`peer`（査読者）、`replicator`（論点を知らされずに事実を確かめる）、`blind-reader` と `drafter`（課題文だけを読む）、`clusterer`（出どころを伏せた判定をまとめる）。
 - **`body-guard.mts`・`payload-guard.mts`・`review-recorder.mts`**: その体を役のとおりに働かせます。`body-guard` は目隠しの読み手と下書きの読み手に道具を 1 つも使わせず、どの体にも会話の記録を読ませません。`payload-guard` は体に答えを渡してしまう課題文（望む判定・他の体の判定・追試役への論点・在らない file）を止めます。`review-recorder` は査読を起こすたびに台帳に数えるだけです。体の名前空間は `MAYNAE_AGENT_NS`（既定は `maynae`）です。
+- **`peer-guard.mts`**: 査読の体（subagent）の起動を見張ります。同じ課題文に門番の体が `VERDICT: LAUNCH` を 2 回返すまで査読の体を起動させず、`name` を渡させず、返ってきた 2 体の査読を突き合わせるまでターンを終わらせず、道具を 1 回も呼ばずに観測したと言う申告を差し戻し、ターンの間に起こして残した重い実行系（VM・コンテナ）があれば利用者が `allow VM` と書くまで止めます。体の plugin の名前は `MAYNAE_AGENT_NS`（既定は `maynae`）。繰り返しの査読の巡を数える道具は任意で、`MAYNAE_ROUNDS_CORE_PROJECT`（project からの道）か `MAYNAE_ROUNDS_CORE`（plugin の置き場からの道）で指します。どちらも無ければ、その規則は止めずに通して記録だけを残します。
 - **`list-guard.mts`**: 人が選ぶ門です。人が一覧を JSON の file に書き、`MAYNAE_LIST` でその file を指します。
 
   ```json

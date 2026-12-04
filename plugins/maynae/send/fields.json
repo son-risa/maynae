@@ -457,6 +457,28 @@
   },
   "agent_id": {
    "kind": "D"
+  },
+  "subagent_type": {
+   "kind": "A",
+   "values": [
+    "",
+    "(start)",
+    "(stop)",
+    "Explore",
+    "Plan",
+    "claude-code-guide",
+    "fork",
+    "general-purpose",
+    "maynae:blind-reader",
+    "maynae:clusterer",
+    "maynae:drafter",
+    "maynae:gatekeeper",
+    "maynae:peer",
+    "maynae:replicator"
+   ]
+  },
+  "name": {
+   "kind": "D"
   }
  }
 }
