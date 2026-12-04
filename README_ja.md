@@ -85,4 +85,4 @@ node --test plugins/maynae/tests/test_smoke.ts plugins/maynae/tests/test_plain_l
 
 ## ライセンス
 
-Apache-2.0。`LICENSE` を見てください。
+MIT。`LICENSE` を見てください。0.20.3 までの版は Apache-2.0 で出したもので、その版は Apache-2.0 のままです。

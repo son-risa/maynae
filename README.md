@@ -89,4 +89,4 @@ node --test plugins/maynae/tests/test_smoke.ts plugins/maynae/tests/test_plain_l
 
 ## License
 
-Apache-2.0. See `LICENSE`.
+MIT. See `LICENSE`. Versions up to 0.20.3 were released under Apache-2.0, and those releases stay under it.
