@@ -876,6 +876,44 @@ test("peer-guard: **条11: 課題文の `TREE:` の木に記録の commit が在
     && treerel.includes("not in this working tree"),
   `cwd だけ=${away.slice(0, 80)} ／ TREE=${tree.slice(0, 80)} ／ 無い木=${treebad.slice(0, 80)} ／ 相対=${treerel.slice(0, 80)}`);
 });
+//   `CAUSE: ci` (2026-12-05, amate PR #499): a round closed with 0 findings (KCLOSED at round 1's commit) passes only when a made-up gh
+//   shows a failed run on that commit or a later one. A failed run on an earlier commit, a green run, a gh that fails, and a round whose
+//   advice is not "closed" still stop / `CAUSE: ci`: 指摘 0 で閉じた巡は、作り物の gh がその commit か後の commit の failure を見せたときだけ通す
+const KCLOSED = "f6".repeat(8);
+const GHBIN = join(R11, "ghbin");
+const setupCi = once(() => {
+  const { b, s1 } = setup11();
+  writeFileSync(join(RD, KCLOSED + ".json"), JSON.stringify({ sha: s1, key: KCLOSED, base: b, follows: [{ key: K1, finding: "f1" }], findings: [],
+    fake: { advice: "closed", round: 2, findings: [] } }));
+  mkdirSync(GHBIN, { recursive: true });
+  writeFileSync(join(GHBIN, "gh"), '#!/bin/sh\nprintf "%s" "$FAKE_GH_OUT"\nexit "$FAKE_GH_RC"\n', { mode: 0o755 });
+  return { b, s1, s2: git(W11, "rev-parse", "fix") };
+});
+const ci11 = (prompt: string, runs: unknown, rc = "0"): { out: string; rows: Row[] } => {
+  setupCi();
+  return callNew({ hook_event_name: "PreToolUse", tool_name: "Agent", session_id: "T-r11", cwd: W11, transcript_path: "", tool_input: task11(prompt) },
+    { ...env11, PATH: GHBIN + ":" + (process.env.PATH ?? ""), FAKE_GH_OUT: JSON.stringify(runs), FAKE_GH_RC: rc });
+};
+test("peer-guard: **条11: `CAUSE: ci` は、指摘 0 で閉じた巡の commit か後の commit の CI が failure のときだけ通す**（前の commit の赤・緑・gh の失敗は止める）", () => {
+  const { b, s1, s2 } = setupCi();
+  const later = ci11("FOLLOWS: " + KCLOSED + "\nCAUSE: ci", [{ databaseId: 7, headSha: s2, conclusion: "failure" }]);
+  const same = ci11("FOLLOWS: " + KCLOSED + "\nCAUSE: ci", [{ databaseId: 8, headSha: s1, conclusion: "failure" }]);
+  const before = ci11("FOLLOWS: " + KCLOSED + "\nCAUSE: ci", [{ databaseId: 9, headSha: b, conclusion: "failure" }]);
+  const green = ci11("FOLLOWS: " + KCLOSED + "\nCAUSE: ci", [{ databaseId: 10, headSha: s2, conclusion: "success" }]);
+  const ghbad = ci11("FOLLOWS: " + KCLOSED + "\nCAUSE: ci", [], "1");
+  assert.ok(!later.out.includes("deny") && later.rows.some((r) => isRow(r, "pass", "round_cause_ci")) && !same.out.includes("deny")
+    && before.out.includes("could not be confirmed") && green.out.includes("could not be confirmed") && ghbad.out.includes("gh_failed")
+    && before.rows.some((r) => isRow(r, "deny", "round_cause_unverified")),
+  `後=${later.out.slice(0, 80)} ／ 同じ=${same.out.slice(0, 80)} ／ 前=${before.out.slice(0, 120)} ／ 緑=${green.out.slice(0, 80)} ／ gh=${ghbad.out.slice(0, 400)} ／ 行=${JSON.stringify(before.rows).slice(0, 300)}`);
+});
+test("peer-guard: **条11: `CAUSE: ci` が無ければ閉じた巡は今までどおり止め、閉じていない巡（stop_stocktake）は `CAUSE: ci` があっても止める**", () => {
+  const { s2 } = setupCi();
+  const red = [{ databaseId: 7, headSha: s2, conclusion: "failure" }];
+  const plain = ci11("FOLLOWS: " + KCLOSED, red);
+  const notClosed = ci11("FOLLOWS: " + K2 + "\nCAUSE: ci", red);
+  assert.ok(plain.out.includes("advises not to go on") && plain.out.includes("closed") && notClosed.out.includes("advises not to go on")
+    && notClosed.out.includes("stop_stocktake"), `無し=${plain.out.slice(0, 120)} ／ 閉じていない=${notClosed.out.slice(0, 120)}`);
+});
 //   **Left out**: the checks of `allow ROUND` and `ROUND off` (the round counter reads them from the transcript and hands the gate
 //   owner_allow / owner_mode; the counter is not shipped, so a made-up one would only test itself) /
 //   **外したもの**: `allow ROUND` と `ROUND off` の検査（会話の記録から読むのは巡を数える道具で、門は owner_allow・owner_mode を受け取るだけ。
