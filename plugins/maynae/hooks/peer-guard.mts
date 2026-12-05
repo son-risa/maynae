@@ -297,6 +297,9 @@ export const ALLOW_VM = new RegExp(`${NB}allow${S}+VM${NA}`, "u");
 //   条11: `FOLLOWS:` の行は前の巡の査読の記録の鍵。**読めない FOLLOWS の行を黙って飛ばさない**
 export const FOLLOWS_RE = new RegExp(`${LS}[${PY_WS}>*\\-\`]*FOLLOWS[:：]${S}*([0-9a-f]{12,64})${S}*\`?${S}*${LE}`, "giu");
 export const FOLLOWS_LINE = new RegExp(`${LS}[${PY_WS}>*\\-\`]*FOLLOWS[:：][^\\n]*${LE}`, "giu");
+//   条11: `CAUSE: ci` says this round was started by CI going red after a round closed with 0 findings (2026-12-05, amate PR #499) /
+//   条11: `CAUSE: ci` は、指摘 0 で閉じた巡の後に CI の赤から始まった巡だという印
+export const CAUSE_CI_RE = new RegExp(`${LS}[${PY_WS}>*\\-\`]*CAUSE[:：]${S}*\`?ci\`?${S}*${LE}`, "iu");
 //   The tree under review (2026-10-18, another project): looked up only when the cwd does not hold the record's sha / 査読の対象の木
 export const TREE_RE = new RegExp(`${LS}[${PY_WS}>*\\-\`]*TREE[:：]${S}*\`?([^\`${PY_WS}]+)\`?${S}*${LE}`, "u");
 //   条12: the mark of a change review, the FIRST line (capitals only), a pasted diff, the length / 条12: 変更の査読の印・FIRST の行・diff・字数
@@ -473,9 +476,9 @@ export function roundsCore(env: NodeJS.ProcessEnv = process.env): string | null 
 
 type Ran = { status: number | null; stdout: string; stderr: string };
 /** subprocess.run(argv, capture_output=True, text=True, timeout=…): Python's words for the failures / Python の文で落ちる */
-function runText(argv: unknown[], timeoutSec: number, input: string | null = null, env: NodeJS.ProcessEnv = process.env): Ran {
+function runText(argv: unknown[], timeoutSec: number, input: string | null = null, env: NodeJS.ProcessEnv = process.env, cwd?: string): Ran {
   for (const a of argv) if (typeof a !== "string") throw pyError("TypeError", `expected str, bytes or os.PathLike object, not ${pyType(a)}`);
-  const r = spawnSync(argv[0] as string, argv.slice(1) as string[], { timeout: timeoutSec * 1000, killSignal: "SIGKILL", env,
+  const r = spawnSync(argv[0] as string, argv.slice(1) as string[], { timeout: timeoutSec * 1000, killSignal: "SIGKILL", env, ...(cwd ? { cwd } : {}),
     stdio: [input === null ? "ignore" : "pipe", "pipe", "pipe"], ...(input === null ? {} : { input: utf8(input) }), maxBuffer: 1 << 30 });
   if (r.error) {
     const code = (r.error as { code?: string }).code;
@@ -513,7 +516,7 @@ function adviceIn(out: unknown): boolean {
   throw pyError("TypeError", `argument of type '${pyType(out)}' is not iterable`);
 }
 
-type Round = [string, unknown, unknown?, unknown?];
+type Round = [string, unknown, unknown?, unknown?, { advice: unknown; sha: string; repo: unknown }?];
 /** 条11: run the previous round's record through the round counter: continue, advice, problems, no_record, other_tree, crash,
  *  core_missing. With advice, the user's own `allow ROUND` text (third) and `ROUND off` (fourth). **The tool's rc is not the verdict**
  *  (a record with errors gives rc 0; problems decides). **git looks in the working tree**; a sha not in it stops /
@@ -555,7 +558,34 @@ export function reviewRound(key: string, cwd: unknown, tree: string | null = nul
   const f0 = pyGet(out, "findings");
   const fs = pyIter(falsy(f0) ? [] : f0).map((x) => `${pyStr(pyGet(x, "id"))} ${pyStr(pyGet(x, "kind"))} ${pyStr(pyGet(x, "place"))}`).join("; ");
   return ["advice", `round ${pyStr(pyGet(out, "round"))} / advice ${pyStr(pyGet(out, "advice"))} / findings: ${fs || "0"}`, pyGet(out, "owner_allow"),
-    pyGet(out, "owner_mode")];
+    pyGet(out, "owner_mode"), { advice: pyGet(out, "advice"), sha, repo }];
+}
+
+/** 条11 `CAUSE: ci`: did a CI run on the closed record's commit, or on a later commit that holds it, conclude failure? Gives
+ *  ["red", run] or [reason, detail]. **Anything it cannot check is not red** (the gate then stops) /
+ *  閉じた記録の commit か、それを含む後の commit の CI が failure で終わったか。**確かめられなければ赤と読まない**（門は止める） */
+export function ciRedSince(sha: string, repo: unknown): [string, string] {
+  if (!sha) return ["no_sha", ""];
+  let r: Ran, out: unknown;
+  try {
+    //   **Waits 3 s** (the round counter may already have used 5 of dispatch's 10 s) / **待ちは 3 秒**
+    r = runText(["gh", "run", "list", "--limit", "40", "--json", "databaseId,headSha,conclusion"], 3, null,
+      { ...process.env, GH_PROMPT_DISABLED: "1" }, pyStr(repo));
+    out = pyJsonParse(r.stdout || "null");
+  } catch (e) {
+    return ["gh_failed", cut(why(e), 200)];
+  }
+  if (r.status !== 0 || !Array.isArray(out)) return ["gh_failed", cut(pyStrip(r.stderr || `rc=${r.status}`), 200)];
+  for (const run of out) {
+    if (!isDict(run) || pyGet(run, "conclusion") !== "failure") continue;
+    const head = pyGet(run, "headSha");
+    if (typeof head !== "string" || !/^[0-9a-f]{7,64}$/.test(head)) continue;
+    //   The run's commit is the record's commit or comes after it / run の commit が記録の commit そのものか、その後
+    let after = false;
+    try { after = runText(["git", "-C", repo, "merge-base", "--is-ancestor", sha, head], 2).status === 0; } catch { after = false; }
+    if (after) return ["red", `${pyStr(pyGet(run, "databaseId"))} @ ${head.slice(0, 12)}`];
+  }
+  return ["no_red", `${out.length} runs`];
 }
 
 type Match = RegExpExecArray;
@@ -696,6 +726,8 @@ export const RULES = [
   "allow_round",
   "allow_vm",
   "round_off",
+  "round_cause_ci",
+  "round_cause_unverified",
   "axis_split_defaulted",
   "cheap",
   "presearch_added",
@@ -1182,6 +1214,18 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
       //   利用者自身の `ROUND off` の枝では、助言の止めを飛ばす（毎回会話の記録から読む）
       } else if (badR.length && !falsy(off) && allAdvice) {
         record(d, "pass", "round_off", { follows: fk, target: pyGet(off, "target"), by: "user", advice: badR.map((x) => x[1]) }, ti, st);
+      //   `CAUSE: ci` passes only a round closed with 0 findings, and only when gh shows a failed CI run on that commit or a later one
+      //   (2026-12-05, amate PR #499). Other advice is unchanged; anything unchecked stops /
+      //   `CAUSE: ci` で通すのは「指摘 0 で閉じた」巡だけ。その commit か後の commit の CI が failure だと gh で確かめられたときだけ。確かめられなければ止める
+      } else if (badR.length && allAdvice && CAUSE_CI_RE.test(ptext) && badR.every((x) => pyEq(pyGet(x[4], "advice"), "closed"))) {
+        const ci = badR.map((x) => ciRedSince(x[4]!.sha, x[4]!.repo));
+        const miss = ci.find((x) => x[0] !== "red");
+        if (miss !== undefined) {
+          record(d, "deny", "round_cause_unverified", { follows: fk, why: miss[0], detail: miss[1] }, ti, st);
+          deny(text("peer-guard.round_cause_unverified", { why: miss[0], detail: miss[1] || "-" }));
+          return;
+        }
+        record(d, "pass", "round_cause_ci", { follows: fk, runs: ci.map((x) => x[1]) }, ti, st);
       } else if (badR.length) {
         //   The names are written as literals (the checks cannot read a built name) / 名前は字面で書く
         const i0 = rv.findIndex((x) => x[0] !== "continue");
