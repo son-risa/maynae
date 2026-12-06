@@ -56,7 +56,7 @@
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { falsy, isEntry, PY_WS, pyDumps, recorder, run, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
-import { productWords, reLiteral, repoWords, WordsUnreadable } from "./lib/repo-words.mts";
+import { productWords, reLiteral, WordsUnreadable } from "./lib/repo-words.mts";
 
 const HOOK = "intent-guard";
 
@@ -186,7 +186,9 @@ function main(d: Payload): void {
   const tf = turnFile(d);
   //   **A words file that cannot be read stops** rather than judging with fewer words than the repo asked for /
   //   **読めない語の file は止める。** repo が頼んだより少ない語で判定しない
-  try { repoWords(cwdOf(d), "intent_control"); } catch (e) {
+  //   Only the product's file: a tree's control words are not used, so a broken one is not a reason to stop (2026-12-06 review) /
+  //   製品の file だけ: 木の対照の語は使わないので、壊れていても止める理由にしない（2026-12-06 の査読）
+  try { productWords("intent_control"); } catch (e) {
     if (!(e instanceof WordsUnreadable)) throw e;
     record(d, "deny", "words_unreadable", { why: e.message.slice(0, 200) });
     process.stdout.write(JSON.stringify({ decision: "block", reason: text("intent-guard.words_unreadable", { why: e.message }) }) + "\n");

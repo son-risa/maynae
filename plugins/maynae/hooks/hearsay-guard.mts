@@ -405,21 +405,26 @@ const EX_KEEP = /無い|ゼロ|存在し(ない|ませ)|見つから(な|ませ)
 //   Forms that report a search keep even a lone "ない" (after a noun, after a search verb, a 0 件 with no digit before it).
 //   Spaces between a noun and a particle are taken (some writers put spaces around digits and Latin)
 //   探した結果を言う形は、ただの「ない」でも残す（名詞の後・探す動詞の後・手前に数字の無い 0 件）。名詞と助詞の間の空白も受ける
-const exForm = (): RegExp => new RegExp(
+const exForm = (NOUNS: string): RegExp => new RegExp(
   `(該当|残り|漏れ|差分|エラー|失敗|参照|呼び出し元|呼ぶ所|使う所|当たり|候補|例|跡|形跡|痕跡|記録|行|件|本|段|題|問|`
   + `箇所|場所|所|もの|file|ファイル|過程|変更|食い違い|印|便|的|違い|ずれ|他|形${NOUNS})${S}*(には|は|が|も)`
   + `(${S}*(まだ|他に|ほかに|特に|一つも|1${S}*つも|どこにも|何も))*${S}*(ない|なかった|ありませ|無い|無かった)|`
   + `(当たら|ヒットし|出てこ|含まれてい|含まれ|使われてい|呼ばれてい|参照されてい|載ってい|残ってい|見当たら|起き|`
   + `見つから|存在し)(ない|なかった|ませ|ず)|見つかりませ|`
   + `(?<![\\p{Nd}.０-９])[0０]${S}*(件|本|回|個|行)`, "u");
-let EX_FORM = exForm();
+let EX_FORM = exForm("");
+//   The form with only the built-in and the product's nouns, read as well (2026-12-06 review, safety: a long noun in a tree's file made one
+//   skipped match swallow a real claim inside it, as matchAll does not overlap) / 組み込みと製品の名詞だけの形も当てる（2026-12-06 の査読、
+//   止め漏れ: 木の file の長い名詞で、読み飛ばした 1 つの当たりが中の本物の言い切りを飲み込んだ。matchAll は当たりを重ねない）
+let EX_FORM_BASE = EX_FORM;
 /** Rebuild the noun lists: `extra` for the "there is none" form, `denom` (the product's words only; default the same) for the stated whole /
  *  名詞の一覧を作り直す: `extra` は「無い」の形に、`denom`（製品の語だけ。既定は同じ）は分母に */
 export function setNouns(extra: string[], denom: string[] = extra): void {
   NOUNS = extra.map((w) => "|" + reLiteral(w)).join("");
   DENOM_NOUNS = denom.map((w) => "|" + reLiteral(w)).join("");
   DENOM_WHOLE = denomWhole();
-  EX_FORM = exForm();
+  EX_FORM = exForm(NOUNS);
+  EX_FORM_BASE = exForm(DENOM_NOUNS);
 }
 //   The shadow rule's name: the shadow keeps what the rules up to 0.24 would have done /
 //   影の規則の名前。影は「0.24 までの規則ならどうしたか」を残す
@@ -436,7 +441,9 @@ function exhaustiveX(t: string): RegExpExecArray | null {
     }
   }
   //   A question ("起きないか") is not a claim / 問い（「起きないか」）は言い切りではない
-  for (const m of t.matchAll(new RegExp(EX_FORM.source, "gu"))) if (!/^か(?![らわつ])/u.test(t.slice(m.index + m[0].length, m.index + m[0].length + 2))) return m as RegExpExecArray;
+  for (const re of [EX_FORM_BASE, EX_FORM]) {
+    for (const m of t.matchAll(new RegExp(re.source, "gu"))) if (!/^か(?![らわつ])/u.test(t.slice(m.index + m[0].length, m.index + m[0].length + 2))) return m as RegExpExecArray;
+  }
   return null;
 }
 

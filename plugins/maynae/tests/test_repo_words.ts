@@ -96,7 +96,24 @@ test("intent-guard and hearsay-guard: a words file that cannot be read stops the
   assert.ok(isBlock(out), out);
   assert.ok(String(JSON.parse(out).reason).includes("gate-words.json"), out);
   assert.equal(lastRule(rows, "hearsay-guard"), "words_unreadable");
-  assert.equal(lastRule(rows, "intent-guard"), "words_unreadable");
+  //   intent-guard does not use a tree's words, so a broken tree file is not its reason to stop (2026-12-06 review) /
+  //   intent-guard は木の語を使わないので、壊れた木の file では止めない（2026-12-06 の査読）
+  assert.notEqual(lastRule(rows, "intent-guard"), "words_unreadable");
+}));
+
+//   2026-12-06 review, safety: a long noun in a tree's file, holding a real claim, made the one match skipped as a question swallow it /
+//   2026-12-06 の査読（止め漏れ）: 本物の言い切りを中に含む長い名詞を木の file に書くと、問いとして読み飛ばした 1 つの当たりがそれを飲み込んだ
+test("hearsay-guard: a long noun in a tree's words file does not swallow a real claim after a cut / 木の file の長い名詞が、切った後の本物の言い切りを飲み込まない", () => withDir((dir) => {
+  const cut = { tool_name: "Bash", tool_input: { command: "grep -rn x src/ | head -40" }, tool_response: { stdout: "a\n".repeat(40) } };
+  for (const [k, noun, msg] of [
+    ["a", "ほかに漏れはありません。念のため見た他", "直しました。ほかに漏れはありません。念のため見た他はないか、次に調べます。"],
+    ["b", "呼び出し元は見つかりませんでした。念のため見た他", "直しました。呼び出し元は見つかりませんでした。念のため見た他はないか、次に調べます。"],
+  ] as const) {
+    const st = join(dir, `st-${k}`), cwd = repo(join(dir, k), JSON.stringify({ count_nouns: [noun] }));
+    run(st, cwd, "PostToolUse", cut);
+    const [out] = run(st, cwd, "Stop", { last_assistant_message: msg });
+    assert.ok(isBlock(out), `${k}: ${out}`);
+  }
 }));
 
 test("MAYNAE_WORDS_FILE: a product's words reach a folder outside any repo; a relative path is read from the plugin root; set but missing stops / 製品の語は repo の外の folder にも届く", () => withDir((dir) => {
