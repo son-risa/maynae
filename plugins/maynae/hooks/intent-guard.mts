@@ -77,7 +77,7 @@ export const RULES = [
   "none",
   "probed",
   "unprobed",
-  "words_unreadable",      // the repo's settings file cannot be read (2026-12-06) / repo の設定 file が読めない
+  "words_unreadable",      // the repo's words file cannot be read (2026-12-06) / repo の語の file が読めない
   "undeclared",            // a spelling outside the declaration / 宣言に無い綴りが来たとき
   "decision_undeclared",   // every gate declares the cross-cutting branches / 横断する枝は、どの門も宣言する
   "hook_crashed",
@@ -107,8 +107,8 @@ export const ALLOW = new RegExp(`(?<!${W})allow[${PY_WS}]+INTENT(?!${W})`, "u");
 export const PROBE = new RegExp(
   "(test|spec|__tests__|_test\\.|\\.test\\.|conftest"
   + "|対照|ctrl_|basel[iİı]ne)", "iu");
-//   A repo adds its own words to PROBE with `{"words": {"intent_control": [...]}}` in its settings file (2026-12-06: a product's
-//   own words left the list; lib/repo-words.mts) / repo は設定 file の `{"words": {"intent_control": [...]}}` で PROBE に自分の語を足す
+//   A repo adds its own words to PROBE with `{"intent_control": [...]}` in its words file gate-words.json (2026-12-06: a product's
+//   own words left the list; lib/repo-words.mts) / repo は語の file gate-words.json の `{"intent_control": [...]}` で PROBE に自分の語を足す
 //   （2026-12-06: 製品ごとの語を一覧から外した。lib/repo-words.mts）
 export function probeFor(extra: string[]): RegExp {
   return extra.length ? new RegExp(`(${PROBE.source.slice(1, -1)}|${extra.map(reLiteral).join("|")})`, "iu") : PROBE;
@@ -182,8 +182,8 @@ function main(d: Payload): void {
 
   const msgv = falsy(d.last_assistant_message) ? "" : d.last_assistant_message;
   const tf = turnFile(d);
-  //   **A settings file that cannot be read stops** rather than judging with fewer words than the repo asked for /
-  //   **読めない設定 file は止める。** repo が頼んだより少ない語で判定しない
+  //   **A words file that cannot be read stops** rather than judging with fewer words than the repo asked for /
+  //   **読めない語の file は止める。** repo が頼んだより少ない語で判定しない
   try { repoWords(cwdOf(d), "intent_control"); } catch (e) {
     if (!(e instanceof WordsUnreadable)) throw e;
     record(d, "deny", "words_unreadable", { why: e.message.slice(0, 200) });

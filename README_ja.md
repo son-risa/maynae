@@ -74,7 +74,7 @@ node plugins/maynae/send/mask_log.ts IN OUT [--day YYYY-MM-DD]
 
 門は判定ごとに 1 行を判定の記録に残します。置き場は `MAYNAE_STATE_DIR` で、既定は `~/.local/state/maynae/guard.jsonl` です。止めずにしばらく様子を見たいときは、`MAYNAE_OBSERVE` に終わりの日付（`YYYY-MM-DD`）を入れます。その日までは、門は判定の記録に書くだけです。ほかの値では、ふつうに止めます。
 
-repo は、2 つの門の語の一覧に自分の分野の語を足せます。設定 file（`maynae.json` か `MAYNAE_CONFIG_NAMES` の名前。作業の folder から上へたどって最も近いもの）に `{"words": {"intent_control": [...], "count_nouns": [...]}}` と書きます。`intent_control` は、intent-guard が「試験・仕様・対照を見に行った」と数える語を足します。`count_nouns` は、hearsay-guard が「N 本の○○がすべて」を分母を書いた形と読む名詞を足します。file や鍵が無ければ何も足しません。JSON として読めない設定 file や、形の違う `words` は、repo が頼んだより少ない語で判定しないよう、ターンの終わりで止めます（規則 `words_unreadable`）。
+repo は、2 つの門の語の一覧に自分の分野の語を足せます。`gate-words.json` という専用の file に `{"intent_control": [...], "count_nouns": [...]}` と書きます。設定 file と分けてあるので、repo は設定の変更をすべて守らなくても、この file だけを丸ごと守れます。門は作業の folder から上へ、木の根（`maynae.json` か `MAYNAE_CONFIG_NAMES` の名前のある folder）までこの file を探します。`intent_control` は、intent-guard が「試験・仕様・対照を見に行った」と数える語を足します。`count_nouns` は、hearsay-guard が「N 本の○○がすべて」を分母を書いた形と読む名詞を足します。file や鍵が無ければ何も足しません。JSON として読めない語の file や、形の違う一覧は、repo が頼んだより少ない語で判定しないよう、ターンの終わりで止めます（規則 `words_unreadable`）。
 
 門の文は日本語と英語があります。言語は `MAYNAE_LANG`、次に `LC_ALL`・`LC_MESSAGES`・`LANG` の順で決まり、どれも無ければ英語です。
 

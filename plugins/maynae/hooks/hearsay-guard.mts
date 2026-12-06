@@ -382,9 +382,9 @@ const UNIT = "(?:段|件|本|個|回|行|か所|箇所|種|通り|的|枚|題|fi
 //   Only 1 or more: "0 件中 0 件" and "全 0 件" say nothing was found, not a denominator /
 //   分母の数は 1 以上だけ: 「0 件中 0 件」「全 0 件」は探した結果が無いという網羅の言い切りで、分母ではない
 const NZ = "(?<![0-9,])[1-9][0-9]*(?:,[0-9]{3})*";
-//   A repo adds its own nouns to the two noun lists below with `{"words": {"count_nouns": [...]}}` in its settings file (2026-12-06:
+//   A repo adds its own nouns to the two noun lists below with `{"count_nouns": [...]}` in its words file gate-words.json (2026-12-06:
 //   a product's own words left the lists; lib/repo-words.mts). main() rebuilds both on each Stop /
-//   repo は設定 file の `{"words": {"count_nouns": [...]}}` で下の 2 つの名詞の一覧に自分の語を足す（2026-12-06: 製品ごとの語を一覧から外した。
+//   repo は語の file gate-words.json の `{"count_nouns": [...]}` で下の 2 つの名詞の一覧に自分の語を足す（2026-12-06: 製品ごとの語を一覧から外した。
 //   lib/repo-words.mts）。main() が Stop ごとに 2 つを作り直す
 let NOUNS = "";
 const denomWhole = (): RegExp => new RegExp(`${NZ}${S}*${UNIT}${S}*(?:の(?:的|試験|検査|段|行|file|ファイル${NOUNS}))?(?:が|は|も)?${S}*(?:すべて|全部|全件|とも)|全${S}*${NZ}${S}*${UNIT}`
@@ -507,7 +507,7 @@ export const DECISIONS = [
 // The branches (the `rule` field; unique within the gate) / この機構が持つ枝（`rule` 欄に入る。フックの中で一意）
 export const RULES = [
   "hedged",
-  "words_unreadable",   // the repo's settings file cannot be read (2026-12-06) / repo の設定 file が読めない
+  "words_unreadable",   // the repo's words file cannot be read (2026-12-06) / repo の語の file が読めない
   "no_message",
   "ok",
   "second_stop",
@@ -641,8 +641,8 @@ function main(d: Payload): void {
     record(d, "skip", "second_stop", { msg_len: cpLen(lastMessage(d)) });
     return;
   }
-  //   **A settings file that cannot be read stops** rather than judging with fewer words than the repo asked for /
-  //   **読めない設定 file は止める。** repo が頼んだより少ない語で判定しない
+  //   **A words file that cannot be read stops** rather than judging with fewer words than the repo asked for /
+  //   **読めない語の file は止める。** repo が頼んだより少ない語で判定しない
   try { setNouns(repoWords(typeof d.cwd === "string" && d.cwd ? d.cwd : process.cwd(), "count_nouns")); } catch (e) {
     if (!(e instanceof WordsUnreadable)) throw e;
     setNouns([]);
