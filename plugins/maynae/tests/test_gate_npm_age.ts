@@ -132,7 +132,7 @@ function runHook(input: object, env: Record<string, string> = {}, hook = HOOK) {
 }
 const bash = (command: string, extra: object = {}) => ({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command }, session_id: "S1", transcript_path: "/nonexistent", ...extra });
 
-test("門の口: 止める文を表から出し、台帳に Python の門と同じ形の行を残す。ほかの命令は skip", () => {
+test("門の口: 止める文を表から出し、判定の記録に Python の門と同じ形の行を残す。ほかの命令は skip", () => {
   const r = runHook(bash("npm i --min-release-age=0 x"));
   assert.equal(r.status, 0);
   const o = JSON.parse(r.out);
@@ -144,7 +144,7 @@ test("門の口: 止める文を表から出し、台帳に Python の門と同�
   const skip = runHook(bash("ls -la"));
   assert.equal(skip.out, "");
   assert.deepEqual([skip.rows[0].decision, skip.rows[0].rule], ["skip", "not_npm_age"]);
-  //   台帳の区切りは Python の json.dumps と同じ（字で探す読み手のため）
+  //   判定の記録の区切りは Python の json.dumps と同じ（字で探す読み手のため）
   assert.equal(pyDumps({ a: 1, b: ["x", null], c: { d: true } }), '{"a": 1, "b": ["x", null], "c": {"d": true}}');
 });
 
@@ -196,7 +196,7 @@ test("振り分け役: registry の .mts の門を node で起こし、止めた
   } finally { rmSync(st, { recursive: true, force: true }); }
 });
 
-test("台帳の書き手: 予約語の extra は x_ を付けて残し（捨てない・上書きさせない）、宣言に無い綴りは decision_undeclared", () => {
+test("判定の記録の書き手: 予約語の extra は x_ を付けて残し（捨てない・上書きさせない）、宣言に無い綴りは decision_undeclared", () => {
   const d = mkdtempSync(join(tmpdir(), "gate-rec-"));
   const log = join(d, "g.jsonl");
   const before = process.env.MAYNAE_GUARD_LOG;

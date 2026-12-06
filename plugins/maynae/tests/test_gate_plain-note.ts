@@ -10,11 +10,11 @@
 //
 //   **The core is a stand-in here.** The judging lives in a core (plain-check.ts: which words and forms are hit) that this plugin does not
 //   ship; the product that runs the gate names it (by default three folders up from hooks/, or MAYNAE_PLAIN_CORE). These checks put a
-//   small stand-in core with fixed answers and look at the gate's own work: what it asks, what it keeps in the ledger and in
+//   small stand-in core with fixed answers and look at the gate's own work: what it asks, what it keeps in the decision log and in
 //   findings.jsonl, that it never stops, and that it does nothing without a core. Which words the real core hits is that core's test
 //   **芯はここでは代わりの物。** 判定（どの語・形に当てるか）は芯（plain-check.ts）にあり、この plugin は芯を配らない。門を走らせる製品が芯を指す
 //   （既定は hooks/ から 3 つ上、または MAYNAE_PLAIN_CORE）。ここでは答えの決まった小さな代わりの芯を置き、門そのものの仕事を見る: 何を促すか・
-//   台帳と findings.jsonl に何を残すか・決して止めないこと・芯が無ければ何もしないこと。本物の芯がどの語に当たるかは、その芯の試験が見る
+//   判定の記録と findings.jsonl に何を残すか・決して止めないこと・芯が無ければ何もしないこと。本物の芯がどの語に当たるかは、その芯の試験が見る
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -29,9 +29,9 @@ const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
 const HOOKS = join(PLUGIN, "hooks");
 const GATE = join(HOOKS, "plain-note.mts");
 
-//   A folder of our own for the state, the ledger and HOME. The gate reads MAYNAE_STATE_DIR and MAYNAE_GUARD_LOG on each call
+//   A folder of our own for the state, the decision log and HOME. The gate reads MAYNAE_STATE_DIR and MAYNAE_GUARD_LOG on each call
 //   (stateDir() and logPath() in lib/gate.mts), so each check below sets a fresh pair just before calling it
-//   状態・台帳・HOME の、自分だけの置き場。門は MAYNAE_STATE_DIR と MAYNAE_GUARD_LOG を呼ぶたびに読む（lib/gate.mts の stateDir()・logPath()）ので、
+//   状態・判定の記録・HOME の、自分だけの置き場。門は MAYNAE_STATE_DIR と MAYNAE_GUARD_LOG を呼ぶたびに読む（lib/gate.mts の stateDir()・logPath()）ので、
 //   下の検査は呼ぶ直前に新しい組を置く
 const wk = mkdtempSync(join(tmpdir(), "pn-wk-"));
 process.env.CLAUDE_PLUGIN_ROOT = PLUGIN;
@@ -67,9 +67,9 @@ const jsonl = (p: string): Row[] => existsSync(p) ? readFileSync(p, "utf-8").spl
 type Run = { out: string; rules: unknown[]; found: Row[] };
 let n = 0;
 
-/** Run plain-note once in this process, in a fresh state folder. (what it printed, the ledger's rules, the rows of findings.jsonl).
+/** Run plain-note once in this process, in a fresh state folder. (what it printed, the decision log's rules, the rows of findings.jsonl).
  *  `env` overrides the state folder and the like for this call only. A throw fails the test (a throw is not a decision) /
- *  plain-note をこの process で 1 回、新しい状態の置き場で走らせる。（刷った文, 台帳の rule の並び, findings.jsonl の行）。
+ *  plain-note をこの process で 1 回、新しい状態の置き場で走らせる。（刷った文, 判定の記録の rule の並び, findings.jsonl の行）。
  *  `env` はこの呼び出しだけ状態の置き場などを差し替える。投げたら試験が落ちる（投げたのは判定ではない） */
 async function pn(payload: Row, env: Record<string, string> = {}): Promise<Run> {
   const w = join(wk, `pn-${n++}`);
@@ -122,20 +122,20 @@ test("**plain-note: 利用者自身の発言が人に渡す文の相談なら、
   assert.deepEqual(plain.rules, ["prompt_plain"]);
 });
 
-//   **The ledger keeps none of the message's or the reply's text** (rule ids, uses, starting point and time only. Review, 2026-10-20).
-//   The two calls share one ledger, as one session would
-//   **台帳に発言の文を残さない**（規則 id・使い道・起点・時刻だけ。査読、2026-10-20）。2 回の呼び出しは、1 つの会話と同じく台帳を共有する
-test("**plain-note: 台帳には規則 id・使い道・起点・時刻だけを残し、発言や返事の文は残さない**", async () => {
-  const lw = join(wk, "ledger");
+//   **The decision log keeps none of the message's or the reply's text** (rule ids, uses, starting point and time only. Review, 2026-10-20).
+//   The two calls share one decision log, as one session would
+//   **判定の記録に発言の文を残さない**（規則 id・使い道・起点・時刻だけ。査読、2026-10-20）。2 回の呼び出しは、1 つの会話と同じく判定の記録を共有する
+test("**plain-note: 判定の記録には規則 id・使い道・起点・時刻だけを残し、発言や返事の文は残さない**", async () => {
+  const lw = join(wk, "decisions");
   mkdirSync(lw, { recursive: true });
   const env = { MAYNAE_STATE_DIR: lw, MAYNAE_GUARD_LOG: join(lw, "g.jsonl") };
   await pn({ hook_event_name: "UserPromptSubmit", prompt: "叔母の佐和子さんへのお礼の手紙の文面を考えてください" }, env);
   await pn({ hook_event_name: "Stop", last_assistant_message: "```文面:手書き\n**佐和子さんへ**\n```" }, env);
   const led = existsSync(join(lw, "g.jsonl")) ? readFileSync(join(lw, "g.jsonl"), "utf-8") : "";
   const rows = jsonl(join(lw, "g.jsonl"));
-  assert.ok(rows.length === 2 && !led.includes("佐和子") && !led.includes("お礼"), `台帳=${JSON.stringify(led.slice(0, 300))}`);
-  assert.deepEqual(rows[1].rules, ["markdown"], `台帳=${JSON.stringify(led.slice(0, 300))}`);
-  assert.deepEqual(rows[1].media, ["handwritten"], `台帳=${JSON.stringify(led.slice(0, 300))}`);
+  assert.ok(rows.length === 2 && !led.includes("佐和子") && !led.includes("お礼"), `判定の記録=${JSON.stringify(led.slice(0, 300))}`);
+  assert.deepEqual(rows[1].rules, ["markdown"], `判定の記録=${JSON.stringify(led.slice(0, 300))}`);
+  assert.deepEqual(rows[1].media, ["handwritten"], `判定の記録=${JSON.stringify(led.slice(0, 300))}`);
 });
 
 test("**plain-note: 返事の後に芯で確かめ、当たりを findings.jsonl に記録する**（止めない。当たりが無ければ記録しない）", async () => {
@@ -182,9 +182,9 @@ test("plain-note: 芯は既定で hooks/ から 3 つ上の packages/core を探
 
 //   **Where there is no core** (an installed plugin without one) it prints nothing and writes no_core. The gate and lib/gate.mts are
 //   copied into the hooks of a tree with no packages, and started from outside with no MAYNAE_PLAIN_CORE
-//   **芯が無い置き場**（芯の無い入れた plugin）では何も出さず、台帳に no_core と書く。口と lib/gate.mts を packages の無い木の hooks に写し、
+//   **芯が無い置き場**（芯の無い入れた plugin）では何も出さず、判定の記録に no_core と書く。口と lib/gate.mts を packages の無い木の hooks に写し、
 //   MAYNAE_PLAIN_CORE なしで外から起こす
-test("**plain-note: 芯が無い置き場では何も出さず、台帳に芯が無かったことを残す**（入れた plugin で文書の相談をしても止めない）", () => {
+test("**plain-note: 芯が無い置き場では何も出さず、判定の記録に芯が無かったことを残す**（入れた plugin で文書の相談をしても止めない）", () => {
   const nc = join(wk, "nocore");
   const h = join(nc, "plugins", "some-plugin", "hooks");
   mkdirSync(join(h, "lib"), { recursive: true });
@@ -203,7 +203,7 @@ test("**plain-note: 芯が無い置き場では何も出さず、台帳に芯が
 //   plain-note folder should be
 //   **決して止めない**: 再入・入力が壊れている・当たりを書けない・返事が空の回も、block も deny も出さない。壊れた入力は main の外の run() が読むので、
 //   その 1 件は外から起こす。「書けない」は、置き場の plain-note の道に file を置いて作る
-test("**plain-note: 決して止めない**（再入・入力が壊れている・当たりを書けない・返事が空の回も、block も deny も出さない。落ちたら台帳に残す）", async () => {
+test("**plain-note: 決して止めない**（再入・入力が壊れている・当たりを書けない・返事が空の回も、block も deny も出さない。落ちたら判定の記録に残す）", async () => {
   const blk = join(wk, "blk");
   mkdirSync(blk, { recursive: true });
   writeFileSync(join(blk, "plain-note"), "");

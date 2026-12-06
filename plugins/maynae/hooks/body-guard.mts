@@ -40,7 +40,7 @@
 //   `.`, `_` and `-` (not looked up), a lone surrogate in the input (Python failed to write the row and dropped it; TS writes it), a crash on an input whose
 //   hook_event_name is missing or false (Python read it as "PreToolUse" and denied; lib/gate.mts passes), a float such as 5.0 written
 //   as an int in the crash text and the row, and a state directory with a symlink followed by `..` (node's join folds the path).
-//   2026-11-01 に body-guard.py から TS に移した（門の移し替えの 19 本目）。ふるまいは変えていない。Python に合わせた: 台帳の行の
+//   2026-11-01 に body-guard.py から TS に移した（門の移し替えの 19 本目）。ふるまいは変えていない。Python に合わせた: 判定の記録の行の
 //   event は "PreToolUse/body" のまま、agent_type・agent_id・tool の欄も残す（記録の前に入力の行事名を差し替えるので、lib/gate.mts の
 //   書き手をそのまま使う）、os.path.expanduser と os.path.dirname・join、`[\w-]` は Unicode の字と数字、体の記録は末尾から読み、壊れた
 //   byte は U+FFFD にして str.splitlines() と同じ所で切る、usage の欄の int()（数字の文字列は読む・小数は切る・true は 1）、記録を
@@ -109,13 +109,13 @@ const TRANSCRIPT_SUFFIXES = [
 ];
 
 // ---- 4. **A body past 250,000 tokens of context is stopped once and made to write a letter** (2026-10-25, token inventory candidate 2) ----
-//   One product's count (the week of 10-17): named workers (CI, mutation, implementation) read 300,000 to 570,000 again in one call. Asking in
+//   One product's count (the week of 10-17): named workers (CI, tests, implementation) read 300,000 to 570,000 again in one call. Asking in
 //   the task text gets forgotten, so **it applies to every body, inside the namespace or not**. **Once per body**: from the second call
 //   it passes (a body kept stopped cannot write the letter). The body's record is `<session>/subagents/agent-<agent_id>.jsonl` next to
 //   main's record (checked on the real thing). **A record that cannot be read does not stop**: this rule is for saving, and closing on
 //   a failure would stop all of a body's work.
 // ---- 4. **文脈が 25 万を超えた体は、1 回だけ止めて便に書かせる**（2026-10-25、トークンの棚卸しの候補 2）----
-//   ある製品の集計（10-17 の週）: 名前付きの係（CI・変異・実装）が 1 回の呼び出しで 30〜57 万を読み直していた。
+//   ある製品の集計（10-17 の週）: 名前付きの係（CI・試験・実装）が 1 回の呼び出しで 30〜57 万を読み直していた。
 //   課題文で頼むだけでは頼み忘れるので、**名前空間の内外を問わず、どの体にも当てる。**
 //   **1 体につき 1 回だけ止める。** 2 回目からは通す（止めたままだと便を書けない）。
 //   体の記録は main の記録の隣の `<session>/subagents/agent-<agent_id>.jsonl`（実物で確かめた）。
@@ -253,7 +253,7 @@ function pyIntOf(v: unknown): number {
  *  read]. **The reason is returned** (review, must-fix 1): without it, a change of where or how Claude Code keeps records would make the
  *  gate silently ineffective on every body, and that could not be told from "worked, 0 cases" /
  *  体の記録の最後の assistant の usage から文脈の大きさ（3 つの欄の和）。[大きさ, 読めなかった理由]。**読めなかったときは理由を返す**
- *  （査読の必ず直す 1）。理由を台帳に残さないと、Claude Code が記録の置き場や形を変えたとき、門が全部の体で黙って効かなくなり
+ *  （査読の必ず直す 1）。理由を判定の記録に残さないと、Claude Code が記録の置き場や形を変えたとき、門が全部の体で黙って効かなくなり
  *  「働いて 0 件」と区別できない */
 function bodyContext(d: Payload): [number | null, string | null] {
   const tp = falsy(d.transcript_path) ? "" : d.transcript_path;
@@ -383,7 +383,7 @@ function contextFull(d: Payload, at: string): boolean {
 
 function main(input: Payload): void {
   //   The rows keep the event the Python gate wrote by hand; lib/gate.mts's writer takes it from the payload /
-  //   台帳の行の event は Python の門が手で書いた値のまま。lib/gate.mts の書き手は入力から取る
+  //   判定の記録の行の event は Python の門が手で書いた値のまま。lib/gate.mts の書き手は入力から取る
   const d: Payload = { ...input, hook_event_name: "PreToolUse/body" };
 
   //   **Whether this is really a subagent is told by agent_id** (the type definition: "Use this field (not agent_type) to distinguish
@@ -392,8 +392,8 @@ function main(input: Payload): void {
   //   **`agent_id` の有無で「本当に subagent か」を見る。** agent_type は `claude --agent <名前>` で始めたセッションの main thread にも付く。
   //   agent_type だけで判定すると **main を縛ってしまう**（目隠しの読み手なら、main の道具呼び出しが全部拒否される）
   if (falsy(d.agent_id)) {
-    //   **The passing step is recorded too** (2026-08-23): otherwise the denominator of "0 cases" is not in the ledger. In arm B of
-    //   registration 21 this gate was wired to `*` and left no row / **通した段も残す。** 残さないと「0件」の分母が台帳に無い。
+    //   **The passing step is recorded too** (2026-08-23): otherwise the denominator of "0 cases" is not in the decision log. In arm B of
+    //   registration 21 this gate was wired to `*` and left no row / **通した段も残す。** 残さないと「0件」の分母が判定の記録に無い。
     //   登録21 の腕Bで、この機構は `*` に配線されているのに 1 行も残していなかった
     record(d, "skip", "main_thread", body(d));
     return;   // the main thread: **not bound** / main thread。**縛らない**
@@ -442,7 +442,7 @@ function main(input: Payload): void {
   //   Bodies report three things on their own (did not read the records, the range searched, how many times observed) and none could
   //   be checked: no record of what they did. Per agent_id, the tool and its targets are kept short: **the material for checking**
   //   (nothing checks the reports against it yet; **first make the material**). Short, because whole targets would pour the materials'
-  //   contents into the ledger; what is needed is **where it looked**. **Both the search words and the places**: with only one, "the range
+  //   contents into the decision log; what is needed is **where it looked**. **Both the search words and the places**: with only one, "the range
   //   searched" cannot be checked (cand[0] alone first dropped Grep's search words).
   //   体は「会話履歴は読まなかった」「探した範囲」「観測回数」を自己申告するが、照合する材料が無かった。`agent_id` ごとに、道具と対象を短く
   //   残す。**これが照合の材料になる**（申告と突き合わせる機構はまだ無い。**まず材料を作る**）。短くするのは、丸ごと残すと資料の中身が

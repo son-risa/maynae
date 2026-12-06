@@ -60,7 +60,7 @@ function hso(out: string): Row | null {
 const context = (out: string) => (hso(out)?.additionalContext as string | undefined) ?? null;
 const isDeny = (out: string) => hso(out)?.permissionDecision === "deny";
 
-function ledger(state: string, hook: string): Row[] {
+function decisionLog(state: string, hook: string): Row[] {
   const p = join(state, "guard.jsonl");
   if (!existsSync(p)) return [];
   return readFileSync(p, "utf8").split("\n").filter((l) => l.includes(`"${hook}"`)).map((l) => JSON.parse(l) as Row);
@@ -89,7 +89,7 @@ test('(c0) by default, cut output then "0件です" only tells: no block, a note
   assert.equal(rc, 0);
   assert.ok(!isBlock(out), out);
   assert.ok(typeof parse(out)?.systemMessage === "string", out);
-  const last = ledger(s, "hearsay-guard").at(-1);
+  const last = decisionLog(s, "hearsay-guard").at(-1);
   assert.equal(last?.decision, "note");
   assert.equal(last?.rule, "truncated_claim");
   assert.equal(last?.tell_only, true);
@@ -99,7 +99,7 @@ test("(f1) hearsay asserted without checking blocks; the words are general (no i
   const [rc, out] = stop(s, "別セッションからの指摘で、原因は設定だった");
   assert.equal(rc, 0);
   assert.ok(isBlock(out), out);
-  assert.equal(ledger(s, "hearsay-guard").at(-1)?.rule, "unverified_hearsay");
+  assert.equal(decisionLog(s, "hearsay-guard").at(-1)?.rule, "unverified_hearsay");
 }));
 
 test("(f2) MAYNAE_HEARSAY_SOURCES adds a source name, matched as plain text / 出どころの名前を足せる（型でなく文字のまま）", () => withDir((s) => {
@@ -128,7 +128,7 @@ test("(f3) data/env-defaults.json gives MAYNAE_* settings to the gates; the envi
   assert.ok(!isBlock(go({ MAYNAE_HEARSAY_SOURCES: "other" })), "the environment wins / 環境が勝つ");
   put("{ not json");
   assert.ok(!isBlock(go()), "a broken file adds nothing / 壊れた file は何も足さない");
-  assert.ok(ledger(s, "dispatch").some((r) => r.rule === "env_defaults_bad"), "and says so in the ledger / 台帳にそう残す");
+  assert.ok(decisionLog(s, "dispatch").some((r) => r.rule === "env_defaults_bad"), "and says so in the decision log / 判定の記録にそう残す");
   const env: NodeJS.ProcessEnv = { MAYNAE_A: "set" };
   put(JSON.stringify({ MAYNAE_A: "file", MAYNAE_B: "file", maynae_c: "x", PATH: "/x", MAYNAE_D: ["x"] }));
   assert.equal(dispatchMod.envDefaults(join(root, "data", "env-defaults.json"), env), null);
@@ -181,7 +181,7 @@ test("(f) the block asks for the whole answer again (ja, en); the rewrite's Stop
     bash(s, "grep -r foo . | head -5", "a\nb\nc\nd\ne\n");
     const [rc, out] = run("Stop", s, { last_assistant_message: "確かめました。0件です", stop_hook_active: true });
     assert.ok(rc === 0 && !isBlock(out), out);
-    const rows = ledger(s, "hearsay-guard");
+    const rows = decisionLog(s, "hearsay-guard");
     assert.equal(rows.at(-1)?.rule, "second_stop");
   });
 });
@@ -197,7 +197,7 @@ test("(h) a blocked Stop row keeps the message length / 止めた行にも文の
   bash(s, "grep -r foo . | head -5", "a\nb\nc\nd\ne\n");
   const [, out] = stop(s, msg);
   assert.ok(isBlock(out), out);
-  const last = ledger(s, "hearsay-guard").at(-1);
+  const last = decisionLog(s, "hearsay-guard").at(-1);
   assert.equal(last?.decision, "deny");
   assert.equal(last?.msg_len, Array.from(msg).length);
 }));
@@ -258,7 +258,7 @@ test("(j) a Grep result that showed part of the matches gets a note / Grep の�
 test("(g) outside bypassPermissions the command is not rewritten / 権限の確認を省く形でなければ書き換えない", () => {
   for (const mode of ["default", "acceptEdits", null]) withDir((s) => {
     assert.equal(preBash(s, "seq 1 57 | head -5", mode), null, String(mode));
-    assert.equal(ledger(s, "cut-note").at(-1)?.rule, "not_bypass", String(mode));
+    assert.equal(decisionLog(s, "cut-note").at(-1)?.rule, "not_bypass", String(mode));
   });
 });
 
@@ -276,12 +276,12 @@ test("(L1) a negative control: an item on the list passes, the same write with a
   const doc = join(s, "doc.md");
   let [rc, out] = preWrite(s, list, "Write", { file_path: doc, content: "状態: 【承認済み】\n次: 【 保留 】\n" });
   assert.ok(rc === 0 && !isDeny(out), out);
-  assert.equal(ledger(s, "list-guard").at(-1)?.rule, "clear");
+  assert.equal(decisionLog(s, "list-guard").at(-1)?.rule, "clear");
   [rc, out] = preWrite(s, list, "Write", { file_path: doc, content: "状態: 【承認済み】\n次: 【却下】\n" });
   assert.ok(rc === 0 && isDeny(out) && out.includes("却下"), out);
-  const last = ledger(s, "list-guard").at(-1)!;
+  const last = decisionLog(s, "list-guard").at(-1)!;
   assert.equal(last.rule, "unlisted");
-  //   The ledger keeps the count, not the thing / 台帳には数だけ
+  //   The decision log keeps the count, not the thing / 判定の記録には数だけ
   assert.ok(last.n === 1 && !JSON.stringify(last).includes("却下"), JSON.stringify(last));
 }));
 
@@ -308,7 +308,7 @@ test("(L3) a negative control: any write to the list itself stops, by every tool
   for (const [tool, input] of writes) {
     const [rc, out] = preWrite(s, list, tool, input);
     assert.ok(rc === 0 && isDeny(out) && out.includes("list.json"), `${tool}: ${out}`);
-    assert.equal(ledger(s, "list-guard").at(-1)?.rule, "list_readonly");
+    assert.equal(decisionLog(s, "list-guard").at(-1)?.rule, "list_readonly");
   }
   //   Reading the list is not a write / 読むのは書き込みでない
   const [, out] = preWrite(s, list, "Bash", { command: `cat ${list}` });
@@ -320,12 +320,12 @@ test("(L4) no list: idle; an unreadable list: told, not stopped / 一覧が無�
   const doc = join(s, "doc.md");
   let [, out] = preWrite(s, null, "Write", { file_path: doc, content: "【却下】" });
   assert.ok(!isDeny(out), out);
-  assert.equal(ledger(s, "list-guard").at(-1)?.rule, "no_list");
+  assert.equal(decisionLog(s, "list-guard").at(-1)?.rule, "no_list");
   const bad = join(s, "bad.json");
   writeFileSync(bad, "{not json");
   [, out] = preWrite(s, bad, "Write", { file_path: doc, content: "【却下】" });
   assert.ok(!isDeny(out) && (context(out) ?? "").includes("MAYNAE_LIST"), out);
-  assert.equal(ledger(s, "list-guard").at(-1)?.rule, "list_unreadable");
+  assert.equal(decisionLog(s, "list-guard").at(-1)?.rule, "list_unreadable");
 }));
 
 // ---- the send tool / 送る道具 ----

@@ -16,7 +16,7 @@
 //   止める  作業中の folder のディスクの空きが MAYNAE_HEAVY_MIN_FREE_GB（既定 10。0 なら空きは見ない）より少ないときの重い命令（下の HEAVY）。
 //           cargo の build・試験がもう走っているとき（pgrep）の、重い cargo の命令。殻の -c・eval・包む命令（timeout・nice・env・sudo など）の後ろも読む
 //   通す    ほかの命令、同じ道具の軽い命令（cargo fmt・npm view・pip list など）、空きが足りるときの重い命令
-//   見ない  Bash でない・重い命令の無い呼び出し（台帳に skip と書く。分母のため）
+//   見ない  Bash でない・重い命令の無い呼び出し（判定の記録に skip と書く。分母のため）
 //
 //   No word lets a stop pass: free space first (remove merged worktrees or build outputs), or wait for the running cargo to end.
 //   When pgrep is missing (Windows) or the space cannot be read, the check it needs is left out and the row says so (note); the gate does

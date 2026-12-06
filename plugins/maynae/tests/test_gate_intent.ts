@@ -17,7 +17,7 @@
 //   **3 回踏んだ。2 回は qm、1 回はこちら。3 回とも取り消した。**
 //     08-21 qm 「組織の下限が消えるのは上流のバグ」→ 上流は編集可能として設計
 //     08-22 qm 「承認の鍵が正規表現なので穴」→ 試験が assert していた（開けば 1 分）
-//     08-23 こちら「変異器が複製の外に書いている」→ 対照で ✗0。自分の編集が原因
+//     08-23 こちら「試験の器が複製の外に書いている」→ 対照で ✗0。自分の編集が原因
 //   **qm が線を引いた数時間後に、こちらが 3 回目を踏んだ。指示では止まらない。** 判定するのは「正しいか」ではなく **「探したか」** だけ
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
@@ -33,8 +33,8 @@ for (const k of Object.keys(process.env)) if (/^(MAYNAE_|CLAUDE_)/.test(k) || k 
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GATE = join(PLUGIN, "hooks", "intent-guard.mts");
 
-//   A folder of our own for the state and the ledger. The gate reads them on each call, so set them first
-//   状態と台帳の、自分だけの置き場。門は呼ぶたびに読むので、先に置く
+//   A folder of our own for the state and the decision log. The gate reads them on each call, so set them first
+//   状態と判定の記録の、自分だけの置き場。門は呼ぶたびに読むので、先に置く
 const wk = mkdtempSync(join(tmpdir(), "ig-wk-"));
 const LOG = join(wk, "g.jsonl");
 process.env.CLAUDE_PLUGIN_ROOT = PLUGIN;
@@ -93,11 +93,11 @@ test("intent-guard: **試験を探した痕跡が在れば通す**（判定す�
 });
 //   **The denominator**: reads the rows the checks above left (the one from outside too), so run alone it is red /
 //   **分母。** 上の検査（外から起こした 1 件も）が残した行を読むので、この検査だけを選んで走らせると赤になる
-test("intent-guard: **止めた段も通した段も、台帳で区別して残る**（分母）", () => {
+test("intent-guard: **止めた段も通した段も、判定の記録で区別して残る**（分母）", () => {
   const rows = existsSync(LOG) ? readFileSync(LOG, "utf-8").split("\n").filter(Boolean).map((l) => JSON.parse(l))
     .filter((x) => x.hook === "intent-guard") : [];
   assert.ok(rows.filter((x) => x.decision === "deny" && x.rule === "unprobed").length >= 2
-    && rows.some((x) => x.decision === "pass" && x.rule === "probed"), `台帳 ${rows.length}行`);
+    && rows.some((x) => x.decision === "pass" && x.rule === "probed"), `判定の記録 ${rows.length}行`);
 });
 
 // ---- **intent-guard's words do not cover the fourth case of family T-8** (2026-08-26) / **`intent-guard` の語彙が、族 T-8 の 4 件目を覆っていない** ----

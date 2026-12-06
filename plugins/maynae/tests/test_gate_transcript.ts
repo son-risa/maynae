@@ -1,7 +1,7 @@
 // transcript-guard's checks (2026-11-23): the AI does not write into the conversation transcript.
-// The gate's parts are called in this process; one check starts the gate from outside for the stdin / stdout mouth and the ledger row.
+// The gate's parts are called in this process; one check starts the gate from outside for the stdin / stdout mouth and the decision log row.
 // transcript-guard の検査（2026-11-23）: 会話の記録に AI に書かせない。
-// 門の部品はこの process の中で呼ぶ。1 件だけ外から起こし、標準入力・標準出力の口と台帳の行を見る。
+// 門の部品はこの process の中で呼ぶ。1 件だけ外から起こし、標準入力・標準出力の口と判定の記録の行を見る。
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -15,8 +15,8 @@ for (const k of Object.keys(process.env)) if (/^(MAYNAE_|CLAUDE_)/.test(k) || k 
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GATE = join(PLUGIN, "hooks", "transcript-guard.mts");
 
-//   A home and a state folder of our own: the gate reads HOME on each call, and the ledger must not be the real one /
-//   自分だけの家と状態の置き場。門は呼ぶたびに HOME を読み、台帳は本物にしない
+//   A home and a state folder of our own: the gate reads HOME on each call, and the decision log must not be the real one /
+//   自分だけの家と状態の置き場。門は呼ぶたびに HOME を読み、判定の記録は本物にしない
 const wk = mkdtempSync(join(tmpdir(), "tg-wk-"));
 const HOME = join(wk, "home");
 process.env.HOME = HOME;
@@ -90,8 +90,8 @@ test("**transcript-guard: 読むだけの Bash は通す（tail・別の file �
     [`echo x > ~/.claude/projects/-x/memory/note.md`, false],
     [`python3 -c "open('out.jsonl','w').write('x')"`, false],
     [`node -e "readFileSync('data/a.jsonl'); writeFileSync('/tmp/o.txt','x')"`, false],
-    [`python3 - <<'EOF'\nopen('.maynae-ledger/log.jsonl','a').write('x')\nEOF`, false],
-    [`cat > /tmp/msg.txt <<'EOF'\nrename the .jsonl ledger\nEOF\npython3 tools/x.py`, false],
+    [`python3 - <<'EOF'\nopen('.maynae-state/log.jsonl','a').write('x')\nEOF`, false],
+    [`cat > /tmp/msg.txt <<'EOF'\nrename the .jsonl decision log\nEOF\npython3 tools/x.py`, false],
     [`echo '{}' > /tmp/h/.claude/projects/-x/s.jsonl`, false],
     [`perl -Mstrict -ne 'print' ${TP}`, false],
     [`python3 -c "import os;print(open(os.path.join(d,'a','b.jsonl')).read())"`, false],
@@ -114,7 +114,7 @@ test("**transcript-guard: Write・Edit は記録の .jsonl だけを止め、mem
   assert.ok(w(other, other).length === 1 && w(other, TP).length === 0, JSON.stringify([w(other, other), w(other, TP)]));
 });
 
-test("**transcript-guard: 門を外から起こすと、止めた理由の文を返し、台帳に transcript_write と書く**", () => {
+test("**transcript-guard: 門を外から起こすと、止めた理由の文を返し、判定の記録に transcript_write と書く**", () => {
   const r = spawnSync(process.execPath, [GATE], {
     input: JSON.stringify({ hook_event_name: "PreToolUse", session_id: "T-tg", cwd: CWD, tool_name: "Write",
       tool_input: { file_path: TP, content: "{}" }, transcript_path: TP }),

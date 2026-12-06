@@ -31,10 +31,10 @@ for (const k of Object.keys(process.env)) if (/^(MAYNAE_|CLAUDE_)/.test(k) || k 
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GATE = join(PLUGIN, "hooks", "compact-note.mts");
 
-//   A folder of our own for the state, the ledger and HOME. The gate reads the env on each call (stateDir, the ledger, HANDOFF_DIR, HOME),
-//   so each case below sets its own state and ledger before calling
-//   状態・台帳・HOME の、自分だけの置き場。門は env を呼ぶたびに読む（状態の置き場・台帳・HANDOFF_DIR・HOME）ので、下の場合ごとに
-//   自分の置き場と台帳を置いてから呼ぶ
+//   A folder of our own for the state, the decision log and HOME. The gate reads the env on each call (stateDir, the decision log, HANDOFF_DIR, HOME),
+//   so each case below sets its own state and decision log before calling
+//   状態・判定の記録・HOME の、自分だけの置き場。門は env を呼ぶたびに読む（状態の置き場・判定の記録・HANDOFF_DIR・HOME）ので、下の場合ごとに
+//   自分の置き場と判定の記録を置いてから呼ぶ
 const wk = mkdtempSync(join(tmpdir(), "cpn-wk-"));
 process.env.CLAUDE_PLUGIN_ROOT = PLUGIN;
 process.env.XDG_STATE_HOME = wk;
@@ -65,8 +65,8 @@ const toolRow = (name: string, input: Record<string, unknown>) =>
   JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "tool_use", id: "x", name, input }] } });
 
 let seq = 0;
-/** A folder of its own for one case, with the state, the ledger and HANDOFF_DIR set in the env /
- *  1 つの場合のための置き場。状態・台帳・HANDOFF_DIR を env に置く */
+/** A folder of its own for one case, with the state, the decision log and HANDOFF_DIR set in the env /
+ *  1 つの場合のための置き場。状態・判定の記録・HANDOFF_DIR を env に置く */
 function place(stateDir?: string): string {
   const w = join(wk, `c${seq++}`);
   mkdirSync(w, { recursive: true });
@@ -75,20 +75,20 @@ function place(stateDir?: string): string {
   process.env.HANDOFF_DIR = join(w, "handoff");
   return w;
 }
-const ledger = (w: string): Record<string, unknown>[] => {
+const decisionLog = (w: string): Record<string, unknown>[] => {
   const p = join(w, "g.jsonl");
   return existsSync(p) ? readFileSync(p, "utf-8").split("\n").filter(Boolean).map((l) => JSON.parse(l))
     .filter((x) => x.hook === "compact-note") : [];
 };
 
-/** Run PreCompact once: (what it printed, the letter, the ledger rows) / PreCompact を 1 回走らせる。(刷った文, 便の文, 台帳の行) */
+/** Run PreCompact once: (what it printed, the letter, the decision log rows) / PreCompact を 1 回走らせる。(刷った文, 便の文, 判定の記録の行) */
 async function pre(rows: string[], extra: Record<string, unknown> = {}, stateDir?: string) {
   const w = place(stateDir);
   const tp = join(w, "t.jsonl");
   writeFileSync(tp, rows.join("\n") + "\n");
   const out = await call({ hook_event_name: "PreCompact", session_id: "T-compact", cwd: w, transcript_path: tp, trigger: "auto", ...extra });
   const np = join(w, "st", "compact", "T-compact.md");
-  return { out, body: existsSync(np) ? readFileSync(np, "utf-8") : "", rows: ledger(w) };
+  return { out, body: existsSync(np) ? readFileSync(np, "utf-8") : "", rows: decisionLog(w) };
 }
 
 const cps = (s: string) => Array.from(s).length;
@@ -108,7 +108,7 @@ test("**compact-note: 圧縮の前に、利用者自身の発言だけを新し�
   ]);
   const ng = ["裏の走行が終わった", "ほかのセッションの頼み", "道具の結果の文", "命令の出力の文", "フックの指摘の文",
     "要約の文", "便の呼び鈴の文", "添えられた知らせの文"].filter((s) => r.body.includes(s));
-  const msg = `出力=${JSON.stringify(r.out.slice(0, 80))} ／ 数えてしまった文=${ng} ／ 台帳=${r.rows.map((x) => x.rule)} ／ 便=${r.body.slice(0, 200)}`;
+  const msg = `出力=${JSON.stringify(r.out.slice(0, 80))} ／ 数えてしまった文=${ng} ／ 判定の記録=${r.rows.map((x) => x.rule)} ／ 便=${r.body.slice(0, 200)}`;
   assert.ok(!r.out.trim() && r.body.includes("一つ目の頼み") && r.body.includes("二つ目の頼み: 査読は浅く") && ng.length === 0
     && r.body.indexOf("二つ目の頼み") < r.body.indexOf("一つ目の頼み")
     && JSON.stringify(r.rows.map((x) => x.rule)) === JSON.stringify(["wrote"]) && r.body.includes("trigger: auto"), msg);
@@ -142,7 +142,7 @@ test("**compact-note: 機密を写さない**（secret-guard の名前の形は�
   assert.ok(!r.body.includes("sk-ant-api03") && !r.body.includes(key) && r.body.includes("〔伏せた〕 の中を見て")
     && r.body.includes("/w/ok.py") && r.body.includes("ふつうの頼み") && r.body.includes("1 件は写していません")
     && JSON.stringify(r.rows.map((x) => x.dropped)) === "[1]",
-    `便の末尾=${JSON.stringify(r.body.slice(-200))} ／ 台帳=${JSON.stringify(r.rows.map((x) => [x.users, x.dropped]))}`);
+    `便の末尾=${JSON.stringify(r.body.slice(-200))} ／ 判定の記録=${JSON.stringify(r.rows.map((x) => [x.users, x.dropped]))}`);
 });
 
 test("**compact-note: 直近に書いた道は 20 件まで、触れた便は 5 件まで**（Write・Edit・NotebookEdit の道。読んだだけの道と glob は数えない）", async () => {
@@ -179,7 +179,7 @@ test("**compact-note: どんな失敗でも圧縮を止めない**（記録が�
   writeFileSync(join(block, "st"), "");   // a file put at the state folder's path, so it cannot be written / 置き場の道に file を置いて、書けなくする
   const e3 = await pre([userRow("頼み")], {}, join(block, "st"));
   const msg = `rc(e2)=${e2.status} stderr=${String(e2.stderr).slice(0, 120)} ／ 出力=${JSON.stringify([e1.out, e2.stdout, e3.out].map((s) => String(s).slice(0, 60)))}`
-    + ` ／ 書けない回の台帳=${e3.rows.map((x) => x.rule)} ／ 口の回の置き場=${w2}`;
+    + ` ／ 書けない回の判定の記録=${e3.rows.map((x) => x.rule)} ／ 口の回の置き場=${w2}`;
   assert.ok(e2.status === 0 && [e1.out, e2.stdout, e3.out].every((s) => !String(s ?? "").trim())
     && e1.body.includes("会話の記録を読めませんでした") && JSON.stringify(e3.rows.map((x) => x.rule)) === JSON.stringify(["write_failed"]), msg);
 });
@@ -196,7 +196,7 @@ async function start(source: string, body: string | null) {
   const out = await call({ hook_event_name: "SessionStart", source, session_id: "T-compact", cwd: w });
   const ls = out.split("\n").filter((l) => l.trim());
   const o = ls.length === 1 ? JSON.parse(ls[0]) : {};
-  return { ctx: String(o.hookSpecificOutput?.additionalContext ?? ""), n: ls.length, rules: ledger(w).map((x) => x.rule), np };
+  return { ctx: String(o.hookSpecificOutput?.additionalContext ?? ""), n: ls.length, rules: decisionLog(w).map((x) => x.rule), np };
 }
 
 test("**compact-note: 圧縮の後に、便を 2,000 字以内の注記で出し、全文の道を添える**", async () => {
@@ -204,7 +204,7 @@ test("**compact-note: 圧縮の後に、便を 2,000 字以内の注記で出し
   const l = await start("compact", "# 便\n\n" + "長い中身の行\n".repeat(600));
   assert.ok(s.ctx.includes("短い中身") && s.ctx.includes(s.np) && l.n === 1 && cps(l.ctx) <= 2000 && l.ctx.includes("長い中身の行")
     && l.ctx.trimEnd().endsWith("に）") && JSON.stringify(l.rules) === JSON.stringify(["injected"]),
-    `短い=${JSON.stringify(s.ctx.slice(0, 120))} ／ 長いの字数=${cps(l.ctx)} ／ 末尾=${JSON.stringify(l.ctx.slice(-60))} ／ 台帳=${l.rules}`);
+    `短い=${JSON.stringify(s.ctx.slice(0, 120))} ／ 長いの字数=${cps(l.ctx)} ／ 末尾=${JSON.stringify(l.ctx.slice(-60))} ／ 判定の記録=${l.rules}`);
 });
 
 test("**compact-note: 圧縮の後でなければ何も出さず、便が無ければ寝る**", async () => {
@@ -212,5 +212,5 @@ test("**compact-note: 圧縮の後でなければ何も出さず、便が無け�
   const none = await start("compact", null);
   assert.ok(st.n === 0 && JSON.stringify(st.rules) === JSON.stringify(["not_compact"])
     && none.n === 0 && JSON.stringify(none.rules) === JSON.stringify(["no_note"]),
-    `startup の出力行=${st.n} 台帳=${st.rules} ／ 便なしの出力行=${none.n} 台帳=${none.rules}`);
+    `startup の出力行=${st.n} 判定の記録=${st.rules} ／ 便なしの出力行=${none.n} 判定の記録=${none.rules}`);
 });

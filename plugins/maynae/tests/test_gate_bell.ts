@@ -127,9 +127,9 @@ test("bell-guard: **便の置き場が無ければ通す**（判定できない�
   assert.ok(!(await bell("あ".repeat(1500), join(wk, "nope"))).includes("deny"));
 });
 //   **One letter that is not UTF-8 does not crash it** (2026-10-03, stepped on twice on another machine). A crash closes, and every SendMessage stops.
-//   The deny text alone shows "crashed" and "judged" alike, so the ledger's rule tells them apart
+//   The deny text alone shows "crashed" and "judged" alike, so the decision log's rule tells them apart
 //   **UTF-8 として読めない便が 1 通あっても落ちない**（2026-10-03、別の機械で 2 回踏んだ）。落ちると閉じる側に倒れ、SendMessage が全部止まる。
-//   deny の文面だけでは「落ちた」と「判定した」が同じ顔なので、台帳の rule で区別する（hook_crashed が無く、尾で通した／便なしで止めた が在ること）
+//   deny の文面だけでは「落ちた」と「判定した」が同じ顔なので、判定の記録の rule で区別する（hook_crashed が無く、尾で通した／便なしで止めた が在ること）
 test("bell-guard: **UTF-8 として読めない便が混じっても落ちない**（読める便の尾では通し、尾が無ければ判定で止める）", async () => {
   const bu = join(wk, "handoff-undecodable");
   mkdirSync(bu);
@@ -238,17 +238,17 @@ test("bell-guard: **20 字に足りない尾は、便の全部でもゆるくは
 //   **Review of the loose reading** (2026-11-26). High: a closing line many letters share is no proof of reading the named one (over 400
 //   letters in ~/handoff end with the same line), so the last lines count only when no other letter ends the same way. Middle: the
 //   60-character tail with its marks lost passes on its own (the last lines are longer than the paste). Low: the name stands alone
-//   (…-24 is not …-241), LEDGER.md is not a letter, and a name that is empty when read loosely names nothing
+//   (…-24 is not …-241), INDEX.md is not a letter, and a name that is empty when read loosely names nothing
 //   **ゆるい読みの査読**（2026-11-26）。高: 多くの便が同じ結びの行で終わる（~/handoff の 400 本超）ので、その行は名を書いた便を読んだ証しにならない。
 //   最後の行は、ほかの便の末尾と一致しないときだけ使う。中: 記号の落ちた 60 字の尾だけで通る（最後の行は貼った分より長い）。
-//   低: 名は区切られていること（…-24 は …-241 でない）、LEDGER.md は便でない、ゆるく読んで空になる名は何も名指さない
+//   低: 名は区切られていること（…-24 は …-241 でない）、INDEX.md は便でない、ゆるく読んで空になる名は何も名指さない
 const CLOSING = "以上、確かめたことと確かめていないことは本文に書きました。";
 writeFileSync(join(HL, "2026-11-20-x-to-y-same-1.md"), `# 一\n\n一つ目の便の本文。ここは尾に入らないくらい前にある。前の行も六十字の尾に入る長さ。\n${CLOSING}\n`, "utf-8");
 writeFileSync(join(HL, "2026-11-20-x-to-y-same-2.md"), `# 二\n\n二つ目の便の本文で、一つ目とは違うことを書いた。前の行も六十字の尾に入る長さ。\n${CLOSING}\n`, "utf-8");
 const LONG = "**本文の最後の段落は六十字を超える長さで、`code` の印と **太字** を中に含み、尾を貼るときに記号が落ちやすい形にした。`end` で終わる**";
 writeFileSync(join(HL, "2026-11-20-x-to-y-long-g.md"), `# 見本 G\n\n${LONG}\n`, "utf-8");
 writeFileSync(join(HL, "2026-11-20-x-to-y-n-24.md"), "# 見本 24\n\n二十四番の便の最後の行は、ほかのどの便とも違う文で終わる。\n", "utf-8");
-writeFileSync(join(HL, "LEDGER.md"), "# 台帳\n\n台帳の最後の行は、ほかのどの便とも違う文で終わっている。\n", "utf-8");
+writeFileSync(join(HL, "INDEX.md"), "# 索引\n\n索引の最後の行は、ほかのどの便とも違う文で終わっている。\n", "utf-8");
 writeFileSync(join(HL, "**.md"), "# 記号だけの名\n\n記号だけの名の便の最後の行は、ほかのどの便とも違う。\n", "utf-8");
 test("bell-guard: **ほかの便と同じ結びの行は、名を書いた便の尾にならない**（決まり文句で終わる便 2 本）", async () => {
   const a = await loose(`${BODY}\n便: 2026-11-20-x-to-y-same-1.md\n尾: ${CLOSING}`);
@@ -264,8 +264,8 @@ test("bell-guard: **便の名は区切られていること**（…-24 の便の
   const r = await loose(`${BODY}\n便: 2026-11-20-x-to-y-n-241.md\n尾: 二十四番の便の最後の行は、ほかのどの便とも違う文で終わる。`);
   assert.ok(r.out.includes('"deny"') && r.out.includes("handoff.mts"), r.out.slice(0, 200));
 });
-test("bell-guard: **LEDGER.md は便として扱わない**", async () => {
-  const r = await loose(`${BODY}\n便: LEDGER.md\n尾: 台帳の最後の行は、ほかのどの便とも違う文で終わっている。`);
+test("bell-guard: **INDEX.md は便として扱わない**", async () => {
+  const r = await loose(`${BODY}\n便: INDEX.md\n尾: 索引の最後の行は、ほかのどの便とも違う文で終わっている。`);
   assert.ok(r.out.includes('"deny"') && r.out.includes("handoff.mts"), r.out.slice(0, 200));
 });
 test("bell-guard: **ゆるく読んで空になる名の便は、名を書いたことにならない**", async () => {
@@ -291,10 +291,10 @@ test("bell-guard: 外から起こしても（標準入力・標準出力の口�
   assert.ok(r.stdout.includes('"deny"') && r.stdout.includes("handoff.mts") && !r.stdout.includes("AttributeError"), r.stdout.slice(0, 200));
 });
 
-//   **Leave the denominator**: passed / passed by a tail / stopped, told apart in the ledger. It reads the rows the checks above left,
+//   **Leave the denominator**: passed / passed by a tail / stopped, told apart in the decision log. It reads the rows the checks above left,
 //   so run alone it is red
-//   **分母を残す**: 通した／尾で通した／止めた を台帳で区別する。上の検査が残した行を読むので、この検査だけを選んで走らせると赤になる
-test("bell-guard: **通した／尾で通した／止めた を、台帳で区別して残す**（分母）", () => {
+//   **分母を残す**: 通した／尾で通した／止めた を判定の記録で区別する。上の検査が残した行を読むので、この検査だけを選んで走らせると赤になる
+test("bell-guard: **通した／尾で通した／止めた を、判定の記録で区別して残す**（分母）", () => {
   const ks = new Set(readFileSync(LOG, "utf-8").split("\n").filter(Boolean).map((l) => {
     try { const x = JSON.parse(l); return x.hook === "bell-guard" ? `${x.decision}/${x.rule}` : ""; } catch { return ""; }
   }));

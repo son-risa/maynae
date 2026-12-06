@@ -1,7 +1,7 @@
 // heavy-guard's checks (2026-11-25): no heavy build or test on a nearly full disk, and no second cargo build or test at once.
-// The gate's parts are called in this process; two checks start the gate from outside for the stdin / stdout mouth and the ledger row.
+// The gate's parts are called in this process; two checks start the gate from outside for the stdin / stdout mouth and the decision log row.
 // heavy-guard の検査（2026-11-25）: 空きの少ないときの重い build・試験と、cargo の 2 本目を止める。
-// 門の部品はこの process の中で呼ぶ。2 件だけ外から起こし、標準入力・標準出力の口と台帳の行を見る。
+// 門の部品はこの process の中で呼ぶ。2 件だけ外から起こし、標準入力・標準出力の口と判定の記録の行を見る。
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
@@ -170,7 +170,7 @@ const start = (cmd: string, env: Record<string, string>) => spawnSync(process.ex
   encoding: "utf-8", env: { ...process.env, ...env },
 });
 
-test("**heavy-guard: 門を外から起こすと、空きが下限より少ないとき止めた理由の文を返し、台帳に low_disk と空きの GB を書く**", () => {
+test("**heavy-guard: 門を外から起こすと、空きが下限より少ないとき止めた理由の文を返し、判定の記録に low_disk と空きの GB を書く**", () => {
   const r = start("npm ci", { MAYNAE_HEAVY_MIN_FREE_GB: "1000000" });
   const out = JSON.parse(r.stdout || "{}") as { hookSpecificOutput?: { permissionDecision?: string; permissionDecisionReason?: string } };
   const row = rows().find((x) => x.hook === "heavy-guard" && x.rule === "low_disk");
@@ -178,7 +178,7 @@ test("**heavy-guard: 門を外から起こすと、空きが下限より少な�
     && row?.decision === "deny" && typeof row?.free_gb === "number", JSON.stringify({ out, rows: rows(), err: r.stderr.slice(-300) }));
 });
 
-test("**heavy-guard: 空きが足りれば通し（何も出さない）、台帳に heavy_ok。重くない命令は skip**", () => {
+test("**heavy-guard: 空きが足りれば通し（何も出さない）、判定の記録に heavy_ok。重くない命令は skip**", () => {
   const before = rows().length;
   const r1 = start("npm ci", { MAYNAE_HEAVY_MIN_FREE_GB: "0" });
   const r2 = start("git status", {});
@@ -190,7 +190,7 @@ test("**heavy-guard: 空きが足りれば通し（何も出さない）、台�
 const fakeCargo = () => spawn("bash", ["-c", 'exec -a "cargo test --hg-fake" sleep 30'], { stdio: "ignore" });
 const waitFor = (f: () => boolean) => { for (let i = 0; i < 50 && !f(); i++) spawnSync("sleep", ["0.1"]); };
 
-test("**heavy-guard: cargo が走っていれば pgrep で見つけてその命令行を返し、門を外から起こすと次の cargo を止めて台帳に cargo_running と走っているものを書く。1 つの命令で裏に回した cargo 2 本も止める**", () => {
+test("**heavy-guard: cargo が走っていれば pgrep で見つけてその命令行を返し、門を外から起こすと次の cargo を止めて判定の記録に cargo_running と走っているものを書く。1 つの命令で裏に回した cargo 2 本も止める**", () => {
   const p = fakeCargo();
   try {
     waitFor(() => (g.cargoRunning() ?? "").includes("hg-fake"));
@@ -211,7 +211,7 @@ test("**heavy-guard: pgrep が失敗して終わったとき（形が読めな�
   assert.equal(g.cargoRunning("^no-such-process-hg-[0-9]{40}$"), "");
 });
 
-test("**heavy-guard: pgrep が無くて cargo が走っているか見えないときは、止めずに通し、台帳に note と見えなかったもの（pgrep）を書く**", () => {
+test("**heavy-guard: pgrep が無くて cargo が走っているか見えないときは、止めずに通し、判定の記録に note と見えなかったもの（pgrep）を書く**", () => {
   //   PATH holds only node's dir, so spawnSync("pgrep") fails / PATH を node の dir だけにすると pgrep を起こせない
   const r = start("cargo build", { MAYNAE_HEAVY_MIN_FREE_GB: "0", PATH: dirname(process.execPath) });
   const row = rows().reverse().find((x) => x.hook === "heavy-guard" && x.rule === "unseen");

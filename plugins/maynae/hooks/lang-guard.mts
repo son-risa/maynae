@@ -6,15 +6,15 @@
 //   pulled into the language of the input just before it.** A rule in memory went back at the next English notice, so a machine binds it.
 //   なぜ。2026-09-29〜30 に、利用者から「日本語で」と **10 回以上**言われた。英語になったのはほとんど、**英語の自動の知らせ**（他のセッションの
 //   idle notice・裏の走行の task-notification・フックの英語まじりの文）の**直後**だった。**直前の入力の言語に、返事の言語が引きずられる。**
-//   記憶（メモリ）に決まりを書いても、次の英語の知らせでまた戻る —— **口の約束では止まらない**ので、機械で縛る。
+//   記憶（メモリ）に決まりを書いても、次の英語の知らせでまた戻る —— **口で決めただけでは止まらない**ので、機械で縛る。
 //
 //   What it reads. At the end of a turn (Stop), **every text written in that turn** (the assistant texts in the transcript after the last
 //   Stop's position) and the last reply (last_assistant_message). A subagent (SubagentStop) is not read. **The last reply alone is not
 //   enough** (measured on 2026-09-30: 122 of the last 400 texts were English only, mostly short reports between tool calls). The texts in
-//   between cannot be rewritten, but the turn is made to sum up again in Japanese, and the ledger counts it.
+//   between cannot be rewritten, but the turn is made to sum up again in Japanese, and the decision log counts it.
 //   何を見るか。ターンの終わり（Stop）に、**そのターンで書いた文を全部**（会話の記録の、前の Stop の位置より後の assistant の文）と、最後の返事。
 //   体（SubagentStop）は見ない。**最後の返事だけでは足りない**（2026-09-30 の実測: 直近 400 本のうち 122 本が英語ばかりで、ほとんどは道具を呼ぶ
-//   合間の短い報告だった）。途中の文は書き直させられないが、そのターンのうちに日本語でまとめ直させ、台帳に数える。
+//   合間の短い報告だった）。途中の文は書き直させられないが、そのターンのうちに日本語でまとめ直させ、判定の記録に数える。
 //
 //   **The turn starts at the last Stop's position** (a review, 09-30): the transcript's length in bytes is written at every Stop,
 //   and the next Stop reads only what comes after it. With "the user's last message" as the start, a session driven by letters (another
@@ -30,7 +30,7 @@
 //
 //   **Count only**: with MAYNAE_REPLY_LANG_OBSERVE=1 it does not stop and leaves `note english_observed` (to see, for a night, how many it
 //   would stop before it stops).
-//   **数えるだけの形**: MAYNAE_REPLY_LANG_OBSERVE=1 なら止めずに台帳に `note english_observed` を残す（止める前に、何本止めるかを一晩見るため）。
+//   **数えるだけの形**: MAYNAE_REPLY_LANG_OBSERVE=1 なら止めずに判定の記録に `note english_observed` を残す（止める前に、何本止めるかを一晩見るため）。
 //
 //     hidden    code blocks (```…```), inline code (`…`), URLs, paths (a word starting with / or ~): English even in a Japanese reply
 //     counted   of the rest, the Japanese characters (hiragana, katakana, kanji) and the Latin letters
@@ -46,10 +46,10 @@
 //                 （別の機械、11-18: ブラウザの道具の合間に「我在 6 个画面中统计了英文的数量…」）
 //
 //   On only when MAYNAE_REPLY_LANG=ja (a setting for Japanese users; what is shipped does not fix a language). Way out: write `allow LANG`
-//   in the reply (when the user asked for English); the ledger keeps it.
+//   in the reply (when the user asked for English); the decision log keeps it.
 //   Limits: a Japanese reply with many English proper names or command explanations has a lower Japanese share (JA_MIN is set low);
 //   a stopped turn spends tokens on the rewrite (100 to 200 for the reason, plus the rewritten reply).
-//   既定では何もしない。MAYNAE_REPLY_LANG=ja のときだけ見る（配る物に言語を決め打ちしない）。逃げ道は返事の中の `allow LANG`（台帳に残る）。
+//   既定では何もしない。MAYNAE_REPLY_LANG=ja のときだけ見る（配る物に言語を決め打ちしない）。逃げ道は返事の中の `allow LANG`（判定の記録に残る）。
 //   限界: 英語の固有名や命令の説明が多い日本語の返事は、日本語の割合が下がる（JA_MIN は低めに取った）。止めた回は書き直しのぶんトークンを使う。
 //
 //   Moved from lang-guard.py to TS on 2026-10-28 (the eighth gate of the move). The judging did not change. Python's re on str was matched:
@@ -138,7 +138,7 @@ export function observeKnob(v: string | undefined, day: string, ver: string | nu
   if (v === "1") return ver !== null && ver.startsWith(UNDATED_LAST + ".") ? "undated" : "expired";
   return "off";
 }
-const HEAD = 40;   // letters of each judged English text kept in the ledger (asked for, 11-03) / 判じた英語の塊を台帳に残す字数
+const HEAD = 40;   // letters of each judged English text kept in the decision log (asked for, 11-03) / 判じた英語の塊を判定の記録に残す字数
 
 //   A character range built from code points (no \u escapes in the source) / 符号位置から組んだ字の範囲（ソースに \u の書き方を置かない）
 const span = (a: number, b: number): string => String.fromCodePoint(a) + "-" + String.fromCodePoint(b);
@@ -291,9 +291,9 @@ export function measure(msg: string): [number, number] {
 }
 
 /** Whether the text is English only: [english, Japanese, Latin] / 英語ばかりの文か */
-/** The head kept in the ledger: what is not counted (code, URLs, paths) is dropped, and a long run with no space or an `=` value is
+/** The head kept in the decision log: what is not counted (code, URLs, paths) is dropped, and a long run with no space or an `=` value is
  *  hidden, so a key or token at the head does not stay raw (#250 review) /
- *  台帳に残す頭: 数えない物（コード・URL・道）を外し、空白の無い長い連なりと `=` の値を伏せる。頭に鍵や token があっても生で残さない（#250 の査読） */
+ *  判定の記録に残す頭: 数えない物（コード・URL・道）を外し、空白の無い長い連なりと `=` の値を伏せる。頭に鍵や token があっても生で残さない（#250 の査読） */
 //   What is hidden (0.65.1 review, medium 2): the word after a secret's name (password: x, Bearer x), a word that mixes letters and digits
 //   (hunter2pass, user:Secret99), a full-width run, a run of 16 or more with no space, and an `=` value. A plain lower-case run is
 //   hidden too (correcthorsebatterystaple is a passphrase; internationalization is hidden with it — safety over readability, the user's decision 11-05)
@@ -345,8 +345,8 @@ function note(event: string, context: string): void {
 }
 
 /** (b) Before a tool: its description (shown to the user) in English is noted, not stopped. Nothing is recorded when it is Japanese, short
- *  or absent (a row for every tool call would bury the ledger) /
- *  (b) 道具の前: 説明（利用者に見える）が英語なら知らせる。止めない。日本語・短い・無いときは台帳に書かない（道具ごとに 1 行では台帳が埋まる） */
+ *  or absent (a row for every tool call would bury the decision log) /
+ *  (b) 道具の前: 説明（利用者に見える）が英語なら知らせる。止めない。日本語・短い・無いときは判定の記録に書かない（道具ごとに 1 行では判定の記録が埋まる） */
 function beforeTool(d: Payload): void {
   const ti = d.tool_input;
   const desc = ti && typeof ti === "object" && !Array.isArray(ti) ? (ti as Payload).description : undefined;

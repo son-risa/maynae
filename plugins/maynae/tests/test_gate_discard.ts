@@ -27,8 +27,8 @@ for (const k of Object.keys(process.env)) if (/^(MAYNAE_|CLAUDE_)/.test(k) || k 
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GATE = join(PLUGIN, "hooks", "discard-guard.mts");
 
-//   A folder of our own for the state, the ledger and HOME (git reads no one's config). The gate reads them on each call, so set them first
-//   状態・台帳・HOME の、自分だけの置き場（git は誰の設定も読まない）。門は呼ぶたびに読むので、先に置く
+//   A folder of our own for the state, the decision log and HOME (git reads no one's config). The gate reads them on each call, so set them first
+//   状態・判定の記録・HOME の、自分だけの置き場（git は誰の設定も読まない）。門は呼ぶたびに読むので、先に置く
 const wk = mkdtempSync(join(tmpdir(), "dg-wk-"));
 const LOG = join(wk, "g.jsonl");
 process.env.CLAUDE_PLUGIN_ROOT = PLUGIN;
@@ -112,7 +112,7 @@ test("discard-guard: **`allow DISCARD` を書けば通る**（逃げ道が在る
 });
 //   **The denominator**: reads the rows the checks above left, so run alone it is red /
 //   **分母。** 上の検査が残した行を読むので、この検査だけを選んで走らせると赤になる
-test("discard-guard: **逃げ道で通したことが、台帳に残る**（分母）", () => {
+test("discard-guard: **逃げ道で通したことが、判定の記録に残る**（分母）", () => {
   const rows = existsSync(LOG) ? readFileSync(LOG, "utf-8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [];
-  assert.ok(rows.some((x) => x.hook === "discard-guard" && x.decision === "pass" && x.rule === "allow_discard"), `台帳 ${rows.length}行`);
+  assert.ok(rows.some((x) => x.hook === "discard-guard" && x.decision === "pass" && x.rule === "allow_discard"), `判定の記録 ${rows.length}行`);
 });

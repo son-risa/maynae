@@ -28,8 +28,8 @@
 //   The gate's own files are not guarded: a person who can change the plugin can change the gate.
 //   見ないもの: Bash がほかの file に書く中身（書く前に中身を知れない）と、NotebookEdit の cell。門そのものの file は守らない。
 //
-//   The ledger keeps counts only, never the things themselves (the stop message names them, for the AI to fix the write).
-//   台帳には数だけを書き、もの自体は書かない（止める文には名前を出す。AI が書き込みを直せるように）。
+//   The decision log keeps counts only, never the things themselves (the stop message names them, for the AI to fix the write).
+//   判定の記録には数だけを書き、もの自体は書かない（止める文には名前を出す。AI が書き込みを直せるように）。
 import { lstatSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";

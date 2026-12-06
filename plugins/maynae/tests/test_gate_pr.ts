@@ -11,11 +11,11 @@
 // 素通り①〜⑦・空白・引用の中の区切り・着地の門・記録の処方・中身の指紋・同じセッション・範囲の欄・他所のリポジトリ）と、
 // 「直してからの指摘が残る記録で着地させない」。
 // 門は main を書き出していないので、検査は全部、子の process で起こす（node <門>、入力は標準入力。Claude Code と同じ）。呼ぶたびに、終了値が 0 で
-// 台帳に crash の行が増えていないことも見る（落ちたときも deny で閉じるので、それを門の判定と読まない）。
+// 判定の記録に crash の行が増えていないことも見る（落ちたときも deny で閉じるので、それを門の判定と読まない）。
 // 名前にもとから「pr-guard」があるものは元のまま、ほかは頭に「pr-guard: 」を足した。
-//   Nothing is written into this repository. The repositories, the review folders, the ledgers, HOME and a stand-in `gh` (it fails, so the
+//   Nothing is written into this repository. The repositories, the review folders, the decision logs, HOME and a stand-in `gh` (it fails, so the
 //   real one is never asked over the network) are made in a temporary folder
-//   このリポジトリには何も書かない。repo・記録の置き場・台帳・HOME・代わりの `gh`（失敗を返す。本物に網越しで聞かない）は一時の folder に作る
+//   このリポジトリには何も書かない。repo・記録の置き場・判定の記録・HOME・代わりの `gh`（失敗を返す。本物に網越しで聞かない）は一時の folder に作る
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -35,8 +35,8 @@ const REPO = resolve(PLUGIN, "..", "..");
 const wk = realpathSync(mkdtempSync(join(tmpdir(), "pg-wk-")));
 after(() => rmSync(wk, { recursive: true, force: true }));
 
-//   The caller's state is not read: HOME, the state folders, the review folder, the ledger, the project folder and the observe flag /
-//   呼び手の状態は読まない（HOME・状態の置き場・記録の置き場・台帳・project の folder・観測の旗）
+//   The caller's state is not read: HOME, the state folders, the review folder, the decision log, the project folder and the observe flag /
+//   呼び手の状態は読まない（HOME・状態の置き場・記録の置き場・判定の記録・project の folder・観測の旗）
 const BIN0 = join(wk, "bin0");
 mkdirSync(BIN0);
 writeFileSync(join(BIN0, "gh"), "#!/bin/sh\nexit 1\n");
@@ -62,8 +62,8 @@ const git = (cwd: string, ...a: string[]): string => {
 const commit = (cwd: string, ...a: string[]): string => git(cwd, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", ...a);
 const tmp = (prefix: string): string => mkdtempSync(join(wk, prefix));
 
-/** One repo, one record under the HEAD's sha, one `gh pr create`: [stdout, the ledger's decisions] /
- *  木を 1 つ作り、HEAD の sha の鍵で記録を置き、`gh pr create` を流す: [標準出力, 台帳の決め] */
+/** One repo, one record under the HEAD's sha, one `gh pr create`: [stdout, the decision log's decisions] /
+ *  木を 1 つ作り、HEAD の sha の鍵で記録を置き、`gh pr create` を流す: [標準出力, 判定の記録の決め] */
 function runWith(name: string, rec: unknown): [string, string[]] {
   const repo = join(wk, name);
   mkdirSync(repo);
@@ -103,12 +103,12 @@ type Row = Record<string, unknown>;
 type Out = { stdout: string; rows: Row[] };
 const readRows = (p: string): Row[] =>
   existsSync(p) ? readFileSync(p, "utf8").split("\n").filter((x) => x.trim()).map((x) => JSON.parse(x) as Row) : [];
-/** The ledger's old name: decision and rule (both, so a row with another decision is another name) /
- *  台帳の旧名と同じ区別（decision と rule の両方。decision が違えば別の名） */
+/** The decision log's old name: decision and rule (both, so a row with another decision is another name) /
+ *  判定の記録の旧名と同じ区別（decision と rule の両方。decision が違えば別の名） */
 const dn = (x: Row): string => `${x.decision}/${x.rule}`;
 
 /** Start the gate with one payload; what it printed and the rows it added. **A crash is not a decision**: exit 0 and no crash row /
- *  門を 1 回起こす。刷った文と、足した台帳の行。**落ちたのは判定ではない**: 終了値 0 で crash の行が無いこと */
+ *  門を 1 回起こす。刷った文と、足した判定の記録の行。**落ちたのは判定ではない**: 終了値 0 で crash の行が無いこと */
 function hook(payload: Row, env: Record<string, string | undefined>): Out {
   const log = env.MAYNAE_GUARD_LOG as string;
   const before = readRows(log).length;
@@ -147,8 +147,8 @@ const clearDir = (dir: string): void => { for (const f of readdirSync(dir)) unli
 //   fifth stop) / **綴りは組み立てる。** この file に直に書くと、この file を編集する命令が止まる（契約試験の 5 回目）
 const G = "gh" + " pr " + "cre" + "ate";
 
-//   The main tree (the contract test used this repository; here a made one with an origin of its own), its review folder and ledger /
-//   主の木（契約試験はこのリポジトリを使った。ここでは origin つきの作った木）と、記録の置き場・台帳
+//   The main tree (the contract test used this repository; here a made one with an origin of its own), its review folder and decision log /
+//   主の木（契約試験はこのリポジトリを使った。ここでは origin つきの作った木）と、記録の置き場・判定の記録
 const PGD = tmp("pgd-");
 const LG = join(PGD, "g.jsonl");
 const RV = join(PGD, "review");
@@ -167,7 +167,7 @@ const NOTREPO = tmp("pgn-");
 const ENV_PG: Record<string, string | undefined> = { ...process.env, MAYNAE_GUARD_LOG: LG, MAYNAE_REVIEW_DIR: RV, CLAUDE_PLUGIN_ROOT: PLUGIN };
 const pg = (cmd: string, cwd = MAIN, extra: Row = {}): Out =>
   hook({ hook_event_name: "PreToolUse", tool_name: "Bash", cwd, tool_input: { command: cmd }, ...extra }, ENV_PG);
-const ledger = (): Row[] => readRows(LG);
+const decisionLog = (): Row[] => readRows(LG);
 const lastRow = (o: Out): string => (o.rows.length ? dn(o.rows[o.rows.length - 1]) : "");
 
 // ---- **Do not open a PR before the review ends** (2026-08-30) / **レビューが終わる前に PR を立てさせない**（2026-08-30。別のリポジトリでの実測）----
@@ -234,7 +234,7 @@ test("pr-guard: **着地（merge・ready）は PR の HEAD の中身で記録を
   };
   const v = [run(B, [B, kB]), run(B, [A, kA]), run("f".repeat(40), [A, kA]), run("", [A, kA])];
   assert.ok(JSON.stringify(v.map((x) => x[0])) === JSON.stringify(["allow", "deny", "deny", "allow"]) && v[2][1].includes("deny/head_missing"),
-    `PR の記録あり・木の記録だけ・PR の HEAD が無い・PR が読めない = ${v.map((x) => x[0])} ／ 台帳 ${v.map((x) => x[1].slice(-2))}`);
+    `PR の記録あり・木の記録だけ・PR の HEAD が無い・PR が読めない = ${v.map((x) => x[0])} ／ 判定の記録 ${v.map((x) => x[1].slice(-2))}`);
 });
 //   **`--repo` is read, and a repo with symlinks is looked up by the PR's HEAD** (2026-10-20, a user's report). The stand-in gh gives the PR's
 //   HEAD only when given `-R owner/x`, and another sha (upstream's) otherwise /
@@ -272,13 +272,13 @@ test("pr-guard: **着地の PR は `--repo` の repo から引き、symlink の�
   };
   const v = ["gh pr merge 5 --repo owner/x --merge", "gh pr merge 5 -R owner/x --merge", "gh pr merge 5 --merge"].map(run);
   assert.ok(JSON.stringify(v.map((x) => x[0])) === JSON.stringify(["allow", "allow", "deny"]) && v[2][1].includes("deny/head_missing"),
-    `--repo・-R・repo 無し（上流の別の sha）= ${v.map((x) => x[0])} ／ 台帳 ${v.map((x) => x[1].slice(-2))}`);
+    `--repo・-R・repo 無し（上流の別の sha）= ${v.map((x) => x[0])} ／ 判定の記録 ${v.map((x) => x[1].slice(-2))}`);
 });
-test("pr-guard: **逃げ道を使った事実が台帳に残る**", () => {
-  assert.ok(ledger().map(dn).includes("pass/allow_noreview"), `${ledger().map(dn).slice(-3)}`);
+test("pr-guard: **逃げ道を使った事実が判定の記録に残る**", () => {
+  assert.ok(decisionLog().map(dn).includes("pass/allow_noreview"), `${decisionLog().map(dn).slice(-3)}`);
 });
-test("pr-guard: **通した段も台帳に残す**（0件が2通りに読めない）", () => {
-  assert.ok(ledger().map(dn).includes("skip/not_create"));
+test("pr-guard: **通した段も判定の記録に残す**（0件が2通りに読めない）", () => {
+  assert.ok(decisionLog().map(dn).includes("skip/not_create"));
 });
 
 //   **A record lets it through**, and **a broken record is no record** / **記録を置けば通る。** そして**壊れた記録は「無い」と同じ**
@@ -328,14 +328,14 @@ test("pr-guard: **錨を置いても、行頭の `gh pr create` は止める**",
 });
 
 // ---- **The escape counts only outside quotes** (2026-08-30, independent review) / **逃げ道は引用の外だけ**（独立レビューの実測）----
-//   Pasting a text that explains this gate into `--body` passed, and the ledger said "escaped on purpose" /
-//   説明文を `--body` に貼るだけで素通りし、台帳には「意図して逃げた」と残った
+//   Pasting a text that explains this gate into `--body` passed, and the decision log said "escaped on purpose" /
+//   説明文を `--body` に貼るだけで素通りし、判定の記録には「意図して逃げた」と残った
 test("pr-guard: **`--body` の中の綴りは逃げ道に数えない**", () => {
-  const body = G + ' --title "pr-guard" --body "逃げ道は allow NOREVIEW と書くこと。台帳に残ります"';
-  assert.ok(pg(body).stdout.includes("deny"), "説明文を貼るだけで素通りし、しかも「意図して逃げた」と台帳に残る");
+  const body = G + ' --title "pr-guard" --body "逃げ道は allow NOREVIEW と書くこと。判定の記録に残ります"';
+  assert.ok(pg(body).stdout.includes("deny"), "説明文を貼るだけで素通りし、しかも「意図して逃げた」と判定の記録に残る");
 });
 test("pr-guard: **引用の中にだけ在る場合を、数える**（0件が読める）", () => {
-  assert.ok(ledger().map(dn).includes("pass/allow_in_quotes"));
+  assert.ok(decisionLog().map(dn).includes("pass/allow_in_quotes"));
 });
 test("pr-guard: **引用の外の `allow NOREVIEW` は、いままでどおり効く**", () => {
   const o = pg(G + " --title x  # allow NOREVIEW");
@@ -358,8 +358,8 @@ test("pr-guard: **`cd X &&` の X を見る**（こちらの記録で別のツ�
 test("pr-guard: **`-R owner/repo` は止める**（こちらの sha では判定できない）", () => {
   assert.ok(pg(G + " -R other/repo --title x").stdout.includes("deny"));
 });
-test("pr-guard: **別リポジトリを止めた事実が台帳に残る**", () => {
-  assert.ok(ledger().map(dn).includes("deny/other_repo"));
+test("pr-guard: **別リポジトリを止めた事実が判定の記録に残る**", () => {
+  assert.ok(decisionLog().map(dn).includes("deny/other_repo"));
 });
 //   **No false positive**: after `cd`, that tree's record lets it through / 偽陽性: `cd` してもそのツリーの記録が在れば通る
 test("pr-guard: **`cd` した先の記録が在れば通る**（偽陽性を出さない）", () => {
@@ -395,8 +395,8 @@ test("pr-guard: **短旗が cwd の `origin` と同じなら通す**（こちら
   const o = pg(G + " -R test-owner/test-repo --title x", PGO);
   assert.ok(!o.stdout.includes("deny") && lastRow(o) === "pass/reviewed", lastRow(o));
 });
-test("pr-guard: **同じリポジトリと判定した事実が台帳に残る**（分母）", () => {
-  assert.ok(ledger().map(dn).includes("pass/same_repo"));
+test("pr-guard: **同じリポジトリと判定した事実が判定の記録に残る**（分母）", () => {
+  assert.ok(decisionLog().map(dn).includes("pass/same_repo"));
 });
 //   **Both sides through the same function** / 両側を同じ関数に通す
 test("pr-guard: **URL で渡しても、`owner/name` にそろえて照合する**", () => {
@@ -432,11 +432,11 @@ test("pr-guard: **引用が閉じていなければ、生の綴りに落とし�
   assert.ok(pg(G + " -R other/evil --title 'x", PGO).stdout.includes("deny"));
 });
 // ---- **The gates in front are unwrapped too** (2026-09-04; independent review agreed). Six false negatives: five prefixes and an
-//      absolute path; the ledger said `skip not_create` and looked like the gate worked /
-//      **手前の門も、ほどいてから当てる**。偽陰性 6 通り（前置き5つ＋絶対パス）。台帳には `skip not_create` と残り、門が働いた回に見えていた ----
+//      absolute path; the decision log said `skip not_create` and looked like the gate worked /
+//      **手前の門も、ほどいてから当てる**。偽陰性 6 通り（前置き5つ＋絶対パス）。判定の記録には `skip not_create` と残り、門が働いた回に見えていた ----
 for (const pre of ["timeout 60", "caffeinate -is", "env X=1", "nice", "command"]) {
   test(`pr-guard: **\`${pre.split(" ")[0]}\` を前置きしても止める**（前置きの名簿を持たない）`, () => {
-    assert.ok(pg(`${pre} ${G} -R other/evil --title x`, PGO).stdout.includes("deny"), "台帳に `skip not_create` と残り、**門が働いた回に見えていた**");
+    assert.ok(pg(`${pre} ${G} -R other/evil --title x`, PGO).stdout.includes("deny"), "判定の記録に `skip not_create` と残り、**門が働いた回に見えていた**");
   });
 }
 test("pr-guard: **絶対パスの `gh` でも止める**（`basename` で見る）", () => {
@@ -585,8 +585,8 @@ for (const v of ["true", "1", "T"]) {
   });
 }
 //   **An unknown flag defaults to the stopping side** (2026-09-03): the list was flipped to "flags that take a value"; an unknown flag is
-//   boolean, so the check runs. A false positive stays in the ledger, a false negative does not /
-//   **未知の旗の既定は、止める側。** 名簿を「値を取る旗」に反転した。偽陽性は台帳に残り、偽陰性は残らない
+//   boolean, so the check runs. A false positive stays in the decision log, a false negative does not /
+//   **未知の旗の既定は、止める側。** 名簿を「値を取る旗」に反転した。偽陽性は判定の記録に残り、偽陰性は残らない
 test("pr-guard: **未知の旗の後ろの `-R` も旗と読む**（未知の既定は**止める側**）", () => {
   assert.ok(pg(`${G} --newbool -R other/evil --title x`, PGO).stdout.includes("deny"),
     "「`gh` が真偽の旗を1つ足す」だけで、別リポジトリの PR が通っていた");
@@ -639,8 +639,8 @@ for (const [lbl, c] of [
     assert.ok(!o.stdout.includes("deny") && lastRow(o) === "pass/draft", `${c} ／ ${lastRow(o)}`);
   });
 }
-test("pr-guard: **下書きは台帳に `pass draft` と門の名を残す**（`x_gate`）", () => {
-  const last = [...ledger()].reverse().find((r) => r.hook === "pr-guard") ?? {};
+test("pr-guard: **下書きは判定の記録に `pass draft` と門の名を残す**（`x_gate`）", () => {
+  const last = [...decisionLog()].reverse().find((r) => r.hook === "pr-guard") ?? {};
   assert.ok(last.rule === "draft" && last.x_gate === "ready", JSON.stringify(last).slice(0, 120));
 });
 test("pr-guard: **下書きでも `-R 他所` は止める**（`-R` の検査は下書きの手前）", () => {
@@ -716,15 +716,15 @@ test("pr-guard: **足した記録でも `reviewed` で通る**（処方が器と
   const o = pg(`${G} --title x`, PGQ);
   assert.ok(!o.stdout.includes("deny") && lastRow(o) === "pass/reviewed", lastRow(o));
 });
-//   **The second reader is in the ledger too** (2026-09-04, independent review (c)(d)) / **2人目も台帳に出る**
-const lastReviewed = (): Row => [...ledger()].reverse().find((r) => r.hook === "pr-guard" && r.rule === "reviewed") ?? {};
-test("pr-guard: **`notes` に足した2人目の数を台帳に写す**（`x_notes`）", () => {
+//   **The second reader is in the decision log too** (2026-09-04, independent review (c)(d)) / **2人目も判定の記録に出る**
+const lastReviewed = (): Row => [...decisionLog()].reverse().find((r) => r.hook === "pr-guard" && r.rule === "reviewed") ?? {};
+test("pr-guard: **`notes` に足した2人目の数を判定の記録に写す**（`x_notes`）", () => {
   assert.ok(lastReviewed().x_notes === 1, JSON.stringify(lastReviewed()).slice(0, 160));
 });
-test("pr-guard: **`READ_PRIOR=1` で足した事実が台帳に残る**（`x_read_prior`。処方が note に印を付ける）", () => {
+test("pr-guard: **`READ_PRIOR=1` で足した事実が判定の記録に残る**（`x_read_prior`。処方が note に印を付ける）", () => {
   assert.ok(lastReviewed().x_read_prior === 1);
 });
-test("pr-guard: **全員の名を台帳に写す**（`x_by_all`。1人目|2人目）", () => {
+test("pr-guard: **全員の名を判定の記録に写す**（`x_by_all`。1人目|2人目）", () => {
   assert.ok(String(lastReviewed().x_by_all ?? "").split("|").length === 2);
 });
 
@@ -743,8 +743,8 @@ test("pr-guard: **sha で名づけた記録も通る**（古い形の記録を�
   assert.ok(!o.stdout.includes("deny") && lastRow(o) === "pass/reviewed" && o.rows[o.rows.length - 1].x_hit === "sha", JSON.stringify(o.rows).slice(0, 200));
 });
 //   **Control**: a record that is not a dict is "none", without the gate crashing. Strengthened: the old check looked for `hook_crashed` in
-//   stdout, which a crash never prints; the ledger is read instead / 陽性対照: 記録が dict でないと、落ちずに「無い」と扱う。
-//   強めた: 旧い検査は stdout に `hook_crashed` が無いことを見ていたが、落ちても stdout にその字は出ない。台帳を見る
+//   stdout, which a crash never prints; the decision log is read instead / 陽性対照: 記録が dict でないと、落ちずに「無い」と扱う。
+//   強めた: 旧い検査は stdout に `hook_crashed` が無いことを見ていたが、落ちても stdout にその字は出ない。判定の記録を見る
 test("pr-guard: **記録が dict でなくても落ちない**（壊れているのは記録のほう）", () => {
   putRec(RV, SHA, [{ sha: SHA }]);
   const o = pg(`${G} --title x`);
@@ -763,7 +763,7 @@ function withSession(sess: string, recSess: string | null, extra: Row = {}): Out
 function sessKind(sess: string, recSess: string | null): unknown {
   writeFileSync(LG, "");
   withSession(sess, recSess);
-  const rr = ledger().filter((x) => dn(x) === "pass/reviewed");
+  const rr = decisionLog().filter((x) => dn(x) === "pass/reviewed");
   return rr.length ? rr[rr.length - 1].x_same_session : null;
 }
 test("pr-guard: **同じセッションが書いた記録を「same」として数える**", () => {
@@ -799,7 +799,7 @@ test("pr-guard: **unknown のときも黙る**（古い形の記録で毎回鳴�
   assert.ok(!withSession("T-S1", null).stdout.includes("同じセッションが書いて"));
 });
 
-// ---- **The scope as a field** (2026-09-04): one record's `by` said "partial …" in 73 characters, the ledger cut it at 40, and the scope survived
+// ---- **The scope as a field** (2026-09-04): one record's `by` said "partial …" in 73 characters, the decision log cut it at 40, and the scope survived
 //      only because it came first. → a boolean field `x_partial`. **The decision does not change** /
 //      **範囲を、欄で持つ**。ある記録の範囲は語順の偶然で残った。→ 真偽の欄 `x_partial`。**判定は変えない** ----
 function partialRow(recPartial: boolean | null, notePartials: boolean[] | null = null): Row | null {
@@ -808,10 +808,10 @@ function partialRow(recPartial: boolean | null, notePartials: boolean[] | null =
   if (recPartial !== null) extra.partial = recPartial;
   if (notePartials !== null) extra.notes = notePartials.map((p, i) => ({ by: "n" + i, partial: p }));
   withSession("T-S9", "T-S9", extra);
-  const rr = ledger().filter((x) => dn(x) === "pass/reviewed");
+  const rr = decisionLog().filter((x) => dn(x) === "pass/reviewed");
   return rr.length ? rr[rr.length - 1] : null;
 }
-test("pr-guard: **部分レビューの記録を `x_partial=True` で台帳に出す**（範囲を語順に頼らず、欄で持つ。`by` の40字切りが範囲を消した）", () => {
+test("pr-guard: **部分レビューの記録を `x_partial=True` で判定の記録に出す**（範囲を語順に頼らず、欄で持つ。`by` の40字切りが範囲を消した）", () => {
   const r = partialRow(true);
   assert.ok(r !== null && r.x_partial === true, JSON.stringify(r));
 });
@@ -846,20 +846,20 @@ test("pr-guard: 対照のリポジトリは `maynae.json` を持たない（**�
 test("pr-guard: **`maynae.json` を持たないリポジトリでも止める**（他所のリポジトリを覆うため）", () => {
   assert.ok(pg(`${G} --title x`, FOREIGN).stdout.includes("deny"), "隣2本と線が違う。**絞ると他所のリポジトリが外れる**");
 });
-test("pr-guard: **どこで止めたかを台帳に残す**（他所を止めた回数が読める）", () => {
-  assert.ok(ledger().some((x) => dn(x) === "deny/unreviewed" && x.x_dir === basename(FOREIGN)), JSON.stringify(ledger().slice(-1)));
+test("pr-guard: **どこで止めたかを判定の記録に残す**（他所を止めた回数が読める）", () => {
+  assert.ok(decisionLog().some((x) => dn(x) === "deny/unreviewed" && x.x_dir === basename(FOREIGN)), JSON.stringify(decisionLog().slice(-1)));
 });
 //   **One key, one meaning** (2026-09-03): `x_repo` held the `-R` value in one place and the folder name in another. Strengthened:
 //   the old check passed with no unreviewed row at all / 同じ鍵に、2つの別のものを入れない。強めた: 旧い検査は unreviewed の行が 0 件でも通った
 test("pr-guard: **止めた場所の鍵が、`-R` の値と衝突しない**（`x_dir`）", () => {
-  const un = ledger().filter((x) => dn(x) === "deny/unreviewed");
-  assert.ok(un.length > 0 && !un.some((x) => "x_repo" in x), "同じ鍵に2つの意味が入ると、台帳が読めなくなる");
+  const un = decisionLog().filter((x) => dn(x) === "deny/unreviewed");
+  assert.ok(un.length > 0 && !un.some((x) => "x_repo" in x), "同じ鍵に2つの意味が入ると、判定の記録が読めなくなる");
 });
 
 // ---- pr-guard **do not land with findings left to fix first** (2026-10-11). With a new-form record (findings) and a
-//      kind: repair left, stop. Only the record's JSON decides; the tool (core) is called to copy rounds and advice to the ledger (its failure
+//      kind: repair left, stop. Only the record's JSON decides; the tool (core) is called to copy rounds and advice to the decision log (its failure
 //      does not stop the landing) / pr-guard **直してからの指摘が残る記録で着地させない**（査読の輪の枝 3）。止めるかは記録の JSON だけで決め、
-//      道具（芯）は台帳に巡・助言を写すためだけに呼ぶ ----
+//      道具（芯）は判定の記録に巡・助言を写すためだけに呼ぶ ----
 const L3 = tmp("l3-");
 const L3W = join(L3, "w");
 mkdirSync(L3W);
@@ -887,7 +887,7 @@ test("**pr-guard: 今の木の査読の記録に kind: repair が残っていれ
   assert.ok(dny.includes("still has findings that must be fixed first") && dny.includes("f0") && !alw.includes("deny")
     && quoted.includes("must be fixed first"), `止める=${dny.slice(0, 100)} ／ allow=${alw.slice(0, 80)} ／ 引用の中=${quoted.slice(0, 80)}`);
 });
-test("**pr-guard: allow REPAIR で通した repair の id を台帳に残す**（止めた行にも id と巡を写す）", () => {
+test("**pr-guard: allow REPAIR で通した repair の id を判定の記録に残す**（止めた行にも id と巡を写す）", () => {
   const rows = l3rows();
   //   The round needs the tool that counts rounds, which this plugin does not ship, so only the ids are checked here /
   //   巡は巡を数える道具が要り、この plugin はその道具を配らないので、ここでは id だけを見る
@@ -896,8 +896,8 @@ test("**pr-guard: allow REPAIR で通した repair の id を台帳に残す**�
     JSON.stringify(rows.slice(-4).map((x) => [x.rule, x.x_repair_ids, x.x_round])));
 });
 //   allow NOREVIEW over a record with repairs still copies the ids (told apart from escaping with no record) /
-//   allow NOREVIEW で repair の残る記録を通った回も、repair の id を台帳に残す（記録が無くて逃げた回と分ける）
-test("**pr-guard: allow NOREVIEW で repair の残る記録を通っても、repair の id を台帳に残す**", () => {
+//   allow NOREVIEW で repair の残る記録を通った回も、repair の id を判定の記録に残す（記録が無くて逃げた回と分ける）
+test("**pr-guard: allow NOREVIEW で repair の残る記録を通っても、repair の id を判定の記録に残す**", () => {
   const o = l3("gh pr merge 1 --merge  # allow NOREVIEW");
   assert.ok(!o.includes("deny") && l3rows().some((x) => x.rule === "allow_noreview" && x.x_repair_ids === "f0"), JSON.stringify(l3rows().slice(-1)));
 });
@@ -905,7 +905,7 @@ test("**pr-guard: allow NOREVIEW で repair の残る記録を通っても、rep
 //   and leaves its mark / repair の無い記録は通し、reviewed の行に巡・助言・種類ごとの数を写す。道具が落ちても止めず、落ちた印を残す
 let l3ok = "";
 let l3broken = "";
-test("**pr-guard: repair の無い新しい形の記録は通し、台帳に巡・助言・種類ごとの数を写す**", () => {
+test("**pr-guard: repair の無い新しい形の記録は通し、判定の記録に巡・助言・種類ごとの数を写す**", () => {
   l3rec(["insurance", "unpinned"]);
   l3ok = l3("gh pr merge 1 --merge");
   const core = join(L3, "brokencore");
@@ -917,14 +917,14 @@ test("**pr-guard: repair の無い新しい形の記録は通し、台帳に巡�
   //   巡と助言は巡を数える道具が要る（ここでは配らない）。種類ごとの数だけを見る
   assert.ok(!l3ok.includes("deny") && rv.length >= 2 && rv[rv.length - 2].x_findings === "insurance:1,unpinned:1", `${l3ok.slice(0, 80)} ／ ${JSON.stringify(rv.map((x) => [x.x_round, x.x_advice, x.x_findings]))}`);
 });
-test("**pr-guard: 巡を数える道具が落ちても着地は止めず、台帳に落ちた印を残す**（空と 0 を分ける）", () => {
+test("**pr-guard: 巡を数える道具が落ちても着地は止めず、判定の記録に落ちた印を残す**（空と 0 を分ける）", () => {
   const rv = l3rows().filter((x) => x.rule === "reviewed");
   const last = rv[rv.length - 1] ?? {};
   assert.ok(!l3broken.includes("deny") && last.x_round === "" && String(last.x_round_error).includes("boom"), `${l3broken.slice(0, 80)} ／ ${JSON.stringify(last)}`);
 });
 //   findings present but not a list: passed, with a malformed mark (told apart from the old form) /
 //   findings が在るのに list でない記録は、止めずに通し、x_findings に malformed の印を写す（古い形と見分ける）
-test("**pr-guard: findings が list でない記録は止めずに通し、台帳に malformed の印を写す**", () => {
+test("**pr-guard: findings が list でない記録は止めずに通し、判定の記録に malformed の印を写す**", () => {
   putRec(L3D, L3SHA, { sha: L3SHA, key: L3SHA, by: "試験", at: "x", findings: { id: "f0", kind: "repair" } });
   const o = l3("gh pr merge 1 --merge");
   const rv = l3rows().filter((x) => x.rule === "reviewed");
@@ -932,7 +932,7 @@ test("**pr-guard: findings が list でない記録は止めずに通し、台�
 });
 //   No findings field (the old form): passed, x_findings empty (not read as malformed) /
 //   findings の欄が無い古い形は、止めずに通し、x_findings を空にする（malformed と読まない）
-test("**pr-guard: findings の欄が無い古い形の記録は止めずに通し、台帳の x_findings を空にする**", () => {
+test("**pr-guard: findings の欄が無い古い形の記録は止めずに通し、判定の記録の x_findings を空にする**", () => {
   putRec(L3D, L3SHA, { sha: L3SHA, key: L3SHA, by: "試験", at: "x" });
   const o = l3("gh pr merge 1 --merge");
   const rv = l3rows().filter((x) => x.rule === "reviewed");

@@ -15,7 +15,7 @@
 //   手元の CI（印を書く道具は別）を通していない中身の押し（maynae.json に "ci" を持つ repo だけ）、そして Stop で、下書きでない PR が開いたまま押していない commit を持ってターンを終えること（溜めた分がマージに 3 回落ちた）も止める。
 //
 //   Moved from push-guard.py to TS on 2026-11-02 (the twenty-third gate of the move). The behavior did not change. Python was matched:
-//   every decision and rule and the ledger rows with their fields (branch, ahead, prs, merges_seen, running, why, key, stamp_key, stamp_at,
+//   every decision and rule and the decision log rows with their fields (branch, ahead, prs, merges_seen, running, why, key, stamp_key, stamp_at,
 //   段, 配布, 配布_不明), the deny JSON (the PreToolUse form also on Stop, as Python printed it; dispatch
 //   turns it into the Stop form) and its text from data/gate_messages.json; the git and gh calls with the same arguments, working folders
 //   and timeouts (git 20 s, `git remote get-url` 5 s, `gh pr list` 15 s, `gh run list` 25 s, `git ls-files` 30 s),
@@ -33,11 +33,11 @@
 //   as "８", which Python's int() read; lib/gate.mts pyInt does not); none of the rest is reachable from what Claude Code sends: an input that is not a JSON object or not JSON at
 //   all, stdin that is not UTF-8, a lone surrogate, MAYNAE_GUARD_LOG set to "", a symlink followed by `..` in the state path, and the crash
 //   row's why cut at 300 characters (shared by every gate on lib/gate.mts); numbers in JSON files and gh output read as one kind (Python's
-//   str() of 1.0 is "1.0", TS's "1"; a ledger value 1.0 is written as 1; NaN and Infinity in gh output make it unreadable for TS (the JSON files read them as Python does); integers past 2^53
+//   str() of 1.0 is "1.0", TS's "1"; a decision log value 1.0 is written as 1; NaN and Infinity in gh output make it unreadable for TS (the JSON files read them as Python does); integers past 2^53
 //   lose digits); the crash wording of errors not listed above; the gate's own folder for own_repo is the real path (node resolves symlinks of the
 //   entry), where Python kept the path it was started with; `\b` for characters Python counts as letters or digits that Unicode's L and N
 //   do not cover; lower() of characters whose JS lowercase differs (final sigma), none of which can spell git or push.
-//   2026-11-02 に push-guard.py から TS に移した（門の移し替えの 23 本目）。ふるまいは変えていない。Python に合わせた: 決定と枝のすべてと台帳の行と
+//   2026-11-02 に push-guard.py から TS に移した（門の移し替えの 23 本目）。ふるまいは変えていない。Python に合わせた: 決定と枝のすべてと判定の記録の行と
 //   その欄（branch・ahead・prs・merges_seen・running・why・key・stamp_key・stamp_at・段・配布・配布_不明）、止める
 //   JSON（Stop でも PreToolUse の形。Python がそう出していた。dispatch が Stop の形に直す）と data/gate_messages.json の文、git と gh の呼び出し
 //   （同じ引数・作業の置き場・時間切れ: git 20 秒・`git remote get-url` 5 秒・`gh pr list` 15 秒・`gh run list` 25 秒・`git ls-files` 30 秒）、
@@ -54,7 +54,7 @@
 //   残りはどれも Claude Code が送る入力からは届かない:
 //   JSON の object でない入力・JSON でない入力・UTF-8 でない標準入力・対になっていないサロゲート・空の MAYNAE_GUARD_LOG・状態の道の symlink の後ろの
 //   `..`・落ちた行の why を 300 字で切る（lib/gate.mts を使う門すべてに共通）、JSON の file と gh の出力の数は 1 種類で読む（Python の str() は 1.0 を
-//   "1.0"、TS は "1"。台帳の 1.0 は 1 と書く。gh の出力の NaN・Infinity は TS では読めない（JSON の file は Python と同じく読む）。2^53 を超える整数は桁を失う）、
+//   "1.0"、TS は "1"。判定の記録の 1.0 は 1 と書く。gh の出力の NaN・Infinity は TS では読めない（JSON の file は Python と同じく読む）。2^53 を超える整数は桁を失う）、
 //   上に挙げていない落ち方の文、own_repo の門の置き場は実の道
 //   （node は入口の symlink を解く。Python は起動された道のまま）、`\b` で Python が字・数字と数えるが Unicode の L・N に入らない字、JS の小文字が
 //   違う字の lower()（語末のシグマ。どれも git や push を綴れない）。

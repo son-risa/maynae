@@ -179,7 +179,7 @@ function stop(lines: string[] | null, event = "Stop"): { out: string; rows: Row[
   return { out, rows };
 }
 
-test("stall-watch: **段 0 は止めない**。止める側でも何も刷らず、台帳に would_stop の行を 1 つ書く", () => {
+test("stall-watch: **段 0 は止めない**。止める側でも何も刷らず、判定の記録に would_stop の行を 1 つ書く", () => {
   const { out, rows } = stop([use("u1", "Bash", { command: ': work add a "Aを直す"' })]);
   assert.equal(out, "");
   assert.equal(rows.length, 1);

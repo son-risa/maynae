@@ -47,7 +47,7 @@
 //   clusterer task reports when it holds two or more (Python went through a set, in an order that changed from run to run; TS goes in
 //   the folder's order), glob's special characters in the plugin root (Python's glob read them as a pattern), and a character Python
 //   counts as a letter or digit for `\w` that Unicode's L and N do not cover.
-//   2026-11-02 に payload-guard.py から TS に移した（門の移し替えの 20 本目）。ふるまいは変えていない。Python に合わせた: 台帳の行の
+//   2026-11-02 に payload-guard.py から TS に移した（門の移し替えの 20 本目）。ふるまいは変えていない。Python に合わせた: 判定の記録の行の
 //   event は "PreToolUse/payload" のまま、subagent_type の欄も残す（記録の前に入力の行事名を差し替えるので、lib/gate.mts の書き手をそのまま
 //   使う）、`\s`・`\S` は Python の空白（PY_WS）、`\b` は Unicode の字・数字・"_" の境、`.` は \r・U+2028・U+2029 で止まらない、re.M の
 //   `^`・`$` は \n でだけ行を切る、切り取りと len() は符号位置で数える、入力の cwd への os.path.join と os.path.exists、agents/*.md は
@@ -222,9 +222,9 @@ function missingMaterials(prompt: string, cwd: unknown): string[] {
   return out;
 }
 
-//   **The rules per body** (the internal table; in neither the ledger nor the output). Once spelled `RULES`; gave the name up to the
+//   **The rules per body** (the internal table; in neither the decision log nor the output). Once spelled `RULES`; gave the name up to the
 //   declaration every gate shares (2026-08-31)
-//   **体ごとの規則。**（内部の引き当て表。台帳にも出力にも出ない）もとは `RULES` という綴りだった。全フック共通の宣言に譲った（2026-08-31）
+//   **体ごとの規則。**（内部の引き当て表。判定の記録にも出力にも出ない）もとは `RULES` という綴りだった。全フック共通の宣言に譲った（2026-08-31）
 const BODY_RULES = new Map<string, [string, RegExp][]>([
   ["gatekeeper", [["望ましい判定", VERDICT_LEAK]]],
   ["blind-reader", [["望ましい判定", VERDICT_LEAK]]],
@@ -233,8 +233,8 @@ const BODY_RULES = new Map<string, [string, RegExp][]>([
   ["clusterer", [["出所のラベル", LABEL_EXTRA]]],
 ]);
 
-//   Reasons and kind names come from the table (2026-10-02, English alongside 2c-3). The kind names (keys) stay Japanese: the ledger and
-//   the tests use them / 理由と種類の名前は表から引く（2026-10-02、英語の併用 その 2c-3）。種類の名前（鍵）は台帳と試験が使うので日本語のまま
+//   Reasons and kind names come from the table (2026-10-02, English alongside 2c-3). The kind names (keys) stay Japanese: the decision log and
+//   the tests use them / 理由と種類の名前は表から引く（2026-10-02、英語の併用 その 2c-3）。種類の名前（鍵）は判定の記録と試験が使うので日本語のまま
 const WHY: Record<string, () => string> = {
   "望ましい判定": () => text("payload-guard.why_verdict"),
   "争点": () => text("payload-guard.why_issue"),
@@ -352,7 +352,7 @@ const pluginRoot = (): string => process.env.CLAUDE_PLUGIN_ROOT || dirname(dirna
 
 function main(input: Payload): void {
   //   The rows keep the event the Python gate wrote by hand; lib/gate.mts's writer takes it from the payload /
-  //   台帳の行の event は Python の門が手で書いた値のまま。lib/gate.mts の書き手は入力から取る
+  //   判定の記録の行の event は Python の門が手で書いた値のまま。lib/gate.mts の書き手は入力から取る
   const d: Payload = { ...input, hook_event_name: "PreToolUse/payload" };
   const ti = falsy(d.tool_input) ? {} : d.tool_input;
   if (typeof ti !== "object" || ti === null || Array.isArray(ti)) throw pyError("AttributeError", `'${pyType(ti)}' object has no attribute 'get'`);

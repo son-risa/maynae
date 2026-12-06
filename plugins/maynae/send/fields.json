@@ -113,6 +113,7 @@
     "unverified_hearsay",
     "web_lookups",
     "would_stop",
+    "words_unreadable",
     "ok_running",
     "ok_waiting",
     "no_rows",

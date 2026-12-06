@@ -1,8 +1,8 @@
 // peer-guard's checks written in TypeScript. Most were moved from the contract test (P4: the contract test into TypeScript, 2026-11-11):
-// the scope and the ledger's place, 条1〜条7 with the asynchronous gatekeeper and SubagentStop, 案C (a body that cannot be checked),
+// the scope and the decision log's place, 条1〜条7 with the asynchronous gatekeeper and SubagentStop, 案C (a body that cannot be checked),
 // 条3, the Stop half of 条8, the fail-closed copy, 条8 without body-guard, "the record holds name", 条9, 条11, 条12 and 条13.
-// The two 条8 checks that call body-guard (the ledger rows body-guard writes are what peer-guard reads) followed on 2026-11-12 (段3-5);
-// "no ledger inside the distributed folder" went to tests/test_wiring.ts. "The verdict line" moved to tests/test_wiring.ts with the
+// The two 条8 checks that call body-guard (the decision log rows body-guard writes are what peer-guard reads) followed on 2026-11-12 (段3-5);
+// "no decision log inside the distributed folder" went to tests/test_wiring.ts. "The verdict line" moved to tests/test_wiring.ts with the
 // wiring (2026-11-11); the last four checks (条1 another namespace, 条5 ×2, 条3 the clusterer twice) were moved here at the end of the file.
 // The gate is called in the same process (its main, with stdout caught), not started as a child per payload. A call that leaves a
 // hook_crashed row fails the test: a crash closes too, and a deny alone would read as the gate's decision. Children are started for the
@@ -10,12 +10,12 @@
 // Names that already hold "peer-guard" are kept; the others get "peer-guard: " in front. The contract test runs this file and counts it
 // as "TS の試験 test_gate_peer.ts: …".
 // peer-guard（査読役の起動を門番に確かめさせる門）の検査。大半は契約試験から移した（P4: 契約試験を TypeScript に、2026-11-11）:
-// 守備範囲と台帳の置き場・条1〜条7（非同期の門番と SubagentStop を含む）・案C・条3・条8 の Stop の側・落ちたら閉じる写し・body-guard を使わない条8・
+// 守備範囲と判定の記録の置き場・条1〜条7（非同期の門番と SubagentStop を含む）・案C・条3・条8 の Stop の側・落ちたら閉じる写し・body-guard を使わない条8・
 // 「記録に name がある」・条9・条11・条12・条13。
-// body-guard を呼ぶ条8 の 2 本（body-guard が書く台帳の行を peer-guard が読む）も 2026-11-12（段3-5）に移した。「配布物の中にログが無い」は
+// body-guard を呼ぶ条8 の 2 本（body-guard が書く判定の記録の行を peer-guard が読む）も 2026-11-12（段3-5）に移した。「配布物の中にログが無い」は
 // tests/test_wiring.ts へ。「判定の行の読み取り」は配線と一緒に tests/test_wiring.ts へ移した（2026-11-11）。最後の 4 本（条1 の別の名前空間・条5 の 2 本・
 // 条3 の突き合わせ 2 回）は file の末尾に移した。
-// 門は入力ごとに子の process で起こさず、同じ process の中で呼ぶ（main を呼び、標準出力を拾う）。呼んだ後に台帳に hook_crashed が増えていたら
+// 門は入力ごとに子の process で起こさず、同じ process の中で呼ぶ（main を呼び、標準出力を拾う）。呼んだ後に判定の記録に hook_crashed が増えていたら
 // 試験を落とす（落ちても閉じるので、deny だけでは門の判定と取り違える）。子で起こすのは、標準入力・標準出力の口と、壊した写し（落ちたら閉じる）と、
 // packages/core の無い写し（条11・条13）だけ。
 // 名前にもとから「peer-guard」があるものは元のまま、ほかは頭に「peer-guard: 」を足した。契約試験はこの file を走らせ、
@@ -70,9 +70,9 @@ writeFileSync(join(FAKE, "packages", "core", "bin", "gate-presearch.ts"), 'impor
   + 'const t = readFileSync(0, "utf8");\n'
   + 'process.stdout.write(JSON.stringify({ block: /#\\d+/u.test(t) ? "PRESEARCH\\nletter.md:2: PR #4242 の答えは a.py:3 に書いた" : "" }));\n');
 
-//   Our own HOME, state and ledger: the gate reads ~/.claude/agents and ~/.claude/plugins (条1), so the real ~ is not shown to it.
+//   Our own HOME, state and decision log: the gate reads ~/.claude/agents and ~/.claude/plugins (条1), so the real ~ is not shown to it.
 //   Each block below names its own folders, as the contract test did
-//   自分だけの HOME・状態・台帳。門は ~/.claude/agents と ~/.claude/plugins を読む（条1）ので、本物の ~ は見せない。下の塊はそれぞれ自分の置き場を名指す
+//   自分だけの HOME・状態・判定の記録。門は ~/.claude/agents と ~/.claude/plugins を読む（条1）ので、本物の ~ は見せない。下の塊はそれぞれ自分の置き場を名指す
 const HOME0 = join(wk, "home");
 mkdirSync(HOME0, { recursive: true });
 process.env.HOME = HOME0;
@@ -96,8 +96,8 @@ function withEnv<T>(env: Env, f: () => T): T {
     for (const [k, v] of Object.entries(old)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
   }
 }
-/** The ledger the gate writes to under the current env (lib/gate.mts's logPath) / いまの env で門が書く台帳 */
-function ledger(): string {
+/** The decision log the gate writes to under the current env (lib/gate.mts's logPath) / いまの env で門が書く判定の記録 */
+function decisionLog(): string {
   const st = process.env.MAYNAE_STATE_DIR || join(process.env.XDG_STATE_HOME || join(HOME0, ".local", "state"), "maynae");
   return process.env.MAYNAE_GUARD_LOG || join(st, "guard.jsonl");
 }
@@ -107,11 +107,11 @@ const rowsOf = (p: string): Row[] => linesOf(p).map((l) => JSON.parse(l) as Row)
 const isRow = (r: Row | undefined, decision: string, rule: string): boolean =>
   !!r && r.hook === "peer-guard" && r.decision === decision && r.rule === rule;
 
-/** Call the gate in this process; what it printed and the ledger rows it added. **A crash fails the test** /
- *  門をこの process で呼ぶ。刷った文と、足した台帳の行。**落ちたら試験を落とす** */
+/** Call the gate in this process; what it printed and the decision log rows it added. **A crash fails the test** /
+ *  門をこの process で呼ぶ。刷った文と、足した判定の記録の行。**落ちたら試験を落とす** */
 function callNew(d: Payload, env: Env = {}, cwd: string | null = null): { out: string; rows: Row[] } {
   return withEnv(env, () => {
-    const lg = ledger();
+    const lg = decisionLog();
     const n0 = linesOf(lg).length;
     let out = "";
     const write = process.stdout.write;
@@ -126,7 +126,7 @@ function callNew(d: Payload, env: Env = {}, cwd: string | null = null): { out: s
     }
     const rows = linesOf(lg).slice(n0).map((l) => JSON.parse(l) as Row);
     const crash = rows.find((r) => r.rule === "hook_crashed");
-    if (crash) throw new Error(`門が落ちた（台帳に hook_crashed）: ${String(crash.why)} ／ stdout=${out.slice(0, 200)}`);
+    if (crash) throw new Error(`門が落ちた（判定の記録に hook_crashed）: ${String(crash.why)} ／ stdout=${out.slice(0, 200)}`);
     return { out, rows };
   });
 }
@@ -156,7 +156,7 @@ function agentNames(dir: string): string[] {
 }
 
 // ---- the mouth: started from outside, stdin to stdout / 口: 外から起こし、標準入力から標準出力へ ----
-test("peer-guard: 外から起こすと、標準入力の荷物を読み、名前を渡した体の起動を標準出力で止め、台帳に条1 の行を残す（口）", () => {
+test("peer-guard: 外から起こすと、標準入力の荷物を読み、名前を渡した体の起動を標準出力で止め、判定の記録に条1 の行を残す（口）", () => {
   const s = tmp("mouth");
   const r = child(GATE, { hook_event_name: "PreToolUse", tool_name: "Agent", session_id: "T-mouth",
     tool_input: { subagent_type: "maynae:peer", name: "x", prompt: "p" } },
@@ -168,14 +168,14 @@ test("peer-guard: 外から起こすと、標準入力の荷物を読み、名�
   assert.ok(rows.some((x) => isRow(x, "deny", "name")) && !rows.some((x) => x.rule === "hook_crashed"), JSON.stringify(rows));
 });
 
-// ---- the scope and the ledger's place / 守備範囲の導出とログの置き場 ----
+// ---- the scope and the decision log's place / 守備範囲の導出とログの置き場 ----
 test("peer-guard: **守備範囲を agents/*.md から導出している**", () => {
   const src = readFileSync(GATE, "utf-8");
   assert.ok(src.includes("agents") && src.includes("glob"));
 });
 //   Strengthened: the old check read `'__file__' not in src.split('def ')[0] or 'XDG_STATE_HOME' in src`, always true for a TS source.
-//   Now the gate is run with only XDG_STATE_HOME given, and the row must land there, with no ledger made inside the plugin
-//   強めた: 旧い検査は TS の source ではいつも真だった。XDG_STATE_HOME だけを渡して門を走らせ、行がそこに書かれ、plugin の中に台帳が出来ないことを見る
+//   Now the gate is run with only XDG_STATE_HOME given, and the row must land there, with no decision log made inside the plugin
+//   強めた: 旧い検査は TS の source ではいつも真だった。XDG_STATE_HOME だけを渡して門を走らせ、行がそこに書かれ、plugin の中に判定の記録が出来ないことを見る
 test("peer-guard: **ログを配布物の外に書いている**", () => {
   const s = tmp("place");
   const before = readdirSync(HOOKS).filter((f) => f.endsWith(".jsonl")).length + readdirSync(PLUGIN).filter((f) => f.endsWith(".jsonl")).length;
@@ -186,7 +186,7 @@ test("peer-guard: **ログを配布物の外に書いている**", () => {
   assert.equal(now, before);
 });
 
-// ---- 条1〜条7 and 案C, on one ledger (the contract test's `log`) / 条1〜条7・案C（1 本の台帳を共有する。契約試験の `log`） ----
+// ---- 条1〜条7 and 案C, on one decision log (the contract test's `log`) / 条1〜条7・案C（1 本の判定の記録を共有する。契約試験の `log`） ----
 const A = join(wk, "a");
 const logA = join(wk, "a.jsonl");
 const envA: Env = { MAYNAE_GUARD_LOG: logA, XDG_STATE_HOME: A, MAYNAE_STATE_DIR: join(A, "state"), MAYNAE_GATE_DIR: join(A, "gate") };
@@ -355,8 +355,8 @@ test("peer-guard: 条2: **拾い直しても NO_LAUNCH は押し切れない**",
   post(GK, T, "Async agent launched successfully.\noutput_file: " + out2);
   assert.ok(pre(PROBE, T)[0]);
 });
-//   Which rule stopped it: with "stopped" alone, 条4 stops in 条2's place when 条2 is killed (measured by mutation)
-//   どの条が弾いたかを見る（弾いたかだけだと、条2 を殺しても条4 が代わりに弾いて緑になる。変異試験で実測）
+//   Which rule stopped it: with "stopped" alone, 条4 stops in 条2's place when 条2 is killed (measured by breaking it on purpose)
+//   どの条が弾いたかを見る（弾いたかだけだと、条2 を殺しても条4 が代わりに弾いて緑になる。壊した形で確かめる試験で実測）
 for (const [prompt, rule, why] of [
   [T, "no_verdict", "条2: **門番の記録が無いことを理由に**弾いている"],
   ["印の無い課題文", "no_marker", "条2: **印が無いことを理由に**弾いている"],
@@ -486,8 +486,8 @@ test("peer-guard: 案C: **守備範囲の中の体は、いままでどおり条
     "deny", "name");
   assert.ok(ok, `実際の理由: ${got}。**数えるほうに流れると条1 が黙って消える**`);
 });
-//   Strengthened: the ledger must have rows (with none, "no outsider" and "every row has at" held vacuously)
-//   強めた: 台帳に行があることも見る（0 行だと「対象外が無い」「全行に時刻」が空で真になった）
+//   Strengthened: the decision log must have rows (with none, "no outsider" and "every row has at" held vacuously)
+//   強めた: 判定の記録に行があることも見る（0 行だと「対象外が無い」「全行に時刻」が空で真になった）
 test("peer-guard: **対象外の体の呼び出しは記録に残さない**", () => {
   const lines = rowsOf(logA);
   const outsiders = lines.filter((x) => {
@@ -565,32 +565,32 @@ const stop8 = once(() => {
   mkdirSync(join(st3, "state"), { recursive: true });
   writeFileSync(lg8, JSON.stringify({ decision: "note", hook: "peer-guard", rule: "report_unbacked", session: "T-c3", subagent_type: "peer",
     claim: "観測 5回" }) + "\n");
-  //   Stop reads the small per-session file, not the ledger (2026-09-30) / Stop が読むのは台帳でなく、セッションごとの小さい file
+  //   Stop reads the small per-session file, not the decision log (2026-09-30) / Stop が読むのは判定の記録でなく、セッションごとの小さい file
   mkdirSync(lg8 + ".unbacked", { recursive: true });
   writeFileSync(join(lg8 + ".unbacked", "T-c3.jsonl"), JSON.stringify({ subagent_type: "peer", claim: "観測 5回" }) + "\n");
   return call({ hook_event_name: "Stop", session_id: "T-c3" },
     { MAYNAE_STATE_DIR: join(st3, "state"), CLAUDE_PLUGIN_ROOT: PLUGIN, MAYNAE_GUARD_LOG: undefined, MAYNAE_GATE_DIR: undefined });
 });
 test("peer-guard: 条8: **裏づけの無い申告があったターンを止める**", () => { assert.ok(stop8().includes("block"), stop8().slice(0, 120)); });
-test("peer-guard: **Stop で通したときも、台帳に残る**（分母）", () => {
+test("peer-guard: **Stop で通したときも、判定の記録に残る**（分母）", () => {
   const stq = join(st3, "quiet");
   call({ hook_event_name: "Stop", session_id: "T-quiet" },
     { MAYNAE_STATE_DIR: stq, MAYNAE_GUARD_LOG: join(stq, "g.jsonl"), CLAUDE_PLUGIN_ROOT: PLUGIN, MAYNAE_GATE_DIR: undefined });
   const rows = rowsOf(join(stq, "g.jsonl"));
-  assert.ok(rows.length > 0 && rows.every((r) => r.hook === "peer-guard"), `台帳 ${rows.length}行。**黙って抜けると「0件」が読めない**`);
+  assert.ok(rows.length > 0 && rows.every((r) => r.hook === "peer-guard"), `判定の記録 ${rows.length}行。**黙って抜けると「0件」が読めない**`);
 });
 test("peer-guard: 条8: **止めたことが記録に残る**", () => {
   stop8();
   const rows = rowsOf(lg8);
-  assert.ok(rows.some((r) => isRow(r, "deny", "unbacked_report")), `台帳: ${JSON.stringify(rows.map((r) => r.decision))}`);
+  assert.ok(rows.some((r) => isRow(r, "deny", "unbacked_report")), `判定の記録: ${JSON.stringify(rows.map((r) => r.decision))}`);
 });
 
 // ---- fail-closed: a broken copy of the gate / 落ちたら閉じる（門の写しを壊す） ----
 //   The copy throws at the head of gate(); the replacement must hit (else the test fails). Strengthened: the old checks read only "deny" /
 //   "block" / empty; a PreToolUse with an unmarked task is denied without a crash, so the reason must carry the thrown text, and the copy's
-//   ledger must hold the crash row
+//   decision log must hold the crash row
 //   写しは gate() の頭で投げる。置き換えが当たらなければ試験を落とす。強めた: 旧い検査は deny・block・空だけを見ていた。印の無い課題文の PreToolUse は
-//   落ちなくても止まるので、理由に投げた字があること・写しの台帳に crash の行があることを見る
+//   落ちなくても止まるので、理由に投げた字があること・写しの判定の記録に crash の行があることを見る
 const crashRoot = once(() => {
   const root = join(wk, "crash", "p");
   for (const s of ["hooks", "data", "agents", ".claude-plugin"]) {
@@ -660,23 +660,23 @@ for (const [s, t, w] of [
     assert.equal(o.includes("block"), w, o.slice(0, 120));
   });
 }
-//   The ledger is read from the end, by time; a byte cap is only a guard rail (2026-09-30) / 台帳は後ろから時刻で区切る（バイト数は安全柵）
+//   The decision log is read from the end, by time; a byte cap is only a guard rail (2026-09-30) / 判定の記録は後ろから時刻で区切る（バイト数は安全柵）
 const env9t: Env = { ...env9, MAYNAE_PEER_TAIL_MAX: String(1 << 20) };
 const pad = (sess: string, at: boolean): string =>
   `{${at ? '"at": "2020-01-01T00:00:00+0900", ' : ""}"hook": "x", "rule": "pad", "session": "${sess}", "p": "${"y".repeat(200)}"}\n`;
-test("peer-guard: 条8: **台帳は後ろから読み、時刻が読めないまま安全柵の上限に届いたら「判じられない」と残して止めない**（頭から全部読むと時間切れで門が素通りしていた）", () => {
+test("peer-guard: 条8: **判定の記録は後ろから読み、時刻が読めないまま安全柵の上限に届いたら「判じられない」と残して止めない**（頭から全部読むと時間切れで門が素通りしていた）", () => {
   appendFileSync(log9, pad("T-s5", false).repeat(8000));
   post9("判定\n  観測回数 3回", "T-s5", env9t);
   const rules = rows9("T-s5", true).map((r) => r.rule).filter((r) => r === "trace_undecidable" || r === "report_unbacked");
   const o = stop9("T-s5", env9t);
-  assert.ok(JSON.stringify(rules) === '["trace_undecidable"]' && !o.includes("block"), `台帳=${JSON.stringify(rules)} ／ Stop=${o.slice(0, 80)}`);
+  assert.ok(JSON.stringify(rules) === '["trace_undecidable"]' && !o.includes("block"), `判定の記録=${JSON.stringify(rules)} ／ Stop=${o.slice(0, 80)}`);
 });
-test("peer-guard: 条8: **上限より大きい台帳でも、決めた時間より古い行に届けば 0 回と決め、裏づけの無い申告のターンを止める**（区切りは時刻。バイト数ではない）", () => {
+test("peer-guard: 条8: **上限より大きい判定の記録でも、決めた時間より古い行に届けば 0 回と決め、裏づけの無い申告のターンを止める**（区切りは時刻。バイト数ではない）", () => {
   appendFileSync(log9, pad("T-s6", true).repeat(8000));
   post9("判定\n  観測回数 3回", "T-s6", env9t);
   const rules = rows9("T-s6", true).map((r) => r.rule).filter((r) => r === "trace_undecidable" || r === "report_unbacked");
   const o = stop9("T-s6", env9t);
-  assert.ok(JSON.stringify(rules) === '["report_unbacked"]' && o.includes("block"), `台帳=${JSON.stringify(rules)} ／ Stop=${o.slice(0, 80)}`);
+  assert.ok(JSON.stringify(rules) === '["report_unbacked"]' && o.includes("block"), `判定の記録=${JSON.stringify(rules)} ／ Stop=${o.slice(0, 80)}`);
 });
 test("peer-guard: 条8: **目隠しの読み手は対象外**（道具を使わないのが正しい）", () => {
   call({ hook_event_name: "PostToolUse", session_id: "T-s3", tool_name: "Task", tool_input: { subagent_type: "maynae:blind-reader", prompt: T9 },
@@ -688,17 +688,17 @@ test("peer-guard: 条8: **下書きの読み手も対象外**（道具を使わ�
   call({ hook_event_name: "PostToolUse", session_id: "T-s8", tool_name: "Task", tool_input: { subagent_type: "maynae:drafter", prompt: T9 },
     tool_response: { content: [{ type: "text", text: "候補\n  grep で数えると 観測回数 3回" }] } }, env9);
   const rules = rows9("T-s8").map((r) => r.rule);
-  assert.ok(!rules.includes("report_unbacked") && !stop9("T-s8").includes("block"), `台帳=${JSON.stringify(rules)}`);
+  assert.ok(!rules.includes("report_unbacked") && !stop9("T-s8").includes("block"), `判定の記録=${JSON.stringify(rules)}`);
 });
 //   The two that need body-guard's row (it writes the tool row peer-guard reads), moved from the contract test (P4 段3-5, 2026-11-12) /
 //   body-guard の行が要る 2 本（body-guard が書く道具の行を peer-guard が読む）。契約試験から移した（P4 段3-5、2026-11-12）
-//   Their own ledger, as in the contract test: the rows the tests above leave would sit between the stray old row and the end /
-//   台帳は自分だけのもの（契約試験と同じ）。上の試験が残した行が、紛れた古い行と末尾の間に挟まらないように
+//   Their own decision log, as in the contract test: the rows the tests above leave would sit between the stray old row and the end /
+//   判定の記録は自分だけのもの（契約試験と同じ）。上の試験が残した行が、紛れた古い行と末尾の間に挟まらないように
 const stB = join(wk, "c8b");
 const logB = join(stB, "g.jsonl");
 const envB: Env = { ...env9, MAYNAE_GUARD_LOG: logB, XDG_STATE_HOME: stB, MAYNAE_STATE_DIR: join(stB, "state"), MAYNAE_GATE_DIR: join(stB, "gate") };
-//   The row body-guard writes when a body calls a tool, written here as the ledger writes it (body-guard is not in this plugin yet) /
-//   体が道具を呼んだときに body-guard が書く行を、台帳と同じ書き方でここで書く（body-guard はまだこの plugin に無い）
+//   The row body-guard writes when a body calls a tool, written here as the decision log writes it (body-guard is not in this plugin yet) /
+//   体が道具を呼んだときに body-guard が書く行を、判定の記録と同じ書き方でここで書く（body-guard はまだこの plugin に無い）
 const bodyBash = (sess: string): void => {
   mkdirSync(stB, { recursive: true });
   appendFileSync(logB, pyDumps({ at: stamp(), event: "PreToolUse", session: sess, hook: "body-guard", decision: "pass", rule: "tool_ok",
@@ -712,15 +712,15 @@ test("peer-guard: 条8: 道具を呼んでいれば通す（**偽陽性を出さ
 });
 test("peer-guard: 条8: **古い時刻の行が 1 行紛れただけでは 0 回と決めない**（古い行が続いたら決める。道具を呼んだ体を誤って止めない）", () => {
   bodyBash("T-s7");
-  //   Written as the ledger writes ("at": with a space, as pad above); JSON.stringify's "at":"…" is not read as a time /
-  //   台帳と同じ書き方（"at": の後に空白。上の pad と同じ）。JSON.stringify の "at":"…" は時刻と読まれず、紛れた行にならない
+  //   Written as the decision log writes ("at": with a space, as pad above); JSON.stringify's "at":"…" is not read as a time /
+  //   判定の記録と同じ書き方（"at": の後に空白。上の pad と同じ）。JSON.stringify の "at":"…" は時刻と読まれず、紛れた行にならない
   appendFileSync(logB, '{"at": "2020-01-01T00:00:00+0900", "hook": "x", "rule": "stray", "session": "T-s7"}\n');
   post9("判定\n  観測回数 3回", "T-s7", envB);
   const rules = linesOf(logB).filter((x) => x.includes('"T-s7"')).map((x) => (JSON.parse(x) as Row).rule);
-  assert.ok(!rules.includes("report_unbacked") && !stop9("T-s7", envB).includes("block"), `台帳=${JSON.stringify(rules)}`);
+  assert.ok(!rules.includes("report_unbacked") && !stop9("T-s7", envB).includes("block"), `判定の記録=${JSON.stringify(rules)}`);
 });
 
-test("peer-guard: 条8: **台帳の時刻は、`\"at\":` の後の空白が有っても無くても同じ時刻と読む**（振り分け役の行は空白なしで書かれる）", () => {
+test("peer-guard: 条8: **判定の記録の時刻は、`\"at\":` の後の空白が有っても無くても同じ時刻と読む**（振り分け役の行は空白なしで書かれる）", () => {
   const spaced = atEpoch('{"at": "2026-11-29T15:00:00+0900", "hook": "x"}');
   const tight = atEpoch('{"at":"2026-11-29T15:00:00+0900","hook":"dispatch"}');
   assert.equal(spaced, Date.UTC(2026, 10, 29, 6, 0, 0) / 1000);
@@ -739,7 +739,7 @@ test("peer-guard: **記録に `name` の項目がある**（条1 が何を見て
   call({ hook_event_name: "PreToolUse", tool_name: "Agent", tool_input: { subagent_type: "maynae:peer", name: "x", prompt: "p" } },
     { MAYNAE_GUARD_LOG: lg, MAYNAE_GATE_DIR: join(s, "gate"), MAYNAE_BLIND_DIR: join(s, "blind"), XDG_STATE_HOME: s,
       MAYNAE_STATE_DIR: join(s, "state"), CLAUDE_PLUGIN_ROOT: PLUGIN });
-  assert.ok(rowsOf(lg).some((r) => "name" in r && r.name === "x"), "落としても緑だった（変異18）");
+  assert.ok(rowsOf(lg).some((r) => "name" in r && r.name === "x"), "落としても緑だった（壊した形 18）");
 });
 
 // ---- 条9 (P12): no summary in place of the bodies' text / 条9（P12）要約だけを渡させない ----
@@ -764,7 +764,7 @@ test("peer-guard: **条9: 丸ごと渡せば通す**（偽陽性を出さない�
   const { out } = toMerge(P12T + "\nA: " + B1 + "\nB: " + B2);
   assert.ok(!out.includes("deny"), out.slice(0, 80));
 });
-//   Strengthened: the deny must be 条9's (the ledger's relay_truncated), not any deny / 強めた: 条9 の止め（台帳の relay_truncated）であること
+//   Strengthened: the deny must be 条9's (the decision log's relay_truncated), not any deny / 強めた: 条9 の止め（判定の記録の relay_truncated）であること
 test("peer-guard: **条9: 切って渡したら止める**（19件中10件を切って渡した実測）", () => {
   const { out, rows } = toMerge(P12T + "\nA: " + B1.slice(0, 70) + "\nB: " + B2);
   assert.ok(out.includes("deny") && rows.some((r) => isRow(r, "deny", "relay_truncated")), "要約を束ねても、結果は同じ形で返る。**下流から区別が付かない**");
@@ -940,7 +940,7 @@ test("peer-guard: **条11: 巡を数える道具が助言の JSON を出して�
 });
 //   A store with no core (a copy of the installed plugin): pass, and write round_core_missing (the anchor gate's core: missing).
 //   Strengthened: only the rows this call wrote are read (the broken cores above also left presearch_failed rows with core_missing)
-//   芯の無い置き場（入れた plugin の写しなど）では止めずに通し、台帳に round_core_missing を書く。強めた: この呼び出しが書いた行だけを読む
+//   芯の無い置き場（入れた plugin の写しなど）では止めずに通し、判定の記録に round_core_missing を書く。強めた: この呼び出しが書いた行だけを読む
 //   （上の壊れた芯の回も core_missing の presearch_failed を残していた）
 const noCore = once(() => {
   setup11();
@@ -952,11 +952,11 @@ const noCore = once(() => {
     tool_input: task11("FOLLOWS: " + K2) }, { ...env11, CLAUDE_PLUGIN_ROOT: P, CLAUDE_PROJECT_DIR: W11 });
   return { out: r.stdout, rows: linesOf(lg).slice(n).map((l) => JSON.parse(l) as Row) };
 });
-test("peer-guard: **条11: 芯（packages/core）の無い置き場では止めずに通し、台帳に round_core_missing を書く**", () => {
+test("peer-guard: **条11: 芯（packages/core）の無い置き場では止めずに通し、判定の記録に round_core_missing を書く**", () => {
   const { out, rows } = noCore();
   assert.ok(!out.includes("deny") && rows.some((r) => isRow(r, "note", "round_core_missing")), out.slice(0, 120));
 });
-test("peer-guard: **条13: 芯（packages/core）の無い置き場では、記録を探さずに課題文を書き換えず、台帳に presearch_failed を書く**", () => {
+test("peer-guard: **条13: 芯（packages/core）の無い置き場では、記録を探さずに課題文を書き換えず、判定の記録に presearch_failed を書く**", () => {
   const { out, rows } = noCore();
   assert.ok(!out.includes("updatedInput") && rows.some((r) => r.rule === "presearch_failed" && JSON.stringify(r).includes("core_missing")),
     `${out.slice(0, 120)} ／ ${JSON.stringify(rows).slice(0, 300)}`);
@@ -1036,7 +1036,7 @@ test("peer-guard: **条13: 門番の起動の課題文に鍵（sha・#PR・file 
   const l = log13();
   assert.ok(n !== null && String(n.prompt).startsWith(p + "\n\nPRESEARCH\n") && String(n.prompt).includes("letter.md:2: PR #4242")
     && n.subagent_type === "maynae:gatekeeper" && n.description === "d" && !o.includes("deny") && l.includes("presearch_added"),
-  `出力=${o.slice(0, 160)} ／ 台帳=${l.slice(-200)}`);
+  `出力=${o.slice(0, 160)} ／ 判定の記録=${l.slice(-200)}`);
 });
 test("peer-guard: **条13: 鍵の無い課題文と、門番でない体の起動では、課題文を書き換えない**", () => {
   const g = g13();
@@ -1045,8 +1045,8 @@ test("peer-guard: **条13: 鍵の無い課題文と、門番でない体の起�
     `鍵なし=${g.nokey[1].slice(0, 80)} ／ 体=${g.peer[1].slice(0, 80)}`);
 });
 //   A core that returns JSON of another shape: the gate does not fall, does not rewrite, and writes presearch_failed
-//   芯が形の違う JSON を返しても、門の本体は落ちずに書き換えず、台帳に presearch_failed を書く
-test("peer-guard: **条13: 記録を探す道具が null や rc 1 の {} を返しても、門は落ちずに課題文を書き換えず、台帳に presearch_failed を書く**", () => {
+//   芯が形の違う JSON を返しても、門の本体は落ちずに書き換えず、判定の記録に presearch_failed を書く
+test("peer-guard: **条13: 記録を探す道具が null や rc 1 の {} を返しても、門は落ちずに課題文を書き換えず、判定の記録に presearch_failed を書く**", () => {
   g13();
   const C = join(T13, "brokencore", "packages", "core", "bin");
   mkdirSync(C, { recursive: true });
@@ -1058,12 +1058,12 @@ test("peer-guard: **条13: 記録を探す道具が null や rc 1 の {} を返�
   }
   const l = log13();
   assert.ok(outs.every((x) => x[2] === null && !x[1].includes("deny")) && l.split('"presearch_failed"').length - 1 >= 2 && !l.includes("hook_crashed"),
-    `出力=${JSON.stringify(outs.map((x) => x[1].slice(0, 80)))} ／ 台帳=${l.slice(-200)}`);
+    `出力=${JSON.stringify(outs.map((x) => x[1].slice(0, 80)))} ／ 判定の記録=${l.slice(-200)}`);
 });
 
 // ---- written in TS from the start / はじめから TS で書いた検査 ----
-/** One pending gatekeeper mark with the given body, one SubagentStop carrying a verdict: the ledger's decisions /
- *  門番の保留の印を 1 つ（中身は引数）置き、判定の行を持つ SubagentStop を 1 回流す: 台帳の決め */
+/** One pending gatekeeper mark with the given body, one SubagentStop carrying a verdict: the decision log's decisions /
+ *  門番の保留の印を 1 つ（中身は引数）置き、判定の行を持つ SubagentStop を 1 回流す: 判定の記録の決め */
 function subStopWith(name: string, body: string): string[] {
   const gdir = join(wk, name + "-gate");
   mkdirSync(gdir, { recursive: true });
@@ -1095,20 +1095,20 @@ test("peer-guard: **門番の保留の印が JSON として読めないと、Sub
 // ---- 最後に契約試験から移した 4 本（P4、2026-11-11、束 H1・C と一緒に）: 条1 の別の名前空間・条5 の 2 本・条3 の突き合わせ 2 回 ----
 //   **The boundary itself cannot be tested** (kept from the contract test): with `ts = now - TTL` the gate's clock moves on, so the
 //   difference is TTL + run time and never lands inside `<=`. With no way to fix the clock, no input tells `<=` from `<`
-//   (mutation 11 stays green; close to an equivalent mutant — a verdict exactly 6 hours old does not happen in use)
+//   (broken form 11 stays green; close to a change that alters nothing — a verdict exactly 6 hours old does not happen in use)
 //   **境界ちょうどは、試験できない**（契約試験から写した註）: `ts = now - TTL` と置いても判定側の時刻が進むので、差は TTL + 実行時間になり `<=` の
-//   内側に入らない。時刻を固定する口が無いので `<=` と `<` を区別する入力は作れない（変異11 は緑のまま。6 時間ちょうどで判定が分かれる場面は実運用でも起きない）
+//   内側に入らない。時刻を固定する口が無いので `<=` と `<` を区別する入力は作れない（壊した形 11 は緑のまま。6 時間ちょうどで判定が分かれる場面は実運用でも起きない）
 const L4 = tmp("last4");
 const env4: Env = { MAYNAE_GUARD_LOG: join(L4, "g.jsonl"), MAYNAE_GATE_DIR: join(L4, "gate"), MAYNAE_BLIND_DIR: join(L4, "blind"),
   XDG_STATE_HOME: L4, MAYNAE_STATE_DIR: join(L4, "state"), CLAUDE_PLUGIN_ROOT: PLUGIN };
 
 //   **Another namespace**: only the `bare(st)` match decides / **別の名前空間つき**。`bare(st)` の照合だけが効く入力
-//   Strengthened: the row is 条1's (deny/name), not only a deny on stdout / 強めた: 標準出力の deny だけでなく、台帳の行が条1（deny/name）であること
+//   Strengthened: the row is 条1's (deny/name), not only a deny on stdout / 強めた: 標準出力の deny だけでなく、判定の記録の行が条1（deny/name）であること
 test("peer-guard: 条1: **別の名前空間でも、体の名前が一致すれば守備範囲**（`other-ns:peer`）", () => {
   const r = callNew({ hook_event_name: "PreToolUse", tool_name: "Agent",
     tool_input: { subagent_type: "other-ns:peer", name: "x", prompt: "p" } }, env4);
   assert.ok(r.out.includes("deny") && r.rows.some((x) => isRow(x, "deny", "name")),
-    `\`bare(st) in names\` を落としても緑だった（変異3）。stdout=${r.out.slice(0, 100)} ／ 行=${JSON.stringify(r.rows.map((x) => `${x.decision}/${x.rule}`))}`);
+    `\`bare(st) in names\` を落としても緑だった（壊した形 3）。stdout=${r.out.slice(0, 100)} ／ 行=${JSON.stringify(r.rows.map((x) => `${x.decision}/${x.rule}`))}`);
 });
 
 //   **Three LAUNCH verdicts**: the input that tells `ok[-2:]` from `ok[:2]` (the first two split, the last two agree)
@@ -1127,17 +1127,17 @@ test("peer-guard: 条5: 軸が3件あっても通す（許否は変わらない�
   const r = rows5();
   assert.ok(r.length > 0 && isRow(r.at(-1), "pass", "verdict"), `実際の理由: ${r.length ? `${r.at(-1)?.decision}/${r.at(-1)?.rule}` : null}`);
 });
-//   **Not by allow / deny; by the record.** The original looks at the last two (causal, causal) → they agree → no row; mutation 15
+//   **Not by allow / deny; by the record.** The original looks at the last two (causal, causal) → they agree → no row; broken form 15
 //   looks at the first two (identity, causal) → split → `axis_split_defaulted`. The first version saw only the last row (pass_verdict
 //   either way). **The gatekeeper's second run pointed this out** (2026-08-18)
-//   **許否では区別できない。記録で区別する。** 原本は末尾2件（causal, causal）→ 揃う → 何も記録しない。変異15 は先頭2件（identity, causal）→ 割れる →
+//   **許否では区別できない。記録で区別する。** 原本は末尾2件（causal, causal）→ 揃う → 何も記録しない。壊した形 15 は先頭2件（identity, causal）→ 割れる →
 //   `axis_split_defaulted` を残す。前の版は最終行しか見ておらず、どちらも pass_verdict なので緑だった（**門番の2回目が指摘した**、2026-08-18）
-//   Strengthened: the call must have written a row at all (an empty ledger was green) / 強めた: 行が 1 つも無ければ赤（空の台帳で緑だった）
+//   Strengthened: the call must have written a row at all (an empty decision log was green) / 強めた: 行が 1 つも無ければ赤（空の判定の記録で緑だった）
 test("peer-guard: 条5: 軸の照合は**直近2件**を見る（先頭2件なら割れたと記録してしまう）", () => {
   const r = rows5();
   const sp = r.filter((x) => isRow(x, "note", "axis_split_defaulted"));
   assert.ok(r.length > 0 && sp.length === 0,
-    `\`axis_split_defaulted\` が ${sp.length} 件出た: ${JSON.stringify(sp[0]?.axes ?? null)}。\`ok[-2:]\` を \`ok[:2]\` にしても緑だった（変異15）`);
+    `\`axis_split_defaulted\` が ${sp.length} 件出た: ${JSON.stringify(sp[0]?.axes ?? null)}。\`ok[-2:]\` を \`ok[:2]\` にしても緑だった（壊した形 15）`);
 });
 
 //   **The clusterer called twice**: see directly that 条3 does not count it / **突き合わせだけを2回**。条3 が数えないことを、直接見る
@@ -1159,7 +1159,7 @@ test("peer-guard: 条3: **突き合わせを2回呼んでも止めない**（判
   };
   const out = stopAfter("clusterer", "T-sc");
   assert.ok(!out.includes("block"),
-    `NOT_COUNTED から clusterer を外しても緑だった（変異13）。**MERGE の枝が山を消すので、数えても結果が同じだった** ／ stdout=${out.slice(0, 120)}`);
+    `NOT_COUNTED から clusterer を外しても緑だった（壊した形 13）。**MERGE の枝が山を消すので、数えても結果が同じだった** ／ stdout=${out.slice(0, 120)}`);
   const ctl = stopAfter("replicator", "T-sc2");
   assert.ok(ctl.includes("block"), `対照（追試者 2 体）で止まらない: ${ctl.slice(0, 120)}`);
 });
@@ -1216,7 +1216,7 @@ test("peer-guard: 条10: **始めに無かったものが走っていたら止�
   const v = vmCase([]);
   assert.ok(v.blocked && !v.crashed && v.rules.includes("deny_vm_left"), JSON.stringify(v));
 });
-test("peer-guard: 条10: **`allow VM` と書けば通る**（台帳に残る）", () => {
+test("peer-guard: 条10: **`allow VM` と書けば通る**（判定の記録に残る）", () => {
   const v = vmCase([], "続けます。allow VM");
   assert.ok(!v.blocked && !v.crashed && v.rules.includes("pass_allow_vm"), JSON.stringify(v));
 });
