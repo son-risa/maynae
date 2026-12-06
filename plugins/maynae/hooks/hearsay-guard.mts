@@ -31,7 +31,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync,
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { falsy, isEntry, lang, pyDumps, PY_WS, recorder, run, stateDir, text, type Payload } from "./lib/gate.mts";
-import { reLiteral, repoWords, WordsUnreadable } from "./lib/repo-words.mts";
+import { productWords, reLiteral, repoWords, WordsUnreadable } from "./lib/repo-words.mts";
 
 const HOOK = "hearsay-guard";
 const W = "\\p{L}\\p{N}_";              // Python's \w on str, inside a class / Python の str の \w（文字の組の中）
@@ -382,12 +382,15 @@ const UNIT = "(?:段|件|本|個|回|行|か所|箇所|種|通り|的|枚|題|fi
 //   Only 1 or more: "0 件中 0 件" and "全 0 件" say nothing was found, not a denominator /
 //   分母の数は 1 以上だけ: 「0 件中 0 件」「全 0 件」は探した結果が無いという網羅の言い切りで、分母ではない
 const NZ = "(?<![0-9,])[1-9][0-9]*(?:,[0-9]{3})*";
-//   A repo adds its own nouns to the two noun lists below with `{"count_nouns": [...]}` in its words file gate-words.json (2026-12-06:
-//   a product's own words left the lists; lib/repo-words.mts). main() rebuilds both on each Stop /
-//   repo は語の file gate-words.json の `{"count_nouns": [...]}` で下の 2 つの名詞の一覧に自分の語を足す（2026-12-06: 製品ごとの語を一覧から外した。
-//   lib/repo-words.mts）。main() が Stop ごとに 2 つを作り直す
+//   `{"count_nouns": [...]}` in a words file adds nouns to the two forms below (2026-12-06; lib/repo-words.mts): the product's file to both,
+//   a tree's gate-words.json only to the "there is none" form. main() rebuilds both on each Stop /
+//   語の file の `{"count_nouns": [...]}` が下の 2 つの形に名詞を足す（2026-12-06。lib/repo-words.mts）。製品の file は両方に、木の gate-words.json は
+//   「無い」の形にだけ。main() が Stop ごとに 2 つを作り直す
+//   Two lists since 2026-12-06: a noun in the stated whole lets a claim through (the product's words only); a noun in the "there is none"
+//   form stops one (the tree's words too) / 2026-12-06 から 2 つ: 分母の名詞は主張を通す（製品の語だけ）、「無い」の形の名詞は止める（木の語も）
 let NOUNS = "";
-const denomWhole = (): RegExp => new RegExp(`${NZ}${S}*${UNIT}${S}*(?:の(?:的|試験|検査|段|行|file|ファイル${NOUNS}))?(?:が|は|も)?${S}*(?:すべて|全部|全件|とも)|全${S}*${NZ}${S}*${UNIT}`
+let DENOM_NOUNS = "";
+const denomWhole = (): RegExp => new RegExp(`${NZ}${S}*${UNIT}${S}*(?:の(?:的|試験|検査|段|行|file|ファイル${DENOM_NOUNS}))?(?:が|は|も)?${S}*(?:すべて|全部|全件|とも)|全${S}*${NZ}${S}*${UNIT}`
   + `|(${NZ})${S}*${UNIT}?${S}*中${S}*\\1${S}*${UNIT}`
   + `|${NZ}${S}*${UNIT}${S}*(?:で|、|・|／|/|，|,)?${S}*(?:失敗|落ちた|赤)${S}*(?:は|が)?${S}*[0０](?![0-9])`, "u");
 let DENOM_WHOLE = denomWhole();
@@ -402,19 +405,26 @@ const EX_KEEP = /無い|ゼロ|存在し(ない|ませ)|見つから(な|ませ)
 //   Forms that report a search keep even a lone "ない" (after a noun, after a search verb, a 0 件 with no digit before it).
 //   Spaces between a noun and a particle are taken (some writers put spaces around digits and Latin)
 //   探した結果を言う形は、ただの「ない」でも残す（名詞の後・探す動詞の後・手前に数字の無い 0 件）。名詞と助詞の間の空白も受ける
-const exForm = (): RegExp => new RegExp(
+const exForm = (NOUNS: string): RegExp => new RegExp(
   `(該当|残り|漏れ|差分|エラー|失敗|参照|呼び出し元|呼ぶ所|使う所|当たり|候補|例|跡|形跡|痕跡|記録|行|件|本|段|題|問|`
   + `箇所|場所|所|もの|file|ファイル|過程|変更|食い違い|印|便|的|違い|ずれ|他|形${NOUNS})${S}*(には|は|が|も)`
   + `(${S}*(まだ|他に|ほかに|特に|一つも|1${S}*つも|どこにも|何も))*${S}*(ない|なかった|ありませ|無い|無かった)|`
   + `(当たら|ヒットし|出てこ|含まれてい|含まれ|使われてい|呼ばれてい|参照されてい|載ってい|残ってい|見当たら|起き|`
   + `見つから|存在し)(ない|なかった|ませ|ず)|見つかりませ|`
   + `(?<![\\p{Nd}.０-９])[0０]${S}*(件|本|回|個|行)`, "u");
-let EX_FORM = exForm();
-/** Rebuild the noun lists with the repo's words / repo の語で名詞の一覧を作り直す */
-export function setNouns(extra: string[]): void {
+let EX_FORM = exForm("");
+//   The form with only the built-in and the product's nouns, read as well (2026-12-06 review, safety: a long noun in a tree's file made one
+//   skipped match swallow a real claim inside it, as matchAll does not overlap) / 組み込みと製品の名詞だけの形も当てる（2026-12-06 の査読、
+//   止め漏れ: 木の file の長い名詞で、読み飛ばした 1 つの当たりが中の本物の言い切りを飲み込んだ。matchAll は当たりを重ねない）
+let EX_FORM_BASE = EX_FORM;
+/** Rebuild the noun lists: `extra` for the "there is none" form, `denom` (the product's words only; default the same) for the stated whole /
+ *  名詞の一覧を作り直す: `extra` は「無い」の形に、`denom`（製品の語だけ。既定は同じ）は分母に */
+export function setNouns(extra: string[], denom: string[] = extra): void {
   NOUNS = extra.map((w) => "|" + reLiteral(w)).join("");
+  DENOM_NOUNS = denom.map((w) => "|" + reLiteral(w)).join("");
   DENOM_WHOLE = denomWhole();
-  EX_FORM = exForm();
+  EX_FORM = exForm(NOUNS);
+  EX_FORM_BASE = exForm(DENOM_NOUNS);
 }
 //   The shadow rule's name: the shadow keeps what the rules up to 0.24 would have done /
 //   影の規則の名前。影は「0.24 までの規則ならどうしたか」を残す
@@ -431,7 +441,9 @@ function exhaustiveX(t: string): RegExpExecArray | null {
     }
   }
   //   A question ("起きないか") is not a claim / 問い（「起きないか」）は言い切りではない
-  for (const m of t.matchAll(new RegExp(EX_FORM.source, "gu"))) if (!/^か(?![らわつ])/u.test(t.slice(m.index + m[0].length, m.index + m[0].length + 2))) return m as RegExpExecArray;
+  for (const re of [EX_FORM_BASE, EX_FORM]) {
+    for (const m of t.matchAll(new RegExp(re.source, "gu"))) if (!/^か(?![らわつ])/u.test(t.slice(m.index + m[0].length, m.index + m[0].length + 2))) return m as RegExpExecArray;
+  }
   return null;
 }
 
@@ -643,7 +655,7 @@ function main(d: Payload): void {
   }
   //   **A words file that cannot be read stops** rather than judging with fewer words than the repo asked for /
   //   **読めない語の file は止める。** repo が頼んだより少ない語で判定しない
-  try { setNouns(repoWords(typeof d.cwd === "string" && d.cwd ? d.cwd : process.cwd(), "count_nouns")); } catch (e) {
+  try { setNouns(repoWords(typeof d.cwd === "string" && d.cwd ? d.cwd : process.cwd(), "count_nouns"), productWords("count_nouns")); } catch (e) {
     if (!(e instanceof WordsUnreadable)) throw e;
     setNouns([]);
     record(d, "deny", "words_unreadable", { why: e.message.slice(0, 200) });

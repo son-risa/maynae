@@ -56,7 +56,7 @@
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { falsy, isEntry, PY_WS, pyDumps, recorder, run, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
-import { reLiteral, repoWords, WordsUnreadable } from "./lib/repo-words.mts";
+import { productWords, reLiteral, WordsUnreadable } from "./lib/repo-words.mts";
 
 const HOOK = "intent-guard";
 
@@ -107,9 +107,9 @@ export const ALLOW = new RegExp(`(?<!${W})allow[${PY_WS}]+INTENT(?!${W})`, "u");
 export const PROBE = new RegExp(
   "(test|spec|__tests__|_test\\.|\\.test\\.|conftest"
   + "|対照|ctrl_|basel[iİı]ne)", "iu");
-//   A repo adds its own words to PROBE with `{"intent_control": [...]}` in its words file gate-words.json (2026-12-06: a product's
-//   own words left the list; lib/repo-words.mts) / repo は語の file gate-words.json の `{"intent_control": [...]}` で PROBE に自分の語を足す
-//   （2026-12-06: 製品ごとの語を一覧から外した。lib/repo-words.mts）
+//   A product adds its own words to PROBE with `{"intent_control": [...]}` in the words file MAYNAE_WORDS_FILE names; a tree's
+//   gate-words.json cannot (2026-12-06; lib/repo-words.mts) / 製品は MAYNAE_WORDS_FILE の語の file の `{"intent_control": [...]}` で
+//   PROBE に自分の語を足す。木の gate-words.json では足せない（2026-12-06。lib/repo-words.mts）
 export function probeFor(extra: string[]): RegExp {
   return extra.length ? new RegExp(`(${PROBE.source.slice(1, -1)}|${extra.map(reLiteral).join("|")})`, "iu") : PROBE;
 }
@@ -165,7 +165,9 @@ function main(d: Payload): void {
     //   An unreadable settings file is not a reason to stop a tool here; the end of the turn stops on it /
     //   設定 file が読めなくても、ここでは道具を止めない。ターンの終わりで止める
     let probe = PROBE;
-    try { probe = probeFor(repoWords(cwdOf(d), "intent_control")); } catch { /* the Stop side stops / Stop の側で止める */ }
+    //   Control words only from the product's file: a word here lets a claim through, and a tree's file can be written by anyone there
+    //   (2026-12-06 review) / 対照の語は製品の file からだけ。ここの語は主張を通す側で、木の file はそこに書ける誰でも書ける（2026-12-06 の査読）
+    try { probe = probeFor(productWords("intent_control")); } catch { /* the Stop side stops / Stop の側で止める */ }
     if (!probe.test(blob)) return;
     try {
       mkdirSync(join(stateDir(), "intent"), { recursive: true });
@@ -184,7 +186,9 @@ function main(d: Payload): void {
   const tf = turnFile(d);
   //   **A words file that cannot be read stops** rather than judging with fewer words than the repo asked for /
   //   **読めない語の file は止める。** repo が頼んだより少ない語で判定しない
-  try { repoWords(cwdOf(d), "intent_control"); } catch (e) {
+  //   Only the product's file: a tree's control words are not used, so a broken one is not a reason to stop (2026-12-06 review) /
+  //   製品の file だけ: 木の対照の語は使わないので、壊れていても止める理由にしない（2026-12-06 の査読）
+  try { productWords("intent_control"); } catch (e) {
     if (!(e instanceof WordsUnreadable)) throw e;
     record(d, "deny", "words_unreadable", { why: e.message.slice(0, 200) });
     process.stdout.write(JSON.stringify({ decision: "block", reason: text("intent-guard.words_unreadable", { why: e.message }) }) + "\n");
