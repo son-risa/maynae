@@ -11,7 +11,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { repoWords, WordsUnreadable } from "../hooks/lib/repo-words.mts";
+import { productWords, repoWords, WordsUnreadable } from "../hooks/lib/repo-words.mts";
 
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DISPATCH = join(PLUGIN, "hooks", "dispatch.mts");
@@ -61,8 +61,12 @@ test("repo-words: the nearest words file's list, up to the root; none adds nothi
   }
 }));
 
-test("intent-guard: a search for a repo's own control word counts as looking at the denying side; without the word it does not / repo の語を探せば否定する側を見たと数える", () => withDir((dir) => {
-  for (const [k, body, want] of [["with", JSON.stringify({ intent_control: ["ほげ器"] }), false], ["none", null, true]] as const) {
+//   A tree's words file can be written by anyone who works there, so it cannot loosen a gate (2026-12-06 review: a file put at the root
+//   added a control word, and the claim passed). The product's file still can (the MAYNAE_WORDS_FILE test below) /
+//   木の語の file はそこで働く誰でも書けるので、門をゆるめられない（2026-12-06 の査読: 根に置いた file で対照の語を足し、主張が通った）。
+//   製品の file はゆるめられる（下の MAYNAE_WORDS_FILE の試験）
+test("intent-guard: a control word in a tree's words file does not count; a search for it is not a look at the denying side / 木の語の file の対照の語は数えない", () => withDir((dir) => {
+  for (const [k, body, want] of [["with", JSON.stringify({ intent_control: ["ほげ器"] }), true], ["none", null, true]] as const) {
     const st = join(dir, `st-${k}`), cwd = repo(join(dir, k), body);
     run(st, cwd, "PostToolUse", { tool_name: "Grep", tool_input: { pattern: "ほげ器の出力" } });
     const [out, rows] = run(st, cwd, "Stop", { last_assistant_message: "これは設計どおりの動きです。" });
@@ -71,11 +75,17 @@ test("intent-guard: a search for a repo's own control word counts as looking at 
   }
 }));
 
-test("hearsay-guard: \"N 本の<repo の語>がすべて\" is a denominator after a cut only when the repo adds the noun / repo が名詞を足したときだけ分母と読む", () => withDir((dir) => {
-  for (const [k, body, want] of [["with", JSON.stringify({ count_nouns: ["ほげ"] }), false], ["none", null, true]] as const) {
+test("hearsay-guard: a tree's noun is not a denominator (it would let a claim through) but does make \"no <noun> is left\" a claim after a cut / 木の名詞は分母にしないが、切った後の「<名詞>は無い」は言い切りにする", () => withDir((dir) => {
+  const cut = { tool_name: "Bash", tool_input: { command: "grep -rn x src/ | head -40" }, tool_response: { stdout: "a\n".repeat(40) } };
+  for (const [k, body, msg, want] of [
+    ["denom-with", JSON.stringify({ count_nouns: ["ほげ"] }), "12 本のほげがすべて通りました。", true],
+    ["denom-none", null, "12 本のほげがすべて通りました。", true],
+    ["none-with", JSON.stringify({ count_nouns: ["ほげ"] }), "ほかに直すほげはありません。", true],
+    ["none-none", null, "ほかに直すほげはありません。", false],
+  ] as const) {
     const st = join(dir, `st-${k}`), cwd = repo(join(dir, k), body);
-    run(st, cwd, "PostToolUse", { tool_name: "Bash", tool_input: { command: "grep -rn x src/ | head -40" }, tool_response: { stdout: "a\n".repeat(40) } });
-    const [out] = run(st, cwd, "Stop", { last_assistant_message: "12 本のほげがすべて通りました。" });
+    run(st, cwd, "PostToolUse", cut);
+    const [out] = run(st, cwd, "Stop", { last_assistant_message: msg });
     assert.equal(isBlock(out), want, `${k}: ${out}`);
   }
 }));
@@ -123,5 +133,29 @@ test("MAYNAE_WORDS_FILE: a product's words reach a folder outside any repo; a re
     assert.ok(isBlock(o), `${k}: ${o}`);
     assert.equal(lastRule(rows, "hearsay-guard"), "words_unreadable", k);
     assert.ok(String(JSON.parse(o).reason).includes(k === "missing" ? "is not there" : "CLAUDE_PLUGIN_ROOT is not set"), `${k}: ${o}`);
+  }
+}));
+
+test("MAYNAE_WORDS_FILE: set to an empty string, or a file without a list a gate asks for, stops; the product named the file itself / 空の文字列や、門が頼む一覧の無い file は止める", () => withDir((dir) => {
+  const plug = join(dir, "plug"), out = join(dir, "outside", "work");
+  mkdirSync(join(plug, "data"), { recursive: true });
+  mkdirSync(out, { recursive: true });
+  writeFileSync(join(plug, "data", "only-nouns.json"), JSON.stringify({ count_nouns: ["ほげ"] }));
+  writeFileSync(join(plug, "data", "both.json"), JSON.stringify({ count_nouns: [], intent_control: [] }));
+  process.env.MAYNAE_WORDS_FILE = join(plug, "data", "only-nouns.json");
+  try {
+    assert.deepEqual(productWords("count_nouns"), ["ほげ"]);
+    assert.throws(() => productWords("intent_control"), WordsUnreadable);
+    process.env.MAYNAE_WORDS_FILE = join(plug, "data", "both.json");
+    assert.deepEqual(productWords("intent_control"), []);
+    process.env.MAYNAE_WORDS_FILE = " ";
+    assert.throws(() => productWords("count_nouns"), WordsUnreadable);
+  } finally { delete process.env.MAYNAE_WORDS_FILE; }
+  for (const [k, extra, hook] of [["empty", { MAYNAE_WORDS_FILE: "" }, "hearsay-guard"], ["empty", { MAYNAE_WORDS_FILE: "" }, "intent-guard"],
+    ["no-list", { MAYNAE_WORDS_FILE: join(plug, "data", "only-nouns.json") }, "intent-guard"]] as const) {
+    const st = join(dir, `st-${k}-${hook}`);
+    const [o, rows] = run(st, out, "Stop", { last_assistant_message: "終わりました。" }, extra);
+    assert.ok(isBlock(o), `${k}: ${o}`);
+    assert.equal(lastRule(rows, hook), "words_unreadable", `${k} ${hook}`);
   }
 }));
