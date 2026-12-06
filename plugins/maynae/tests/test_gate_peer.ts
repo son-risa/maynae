@@ -876,7 +876,7 @@ test("peer-guard: **条11: 課題文の `TREE:` の木に記録の commit が在
     && treerel.includes("not in this working tree"),
   `cwd だけ=${away.slice(0, 80)} ／ TREE=${tree.slice(0, 80)} ／ 無い木=${treebad.slice(0, 80)} ／ 相対=${treerel.slice(0, 80)}`);
 });
-//   `CAUSE: ci` (2026-12-05, amate PR #499): a round closed with 0 findings (KCLOSED at round 1's commit) passes only when a made-up gh
+//   `CAUSE: ci` (2026-12-05, from a product's PR): a round closed with 0 findings (KCLOSED at round 1's commit) passes only when a made-up gh
 //   shows a failed run on that commit or a later one. A failed run on an earlier commit, a green run, a gh that fails, and a round whose
 //   advice is not "closed" still stop / `CAUSE: ci`: 指摘 0 で閉じた巡は、作り物の gh がその commit か後の commit の failure を見せたときだけ通す
 const KCLOSED = "f6".repeat(8);
