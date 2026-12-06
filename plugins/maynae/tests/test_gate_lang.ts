@@ -286,6 +286,45 @@ test("返事の言語の門: **道具の後、前に見た後の合間の文が�
   const told = en.includes("additionalContext") && en.includes("PostToolUse") && !en.includes("block");
   assert.ok(told && !again && !ja && end, `英語=${en.slice(0, 120)} ／ 2 度目=${again} ／ 日本語=${ja} ／ 終わり=${end}`);
 });
+//   2026-12-06, the user: "it keeps turning English". The note after a tool was not enough, so the next tool is stopped once /
+//   2026-12-06、利用者「ちょくちょく英語になる」。道具の後の知らせだけでは足りず、次の道具を 1 回止める
+test("返事の言語の門: **合間の文が英語なら、次の道具を 1 回だけ止め、2 回目は通す**（子の体の道具・日本語・allow LANG では止めず、ターンの終わりの後へ持ち越さない）", () => {
+  const mk = (name: string) => {
+    const t = join(wk, name + ".jsonl");
+    writeFileSync(t, JSON.stringify({ type: "user", message: { content: "進めてください" } }) + "\n", "utf-8");
+    const write = (rows: [string, string][]) => appendFileSync(t, rows.map(([k, txt]) => JSON.stringify(k === "tool"
+      ? { type: "user", message: { content: [{ type: "tool_result", content: txt }] } }
+      : { type: "assistant", message: { content: [{ type: "text", text: txt }] } }) + "\n").join(""), "utf-8");
+    const post = (rows: [string, string][]) => { write(rows); call({ hook_event_name: "PostToolUse", session_id: "T-lg", tool_name: "Bash", transcript_path: t }); };
+    const pre = (extra: Record<string, unknown> = {}): boolean => {
+      call({ hook_event_name: "PreToolUse", session_id: "T-lg", tool_name: "Bash", transcript_path: t, tool_input: { command: "ls" }, ...extra });
+      return lastOut.includes('"permissionDecision":"deny"');
+    };
+    const stop = (msg: string) => { write([["assistant", msg]]); call({ hook_event_name: "Stop", stop_hook_active: false, session_id: "T-lg", transcript_path: t, last_assistant_message: msg }); };
+    return { post, pre, stop };
+  };
+  const a = mk("held");
+  a.post([["assistant", EN], ["tool", "ok"]]);
+  const first = a.pre(), second = a.pre();
+  const b = mk("held-ja");
+  b.post([["assistant", JA], ["tool", "ok"]]);
+  const ja = b.pre();
+  const c = mk("held-allow");
+  c.post([["assistant", EN + " allow LANG"], ["tool", "ok"]]);
+  const allow = c.pre();
+  const e = mk("held-agent");
+  e.post([["assistant", EN], ["tool", "ok"]]);
+  const sub = e.pre({ agent_id: "a1" }), parent = e.pre();
+  const f = mk("held-stop");
+  f.post([["assistant", EN], ["tool", "ok"]]);
+  f.stop(JA);
+  const nextTurn = f.pre();
+  assert.ok(first && !second, `1 回目=${first} ／ 2 回目=${second}`);
+  assert.ok(!ja && !allow, `日本語=${ja} ／ allow LANG=${allow}`);
+  assert.ok(!sub && parent, `子の体=${sub} ／ その後の親=${parent}`);
+  assert.ok(!nextTurn, `ターンの終わりの後=${nextTurn}`);
+});
+
 //   #250 review: the place read between tools (a subagent's tool, the last Stop, allow LANG, short texts)
 //   #250 の査読: 道具の合間に読む位置（子の体の道具・前の Stop・allow LANG・短い文）
 test("返事の言語の門: **道具の後の知らせは、子の体の道具では読まず、前の Stop より前を読まず、`allow LANG` で消え、短い文は次と合わせて読む**", () => {
