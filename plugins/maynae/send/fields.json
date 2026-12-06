@@ -471,7 +471,6 @@
     "general-purpose",
     "maynae:blind-reader",
     "maynae:clusterer",
-    "maynae:drafter",
     "maynae:gatekeeper",
     "maynae:peer",
     "maynae:replicator"

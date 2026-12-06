@@ -14,11 +14,14 @@ process.env.MAYNAE_LANG = "ja";
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
 const AGENTS = join(PLUGIN, "agents");
 const read = (p: string): string => readFileSync(p, "utf-8");
-const BODIES = ["blind-reader", "clusterer", "drafter", "gatekeeper", "peer", "replicator"];
+//   drafter left maynae on 2026-12-06 (it drafts candidates for a product's own checks; kept private). body-guard still keeps a
+//   body named drafter from tools, for a product that brings its own / drafter は 2026-12-06 に maynae から外した。body-guard は
+//   drafter という名前の体を道具ゼロのまま見る（自前で持つ製品のため）
+const BODIES = ["blind-reader", "clusterer", "gatekeeper", "peer", "replicator"];
 
 //   body-guard and payload-guard find a body by its name (namespace + name), so the file's name: line must be the file's name
 //   body-guard と payload-guard は体を名前（名前空間＋名前）で見分けるので、file の name: の行は file の名前と同じであること
-test("体: **6 体が在り、name: の行が file の名前と同じ**", () => {
+test("体: **5 体が在り、name: の行が file の名前と同じ**", () => {
   const bad = BODIES.filter((b) => {
     const p = join(AGENTS, `${b}.md`);
     return !existsSync(p) || !new RegExp(`^---\\nname: ${b}\\n`, "u").test(read(p));

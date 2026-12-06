@@ -297,7 +297,7 @@ export const ALLOW_VM = new RegExp(`${NB}allow${S}+VM${NA}`, "u");
 //   条11: `FOLLOWS:` の行は前の巡の査読の記録の鍵。**読めない FOLLOWS の行を黙って飛ばさない**
 export const FOLLOWS_RE = new RegExp(`${LS}[${PY_WS}>*\\-\`]*FOLLOWS[:：]${S}*([0-9a-f]{12,64})${S}*\`?${S}*${LE}`, "giu");
 export const FOLLOWS_LINE = new RegExp(`${LS}[${PY_WS}>*\\-\`]*FOLLOWS[:：][^\\n]*${LE}`, "giu");
-//   条11: `CAUSE: ci` says this round was started by CI going red after a round closed with 0 findings (2026-12-05, amate PR #499) /
+//   条11: `CAUSE: ci` says this round was started by CI going red after a round closed with 0 findings (2026-12-05, from a product's PR) /
 //   条11: `CAUSE: ci` は、指摘 0 で閉じた巡の後に CI の赤から始まった巡だという印
 export const CAUSE_CI_RE = new RegExp(`${LS}[${PY_WS}>*\\-\`]*CAUSE[:：]${S}*\`?ci\`?${S}*${LE}`, "iu");
 //   The tree under review (2026-10-18, another project): looked up only when the cwd does not hold the record's sha / 査読の対象の木
@@ -1215,7 +1215,7 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
       } else if (badR.length && !falsy(off) && allAdvice) {
         record(d, "pass", "round_off", { follows: fk, target: pyGet(off, "target"), by: "user", advice: badR.map((x) => x[1]) }, ti, st);
       //   `CAUSE: ci` passes only a round closed with 0 findings, and only when gh shows a failed CI run on that commit or a later one
-      //   (2026-12-05, amate PR #499). Other advice is unchanged; anything unchecked stops /
+      //   (2026-12-05, from a product's PR). Other advice is unchanged; anything unchecked stops /
       //   `CAUSE: ci` で通すのは「指摘 0 で閉じた」巡だけ。その commit か後の commit の CI が failure だと gh で確かめられたときだけ。確かめられなければ止める
       } else if (badR.length && allAdvice && CAUSE_CI_RE.test(ptext) && badR.every((x) => pyEq(pyGet(x[4], "advice"), "closed"))) {
         const ci = badR.map((x) => ciRedSince(x[4]!.sha, x[4]!.repo));
