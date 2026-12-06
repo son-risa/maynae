@@ -49,13 +49,13 @@ function repo(dir: string, body: string | null): string {
 }
 
 test("repo-words: the nearest words file's list, up to the root; none adds nothing; a broken file or list throws / 根までで最も近い語の file の一覧。無ければ何も足さない。壊れていれば投げる", () => withDir((dir) => {
-  assert.deepEqual(repoWords(repo(join(dir, "a"), JSON.stringify({ count_nouns: ["約束"] })), "count_nouns"), ["約束"]);
+  assert.deepEqual(repoWords(repo(join(dir, "a"), JSON.stringify({ count_nouns: ["請求書"] })), "count_nouns"), ["請求書"]);
   assert.deepEqual(repoWords(repo(join(dir, "b"), null), "count_nouns"), []);
   assert.deepEqual(repoWords(repo(join(dir, "c"), JSON.stringify({})), "count_nouns"), []);
   //   A words file above the tree's root is not read / 木の根より上の語の file は読まない
   writeFileSync(join(dir, "gate-words.json"), JSON.stringify({ count_nouns: ["外"] }));
   assert.deepEqual(repoWords(repo(join(dir, "i"), null), "count_nouns"), []);
-  for (const [k, body] of [["d", "{ not json"], ["e", "[]"], ["g", JSON.stringify({ count_nouns: "約束" })],
+  for (const [k, body] of [["d", "{ not json"], ["e", "[]"], ["g", JSON.stringify({ count_nouns: "請求書" })],
     ["h", JSON.stringify({ count_nouns: [""] })]]) {
     assert.throws(() => repoWords(repo(join(dir, k), body), "count_nouns"), WordsUnreadable, k);
   }
