@@ -364,6 +364,10 @@
   "ja": "日本語の門: このターンに中国語の文が {{chinese}} 本あったが、`MAYNAE_REPLY_LANG_OBSERVE=1` なので数えるだけにした。**この摘みには期限が無い。** 終わりの日付 YYYY-MM-DD を書くか、行を消すこと。次の版からは、日付の無い「1」は期限切れと読んで止める。",
   "en": "Language gate: {{chinese}} Chinese passages this turn, only counted because `MAYNAE_REPLY_LANG_OBSERVE=1`. **This knob has no end date.** Write an end date YYYY-MM-DD or delete the line. From the next version, \"1\" without a date is read as expired and stops."
  },
+ "lang-guard.midturn_held": {
+  "ja": "**直前の道具の合間に書いた文が、日本語でなかったので、この道具を 1 回止めた。**同じ中身を日本語の文で書き直してから、同じ道具をもう一度呼ぶこと（次は通る）。",
+  "en": "**The text you wrote between the last tools was not in Japanese, so this tool was stopped once.** Write the same content again in Japanese, then call the same tool again (it will go through)."
+ },
  "lang-guard.midturn": {
   "ja": "**道具の合間に書いた文が、英語になっている。**次の文から日本語で書くこと。（日本語の文字 {{ja}} ／ 英字 {{latin}}）\nこのままターンを終えると、終わりで止めてまとめ直させる。",
   "en": "**The text you wrote between tools is in English.** Write in Japanese from the next text on. (Japanese characters {{ja}} / Latin letters {{latin}})\nIf the turn ends like this, it is stopped at the end and summed up again."

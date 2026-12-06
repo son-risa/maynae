@@ -73,10 +73,10 @@
 //   読む間に伸びた会話の記録（Python はその時の末尾まで読んだ。こちらは最初に測った大きさまで）、落ちたときの文の型の名
 //
 // 発見者: 利用者 —— 「このコメントが直ぐ英語になってしまうのはなぜですか？根本原因を突き止めてなおせませんか？」（2026-09-30）
-import { closeSync, mkdirSync, openSync, readFileSync, readSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { falsy, isEntry, pyInt, PY_WS, recorder, run, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
+import { deny, falsy, isEntry, pyInt, PY_WS, recorder, run, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
 
 const HOOK = "lang-guard";
 
@@ -96,6 +96,7 @@ export const RULES = [
   "english_observed",
   "chinese",            // a text is Chinese (kanji, no kana; Stop) / 中国語の文がある（漢字だけで仮名が無い。Stop）
   "chinese_midturn",    // the texts between tools are Chinese (PostToolUse; only noted) / 合間の文が中国語（PostToolUse。知らせるだけ）
+  "midturn_held",       // the next tool after an English or Chinese text between tools, stopped once (PreToolUse) / 合間の英語・中国語の文の次の道具を 1 回止めた（PreToolUse）
   "chinese_observed",   // Chinese, only counted under the count-only knob / 中国語。数えるだけの摘みの下で数えた
   "japanese",
   "no_message",
@@ -348,6 +349,19 @@ function note(event: string, context: string): void {
  *  or absent (a row for every tool call would bury the decision log) /
  *  (b) 道具の前: 説明（利用者に見える）が英語なら知らせる。止めない。日本語・短い・無いときは判定の記録に書かない（道具ごとに 1 行では判定の記録が埋まる） */
 function beforeTool(d: Payload): void {
+  //   **A note after the tool was not enough** (2026-12-06, the user: "it keeps turning English"): the next text after a note came out
+  //   in English again. So the next tool after an English or Chinese text between tools is stopped **once**; the mark is gone with the
+  //   stop, so the same call goes through when it is made again. Not for a subagent's tool (the transcript is the parent's) /
+  //   **道具の後の知らせだけでは足りなかった**（2026-12-06、利用者「ちょくちょく英語になる」）: 知らせの次の文がまた英語だった。そこで、
+  //   合間の英語・中国語の文の次の道具を **1 回だけ**止める。印は止めたときに消えるので、同じ呼び出しをもう一度すれば通る。子の体の道具では見ない
+  let held = false;
+  try { held = falsy(d.agent_id) && existsSync(oweFile(d)); } catch { /* no session or transcript: no mark / 印も無い */ }
+  if (held) {
+    rmSync(oweFile(d), { force: true });
+    record(d, "deny", "midturn_held", { tool: d.tool_name ?? null });
+    deny(text("lang-guard.midturn_held"));
+    return;
+  }
   const ti = d.tool_input;
   const desc = ti && typeof ti === "object" && !Array.isArray(ti) ? (ti as Payload).description : undefined;
   if (typeof desc !== "string") return;
@@ -381,6 +395,7 @@ function afterTool(d: Payload): void {
     const n = Math.max(1, chineseCount(texts));
     record(d, "note", "chinese_midturn", { texts: texts.length, chinese: n });
     note("PostToolUse", text("lang-guard.chinese_midturn", { chinese: n }));
+    owe(d);
     return;
   }
   if (ja + latin < MID_MIN) return;
@@ -389,6 +404,17 @@ function afterTool(d: Payload): void {
   if (texts.some((t) => ALLOW.test(t))) return;
   record(d, "note", "english_midturn", { texts: texts.length, ja, latin });
   note("PostToolUse", text("lang-guard.midturn", { ja, latin }));
+  owe(d);
+}
+
+/** The mark that the next tool is to be stopped once (beforeTool reads it). **A failure does not stop** /
+ *  次の道具を 1 回止める印（beforeTool が読む）。**書けなくても止めない** */
+const oweFile = (d: Payload): string => posFile(d, ".owe");
+function owe(d: Payload): void {
+  try {
+    mkdirSync(join(stateDir(), "lang-guard"), { recursive: true });
+    writeFileSync(oweFile(d), "{}", "utf-8");
+  } catch { /* no mark, no stop / 印が無ければ止めない */ }
 }
 
 function main(d: Payload): void {
@@ -398,6 +424,9 @@ function main(d: Payload): void {
     return;
   }
   if (event !== "Stop" || !falsy(d.stop_hook_active)) return;
+  //   The turn's end reads the whole turn, so the mark for the next tool is not carried into the next turn /
+  //   ターンの終わりはターン全体を読むので、次の道具を止める印は次のターンへ持ち越さない
+  try { rmSync(oweFile(d), { force: true }); } catch { /* no session or transcript: no mark / 会話の名前か記録が無ければ印も無い */ }
   if ((process.env.MAYNAE_REPLY_LANG ?? "") !== "ja") {
     record(d, "skip", "off");
     return;
