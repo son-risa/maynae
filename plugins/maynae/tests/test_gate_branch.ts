@@ -26,8 +26,8 @@ const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GATE = join(PLUGIN, "hooks", "branch-guard.mts");
 const ROOT_REPO = dirname(dirname(PLUGIN));
 
-//   A folder of our own for the state, the ledger and HOME. The gate reads them on each call, so set them first
-//   状態・台帳・HOME の、自分だけの置き場。門は呼ぶたびに読むので、先に置く
+//   A folder of our own for the state, the decision log and HOME. The gate reads them on each call, so set them first
+//   状態・判定の記録・HOME の、自分だけの置き場。門は呼ぶたびに読むので、先に置く
 const BGS = mkdtempSync(join(tmpdir(), "bg-wk-"));
 process.env.CLAUDE_PLUGIN_ROOT = PLUGIN;
 process.env.XDG_STATE_HOME = BGS;
@@ -215,9 +215,9 @@ test("**branch-guard: `env bash <<EOF` の本文も殻の本文として読む**
   assert.ok(denied("env -u X bash <<'EOF'\ncd " + XR_MAIN + " && git commit -m x\nEOF", XR_OTHER));
 });
 
-//   **A push after a newline is seen too** (2026-08-21, found by counting the ledger's rows): `^` was the start of the string, not of a line (no
+//   **A push after a newline is seen too** (2026-08-21, found by counting the decision log's rows): `^` was the start of the string, not of a line (no
 //   re.MULTILINE), and a `git push` on **the line after** a heredoc's `EOF` slipped through. **All three commits of one PR were pushed so**
-//   **改行の後の push も見る**（2026-08-21、台帳の行を数えて見つけた）。`^` は文字列の先頭であって行頭ではない（`re.MULTILINE` が無い）。
+//   **改行の後の push も見る**（2026-08-21、判定の記録の行を数えて見つけた）。`^` は文字列の先頭であって行頭ではない（`re.MULTILINE` が無い）。
 //   ヒアドキュメントの `EOF` の**次の行**に `git push` を書くと素通りしていた。**ある PR の3コミットは、すべてこの経路で押された**
 test("branch-guard: **改行の後の push も見る**（ヒアドキュメントの直後）", () => {
   assert.ok(denied("git commit -F - <<'EOF'\nmsg\nEOF\ngit push origin merged", BGR));
@@ -229,10 +229,10 @@ test("branch-guard: **語の途中の push は見ない**（偽陽性を出さ�
   assert.ok(!denied("mygit push origin merged", BGR));
 });
 
-//   **The remote and the branch are not read from shell symbols** (2026-08-21, found by counting the ledger's rows): the two words after push were taken
+//   **The remote and the branch are not read from shell symbols** (2026-08-21, found by counting the decision log's rows): the two words after push were taken
 //   unconditionally, and `git push 2>&1 | tail` read remote=`2>&1` / branch=`|` and **slipped through**. The gate is TS (2026-11-01):
 //   explicitTarget is called directly and its [remote, branch] compared
-//   **遠隔と枝を、殻の記号から読み取らない**（2026-08-21、台帳の行を数えて見つけた）。もとは push の後の2語を無条件に取り、`git push 2>&1 | tail` が
+//   **遠隔と枝を、殻の記号から読み取らない**（2026-08-21、判定の記録の行を数えて見つけた）。もとは push の後の2語を無条件に取り、`git push 2>&1 | tail` が
 //   remote=`2>&1` / branch=`|` と読まれて**素通り**していた。門は TS（2026-11-01）: 書き出した explicitTarget を直に呼び、[遠隔, 枝] を比べる
 const et = mod.explicitTarget;
 test("branch-guard: `explicit_target` が在る（語の読み取りが関数になっている）", () => {
@@ -275,12 +275,12 @@ function srcHas(src: string, _hook: string, rule: string): boolean {
 test("branch-guard: **本流の上で commit しようとしたら止める**（`allow MAIN` で抜ける）", () => {
   assert.ok(srcHas(SRC, "branch-guard", "commit_on_trunk") && SRC.includes("ALLOW_MAIN"));
 });
-test("branch-guard: **通した段も、理由ごとに台帳に残す**（0件の分母が読める）", () => {
+test("branch-guard: **通した段も、理由ごとに判定の記録に残す**（0件の分母が読める）", () => {
   assert.ok(srcHas(SRC, "branch-guard", "commit_ok") && srcHas(SRC, "branch-guard", "commit_elsewhere"));
 });
 
 let bgN = 0;
-/** One commit command with a fresh state and ledger; whether it was denied / 状態と台帳を新しくして commit の命令を 1 つ当てる。止めたか */
+/** One commit command with a fresh state and decision log; whether it was denied / 状態と判定の記録を新しくして commit の命令を 1 つ当てる。止めたか */
 function bgCommit(cmd: string, cwd: string): boolean {
   const d = join(BGS, `commit${bgN++}`);
   mkdirSync(d);
@@ -305,7 +305,7 @@ writeFileSync(join(CLONE, "maynae.json"), "{}");
 test("branch-guard: **main の上の commit は止める**", () => {
   assert.ok(bgCommit("git commit -m x", CLONE));
 });
-test("branch-guard: **`allow MAIN` と書けば通る**（台帳に残る）", () => {
+test("branch-guard: **`allow MAIN` と書けば通る**（判定の記録に残る）", () => {
   assert.ok(!bgCommit("git commit -m x  # allow MAIN", CLONE));
 });
 //   **Do not aim at the real repository** (2026-08-30). It used to aim at ROOT_REPO and **depended on the branch of the moment**: green at

@@ -19,7 +19,7 @@
 //       pass   the body names a letter (its file name) and holds that letter's tail read loosely: spaces, the marks * ` # _ ~ > | and
 //              the full / half width are not looked at, and the tail is either the last 60 characters or the whole last lines of the
 //              letter, from the end until they reach TAIL_MIN (20) characters, used only when no other letter ends the same way.
-//              A tail shorter than that never passes, nor a bare name; the name stands alone, and LEDGER.md is not a letter
+//              A tail shorter than that never passes, nor a bare name; the name stands alone, and INDEX.md is not a letter
 //       deny   long content sent without showing where it is kept
 //       N is only the upper limit of a bell. It does not try to tell a discussion from a bell by length (measured on the 74 messages,
 //       2026-08-22: the lengths have no valley; N=800 passes 33 and stops 41, and bells pass on length alone).
@@ -30,7 +30,7 @@
 //              ほかの宛先（別のセッション・bridge:・uds:）には、これまでどおり規則を当てる
 //       通す   本文が便の名（file の名）を書き、その便の尾をゆるく読んで含む。空白・記号 * ` # _ ~ > |・全角半角は見ない。尾は末尾60字か、
 //              便の最後の行（末尾から TAIL_MIN＝20字に届くまで前の行も足す。ほかの便の末尾と一致しないときだけ）。それより短い尾や、
-//              名だけでは通さない。名は区切られていること、LEDGER.md は便でない
+//              名だけでは通さない。名は区切られていること、INDEX.md は便でない
 //              （2026-11-25、止めた 61 件の目隠しの判定: 空振り 19 件のうち 12 件が子の体から親へ、2 件が尾の貼り損ね）
 //       止める 長い中身を、置き場を示さずに送る
 //       N は「呼び鈴の上限」でしかない。議論と呼び鈴を長さで分けようとしない（74通の実測、2026-08-22: 字数に谷が無い。N=800 で通す 33 / 止める 41。
@@ -141,11 +141,11 @@ function looseTails(k: string, tail: string, texts: Map<string, string>): string
 //   A letter name stands alone in the body: no letter, digit, "_" or "-" right before or after it (…-24 is not …-241; review, low)
 //   便の名は本文の中で区切られている: 直前と直後が英字・数字・"_"・"-" でない（…-24 は …-241 ではない。査読の低）
 const NAME_EDGE = /[A-Za-z0-9_-]/u;
-/** Whether the body (NFKC) names this letter: its file name without .md, standing alone. LEDGER.md is not a letter, nor a name that
- *  is empty when read loosely (review, low) / 本文（NFKC）がこの便の名（.md を除いた file の名）を区切って書いているか。LEDGER.md と、
+/** Whether the body (NFKC) names this letter: its file name without .md, standing alone. INDEX.md is not a letter, nor a name that
+ *  is empty when read loosely (review, low) / 本文（NFKC）がこの便の名（.md を除いた file の名）を区切って書いているか。INDEX.md と、
  *  ゆるく読んで空になる名は便として扱わない（査読の低） */
 export function names(mn: string, k: string): boolean {
-  if (k === "LEDGER.md") return false;
+  if (k === "INDEX.md") return false;
   const stem = k.replace(/\.md$/u, "").normalize("NFKC");
   if (!loose(stem)) return false;
   for (let i = mn.indexOf(stem); i >= 0; i = mn.indexOf(stem, i + 1)) {
@@ -244,9 +244,9 @@ function main(d: Payload): void {
     return;
   }
   //   **Match after removing spaces.** The tail itself has none, so this only matters when the sender wraps the tail
-  //   (2026-08-22, found to be an equivalent mutation and taken off the ledger) /
+  //   (2026-08-22, found to be an equivalent change and taken off the decision log) /
   //   **空白を除いてから照合する。** 尾そのものは空白を含まないので、送る側が尾を1行に収めるかぎり効かない。**折り返したときだけ効く**
-  //   （2026-08-22、等価変異と分かって台帳から外した）
+  //   （2026-08-22、壊しても答えが変わらない形と分かって判定の記録から外した）
   const flat = flatten(msg);
   const hit = [...ts].filter(([, t]) => flat.includes(t)).map(([k]) => k);
   if (hit.length) {

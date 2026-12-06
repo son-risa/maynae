@@ -20,11 +20,11 @@
 //   Only the user's own words count: tool results, system-reminders, task-notifications, cross-session-messages, hook and command output and
 //   the compaction summary do not (the same shape as NOT_USER in the anchor gate's core, packages/core/src/anchor-gate.ts). **No secrets
 //   are copied**: the name forms secret-guard stops are masked, and words holding what looks like a key's value are dropped. When the
-//   masking cannot be loaded, no words are copied. The ledger gets only counts, never the words.
+//   masking cannot be loaded, no words are copied. The decision log gets only counts, never the words.
 //   Split from peer-guard: the second of "when SessionStart gets one more job, split the gate" in peer-guard's idle_notice note.
 //   利用者自身の発言だけを数える。道具の結果・system-reminder・task-notification・cross-session-message・hook や命令の出力・圧縮の要約は
 //   数えない（形は錨の門の芯 `packages/core/src/anchor-gate.ts` の `NOT_USER` と同じ）。**機密を写さない。** secret-guard が止める名前の形は
-//   伏せ、鍵の値らしい形が入った発言は落とす。伏せる器が読めなければ、発言は 1 件も写さない。台帳には数だけを書き、発言の文は書かない。
+//   伏せ、鍵の値らしい形が入った発言は落とす。伏せる器が読めなければ、発言は 1 件も写さない。判定の記録には数だけを書き、発言の文は書かない。
 //   peer-guard から分けた門。peer-guard の `idle_notice` の註「SessionStart でやることがもう 1 つ増えたら、門を分ける」の 2 つ目。
 //
 //   Moved from compact-note.py to TS on 2026-10-31 (the sixteenth gate of the move, in the same branch as secret-guard, whose name check
@@ -324,7 +324,7 @@ function gitState(cwd: unknown): [string, string] | null {
   }
 }
 
-/** The letter and the counts for the ledger / 便の本文と、台帳に書く数 */
+/** The letter and the counts for the decision log / 便の本文と、判定の記録に書く数 */
 async function build(d: Payload): Promise<[string, Record<string, number>]> {
   const cwd = falsy(d.cwd) ? process.cwd() : d.cwd;
   const tp = falsy(d.transcript_path) ? "" : d.transcript_path;

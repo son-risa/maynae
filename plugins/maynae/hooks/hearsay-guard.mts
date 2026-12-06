@@ -31,6 +31,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync,
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { falsy, isEntry, lang, pyDumps, PY_WS, recorder, run, stateDir, text, type Payload } from "./lib/gate.mts";
+import { reLiteral, repoWords, WordsUnreadable } from "./lib/repo-words.mts";
 
 const HOOK = "hearsay-guard";
 const W = "\\p{L}\\p{N}_";              // Python's \w on str, inside a class / Python の str の \w（文字の組の中）
@@ -381,9 +382,15 @@ const UNIT = "(?:段|件|本|個|回|行|か所|箇所|種|通り|的|枚|題|fi
 //   Only 1 or more: "0 件中 0 件" and "全 0 件" say nothing was found, not a denominator /
 //   分母の数は 1 以上だけ: 「0 件中 0 件」「全 0 件」は探した結果が無いという網羅の言い切りで、分母ではない
 const NZ = "(?<![0-9,])[1-9][0-9]*(?:,[0-9]{3})*";
-const DENOM_WHOLE = new RegExp(`${NZ}${S}*${UNIT}${S}*(?:の(?:的|試験|検査|段|約束|変異|行|file|ファイル))?(?:が|は|も)?${S}*(?:すべて|全部|全件|とも)|全${S}*${NZ}${S}*${UNIT}`
+//   A repo adds its own nouns to the two noun lists below with `{"count_nouns": [...]}` in its words file gate-words.json (2026-12-06:
+//   a product's own words left the lists; lib/repo-words.mts). main() rebuilds both on each Stop /
+//   repo は語の file gate-words.json の `{"count_nouns": [...]}` で下の 2 つの名詞の一覧に自分の語を足す（2026-12-06: 製品ごとの語を一覧から外した。
+//   lib/repo-words.mts）。main() が Stop ごとに 2 つを作り直す
+let NOUNS = "";
+const denomWhole = (): RegExp => new RegExp(`${NZ}${S}*${UNIT}${S}*(?:の(?:的|試験|検査|段|行|file|ファイル${NOUNS}))?(?:が|は|も)?${S}*(?:すべて|全部|全件|とも)|全${S}*${NZ}${S}*${UNIT}`
   + `|(${NZ})${S}*${UNIT}?${S}*中${S}*\\1${S}*${UNIT}`
   + `|${NZ}${S}*${UNIT}${S}*(?:で|、|・|／|/|，|,)?${S}*(?:失敗|落ちた|赤)${S}*(?:は|が)?${S}*[0０](?![0-9])`, "u");
+let DENOM_WHOLE = denomWhole();
 //   "N 件・失敗 0" in DENOM_WHOLE is read after a cut too: the runner's summary line is what tail shows /
 //   DENOM_WHOLE の「N 件・失敗 0」は切った後でも読む。tail で見えるのは走らせ役のまとめの行だから
 //   DENOM_ZERO only where nothing was cut (形3): "落ちた検査は 0 件" after `tail -3` is the very mistake 形2 began with /
@@ -395,13 +402,20 @@ const EX_KEEP = /無い|ゼロ|存在し(ない|ませ)|見つから(な|ませ)
 //   Forms that report a search keep even a lone "ない" (after a noun, after a search verb, a 0 件 with no digit before it).
 //   Spaces between a noun and a particle are taken (some writers put spaces around digits and Latin)
 //   探した結果を言う形は、ただの「ない」でも残す（名詞の後・探す動詞の後・手前に数字の無い 0 件）。名詞と助詞の間の空白も受ける
-const EX_FORM = new RegExp(
+const exForm = (): RegExp => new RegExp(
   `(該当|残り|漏れ|差分|エラー|失敗|参照|呼び出し元|呼ぶ所|使う所|当たり|候補|例|跡|形跡|痕跡|記録|行|件|本|段|題|問|`
-  + `箇所|場所|所|もの|file|ファイル|過程|変更|食い違い|印|便|的|約束|違い|ずれ|他|形)${S}*(には|は|が|も)`
+  + `箇所|場所|所|もの|file|ファイル|過程|変更|食い違い|印|便|的|違い|ずれ|他|形${NOUNS})${S}*(には|は|が|も)`
   + `(${S}*(まだ|他に|ほかに|特に|一つも|1${S}*つも|どこにも|何も))*${S}*(ない|なかった|ありませ|無い|無かった)|`
   + `(当たら|ヒットし|出てこ|含まれてい|含まれ|使われてい|呼ばれてい|参照されてい|載ってい|残ってい|見当たら|起き|`
   + `見つから|存在し)(ない|なかった|ませ|ず)|見つかりませ|`
   + `(?<![\\p{Nd}.０-９])[0０]${S}*(件|本|回|個|行)`, "u");
+let EX_FORM = exForm();
+/** Rebuild the noun lists with the repo's words / repo の語で名詞の一覧を作り直す */
+export function setNouns(extra: string[]): void {
+  NOUNS = extra.map((w) => "|" + reLiteral(w)).join("");
+  DENOM_WHOLE = denomWhole();
+  EX_FORM = exForm();
+}
 //   The shadow rule's name: the shadow keeps what the rules up to 0.24 would have done /
 //   影の規則の名前。影は「0.24 までの規則ならどうしたか」を残す
 const SHADOW_RULE = "old-0.24";
@@ -426,8 +440,8 @@ function exhaustiveX(t: string): RegExpExecArray | null {
  *  網羅の主張。分母の言い方の語だけを消した残りに、網羅の語を当てる（文ごと外すと「58 段すべて通り、ほかの呼び出し元はありません」が通る）。
  *  切った出力の後（形2）では DENOM_WHOLE だけを分母と読む */
 function claim(cut: boolean): { m: RegExpExecArray; on: string } | null {
-  //   Words inside 「」『』 are quoted (a promise's text, how a gate read a word) and "（全件）" is a label /
-  //   「」『』の中は引用（約束の文・門の読み方の説明）、「（全件）」は見出しの札
+  //   Words inside 「」『』 are quoted (a rule's text, how a gate read a word) and "（全件）" is a label /
+  //   「」『』の中は引用（決まりの文・門の読み方の説明）、「（全件）」は見出しの札
   let t = MSG.replace(/(?:「[^「」\n]*」|『[^『』\n]*』)(?=\s*(?:と(?:読|書|言|い|し|の)|という|の(?:語|文|字|行|形)))|[（(]全件[）)](?=[ \t]*\|)/gu, (q) => " ".repeat(q.length));
   t = sub(DENOM_WHOLE, "\n", t);
   if (!cut) t = sub(DENOM_ZERO, "\n", t);
@@ -436,10 +450,10 @@ function claim(cut: boolean): { m: RegExpExecArray; on: string } | null {
 }
 
 /** **The shadow, kept to compare**: which branch the rules up to 0.24 would have stopped on (x_old). `now` is the live branch (null to pass).
- *  When they differ, the words and 80 characters around them are kept too (the ledger has no answer text). Fold this and the x_ fields once
+ *  When they differ, the words and 80 characters around them are kept too (the decision log has no answer text). Fold this and the x_ fields once
  *  counting shows nothing is missed.
  *  **比べのために残す影。** 0.24 までの規則ならどの枝で止めたか（x_old）。`now` は本番の枝（通すなら null）。食い違えば、効いた語と前後 80 字も
- *  返す（台帳には返事の本文が無いので）。数えて逃しが無いと分かったら、この関数と x_ の欄を畳む */
+ *  返す（判定の記録には返事の本文が無いので）。数えて逃しが無いと分かったら、この関数と x_ の欄を畳む */
 function shadow(cut: boolean, searched: boolean, now: string | null): Record<string, unknown> {
   const sc = scopedBase(MSG), ex = hit(EXHAUSTIVE, MSG);
   const out: Record<string, unknown> = { x_rule: SHADOW_RULE, x_old: null };
@@ -493,6 +507,7 @@ export const DECISIONS = [
 // The branches (the `rule` field; unique within the gate) / この機構が持つ枝（`rule` 欄に入る。フックの中で一意）
 export const RULES = [
   "hedged",
+  "words_unreadable",   // the repo's words file cannot be read (2026-12-06) / repo の語の file が読めない
   "no_message",
   "ok",
   "second_stop",
@@ -620,10 +635,19 @@ function main(d: Payload): void {
   if (event === "PostToolUse") { remember(d); return; }
   //   A subagent's last message is checked too (SubagentStop) / サブエージェントが書いた最終文も検査する（SubagentStop）
   if (event !== "Stop" && event !== "SubagentStop") return;
-  //   No judging after a stop (so it does not stop forever), but say so in the ledger, with the length /
+  //   No judging after a stop (so it does not stop forever), but say so in the decision log, with the length /
   //   止めた後の書き直しは判定しない（止め続けないため）。判定せずに通したことは、文の長さと一緒に残す
   if (!falsy(d.stop_hook_active)) {
     record(d, "skip", "second_stop", { msg_len: cpLen(lastMessage(d)) });
+    return;
+  }
+  //   **A words file that cannot be read stops** rather than judging with fewer words than the repo asked for /
+  //   **読めない語の file は止める。** repo が頼んだより少ない語で判定しない
+  try { setNouns(repoWords(typeof d.cwd === "string" && d.cwd ? d.cwd : process.cwd(), "count_nouns")); } catch (e) {
+    if (!(e instanceof WordsUnreadable)) throw e;
+    setNouns([]);
+    record(d, "deny", "words_unreadable", { why: e.message.slice(0, 200) });
+    block(text("hearsay-guard.words_unreadable", { why: e.message }));
     return;
   }
   const msg = lastMessage(d);

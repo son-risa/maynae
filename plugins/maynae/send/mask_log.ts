@@ -1,5 +1,5 @@
-// Mask a gate ledger before it leaves this machine (plain node, no dependencies).
-// 門の台帳を、この機械の外へ出す前に隠す（素の node だけ。依存なし）。
+// Mask a gate decision log before it leaves this machine (plain node, no dependencies).
+// 門の判定の記録を、この機械の外へ出す前に隠す（素の node だけ。依存なし）。
 //
 //     node plugins/maynae/send/mask_log.ts IN OUT [--fields F] [--site S] [--salt P] [--day YYYY-MM-DD]
 //
@@ -293,20 +293,20 @@ function pyStrip(s: string): string { // str.strip(): str.isspace() characters, 
 
 // Text mode in Python: UTF-8 (a BOM is kept), \r\n and \r read as \n.
 // Python の text mode と同じ: BOM は残す、\r\n と \r は \n として読む
-// Small files only (fields, site, salt). The ledger is read in chunks by eachLine().
-// 小さい file だけ（fields・site・塩）。台帳は eachLine() で塊ごとに読む
+// Small files only (fields, site, salt). The decision log is read in chunks by eachLine().
+// 小さい file だけ（fields・site・塩）。判定の記録は eachLine() で塊ごとに読む
 function readText(path: string, fatal: boolean): string {
   const t = new TextDecoder("utf-8", { fatal, ignoreBOM: true }).decode(fs.readFileSync(path));
   return t.replace(/\r\n?/g, "\n");
 }
 
-// The ledger can be hundreds of MB, past node's string limit and what
+// The decision log can be hundreds of MB, past node's string limit and what
 // a machine with little memory can hold, so it is read in fixed chunks and handed out line by line,
 // as Python's text mode does: UTF-8 with errors="replace" (a character split
 // across chunks is joined first), BOM kept, \r\n and \r read as \n, and a last
 // line without a newline still counts. MAYNAE_MASK_CHUNK sets the chunk size
 // in bytes; it exists for tests only.
-// 台帳は数百 MB になりうる（node の文字列の上限や、記憶の少ない機械が持てる量を超える）。塊ごとに読み、
+// 判定の記録は数百 MB になりうる（node の文字列の上限や、記憶の少ない機械が持てる量を超える）。塊ごとに読み、
 // 行ごとに渡す。塊の境で割れた字は次の塊とつないでから読む。MAYNAE_MASK_CHUNK は試験用
 function* eachLine(path: string): Generator<string> {
   const size = Math.max(1, Number(process.env.MAYNAE_MASK_CHUNK) || 1 << 20);
@@ -497,7 +497,7 @@ function maskRow(row: Map<string, PyVal>, fields: Map<string, Spec>, salt: Buffe
 
 const USAGE = `usage: ${PROG} [-h] [--fields FIELDS] [--site SITE] [--salt SALT] [--day DAY] src dst\n`;
 const HELP = USAGE + `
-Mask a gate ledger before sending it.
+Mask a gate decision log before sending it.
 
 positional arguments:
   src

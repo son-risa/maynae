@@ -1,5 +1,5 @@
-// review-recorder — **counts the starts of a review in the ledger. It does not stop anything; it only counts.**
-// review-recorder —— **審査の起動を台帳に残す。止めない。数えるだけ。**
+// review-recorder — **counts the starts of a review in the decision log. It does not stop anything; it only counts.**
+// review-recorder —— **審査の起動を判定の記録に残す。止めない。数えるだけ。**
 //
 //   Why (2026-08-29, agreed with another session). Reviews were being run, but in 5 or more spellings, and none of them left "what was reviewed" or
 //   "which result landed". Measured: the starts were somewhere between 45 (the floor, counting fixed forms only) and 303 (the ceiling,
@@ -17,10 +17,10 @@
 //
 //   The fingerprint: the same counting as contentKey in scripts/ci_local.mts and packages/core/src/content-key.ts (git ls-files -z,
 //   each name and the sha256 of its contents). A copy, since an installed plugin has no packages/core; the contract test compares the
-//   three on the same trees. Not cut: a key of another length in the ledger reads as another key.
+//   three on the same trees. Not cut: a key of another length in the decision log reads as another key.
 //   指紋: scripts/ci_local.mts の contentKey・packages/core/src/content-key.ts と同じ数え方（git ls-files -z の順に、名前と中身の sha256）。
 //   入れた plugin の置き場には packages/core が無いので写しで持つ。契約試験が同じ木で 3 つを比べる。切らない（長さの違う指紋が
-//   台帳に混ざると読み違える）。
+//   判定の記録に混ざると読み違える）。
 //
 //   Moved from review-recorder.py to TS on 2026-10-31 (the twelfth gate of the move). The counting did not change. Python's re on str
 //   was matched: \w is Unicode letters, digits and "_", \s is Python's whitespace (PY_WS), IGNORECASE also takes İ and the dotless ı

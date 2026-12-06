@@ -20,7 +20,7 @@
 //           python・node・perl・ruby の 1 行のコード
 //           殻の -c・eval・包む命令の後ろ・リンクの先も読む。外から置き場への mv と folder の rm も止める
 //   通す    読むだけ（cat・grep・tail・置き場の外への写し・読むだけの python）、memory/*.md、置き場の中での folder の名の変更
-//   見ない  置き場の名も .jsonl も無い呼び出し（台帳に skip と書く。分母のため）
+//   見ない  置き場の名も .jsonl も無い呼び出し（判定の記録に skip と書く。分母のため）
 //
 //   No word lets a stop pass: Claude Code alone writes the transcript, and a session folder is moved as a whole (which passes).
 //   Limits: a path held in a variable other than $HOME, and a script file that writes it (python3 x.py), are not seen.

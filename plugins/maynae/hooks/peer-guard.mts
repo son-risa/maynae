@@ -20,7 +20,7 @@
 //                     突き合わせを自分でさせない（同じハッシュで 2 体以上が未処理なら止める）。
 //   条4〜条6          two bodies at most; the gatekeeper twice; verdicts expire (GATE_TTL). / 2 体まで・門番は 2 回・判定は時間で切れる。
 //   条7               material carries the task's hash (`<<<FOUND hash=…`); foreign material is stopped. / 材料の札が違えば止める。
-//   条8 (Post + Stop) a report that claims observations with no tool call in the ledger stops the turn. / 裏づけの無い申告を止める。
+//   条8 (Post + Stop) a report that claims observations with no tool call in the decision log stops the turn. / 裏づけの無い申告を止める。
 //   条9               the clusterer gets the bodies' text, not a summary (the tail must be there). / 要約だけを渡させない（尾で見る）。
 //   条10 (Start+Stop) heavy runtimes started and left running stop the turn (`allow VM` passes). / 起こした実行系を止めずに終わらせない。
 //   条11              a review round goes on only when the round counter says continue (`FOLLOWS:`); only the user lifts it
@@ -195,8 +195,8 @@ const envInt = (k: string, dflt: number): number => (k in process.env ? pyInt(pr
 export function settings(): Cfg {
   const state = stateDir();
   const LOG = process.env.MAYNAE_GUARD_LOG ?? join(state, "guard.jsonl");
-  //   **Do not read the ledger from the top** (2026-09-30): from the end, by text, until TAIL_HOURS old (the limit is a guard rail) /
-  //   **台帳を頭から全部読まない。** 後ろから字で絞り、TAIL_HOURS より古い行に届いたら「無い」と決める（上限は安全柵）
+  //   **Do not read the decision log from the top** (2026-09-30): from the end, by text, until TAIL_HOURS old (the limit is a guard rail) /
+  //   **判定の記録を頭から全部読まない。** 後ろから字で絞り、TAIL_HOURS より古い行に届いたら「無い」と決める（上限は安全柵）
   const TAIL_HOURS = pyFloat(process.env.MAYNAE_PEER_TAIL_HOURS ?? "6");
   const TAIL_MAX = pyInt(process.env.MAYNAE_PEER_TAIL_MAX ?? String(1024 * 1024 * 1024));
   const GATE_DIR = process.env.MAYNAE_GATE_DIR ?? join(state, "gate");
@@ -209,19 +209,19 @@ export function settings(): Cfg {
   const GATE_COST_KT = envInt("MAYNAE_GATE_COST_KT", 100);
   return { state, LOG, TAIL_HOURS, TAIL_MAX, GATE_DIR, GATE_TTL, TASK_MAX_CHARS, REVIEW_DIR, GATE_COST_KT,
     PENDING: join(state, "pending"), RELAY: join(state, "relay"),
-    //   Tied to the ledger file (next to it), so a test or an arm with its own ledger has its own too / 台帳の隣（台帳を分けると一緒に分かれる）
+    //   Tied to the decision log file (next to it), so a test or an arm with its own decision log has its own too / 判定の記録の隣（判定の記録を分けると一緒に分かれる）
     UNBACKED_DIR: LOG + ".unbacked" };
 }
 
 //   **A few old lines in a row decide** (a review): one old line near the end must not decide "0" / 古い行が続いたら決める
 export const OLD_RUN = 3;
 //   **With or without the space after the colon** (2026-11-29): the dispatcher writes its rows with JSON.stringify ("at":"…"), the other
-//   gates with a space. 1,088 of 1,438,040 rows of this Mac's ledger had no space and were not read as times /
+//   gates with a space. 1,088 of 1,438,040 rows of this Mac's decision log had no space and were not read as times /
 //   **コロンの後の空白は有っても無くても読む**（2026-11-29）: 振り分け役は JSON.stringify で書き（"at":"…"）、ほかの門は空白を入れる。
-//   この Mac の台帳 1,438,040 行のうち 1,088 行が空白なしで、時刻として読まれていなかった
+//   この Mac の判定の記録 1,438,040 行のうち 1,088 行が空白なしで、時刻として読まれていなかった
 const AT_RE = /"at": ?"([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})([+-])([0-9]{2})([0-9]{2})"/u;
 const MDAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-/** The time of one ledger line (UNIX seconds), or null (strptime's checks) / 台帳の 1 行の時刻（読めなければ null） */
+/** The time of one decision log line (UNIX seconds), or null (strptime's checks) / 判定の記録の 1 行の時刻（読めなければ null） */
 export function atEpoch(raw: string): number | null {
   const m = AT_RE.exec(raw);
   if (!m) return null;
@@ -237,14 +237,14 @@ export function atEpoch(raw: string): number | null {
   return t.getTime() / 1000 - off;
 }
 
-/** The unbacked claims of a session, a small file per session (Stop reads it without reading the ledger) / セッションごとの小さい file */
+/** The unbacked claims of a session, a small file per session (Stop reads it without reading the decision log) / セッションごとの小さい file */
 export function unbackedPath(session: unknown): string {
   return join(C.UNBACKED_DIR, pyStr(session).replace(/[^A-Za-z0-9_.-]/gu, "_") + ".jsonl");
 }
 
-/** Read the ledger **from the end** for one line holding `needle` and passing `pred`. A line older than `since` (OLD_RUN in a row)
+/** Read the decision log **from the end** for one line holding `needle` and passing `pred`. A line older than `since` (OLD_RUN in a row)
  *  decides **none (false)**; the top reached: false. **The guard rail reached before `since`: null** (cannot tell) /
- *  台帳を**後ろから**読み、needle を含み pred に合う行を 1 つ返す。since より古い行に届いたら**無い（false）**。安全柵まで読んで since に
+ *  判定の記録を**後ろから**読み、needle を含み pred に合う行を 1 つ返す。since より古い行に届いたら**無い（false）**。安全柵まで読んで since に
  *  届かなければ null（判じられない） */
 export function tailFind(logPath: string, needle: string, pred: (r: unknown) => boolean, maxBytes: number | null = null,
   since: number | null = null): unknown {
@@ -420,7 +420,7 @@ export function tailOf(t: unknown): string {
 export const relayPath = (h: string): string => join(C.RELAY, h + ".json");
 
 /** Keep the tail of a body's output, **one per tail, not per body** (two `peer` bodies would collapse into one and one could be cut;
- *  mutation, 2026-08-21) / 体が返した出力の尾を残す（体ごとでなく尾ごと） */
+ *  found by breaking it on purpose, 2026-08-21) / 体が返した出力の尾を残す（体ごとでなく尾ごと） */
 export function rememberTail(h: string | null, who: string, t: string): void {
   const tl = tailOf(t);
   if (!h || !tl) return;
@@ -921,7 +921,7 @@ function gate(d: Payload): void {
   return preTool(d, ti, st, names);
 }
 
-//   The body is about to end: **the gatekeeper's verdict arrives here in `last_assistant_message`** (the second source, and the ledger's
+//   The body is about to end: **the gatekeeper's verdict arrives here in `last_assistant_message`** (the second source, and the decision log's
 //   gap filled). **Never stops**; writes only when it moved (SubagentStop rings for every body) /
 //   体が終わろうとしている。**門番の判定は本文でここに届く**（第二の出どころ）。**止めない。** 動いたときだけ書く
 function subagentStop(d: Payload): void {
@@ -986,8 +986,8 @@ function stop(d: Payload): void {
     record(d, "pass", "vm_none", { running: heavyRunning() || [] }, {}, "(stop)");
   }
 
-  //   条8 (Stop side) — **a turn with an unbacked claim stops**; the small per-session file, not the ledger (2026-09-30) /
-  //   条8（Stop 側）— 裏づけの無い申告があったターンを止める（台帳でなくセッションごとの小さい file を読む）
+  //   条8 (Stop side) — **a turn with an unbacked claim stops**; the small per-session file, not the decision log (2026-09-30) /
+  //   条8（Stop 側）— 裏づけの無い申告があったターンを止める（判定の記録でなくセッションごとの小さい file を読む）
   const unb: unknown[] = [];
   let body: string | null = null;
   try { body = readText(unbackedPath(pyGet(d, "session_id"))); } catch (e) { if (!isOs(e)) throw e; }

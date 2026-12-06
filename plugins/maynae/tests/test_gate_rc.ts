@@ -98,11 +98,11 @@ test("rc-guard: **`||` はパイプではない**（区切りとして扱う）"
   assert.ok(!denied("a || b; echo $?"));
 });
 
-//   **A `|` inside quotes is not a pipe** (2026-08-23, from the ledger): 4 of the 13 stops (31%) were wrong, all for one cause —
+//   **A `|` inside quotes is not a pipe** (2026-08-23, from the decision log): 4 of the 13 stops (31%) were wrong, all for one cause —
 //   the alternation in `grep -e "A\|B"`, the expression in `--jq '.x[] | {y}'`. Wrong stops pile up, the way out becomes a habit, and
 //   the mechanism dies. **Do not overfix either**: masking the whole inside of quotes also hid the `$?` of `echo "rc=$?"` and passed all
 //   8 real ones (measured). The shell expands `$?` inside double quotes too; **only `|` is masked.**
-//   **引用符の中の `|` はパイプではない**（2026-08-23、台帳の実測から）。止めた 13 件のうち 4 件が誤発火（31%）。4 件とも原因は 1 つ ——
+//   **引用符の中の `|` はパイプではない**（2026-08-23、判定の記録の実測から）。止めた 13 件のうち 4 件が誤発火（31%）。4 件とも原因は 1 つ ——
 //   `grep -e "A\|B"` の正規表現の選択 ／ `--jq '.x[] | {y}'` の式。誤発火は溜まると逃げ道が常用され、機構が死ぬ。
 //   **直しすぎにも注意する。** 引用符の中身を丸ごと伏せたら、`echo "rc=$?"` の `$?` まで消えて、本物 8 件を全部通した（実測）。
 //   二重引用符の中でも `$?` は殻が展開する。**伏せるのは `|` だけでよい。**
@@ -124,7 +124,7 @@ test("rc-guard: **引用符の外に本物のパイプが在れば、止める**
 //   **Leave the denominator**: the number stopped alone does not say "0 of how many". It reads the rows the checks above left, so run
 //   alone it is red
 //   **分母を残す。** 止めた数だけでは「何件を検査して 0 件か」が読めない。上の検査が残した行を読むので、この検査だけを選んで走らせると赤になる
-test("rc-guard: **通した／逃げ道で通した／止めた を、台帳で区別して残す**（分母）", () => {
+test("rc-guard: **通した／逃げ道で通した／止めた を、判定の記録で区別して残す**（分母）", () => {
   const ks = new Set(readFileSync(LOG, "utf-8").split("\n").filter(Boolean).map((l) => {
     try { const x = JSON.parse(l); return x.hook === "rc-guard" ? `${x.decision}/${x.rule}` : ""; } catch { return ""; }
   }));

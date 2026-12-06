@@ -28,7 +28,7 @@
 //       人に渡す文書の file（.md・.txt、handoff・docs の下）なら、書いた中身（Write は content、Edit は new_string）を確かめて記録する。
 //
 //   Where there is no core (an installed plugin without packages/core), it does nothing and writes no_core. When the core fails, it prints nothing.
-//   芯が無い置き場（入れた plugin で packages/core が無い）では何もせず、台帳に no_core と書く。芯が落ちても何も出さない。
+//   芯が無い置き場（入れた plugin で packages/core が無い）では何もせず、判定の記録に no_core と書く。芯が落ちても何も出さない。
 //
 //   Moved from plain-note.py to TS on 2026-10-26 (the first gate of the move, the user's choice). The judging did not change;
 //   the core is now loaded in the same process instead of being started as a child node.
@@ -92,7 +92,7 @@ export function corePath(env: NodeJS.ProcessEnv = process.env): string | null {
   return existsSync(p) ? p : null;
 }
 
-/** What the ledger keeps of the hits: **the rule ids and the uses only** (no text) / 台帳に残す当たりの要約。**規則 id と使い道だけ**（文は残さない） */
+/** What the decision log keeps of the hits: **the rule ids and the uses only** (no text) / 判定の記録に残す当たりの要約。**規則 id と使い道だけ**（文は残さない） */
 function summary(fs: Finding[]): { rules: string[]; media: string[] } {
   return { rules: [...new Set(fs.map((f) => String(f.rule)))].sort(), media: [...new Set(fs.map((f) => String(f.medium)))].sort() };
 }
@@ -121,8 +121,8 @@ async function main(d: Payload): Promise<void> {
     if (event === "UserPromptSubmit") {
       if (!pc.asksForText(String(d.prompt ?? ""), t)) { record(d, "skip", "prompt_plain"); return; }
       const out = { hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: text("plain-note.ask", { brand: brand() }) } };
-      //   **The ledger keeps none of the message's text** (rule ids, uses, starting point and time only. Review, 2026-10-20)
-      //   **発言の文は台帳に残さない**（規則 id・使い道・起点・時刻だけ。査読、2026-10-20）
+      //   **The decision log keeps none of the message's text** (rule ids, uses, starting point and time only. Review, 2026-10-20)
+      //   **発言の文は判定の記録に残さない**（規則 id・使い道・起点・時刻だけ。査読、2026-10-20）
       record(d, "note", "prompt_noted");
       process.stdout.write(JSON.stringify(out) + "\n");
       return;

@@ -63,18 +63,18 @@ let NATIVE_EVENT = "PreToolUse";
 let TOOL = "";
 let STOP_ACTIVE = false;
 
-//   The state folder can be changed (MAYNAE_STATE_DIR, then XDG_STATE_HOME); the ledger can be pointed elsewhere (MAYNAE_GUARD_LOG)
-//   置き場は設定で差し替えられる（MAYNAE_STATE_DIR、次に XDG_STATE_HOME）。台帳は MAYNAE_GUARD_LOG で別の場所に向けられる
+//   The state folder can be changed (MAYNAE_STATE_DIR, then XDG_STATE_HOME); the decision log can be pointed elsewhere (MAYNAE_GUARD_LOG)
+//   置き場は設定で差し替えられる（MAYNAE_STATE_DIR、次に XDG_STATE_HOME）。判定の記録は MAYNAE_GUARD_LOG で別の場所に向けられる
 const STATE = process.env.MAYNAE_STATE_DIR || join(process.env.XDG_STATE_HOME || join(homedir(), ".local", "state"), "maynae");
 const LOG = process.env.MAYNAE_GUARD_LOG ?? join(STATE, "guard.jsonl");
-//   The compile cache: next to the ledger (tests point only the ledger elsewhere); a folder the user set wins / 読み込みの控え: 台帳の隣。利用者が決めた置き場があればそれ
+//   The compile cache: next to the decision log (tests point only the decision log elsewhere); a folder the user set wins / 読み込みの控え: 判定の記録の隣。利用者が決めた置き場があればそれ
 const COMPILE_CACHE = process.env.NODE_COMPILE_CACHE || join(dirname(LOG), "node-compile-cache");
 
 //   **The observe flag's value is an end date** (MAYNAE_OBSERVE=YYYY-MM-DD). Until then the entry runs every gate but stops nothing and
-//   writes only to the ledger. "1" (no date) is honoured for one minor version only (UNDATED_LAST) and leaves one row at Stop. Any other
+//   writes only to the decision log. "1" (no date) is honoured for one minor version only (UNDATED_LAST) and leaves one row at Stop. Any other
 //   value is "expired": it stops as usual and leaves one row at Stop (a flag left on must not switch the gates off for good). The same
 //   reading as lib/gate.mts
-//   **観測の旗の値は終わりの日付**（MAYNAE_OBSERVE=YYYY-MM-DD）。その日までは受け口が門を全部走らせるが止めず、台帳にだけ書く。日付の無い「1」は
+//   **観測の旗の値は終わりの日付**（MAYNAE_OBSERVE=YYYY-MM-DD）。その日までは受け口が門を全部走らせるが止めず、判定の記録にだけ書く。日付の無い「1」は
 //   1 つの版（UNDATED_LAST）の間だけ効き、Stop で 1 行残す。ほかの値は「期限切れ」で、ふつうに止め、Stop で 1 行残す（立てたままの旗が
 //   門を黙って止め続けないように）。lib/gate.mts と同じ読み方
 export const UNDATED_LAST = "0.65";
@@ -168,9 +168,9 @@ const stamp = (): string => {
   return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}T${p(t.getHours())}:${p(t.getMinutes())}:${p(t.getSeconds())}${s}${p(Math.floor(a / 60))}${p(a % 60)}`;
 };
 
-/** Write one row to the ledger. **A failed write stops nothing** (the record must not kill the mechanism). A name not declared is written
+/** Write one row to the decision log. **A failed write stops nothing** (the record must not kill the mechanism). A name not declared is written
  *  as decision_undeclared (written as is, it would fall out of the tables and "0 rows" would read two ways) /
- *  台帳に 1 行残す。**残せなくても止めない**。宣言に無い名前は decision_undeclared として残す（そのまま書くと表から漏れ、「0 件」が 2 通りに読める） */
+ *  判定の記録に 1 行残す。**残せなくても止めない**。宣言に無い名前は decision_undeclared として残す（そのまま書くと表から漏れ、「0 件」が 2 通りに読める） */
 export function record(decision: string, rule: string, extra: Obj = {}): void {
   if (!DECISIONS.has(decision) || !RULE_SET.has(rule)) {
     extra = { ...extra, undeclared: decision, undeclared_rule: rule };
@@ -182,7 +182,7 @@ export function record(decision: string, rule: string, extra: Obj = {}): void {
     const row: Obj = { at: stamp(), event: NATIVE_EVENT, tool: TOOL, session: D.session_id ?? null, hook: "dispatch", decision, rule, ...extra };
     row.observe = OBSERVE;   // **on every row**, false too, so a row without the column is told apart / **全行に写す**
     appendFileSync(LOG, JSON.stringify(row) + "\n");
-  } catch { /* the ledger is best effort / 台帳は残せる限り */ }
+  } catch { /* the decision log is best effort / 判定の記録は残せる限り */ }
 }
 
 //   **The events that close** (the same as lib/gate.mts CLOSE_ON; copied, because this file must work when that part is missing; the tests
@@ -264,8 +264,8 @@ function finish(out = ""): never {
 class ExitSignal extends Error {}
 
 /** Stop in the form the event takes. **No event check here**: the real verdicts pass through here as well (a check here would empty stdout
- *  on PostToolUse while the ledger said deny) /
- *  行事に合った形で止める。**ここに行事の判定を置かない**（本物の判定もここを通る。ここに置くと、PostToolUse で stdout が空なのに台帳は deny と言う） */
+ *  on PostToolUse while the decision log said deny) /
+ *  行事に合った形で止める。**ここに行事の判定を置かない**（本物の判定もここを通る。ここに置くと、PostToolUse で stdout が空なのに判定の記録は deny と言う） */
 export function blockJson(reason: string, event: string = EVENT): string {
   return event === "PreToolUse"
     ? JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } })
@@ -400,8 +400,8 @@ export function gateVersion(): string | null {
   return v ? "v" + v : null;
 }
 
-/** When the version differs from the one seen last, write a gate_version row. The mark lives next to the ledger /
- *  前に見た版と違えば gate_version の行を書く。印の置き場は台帳の隣 */
+/** When the version differs from the one seen last, write a gate_version row. The mark lives next to the decision log /
+ *  前に見た版と違えば gate_version の行を書く。印の置き場は判定の記録の隣 */
 function noteVersion(): void {
   try {
     const v = gateVersion();
@@ -510,7 +510,7 @@ async function main(): Promise<void> {
       "  配布物が欠けている。**`hooks/lib/gate.mts` を戻してから続けること。**")));
   }
 
-  //   **Run all, then merge.** Stopping at the first would drop the ledger writes the later gates make / **全部走らせてから束ねる**
+  //   **Run all, then merge.** Stopping at the first would drop the decision log writes the later gates make / **全部走らせてから束ねる**
   const outs = await Promise.all(scripts.map(runOne));
 
   let reasons: [string, string][] = [];
@@ -525,8 +525,8 @@ async function main(): Promise<void> {
     else passthru.push(out!.replace(/\n+$/u, ""));
   });
 
-  //   **Observe mode**: runs, stops nothing, and writes only to the ledger (stdout would be read by the model). The flag's notices go to the
-  //   ledger only / **観測**: 走るが止めない。台帳にだけ残す（stdout に書くとモデルが読む）。旗の知らせも台帳にだけ書く
+  //   **Observe mode**: runs, stops nothing, and writes only to the decision log (stdout would be read by the model). The flag's notices go to the
+  //   decision log only / **観測**: 走るが止めない。判定の記録にだけ残す（stdout に書くとモデルが読む）。旗の知らせも判定の記録にだけ書く
   if (EVENT === "Stop" && OBSERVE_MODE === "undated") record("note", "observe_undated", { knob: process.env.MAYNAE_OBSERVE });
   if (EVENT === "Stop" && OBSERVE_MODE === "expired") record("note", "observe_expired", { knob: process.env.MAYNAE_OBSERVE });
   if (EVENT === "Stop" && OBS_GATES.mode === "bad") record("note", "observe_gates_bad", { knob: process.env.MAYNAE_OBSERVE_GATES });

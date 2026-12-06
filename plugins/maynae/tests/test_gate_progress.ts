@@ -21,8 +21,8 @@ for (const k of Object.keys(process.env)) if (/^(MAYNAE_|CLAUDE_)/.test(k) || k 
 const HOOKS = join(dirname(fileURLToPath(import.meta.url)), "..", "hooks");
 const GATE = join(HOOKS, "progress-guard.mts"), NOTE = join(HOOKS, "progress-note.mts");
 
-//   A folder of our own for the state and the ledger. The gates read them from the environment on each call, so set them first
-//   状態と台帳の、自分だけの置き場。門は呼ぶたびに環境変数から読むので、先に置く
+//   A folder of our own for the state and the decision log. The gates read them from the environment on each call, so set them first
+//   状態と判定の記録の、自分だけの置き場。門は呼ぶたびに環境変数から読むので、先に置く
 const wk = mkdtempSync(join(tmpdir(), "pg-wk-"));
 const LOG = join(wk, "g.jsonl");
 process.env.MAYNAE_STATE_DIR = join(wk, "st");
@@ -51,8 +51,8 @@ function reason(out: string): string {
   } catch { return ""; }
 }
 
-/** One turn: the user's prompt (with mark, progress-note writes the turn's mark), then one Stop with reply. (result, the ledger's last rule)
- *  利用者の発言 prompt のターンで（mark なら progress-note でターンの印を書いて）、返事 reply の Stop を 1 回。(結果, 台帳の最後の rule) */
+/** One turn: the user's prompt (with mark, progress-note writes the turn's mark), then one Stop with reply. (result, the decision log's last rule)
+ *  利用者の発言 prompt のターンで（mark なら progress-note でターンの印を書いて）、返事 reply の Stop を 1 回。(結果, 判定の記録の最後の rule) */
 function turn(prompt: string, reply: unknown, sid: string, extra: Record<string, unknown> = {}, mark = true): [{ out: string; threw: unknown }, string | null] {
   const base = { session_id: sid, transcript_path: join(wk, sid + ".jsonl"), cwd: wk };
   if (mark) call(note, { ...base, hook_event_name: "UserPromptSubmit", prompt });
@@ -89,7 +89,7 @@ test("**progress-guard: 形どおりの返事・進み具合を聞いていな�
   //   "Did not throw" stands for the old exit code 0: run() would turn a throw into a crash / 「投げない」が元の終了コード 0 の代わり（投げると run() が落ちた扱いにする）
   const bad = Object.entries(ok).filter(([, [[r, rule], want]]) => !quiet(r) || rule !== want)
     .map(([k, [[r, rule], want]]) => `${k}: ${String(r.threw)} ${r.out.slice(0, 100)} ${rule}≠${want}`);
-  assert.deepEqual(bad, [], "止めた・台帳が違う");
+  assert.deepEqual(bad, [], "止めた・判定の記録が違う");
 });
 
 //   A reply whose work is all done is not stopped (a done first line, or every "left" in the table is 0 min / done).

@@ -4,7 +4,7 @@
 // The gate is called in the same process (its main, with stdout and stderr caught), not started as a child per payload. One check still
 // starts it from outside, for the stdin / stdout mouth, and reads the reason so that a crash closing is not taken for the gate's decision.
 // The names already start with "secret-guard: " and are kept, except "hooks/secret-guard.mts がある", which gets "secret-guard: " in front.
-// The ledger's old names are read by their place (rules.json): secret_ok = pass/ok, pass_allow_secret = pass/allow_secret,
+// The decision log's old names are read by their place (rules.json): secret_ok = pass/ok, pass_allow_secret = pass/allow_secret,
 // deny_secret = deny/secret. The contract test runs this file and counts it as "TS の試験 test_gate_secret.ts: secret-guard: …".
 // secret-guard の検査。契約試験から移した（P4: 契約試験を TypeScript に、2026-11-09）。旧い節は「secret-guard（秘密の入っている場所を、
 // 読ませない・書かせない）」と、その下の小節（値が出る操作・python/python3 への heredoc・Grep と Glob・no_target・答え合わせに要る証拠・
@@ -12,7 +12,7 @@
 // 門は入力ごとに子の process で起こさず、同じ process の中で呼ぶ（main を呼び、標準出力・標準エラーを拾う）。標準入力・標準出力の口のために
 // 1 件だけ外から起こし、落ちたときの閉じ方を門の判定と取り違えないよう、止めた理由の文面まで見る。
 // 名前はもとから「secret-guard: 」で始まるので元のまま。「hooks/secret-guard.mts がある」だけ頭に「secret-guard: 」を足した。
-// 台帳の旧名は地点で引く（rules.json）: secret_ok＝pass/ok、pass_allow_secret＝pass/allow_secret、deny_secret＝deny/secret。
+// 判定の記録の旧名は地点で引く（rules.json）: secret_ok＝pass/ok、pass_allow_secret＝pass/allow_secret、deny_secret＝deny/secret。
 // 契約試験はこの file を走らせ、「TS の試験 test_gate_secret.ts: secret-guard: …」として数える。
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
@@ -25,8 +25,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GATE = join(PLUGIN, "hooks", "secret-guard.mts");
 
-//   A folder of our own for the state and the ledger. The gate reads them on each call, so set them first
-//   状態と台帳の、自分だけの置き場。門は呼ぶたびに読むので、先に置く
+//   A folder of our own for the state and the decision log. The gate reads them on each call, so set them first
+//   状態と判定の記録の、自分だけの置き場。門は呼ぶたびに読むので、先に置く
 const wk = mkdtempSync(join(tmpdir(), "sg-wk-"));
 const LOG = join(wk, "sec.jsonl");
 process.env.CLAUDE_PLUGIN_ROOT = PLUGIN;
@@ -130,17 +130,17 @@ for (const [tool, ti, want, why] of BY_NAME) {
 }
 
 //   **The escape works.** A mechanism that does not work is soon ignored / **逃げ道が効く。** 効かない機構は、じきに無視される
-test("secret-guard: **`allow SECRET` と書けば通る**（台帳に残る）", () => {
+test("secret-guard: **`allow SECRET` と書けば通る**（判定の記録に残る）", () => {
   assert.ok(!bash("cat ~/.aws/credentials  # allow SECRET").includes("deny"));
 });
-test("secret-guard: **逃げ道を使った事実が台帳に残る**", () => {
+test("secret-guard: **逃げ道を使った事実が判定の記録に残る**", () => {
   const n0 = lines().length;
   bash("cat ~/.aws/credentials  # allow SECRET");
   const fresh = lines().slice(n0).map((l) => JSON.parse(l) as Row);
   assert.ok(fresh.some((r) => r.hook === "secret-guard" && r.decision === "pass" && r.rule === "allow_secret"),
     `残った決定=${JSON.stringify(fresh.slice(-3))}`);
 });
-test("secret-guard: **通した段も台帳に残す**（0件が2通りに読めないように。族 I-23）", () => {
+test("secret-guard: **通した段も判定の記録に残す**（0件が2通りに読めないように。族 I-23）", () => {
   const n0 = lines().length;
   pre("Read", { file_path: "./.env.example" });
   const fresh = lines().slice(n0).map((l) => JSON.parse(l) as Row);
@@ -799,7 +799,7 @@ test("secret-guard: **Glob は名前の一覧だけなので通す**", () => {
 });
 //   **An input with nothing to look at (no path, type or command) passes quietly as no_target** (2026-11-07)
 //   **見る対象（道・型・命令）が 1 つも無い入力は、no_target で黙って通す**（2026-11-07）
-test("secret-guard: **見る対象が 1 つも無い入力は止めず、no_target と台帳に残す**", () => {
+test("secret-guard: **見る対象が 1 つも無い入力は止めず、no_target と判定の記録に残す**", () => {
   const n0 = lines().length;
   const out = pre("Bash", {});
   const fresh = lines().slice(n0);

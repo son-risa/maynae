@@ -25,9 +25,9 @@
 //       Stop の門 progress-guard.mts がそれを読み、返事がその形でなければ 1 回止める（止めるのは向こうの門）。
 //
 //   Moved from progress-note.py to TS on 2026-10-27 (the third gate of the move). The judging did not change. One difference is left on
-//   purpose: a lone UTF-16 half in the payload made Python's ledger write fail (no row); here the row is written
+//   purpose: a lone UTF-16 half in the payload made Python's decision log write fail (no row); here the row is written
 //   2026-10-27 に progress-note.py から TS に移した（門の移し替えの 3 本目）。判定は変えていない。わざと残した違いが 1 つ:
-//   入力に対になっていない UTF-16 の半分があると、Python は台帳を書けず行が残らなかった。こちらは行を書く
+//   入力に対になっていない UTF-16 の半分があると、Python は判定の記録を書けず行が残らなかった。こちらは行を書く
 //
 // 発見者: 利用者 —— 2026-10-20 もう 1 台の機械の会話では、進み具合の表と残り分数が出なかった
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -71,7 +71,7 @@ const ARGS = new RegExp(`^[^${WS}]+[${WS}]+([\\s\\S]*)$`);
 /** The text the user typed: blocks they did not type taken out, and for a slash command only the arguments after the command name.
  *  A prompt that is not a string throws (the caller writes note_failed and prints nothing) /
  *  利用者が打った文。打っていない塊を外し、slash command なら命令の名前を外した引数だけ。
- *  文字列でない prompt は落ちる（呼ぶ側が台帳に note_failed を残し、何も出さない） */
+ *  文字列でない prompt は落ちる（呼ぶ側が判定の記録に note_failed を残し、何も出さない） */
 export function typed(prompt: unknown): string {
   const p = falsy(prompt) ? "" : prompt;
   if (typeof p !== "string") throw new TypeError(`prompt is ${Array.isArray(p) ? "array" : typeof p}, not a string`);

@@ -13,12 +13,12 @@
 //
 //   What it looks at. Before a destructive git command, count with `git status --porcelain` whether it really throws something away:
 //   something there → stop and show every name; nothing → pass (do not stop work for nothing). A command scoped to paths looks only at
-//   those paths. The way out: write `allow DISCARD` in the same command; it passes, and the ledger keeps that it was written.
+//   those paths. The way out: write `allow DISCARD` in the same command; it passes, and the decision log keeps that it was written.
 //   Limits: `git stash` is not stopped (it keeps the work, so it can be taken back). A command built by shell expansion (`$(...)`,
 //   variables) cannot be read and is passed (no stopping on a guess). `rm` is not looked at: only git.
 //   何を見るか。破壊的な git を出そうとしたとき、その操作が実際に何かを捨てるかを `git status --porcelain` で先に数える。捨てるものが在る
 //   → 止めて、名前を全部見せる。何も無い → 通す（空振りで作業を止めない）。範囲を絞ったコマンドは、その範囲だけを見る。逃げ道: 同じコマンドに
-//   `allow DISCARD` を書く。書けば通り、書いた事実は台帳に残る。限界: `git stash` は止めない（退避なので取り戻せる）。殻の展開（`$(...)`・
+//   `allow DISCARD` を書く。書けば通り、書いた事実は判定の記録に残る。限界: `git stash` は止めない（退避なので取り戻せる）。殻の展開（`$(...)`・
 //   変数）で組み立てたコマンドは読めないので通す（推測で止めない）。`rm` は見ない（git の操作だけが対象）。
 //
 //   Moved from discard-guard.py to TS on 2026-10-31 . The judging did not change. Python's re on str was

@@ -26,9 +26,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GATE = join(PLUGIN, "hooks", "push-guard.mts");
 
-//   A folder of our own for the state, the ledger and HOME (git reads no one's config). The gate reads them on each call,
+//   A folder of our own for the state, the decision log and HOME (git reads no one's config). The gate reads them on each call,
 //   so set them first. GH_HOST is read when the gate is imported, so it is cleared before
-//   状態・台帳・HOME の、自分だけの置き場（git は誰の設定も読まない）。門は呼ぶたびに読むので、先に置く。GH_HOST は門を読み込む
+//   状態・判定の記録・HOME の、自分だけの置き場（git は誰の設定も読まない）。門は呼ぶたびに読むので、先に置く。GH_HOST は門を読み込む
 //   ときに読むので、その前に消す
 const wk = mkdtempSync(join(tmpdir(), "pg-wk-"));
 const PATH0 = process.env.PATH ?? "";
@@ -194,9 +194,9 @@ test("push-guard: **`--force` でも止める**（マージ済みの枝を書き
 });
 
 //   **The repo pushed is the one the command points at, not the session's cwd** (2026-10-20, pillar 3): `git -C X push`, and `cd X && git
-//   push` relative to cwd. Its own state and ledger (the contract test's _isolated)
+//   push` relative to cwd. Its own state and decision log (the contract test's _isolated)
 //   **押す repo は、セッションの cwd でなく命令が指す repo**（2026-10-20、柱 3）。`git -C X push` と、cwd から相対の `cd X && git push`。
-//   状態と台帳は別に置く（契約試験の _isolated）
+//   状態と判定の記録は別に置く（契約試験の _isolated）
 function pgAt(cmd: string, cwd: string): string {
   git("-C", PGR, "switch", "-q", "done-branch");
   runsGh(0);
@@ -454,8 +454,8 @@ test("push-guard: **終了点の網が、リポジトリの外からでも見え
 test("push-guard: **通した段を、理由ごとに分けて残す**（0件の分母が読める）", () => {
   assert.ok(srcHas(SRC, "push-guard", "nothing_held") && srcHas(SRC, "push-guard", "pr_unknown") && srcHas(SRC, "push-guard", "held_no_pr"));
 });
-/** The end of a turn in its own state and ledger, with a gh that answers "[]" (from outside the repository the gate climbs to its own
- *  repository; the real gh is not asked); [stopped, old names of the rows] / 終了点を、自分の状態・台帳と「[]」を返す gh で起こす（リポジトリの外からだと
+/** The end of a turn in its own state and decision log, with a gh that answers "[]" (from outside the repository the gate climbs to its own
+ *  repository; the real gh is not asked); [stopped, old names of the rows] / 終了点を、自分の状態・判定の記録と「[]」を返す gh で起こす（リポジトリの外からだと
  *  門は自分の repo まで登る。本物の gh には聞かない）。[止めたか, 行の旧名] */
 function pgStop(cwd: string): [boolean, unknown[]] {
   const d = mkdtempSync(join(wk, "pg1-"));
@@ -476,7 +476,7 @@ function pgStop(cwd: string): [boolean, unknown[]] {
 }
 //   **Called from outside the repository, a row still comes.** With 0 rows there is no denominator /
 //   **リポジトリの外から呼んでも、行が出ること。** 0行だと分母が無い
-test("push-guard: **リポジトリの外から呼んでも、終了点が台帳に残す**", () => {
+test("push-guard: **リポジトリの外から呼んでも、終了点が判定の記録に残す**", () => {
   const outside = mkdtempSync(join(wk, "out2-"));
   const [, dec] = pgStop(outside);
   assert.ok(dec.length > 0, JSON.stringify(dec));

@@ -29,10 +29,10 @@ for (const k of Object.keys(process.env)) if (/^(MAYNAE_|CLAUDE_)/.test(k) || k 
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GATE = join(PLUGIN, "hooks", "progress-note.mts");
 
-//   A folder of our own for the state, the ledger and HOME. The gate reads MAYNAE_STATE_DIR, MAYNAE_GUARD_LOG and MAYNAE_LANG from the
-//   environment on each call (lib/gate.mts: stateDir, logPath, lang), so each call below gets a fresh state and ledger under it
-//   状態・台帳・HOME の、自分だけの置き場。門は MAYNAE_STATE_DIR・MAYNAE_GUARD_LOG・MAYNAE_LANG を呼ぶたびに環境変数から読む（lib/gate.mts の
-//   stateDir・logPath・lang）ので、下の呼び出しは毎回この下に新しい状態と台帳を置く
+//   A folder of our own for the state, the decision log and HOME. The gate reads MAYNAE_STATE_DIR, MAYNAE_GUARD_LOG and MAYNAE_LANG from the
+//   environment on each call (lib/gate.mts: stateDir, logPath, lang), so each call below gets a fresh state and decision log under it
+//   状態・判定の記録・HOME の、自分だけの置き場。門は MAYNAE_STATE_DIR・MAYNAE_GUARD_LOG・MAYNAE_LANG を呼ぶたびに環境変数から読む（lib/gate.mts の
+//   stateDir・logPath・lang）ので、下の呼び出しは毎回この下に新しい状態と判定の記録を置く
 const wk = mkdtempSync(join(tmpdir(), "pn-wk-"));
 process.env.CLAUDE_PLUGIN_ROOT = PLUGIN;
 process.env.XDG_STATE_HOME = wk;
@@ -51,7 +51,7 @@ const rowsOf = (log: string): Row[] =>
   existsSync(log) ? readFileSync(log, "utf-8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Row) : [];
 
 /** The old `_pn_run`'s result: what it printed, what it threw (null when nothing; stands for the old return code), the note's text and the
- *  ledger's last rule / 旧い `_pn_run` の結果: 刷った文・投げたもの（無ければ null。旧い終了値の代わり）・注記の文・台帳の最後の rule */
+ *  decision log's last rule / 旧い `_pn_run` の結果: 刷った文・投げたもの（無ければ null。旧い終了値の代わり）・注記の文・判定の記録の最後の rule */
 type Res = { out: string; threw: unknown; ac: string; rule: string | null };
 
 /** The old `_pn_run`'s note: additionalContext when stdout is one JSON, else "" / 旧い `_pn_run` の注記。標準出力が JSON なら additionalContext、でなければ空 */
@@ -68,7 +68,7 @@ function payload(w: string, prompt: unknown, event: string): Row {
   return pl;
 }
 
-/** Run progress-note once in this process, with a fresh state and ledger (and extra env) / progress-note をこの process で 1 回呼ぶ。状態と台帳は新しく（env を足せる） */
+/** Run progress-note once in this process, with a fresh state and decision log (and extra env) / progress-note をこの process で 1 回呼ぶ。状態と判定の記録は新しく（env を足せる） */
 function pn(prompt?: unknown, event = "UserPromptSubmit", env: Record<string, string> = {}): Res {
   const w = mkdtempSync(join(wk, "c-"));
   const log = join(w, "g.jsonl");
@@ -121,10 +121,10 @@ test("**progress-note: 利用者が打った文に語が無ければ何も出さ
   assert.deepEqual(bad, [], "出した");
 });
 
-//   **It never stops**: another event, a broken payload, a prompt that is not a string, a ledger it cannot write — none prints a block
-//   **決して止めない**: 行事が違う・入力が壊れている・prompt が文字列でない・台帳を書けない回も、block を出さない
-test("**progress-note: 決して止めない**（行事が違う・入力が壊れている・prompt が文字列でない・台帳を書けない回も、block を出さない。落ちたら何も出さず台帳に残す）", () => {
-  //   A file where the ledger's folder should be, so the ledger cannot be written / 台帳の置き場の folder の所に file を置き、台帳を書けなくする
+//   **It never stops**: another event, a broken payload, a prompt that is not a string, a decision log it cannot write — none prints a block
+//   **決して止めない**: 行事が違う・入力が壊れている・prompt が文字列でない・判定の記録を書けない回も、block を出さない
+test("**progress-note: 決して止めない**（行事が違う・入力が壊れている・prompt が文字列でない・判定の記録を書けない回も、block を出さない。落ちたら何も出さず判定の記録に残す）", () => {
+  //   A file where the decision log's folder should be, so the decision log cannot be written / 判定の記録の置き場の folder の所に file を置き、判定の記録を書けなくする
   const blockdir = join(wk, "blocked");
   writeFileSync(blockdir, "");
   const never: Record<string, Res> = {
@@ -137,9 +137,9 @@ test("**progress-note: 決して止めない**（行事が違う・入力が壊�
     .filter(([, r]) => r.threw !== null || r.out.includes("block") || r.out.includes('"decision"'))
     .map(([k, r]) => `${k}: ${String(r.threw ?? "")} ${r.out.slice(0, 80)} ${r.rule}`);
   assert.deepEqual(bad, [], "止めた回");
-  assert.equal(never.stop.rule, "not_applicable", "Stop の台帳の rule");
+  assert.equal(never.stop.rule, "not_applicable", "Stop の判定の記録の rule");
   assert.equal(never.stop.out.trim(), "", "Stop で何か出した");
-  assert.equal(never["not-str"].rule, "note_failed", "文字列でない prompt の台帳の rule");
+  assert.equal(never["not-str"].rule, "note_failed", "文字列でない prompt の判定の記録の rule");
   assert.equal(never["not-str"].out.trim(), "", "文字列でない prompt で何か出した");
-  assert.ok(never.unwritable.ac.includes("report-manners"), `台帳を書けない回に注記を出さなかった: ${never.unwritable.out.slice(0, 80)}`);
+  assert.ok(never.unwritable.ac.includes("report-manners"), `判定の記録を書けない回に注記を出さなかった: ${never.unwritable.out.slice(0, 80)}`);
 });

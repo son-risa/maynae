@@ -36,7 +36,7 @@
 //   are letters or digits only in a newer Unicode than the Python's, and git's stderr (Python also decoded it strictly, so a run that
 //   succeeded but wrote non-UTF-8 to stderr read as None; here only stdout is read).
 //   2026-11-01 に branch-guard.py から TS に移した（門の移し替えの 18 本目）。ふるまいは変えていない。Python に合わせた: \s・\S・str.split()
-//   は Python の空白（PY_WS）、\w と \b は Unicode の字と数字、str.strip()、os.path.expanduser（HOME が先、`~名前` は利用者の台帳を引く）、
+//   は Python の空白（PY_WS）、\w と \b は Unicode の字と数字、str.strip()、os.path.expanduser（HOME が先、`~名前` は利用者の判定の記録を引く）、
 //   os.path.join、os.path.normpath（頭の 2 つの / は残す）、os.path.isdir・isfile（リンクをたどる）、git の出力は厳しい UTF-8 と universal
 //   newlines で読む（読めなければ None）、ヒアドキュメントを伏せた写しで見つけた commit・push の位置は符号位置で命令に戻す（伏せた写しは
 //   符号位置 1 つにつき空白 1 つ）、object でない tool_input・文字列でない command・文字列でないセッションの cwd で落ちたときの文。
@@ -45,8 +45,8 @@
 //   `~名前`（引かない）、Python より新しい Unicode でだけ字・数字になる字、git の標準エラー（Python はこれも厳しく読み、成功しても
 //   UTF-8 でない字を出せば None と読んだ。ここは標準出力だけを読む）。
 //
-// Found 2026-08-21 by counting the ledger's rows ({"branch": "|"}) /
-// 見つけた所: 台帳の行を数えて見つけた（2026-08-21、{"branch": "|"}）
+// Found 2026-08-21 by counting the decision log's rows ({"branch": "|"}) /
+// 見つけた所: 判定の記録の行を数えて見つけた（2026-08-21、{"branch": "|"}）
 import { spawnSync } from "node:child_process";
 import { statSync } from "node:fs";
 import { homedir, userInfo } from "node:os";
@@ -90,18 +90,18 @@ const words = (s: string): string[] => s.split(SPLIT_WS).filter(Boolean);   // P
 const strip = (s: string): string => s.replace(STRIP, "");
 
 //   `git commit` and `git -C X commit`. A newline also separates: `^` is the start of the text, not of a line (no re.MULTILINE). A
-//   `git push` written on the line after a heredoc's `EOF` was not found and passed (2026-08-21, found by counting the ledger: the 3 commits of
+//   `git push` written on the line after a heredoc's `EOF` was not found and passed (2026-08-21, found by counting the decision log: the 3 commits of
 //   one PR were all pushed that way) /
 //   `git commit` と `git -C X commit`。改行も区切りに数える。`^` は文字列の先頭であって行頭ではない（re.MULTILINE が無い）。ヒアドキュメントの
-//   `EOF` の次の行に `git push` を書くと、当たらずに素通りしていた（2026-08-21、台帳の行を数えて見つけた。ある PR の 3 コミットは、すべてこの経路で押された）
+//   `EOF` の次の行に `git push` を書くと、当たらずに素通りしていた（2026-08-21、判定の記録の行を数えて見つけた。ある PR の 3 コミットは、すべてこの経路で押された）
 const COMMIT = new RegExp(`(^|[\\n;&|]${S}*)git${S}+(-C${S}+${NS}+${S}+)?commit${NW}`, "gu");
 const ALLOW_MAIN = new RegExp(`(?<!${W})allow${S}+MAIN${NW}`, "u");
 const PUSH = new RegExp(`(^|[\\n;&|]${S}*)git${S}+(-C${S}+${NS}+${S}+)?push${NW}`, "gu");
 //   The remote and branch are not read by counting words with a regex: "the 2 words after `push`" read `git push 2>&1 | tail` as
 //   remote=`2>&1` / branch=`|`, and with no `origin/|` it passed as "a branch not pushed yet" (2026-08-21, found by counting the
-//   ledger's `{"branch": "|"}` rows) → cut at the shell's separators first, then read the words /
+//   decision log's `{"branch": "|"}` rows) → cut at the shell's separators first, then read the words /
 //   遠隔と枝は、正規表現で語を数えない。「`push` の後の 2 語」を取ると `git push 2>&1 | tail` を remote=`2>&1` / branch=`|` と読み、
-//   `origin/|` が無いので「まだ押していない枝」として素通りしていた（2026-08-21、台帳の `{"branch": "|"}` の行を数えて見つけた）→ 殻の区切りで切ってから語を読む
+//   `origin/|` が無いので「まだ押していない枝」として素通りしていた（2026-08-21、判定の記録の `{"branch": "|"}` の行を数えて見つけた）→ 殻の区切りで切ってから語を読む
 const SHELL_BREAK = /[|&;<>()\n]/u;
 //   The head of `env [-i] [X=1] bash <<EOF` is env; look at the shell behind it (2026-10-18, review M1). Options that take a value
 //   (`-u X`, `-C dir`, `-S str`) are skipped too (review N3) /
@@ -163,7 +163,7 @@ function pyExpanduser(p: string): string {
     if (name === userInfo().username) home = userInfo().homedir;
     else {
       //   Only plain names are looked up, through the shell's own `~name` (it reads the account database as pwd.getpwnam does) /
-      //   引くのは素直な名前だけ。殻の `~名前` を使う（pwd.getpwnam と同じく利用者の台帳を読む）
+      //   引くのは素直な名前だけ。殻の `~名前` を使う（pwd.getpwnam と同じく利用者の判定の記録を読む）
       //   `~-`, `~0`, `~-1` and the like are the shell's directory stack, not names (getpwnam does not know them) / `~-`・`~0`・`~-1`
       //   などは殻の dir stack の書き方で名前ではない（getpwnam は知らない）
       if (!/^[A-Za-z0-9._-]+$/u.test(name) || /^-?[0-9]*$/u.test(name)) return p;
@@ -313,7 +313,7 @@ function git(cwd: unknown, ...args: string[]): string | null {
 }
 
 /** Judge one push. A merged branch is stopped and true is returned (the gate ends); a pass is recorded and false is returned /
- *  1 つの push を判じる。マージ済みの枝なら止めて true（門は終わる）。通すなら台帳に残して false */
+ *  1 つの push を判じる。マージ済みの枝なら止めて true（門は終わる）。通すなら判定の記録に残して false */
 function judgePush(d: Payload, cmd: string, masked: string, pm: RegExpMatchArray): boolean {
   const cwd = targetCwd(d, cmd, masked, pm);
   let branch = git(cwd, "rev-parse", "--abbrev-ref", "HEAD");
@@ -372,8 +372,8 @@ function main(d: Payload): void {
       const top = git(cwd, "rev-parse", "--show-toplevel") || "";
       const mine = !!top && configNames().some((n) => isFile(pyJoin(top, n)));
       const br = git(cwd, "rev-parse", "--abbrev-ref", "HEAD") || "";
-      //   The deny branch comes first, so no deny follows the skip row before the next return (a reader of the ledger relies on it)
-      //   / 止める枝を先に置く。skip の行の後、次の return までに deny が来ない形にする（台帳を読む側がそう読む）
+      //   The deny branch comes first, so no deny follows the skip row before the next return (a reader of the decision log relies on it)
+      //   / 止める枝を先に置く。skip の行の後、次の return までに deny が来ない形にする（判定の記録を読む側がそう読む）
       if (mine && (br === "main" || br === "master")) {
         record(d, "deny", "commit_on_trunk", { branch: br });
         deny(text("branch-guard.commit_on_trunk", { branch: br }));
@@ -387,8 +387,8 @@ function main(d: Payload): void {
   }
 
   if (![...mcmd.matchAll(PUSH)].length) {
-    //   Passing is recorded too (2026-08-23): otherwise the denominator of "0 cases" is not in the ledger. In one trial run
-    //   Bash ran 39 times and this gate left no row / 通した段も残す（2026-08-23）。そうしないと「0 件」の分母が台帳に無い。ある試しの走行で、
+    //   Passing is recorded too (2026-08-23): otherwise the denominator of "0 cases" is not in the decision log. In one trial run
+    //   Bash ran 39 times and this gate left no row / 通した段も残す（2026-08-23）。そうしないと「0 件」の分母が判定の記録に無い。ある試しの走行で、
     //   Bash が 39 回走ったのに、この門は 1 行も残していなかった
     record(d, "skip", "not_push");
     return;

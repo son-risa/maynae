@@ -371,8 +371,8 @@ const write = (event: string, context: string): void => {
 function main(input: Payload): void {
   const event = falsy(input.hook_event_name) ? "" : input.hook_event_name;
   //   Keep the name of the original event: dispatch passes PostToolUseFailure on as the after-tool form, and with `hook_event_name` alone
-  //   the ledger cannot tell failed runs from good ones
-  //   元の出来事の名前を残す。入口が PostToolUseFailure を道具の後の形に訳して渡すので、`hook_event_name` だけだと、台帳から
+  //   the decision log cannot tell failed runs from good ones
+  //   元の出来事の名前を残す。入口が PostToolUseFailure を道具の後の形に訳して渡すので、`hook_event_name` だけだと、判定の記録から
   //   失敗の回と成功の回が区別できない
   const d: Payload = { ...input, hook_event_name: falsy(input.maynae_event) ? (input.hook_event_name ?? null) : input.maynae_event };
   if (event === "PostToolUse" && (d.tool_name === "Grep" || d.tool_name === "Glob")) {

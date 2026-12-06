@@ -30,10 +30,10 @@ process.env.MAYNAE_LANG = "ja";
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GATE = join(PLUGIN, "hooks", "review-recorder.mts");
 
-//   A folder of our own for the state, the ledger and HOME (git reads no one's config). The gate (lib/gate.mts logPath) reads
-//   MAYNAE_GUARD_LOG on each record, so the routes below can each be given a ledger of their own
-//   状態・台帳・HOME の、自分だけの置き場（git は誰の設定も読まない）。門（lib/gate.mts の logPath）は書くたびに MAYNAE_GUARD_LOG を読むので、
-//   下の経路ごとに別の台帳を渡せる
+//   A folder of our own for the state, the decision log and HOME (git reads no one's config). The gate (lib/gate.mts logPath) reads
+//   MAYNAE_GUARD_LOG on each record, so the routes below can each be given a decision log of their own
+//   状態・判定の記録・HOME の、自分だけの置き場（git は誰の設定も読まない）。門（lib/gate.mts の logPath）は書くたびに MAYNAE_GUARD_LOG を読むので、
+//   下の経路ごとに別の判定の記録を渡せる
 const wk = mkdtempSync(join(tmpdir(), "rr-wk-"));
 const LOG = join(wk, "rr.jsonl");
 process.env.CLAUDE_PLUGIN_ROOT = PLUGIN;
@@ -63,8 +63,8 @@ function rr(d: Record<string, unknown>): string {
 type Row = Record<string, unknown>;
 const rows = (path: string): Row[] =>
   existsSync(path) ? readFileSync(path, "utf-8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Row) : [];
-/** The name of a row as the contract test read it (ledger_names.旧名: this gate's rows are "note" with the rule as the name) /
- *  契約試験が読んだ行の名前（ledger_names.旧名。この門の行は decision が note で、rule が名前） */
+/** The name of a row as the contract test read it (decision_names.旧名: this gate's rows are "note" with the rule as the name) /
+ *  契約試験が読んだ行の名前（decision_names.旧名。この門の行は decision が note で、rule が名前） */
 const name = (x: Row): unknown => x.hook === "review-recorder" && x.decision === "note" ? x.rule : `${x.hook}/${x.decision}/${x.rule}`;
 
 test("review-recorder: hooks/review-recorder.mts がある", () => {
@@ -92,7 +92,7 @@ const CASES: [Record<string, unknown>, string | null, string][] = [
   //   That was not read, so a review started at 09-01 08:10 in `rename-decisions` left **not one row** (0 of the session's 166 rows),
   //   while another session's 12 of the same day landed through the `Agent:` route. The same "start a review" was counted or not by its route.
   //   **綴りが 2 通りある。**（2026-09-01。**実測で踏んだ**）組み込みの `/code-review` は `<command-name>` に包まれず、**素のまま**届く。
-  //   それを見ていなかったので、09-01 08:10 に `rename-decisions` で起こした審査が**台帳に 1 行も載らなかった**（同セッションの台帳 166 行 / うち 0 行）。
+  //   それを見ていなかったので、09-01 08:10 に `rename-decisions` で起こした審査が**判定の記録に 1 行も載らなかった**（同セッションの判定の記録 166 行 / うち 0 行）。
   //   同じ日の別のセッションは 12 件載っている —— あちらは `Agent:` 経路。→ **同じ「審査を起こす」が、経路で数えられたり数えられなかったりした。**
   [{ hook_event_name: "UserPromptSubmit", prompt: "/code-review" },
    "review_recorded", "**素の `/code-review` も数える**（組み込みの命令はこの形で届く）"],
@@ -132,25 +132,25 @@ CASES.forEach(([d, want, why], i) => {
 test("review-recorder: **数えるものと数えないものが分かれる**（門番・探索・散文の言及は数えない）", () => {
   const d = rows(LOG).map(name);
   assert.ok(d.filter((x) => x === "review_recorded").length === 4 && d.filter((x) => x === "review_unnamed").length === 1
-    && d.length === 5, `台帳=${JSON.stringify(d)}`);
+    && d.length === 5, `判定の記録=${JSON.stringify(d)}`);
   //   Each case's own count, in order (the old check counted only the totals) / 升ごとの数も順に（旧い検査は合計だけを見ていた）
   assert.deepEqual(d, CASES.flatMap(([, want]) => want ? [want] : []));
 });
 
-//   **Every route that starts a review lands in the ledger** (2026-09-01). Only one side was being read, so the denominator changed by the
-//   route. Not written as "the string is in the gate": the gate is run and the ledger is read (the same form as docs/00 "do not check a
+//   **Every route that starts a review lands in the decision log** (2026-09-01). Only one side was being read, so the denominator changed by the
+//   route. Not written as "the string is in the gate": the gate is run and the decision log is read (the same form as docs/00 "do not check a
 //   document by whether a word is in it"). **Only routes the cases above do not cover**: Agent, `<command-name>` and the bare slash are
 //   already there, and a case spread over two places has to be fixed twice when a spelling changes (this harness keeps stepping on
 //   "the same thing with several names")
-//   **審査を起こす経路が、どれも台帳に載ること。**（2026-09-01）**片方だけ見ていた**ので、経路によって分母が変わっていた。
-//   ここは「門に文字列が在るか」では書かない —— **実際に門を走らせて、台帳に載ったかで突き合わせる**（`docs/00`「文書を検査するなら、
+//   **審査を起こす経路が、どれも判定の記録に載ること。**（2026-09-01）**片方だけ見ていた**ので、経路によって分母が変わっていた。
+//   ここは「門に文字列が在るか」では書かない —— **実際に門を走らせて、判定の記録に載ったかで突き合わせる**（`docs/00`「文書を検査するなら、
 //   『語が在るか』では書かない」と同じ形）。**上の升と重ならない経路だけを置く。** Agent / `<command-name>` / 素の slash は上の升が同じ入力で
 //   既に見ている。同じ事例が 2 箇所に散ると、綴りを変えるとき両方を直すことになる（**この器が繰り返し踏んでいる「同じものが複数の名前を持つ」**）
 const ROUTES: [string, Record<string, unknown>][] = [
   ["Skill:code-review", { hook_event_name: "PreToolUse", tool_name: "Skill", tool_input: { skill: "code-review", args: "" } }],
   ["slash:引数つき", { hook_event_name: "UserPromptSubmit", prompt: "/code-review 38fcd70..HEAD high" }],
 ];
-test(`review-recorder: **審査を起こす経路が、どれも台帳に載る**（${ROUTES.length}通り）`, () => {
+test(`review-recorder: **審査を起こす経路が、どれも判定の記録に載る**（${ROUTES.length}通り）`, () => {
   const blind: string[] = [];
   ROUTES.forEach(([nm, d], i) => {
     const lg = join(wk, `rr_route_${i + 1}.jsonl`);

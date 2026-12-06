@@ -109,15 +109,15 @@ test("返事の言語の門: **区切りは前の Stop の位置**（利用者�
 //   **Short sentences are counted together over the turn** (each under 80 characters); **the count-only form** does not stop
 //   **短い文はターンでまとめて数える**（1 本ずつは 80 文字未満）。**数えるだけの形**は止めない
 test("返事の言語の門: **短い英語の文はターンでまとめて数え、数えるだけの形（OBSERVE）は止めない**", () => {
-  const sh = turn([["user", "進めて"], ...Array<[string, string]>(4).fill(["assistant", "Next, I will check the ledger now."])], "Done.", "short");
+  const sh = turn([["user", "進めて"], ...Array<[string, string]>(4).fill(["assistant", "Next, I will check the record now."])], "Done.", "short");
   const ob = turn([["user", "進めて"], ["assistant", EN]], EN, "observe", false, { MAYNAE_REPLY_LANG_OBSERVE: "2099-12-31" });
   assert.ok(sh && !ob, `短い文の束=${sh} ／ 数えるだけ=${ob}`);
 });
 //   **The count-only knob has an end date** (2026-11-03): past the date it stops as usual and says so; "1" with no date counts only in
 //   0.65 with a notice, and is read as expired from the next version. The rows keep the heads of the texts judged English
 //   **数えるだけの摘みに期限**（2026-11-03）: 日付を過ぎたらふつうに止めて、そう書く。日付なしの「1」は 0.65 の間だけ数えるだけにして知らせ、
-//   次の版からは期限切れと読む。台帳の行には、英語と判じた塊の頭を残す
-test("返事の言語の門: **数えるだけの摘みは終わりの日付まで。過ぎたら止め、日付の無い「1」は 0.65 の間だけ知らせて通す。台帳に英語と判じた塊の頭を残す**", () => {
+//   次の版からは期限切れと読む。判定の記録の行には、英語と判じた塊の頭を残す
+test("返事の言語の門: **数えるだけの摘みは終わりの日付まで。過ぎたら止め、日付の無い「1」は 0.65 の間だけ知らせて通す。判定の記録に英語と判じた塊の頭を残す**", () => {
   const rows = () => readFileSync(process.env.MAYNAE_GUARD_LOG!, "utf-8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
   const past = turn([["user", "進めて"], ["assistant", EN]], EN, "knob-past", false, { MAYNAE_REPLY_LANG_OBSERVE: "2020-01-01" });
   const pastOut = lastOut;
@@ -145,24 +145,24 @@ test("返事の言語の門: **数えるだけの摘みは終わりの日付ま�
 //   **The heads hide keys and keep the bundle of short texts** (#250 review): a head is not kept raw, and the short texts counted together
 //   leave their own head
 //   **頭は鍵を伏せ、短い文の束の頭も残す**（#250 の査読）: 頭を生で残さない。まとめて数えた短い文にも頭を残す
-test("返事の言語の門: **台帳の頭は鍵や token を伏せ、まとめて数えた短い文の束にも頭を残す**", () => {
+test("返事の言語の門: **判定の記録の頭は鍵や token を伏せ、まとめて数えた短い文の束にも頭を残す**", () => {
   const rows = () => readFileSync(process.env.MAYNAE_GUARD_LOG!, "utf-8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
   const KEY = "export ANTHROPIC_API_KEY=sk-ant-api03-AbCdEfGhIjKlMnOpQrSt and then I will run the release checks for this branch again.";
   turn([["user", "進めて"], ["assistant", KEY]], KEY, "head-key");
   const key = rows().filter((r) => r.hook === "lang-guard").at(-1);
   //   One short line carries an `=` value: the bundle's head must go through headOf too (0.65.1 review, medium 3)
   //   短い文の 1 つに `=` の値を入れる: 束の頭も headOf を通ること（0.65.1 の査読の中 3）
-  turn([["user", "進めて"], ...Array<[string, string]>(3).fill(["assistant", "Next, I will check the ledger now."]),
+  turn([["user", "進めて"], ...Array<[string, string]>(3).fill(["assistant", "Next, I will check the record now."]),
     ["assistant", "Then set FOO=qwerty in the env."]], "Done.", "head-short");
   const sh = rows().filter((r) => r.hook === "lang-guard").at(-1);
   assert.ok(Array.isArray(key.heads) && key.heads.length === 1 && !JSON.stringify(key.heads).includes("sk-ant"), JSON.stringify(key.heads));
-  assert.ok(Array.isArray(sh.heads) && sh.heads.some((h: string) => h.startsWith("Next, I will check the ledger now. /")), JSON.stringify(sh.heads));
+  assert.ok(Array.isArray(sh.heads) && sh.heads.some((h: string) => h.startsWith("Next, I will check the record now. /")), JSON.stringify(sh.heads));
   assert.ok(!JSON.stringify(sh.heads).includes("qwerty"), JSON.stringify(sh.heads));
 });
 //   **Each hiding rule on its own** (0.65.1 review, medium 2 and 3): every input below is hidden by one rule only, so taking any rule out
 //   turns one line red / **伏せる決まりを 1 つずつ**（0.65.1 の査読の中 2・中 3）: 下の入力は、どれも 1 つの決まりだけで伏せる。
 //   どの決まりを外しても、どれかの行が赤になる
-test("返事の言語の門: **台帳の頭は、秘密の名前の後・字と数字の混ざった語・全角・16 字以上・`=` の値を、それぞれ伏せる**", () => {
+test("返事の言語の門: **判定の記録の頭は、秘密の名前の後・字と数字の混ざった語・全角・16 字以上・`=` の値を、それぞれ伏せる**", () => {
   const cases: [string, string][] = [
     ["Please note the password: hunter is set", "hunter"],          // only the secret's name / 秘密の名前だけ
     ["Here is admin:SuperSecret99 for the box", "SuperSecret99"],     // only letters and digits mixed / 字と数字の混ざりだけ
@@ -214,7 +214,7 @@ test("返事の言語の門: **合間の短い中国語の文も、最後が日�
 //   texts were not bound by any test, and the undated knob was silent for Chinese / ac864779 の査読: 漢字だけの日本語の表が止まり、日本語から中国語へ
 //   滑る文が通り、CN_MIN と短い文の束はどの試験も縛っておらず、日付の無い摘みは中国語のとき黙っていた
 test("返事の言語の門: **漢字だけの日本語の表・並び・報告は通し、日本語から中国語へ滑る文と、短い中国語の束は止める。CN_MIN は境目**", () => {
-  const table = stop("| 項目 | 状態 |\n|---|---|\n| 契約試験 | 合格 |\n| 変異試験 | 全件合格 |\n\n担当: 山田太郎、佐藤花子、鈴木一郎\n\n差分: 5 file、追加 106 行、削除 4 行。試験 18/18 合格。");
+  const table = stop("| 項目 | 状態 |\n|---|---|\n| 契約試験 | 合格 |\n| 壊した形で確かめる試験 | 全件合格 |\n\n担当: 山田太郎、佐藤花子、鈴木一郎\n\n差分: 5 file、追加 106 行、削除 4 行。試験 18/18 合格。");
   const slide = stop("確認しました。接下来我将检查这些规则是否正确。");
   const bundle = turn([["user", "進めてください"], ["assistant", "好的，我来检查一下。"], ["tool", "ok"], ["assistant", "马上开始。"], ["tool", "ok"]], "完了しました。", "cn-bundle");
   //   one Chinese-only character (检) and no kana: 9 kanji pass, 10 stop / 中国語だけの字が 1 つで仮名が無い: 漢字 9 字は通り、10 字は止める
@@ -311,7 +311,7 @@ test("返事の言語の門: **道具の後の知らせは、子の体の道具�
   const allow = al([["assistant", EN + " allow LANG"], ["tool", "ok"]]);
   const sh = mk("mid-short");
   const s1 = sh([["assistant", "Let me read the file first."], ["tool", "ok"]]);
-  const s2 = sh([["assistant", "Now I will check the ledger rows."], ["tool", "ok"]]);
+  const s2 = sh([["assistant", "Now I will check the decision log rows."], ["tool", "ok"]]);
   assert.ok(!sub && parent.includes("additionalContext"), `体=${sub} ／ 親=${parent.slice(0, 80)}`);
   assert.ok(!afterStop && !allow, `前の Stop の後=${afterStop} ／ allow LANG=${allow}`);
   assert.ok(!s1 && s2.includes("additionalContext"), `短い 1 本目=${s1} ／ 2 本目と合わせて=${s2.slice(0, 80)}`);

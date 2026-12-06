@@ -13,17 +13,17 @@
 //     2026-08-21  qm 「組織の下限が消えるのは**上流のバグ**」→ 上流は下限を編集可能として設計していた
 //     2026-08-22  qm 「承認の鍵が正規表現なので**穴がある**」→ `test/orchestrator.test.ts:1930` がその挙動を assert していた
 //                 （「試験ファイルを開けば 1 分で分かった」qm 自身の言葉）
-//     2026-08-23  こちら 「変異器が**複製の外に書いている**」→ 対照（触らずに走らせる）で ✗0。自分の編集が原因だった
+//     2026-08-23  こちら 「試験の器が**複製の外に書いている**」→ 対照（触らずに走らせる）で ✗0。自分の編集が原因だった
 //   3 回とも実装だけを読んで設計を断定し、否定する側の材料（試験・対照・別の走行）は探せば 1 分の所に在った。qm が線を引いた
 //   （2026-08-23、手筋 P22）。その数時間後にこちらが 3 回目を踏んだので、指示だけでは止まらないと分かった。
 //
 //   What it asks. A final message that states a design ("意図" "設計どおり" "上流のバグ" …) needs, in the same turn, a tool call that
 //   went looking at a test, a spec or a control (PostToolUse of a search tool whose input names one). Whether the claim is right is not
-//   judged; only whether the denying side was searched. Ways out, both left in the ledger: say so in the same message ("確かめていない"
+//   judged; only whether the denying side was searched. Ways out, both left in the decision log: say so in the same message ("確かめていない"
 //   "試験は見ていない" …), or write `allow INTENT`.
 //   何を要求するか。最終文に設計の断定（「意図」「設計どおり」「上流のバグ」など）を書いたなら、そのターンで試験・仕様・対照を道具で
 //   見に行ったこと（探す道具の PostToolUse の入力にそれが出ること）。正しいかは判定しない。判定するのは探したかだけ。逃げ道（どちらも
-//   台帳に残る）: 同じ文で断る（「確かめていない」「試験は見ていない」など）／ `allow INTENT` と書く。
+//   判定の記録に残る）: 同じ文で断る（「確かめていない」「試験は見ていない」など）／ `allow INTENT` と書く。
 //
 //   Limits. The vocabulary does not cover "putting the cause outside" (2026-08-26, family T-8: "Google 側の変化により" passes); if anything
 //   is added it is words, not the judging. It does not tell whose code it is: an explanation of our own code is hit too and gets out by
@@ -56,6 +56,7 @@
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { falsy, isEntry, PY_WS, pyDumps, recorder, run, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
+import { reLiteral, repoWords, WordsUnreadable } from "./lib/repo-words.mts";
 
 const HOOK = "intent-guard";
 
@@ -76,6 +77,7 @@ export const RULES = [
   "none",
   "probed",
   "unprobed",
+  "words_unreadable",      // the repo's words file cannot be read (2026-12-06) / repo の語の file が読めない
   "undeclared",            // a spelling outside the declaration / 宣言に無い綴りが来たとき
   "decision_undeclared",   // every gate declares the cross-cutting branches / 横断する枝は、どの門も宣言する
   "hook_crashed",
@@ -104,7 +106,14 @@ export const ALLOW = new RegExp(`(?<!${W})allow[${PY_WS}]+INTENT(?!${W})`, "u");
 //   否定する側を探した痕跡。試験・仕様・対照のどれか。[iİı]: Python の IGNORECASE は i に İ と点の無い ı も取る
 export const PROBE = new RegExp(
   "(test|spec|__tests__|_test\\.|\\.test\\.|conftest"
-  + "|対照|ctrl_|basel[iİı]ne|変異|mutat[iİı]on)", "iu");
+  + "|対照|ctrl_|basel[iİı]ne)", "iu");
+//   A repo adds its own words to PROBE with `{"intent_control": [...]}` in its words file gate-words.json (2026-12-06: a product's
+//   own words left the list; lib/repo-words.mts) / repo は語の file gate-words.json の `{"intent_control": [...]}` で PROBE に自分の語を足す
+//   （2026-12-06: 製品ごとの語を一覧から外した。lib/repo-words.mts）
+export function probeFor(extra: string[]): RegExp {
+  return extra.length ? new RegExp(`(${PROBE.source.slice(1, -1)}|${extra.map(reLiteral).join("|")})`, "iu") : PROBE;
+}
+const cwdOf = (d: Payload): string => (typeof d.cwd === "string" && d.cwd ? d.cwd : process.cwd());
 
 const SEARCHERS = ["Bash", "Grep", "Glob", "Read", "WebSearch", "WebFetch"];
 const KEYS = ["command", "pattern", "path", "file_path", "query", "glob"];
@@ -153,7 +162,11 @@ function main(d: Payload): void {
     const ti = falsy(d.tool_input) ? {} : d.tool_input;
     if (!ti || typeof ti !== "object" || Array.isArray(ti)) throw new TypeError("'tool_input' object has no attribute 'get'");
     const blob = KEYS.map((k) => { const v = (ti as Payload)[k]; return falsy(v) ? "" : pyStr(v); }).join(" ");
-    if (!PROBE.test(blob)) return;
+    //   An unreadable settings file is not a reason to stop a tool here; the end of the turn stops on it /
+    //   設定 file が読めなくても、ここでは道具を止めない。ターンの終わりで止める
+    let probe = PROBE;
+    try { probe = probeFor(repoWords(cwdOf(d), "intent_control")); } catch { /* the Stop side stops / Stop の側で止める */ }
+    if (!probe.test(blob)) return;
     try {
       mkdirSync(join(stateDir(), "intent"), { recursive: true });
       const tf = turnFile(d);
@@ -169,6 +182,14 @@ function main(d: Payload): void {
 
   const msgv = falsy(d.last_assistant_message) ? "" : d.last_assistant_message;
   const tf = turnFile(d);
+  //   **A words file that cannot be read stops** rather than judging with fewer words than the repo asked for /
+  //   **読めない語の file は止める。** repo が頼んだより少ない語で判定しない
+  try { repoWords(cwdOf(d), "intent_control"); } catch (e) {
+    if (!(e instanceof WordsUnreadable)) throw e;
+    record(d, "deny", "words_unreadable", { why: e.message.slice(0, 200) });
+    process.stdout.write(JSON.stringify({ decision: "block", reason: text("intent-guard.words_unreadable", { why: e.message }) }) + "\n");
+    return;
+  }
   let probes: unknown = [];
   try {
     if (existsSync(tf)) {
@@ -177,9 +198,9 @@ function main(d: Payload): void {
     }
   } catch { probes = []; }
 
-  //   **The passed steps are left too**: without them the ledger has no denominator for "0". Each branch writes record(d, …) on its own
+  //   **The passed steps are left too**: without them the decision log has no denominator for "0". Each branch writes record(d, …) on its own
   //   line: evals/outcome_of.py reads the TS gates by that spelling (a helper that wraps record is not seen)
-  //   **通した段も残す。** そうしないと「0件」の分母が台帳に無くなる。枝ごとに record(d, …) を直に書く: evals/outcome_of.py は
+  //   **通した段も残す。** そうしないと「0件」の分母が判定の記録に無くなる。枝ごとに record(d, …) を直に書く: evals/outcome_of.py は
   //   TS の門をこの綴りで読む（record を包む補助は見えない）
   if (falsy(msgv)) { record(d, "skip", "no_message", { probes: pyLen(probes) }); clear(tf); return; }
   const msg = str(msgv, "last_assistant_message");

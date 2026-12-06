@@ -1,5 +1,5 @@
-// gate — **the parts every gate shares**: the ledger row, the message table, closing on a crash, the entry check, reading a shell command.
-// gate —— **門がみな使う部品**: 台帳の行・門の文の表・落ちたら閉じる仕掛け・入口の見分け・殻の命令の読み方。
+// gate — **the parts every gate shares**: the decision log row, the message table, closing on a crash, the entry check, reading a shell command.
+// gate —— **門がみな使う部品**: 判定の記録の行・門の文の表・落ちたら閉じる仕掛け・入口の見分け・殻の命令の読み方。
 //
 //   Kept in one place so that a fix reaches every gate; a copy fixed in one gate only is how gates drift apart.
 //   1 か所に置くのは、直しが全部の門に届くようにするため。門ごとに写すと、1 本だけ直した写しが残る。
@@ -131,8 +131,8 @@ export function falsy(v: unknown): boolean {
   return typeof v === "object" && Object.keys(v as object).length === 0;
 }
 
-/** Where the gates keep their ledger and marks: MAYNAE_STATE_DIR, else $XDG_STATE_HOME/maynae (~/.local/state/maynae) /
- *  門の台帳と印の置き場: MAYNAE_STATE_DIR、無ければ $XDG_STATE_HOME/maynae（~/.local/state/maynae） */
+/** Where the gates keep their decision log and marks: MAYNAE_STATE_DIR, else $XDG_STATE_HOME/maynae (~/.local/state/maynae) /
+ *  門の判定の記録と印の置き場: MAYNAE_STATE_DIR、無ければ $XDG_STATE_HOME/maynae（~/.local/state/maynae） */
 export function stateDir(env: Env = process.env): string {
   return env.MAYNAE_STATE_DIR || join(env.XDG_STATE_HOME || join(homedir(), ".local", "state"), "maynae");
 }
@@ -172,8 +172,8 @@ export function stamp(d = new Date()): string {
     + `${off >= 0 ? "+" : "-"}${p(Math.trunc(off / 60))}${p(off % 60)}`;
 }
 
-/** JSON written the way Python's json.dumps writes it (", " and ": "), so a reader that searches the ledger by text finds every row /
- *  Python の json.dumps と同じ区切り（", " と ": "）の JSON。台帳を字で探す読み手が、どの行も見つけられるように */
+/** JSON written the way Python's json.dumps writes it (", " and ": "), so a reader that searches the decision log by text finds every row /
+ *  Python の json.dumps と同じ区切り（", " と ": "）の JSON。判定の記録を字で探す読み手が、どの行も見つけられるように */
 export function pyDumps(v: unknown): string {
   if (Array.isArray(v)) return "[" + v.map(pyDumps).join(", ") + "]";
   if (v && typeof v === "object") return "{" + Object.entries(v).map(([k, x]) => JSON.stringify(k) + ": " + pyDumps(x)).join(", ") + "}";
@@ -186,9 +186,9 @@ export function appendJsonl(path: string, row: Record<string, unknown>): void {
   appendFileSync(path, pyDumps(row) + "\n");
 }
 
-/** The ledger writer of one gate. A spelling outside the declaration is kept as decision_undeclared, not written as is.
- *  The ledger never stops a gate. /
- *  門 1 本の台帳の書き手。宣言に無い綴りは、そのまま書かずに decision_undeclared として残す。台帳のために門を止めない */
+/** The decision log writer of one gate. A spelling outside the declaration is kept as decision_undeclared, not written as is.
+ *  The decision log never stops a gate. /
+ *  門 1 本の判定の記録の書き手。宣言に無い綴りは、そのまま書かずに decision_undeclared として残す。判定の記録のために門を止めない */
 export const RESERVED = ["at", "event", "session", "hook", "decision", "rule", "observe"];
 
 export function recorder(hook: string, decisions: readonly string[], rules: readonly string[]) {
@@ -205,7 +205,7 @@ export function recorder(hook: string, decisions: readonly string[], rules: read
     try {
       appendJsonl(logPath(), { at: stamp(), event: d.hook_event_name ?? null, session: d.session_id ?? null, hook,
         decision, rule, ...rest, observe: observingGate(hook) });
-    } catch { /* never stop for the ledger / 台帳のために止めない */ }
+    } catch { /* never stop for the decision log / 判定の記録のために止めない */ }
   };
 }
 
@@ -215,7 +215,7 @@ export function noteCrash(hook: string, d: Payload, why: string): void {
   try {
     appendJsonl(logPath(), { at: stamp(), event: d.hook_event_name ?? null, hook, session: d.session_id ?? null,
       decision: "crash", rule: "hook_crashed", why, observe: observingGate(hook) });
-  } catch { /* never stop for the ledger / 台帳のために止めない */ }
+  } catch { /* never stop for the decision log / 判定の記録のために止めない */ }
 }
 
 /** How each event closes when a gate crashes. Other events pass: they have no form that stops /
@@ -289,9 +289,9 @@ export function isEntry(metaUrl: string): boolean {
  *  門が起こされたときの道。worker では dispatch.mts が渡した道（node が入口の link を解くので実の道）、それ以外は argv[1]（link は解かない）。分からなければ空 */
 export function startedAs(): string { return W ? W.gate : (process.argv[1] ?? ""); }
 
-/** Read the payload on stdin and run the gate. **A crash closes** in the form the event takes, and the crash is written to the ledger
+/** Read the payload on stdin and run the gate. **A crash closes** in the form the event takes, and the crash is written to the decision log
  *  (a failed gate looks the same as a gate that passed) /
- *  標準入力の payload を読んで門を走らせる。**落ちたら閉じる**（イベント名に合った形で）。落ちたことは台帳に書く
+ *  標準入力の payload を読んで門を走らせる。**落ちたら閉じる**（イベント名に合った形で）。落ちたことは判定の記録に書く
  *  （落ちた門は通した門と区別が付かない） */
 export async function run(hook: string, main: (d: Payload) => void | Promise<void>): Promise<void> {
   let d: Payload = {};

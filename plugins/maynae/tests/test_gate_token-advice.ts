@@ -4,7 +4,7 @@
 //       recommended value and how to write it. The setting is not changed
 //   イ: at Stop, the context size from the usage of the last assistant line; over 250000, one notice per stage. **It never stops**
 // The gate is called in the same process (its main, with stdout caught), not started as a child per payload. It reads the environment
-// (HOME, the setting, the state folder, the ledger) on each call, so each case sets them just before the call and puts them back after.
+// (HOME, the setting, the state folder, the decision log) on each call, so each case sets them just before the call and puts them back after.
 // Three cases are still started from outside, through the stdin / stdout mouth: the first case of the first check (the notice's wording is
 // read), a broken payload (only the mouth parses stdin) and a folder it runs in that is gone (process.cwd() of a process of its own).
 // The names are the contract test's names as they were (they already start with "token-advice: " inside the bold, as progress-guard's);
@@ -13,7 +13,7 @@
 // （2026-10-19、自動圧縮を 20 万で起こす設定を推奨にした日）。
 //   ア: SessionStart（startup・resume・compact）で自動圧縮の設定を読み、無いか 300000 を超えるときだけ推奨の値と書き方を出す。設定は変えない
 //   イ: Stop で最後の assistant の usage から文脈の大きさを出し、250000 を超えたら段ごとに 1 回知らせる。**決して止めない**
-// 門は入力ごとに子の process で起こさず、同じ process の中で呼ぶ（main を呼び、標準出力を拾う）。門は環境（HOME・設定・状態の置き場・台帳）を
+// 門は入力ごとに子の process で起こさず、同じ process の中で呼ぶ（main を呼び、標準出力を拾う）。門は環境（HOME・設定・状態の置き場・判定の記録）を
 // 呼ぶたびに読むので、件ごとに呼ぶ直前に置き、呼んだ後に戻す。外から口（標準入力・標準出力）を通して起こすのは 3 つ: 最初の検査の最初の件
 // （知らせの文面を読む）、壊れた入力（標準入力を読むのは口だけ）、走る場所の folder が消えた件（自分の process の process.cwd()）。
 // 名前は契約試験の名前のまま（progress-guard と同じく、太字の中が「token-advice: 」で始まっている）。契約試験はこの file を走らせ、
@@ -33,8 +33,8 @@ const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GATE = join(PLUGIN, "hooks", "token-advice.mts");
 const ENV_KEY = "CLAUDE_CODE_AUTO_COMPACT_WINDOW";
 
-//   A folder of our own for the state, the ledger and HOME. The setting is the test's, not this machine's
-//   状態・台帳・HOME の、自分だけの置き場。自動圧縮の設定は、手元の機械の値でなく試験の値で
+//   A folder of our own for the state, the decision log and HOME. The setting is the test's, not this machine's
+//   状態・判定の記録・HOME の、自分だけの置き場。自動圧縮の設定は、手元の機械の値でなく試験の値で
 const wk = mkdtempSync(join(tmpdir(), "ta-wk-"));
 process.env.CLAUDE_PLUGIN_ROOT = PLUGIN;
 process.env.XDG_STATE_HOME = wk;
@@ -81,17 +81,17 @@ function mouth(input: string, env: Env, args: string[] = [GATE], cmd = "node") {
   return spawnSync(cmd, args, { input, encoding: "utf-8", env: e, timeout: 60_000 });
 }
 
-const ledger = (p: string): Record<string, unknown>[] =>
+const decisionLog = (p: string): Record<string, unknown>[] =>
   existsSync(p) ? readFileSync(p, "utf-8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [];
-const rulesOf = (p: string): unknown[] => ledger(p).filter((x) => x.hook === "token-advice").map((x) => x.rule);
+const rulesOf = (p: string): unknown[] => decisionLog(p).filter((x) => x.hook === "token-advice").map((x) => x.rule);
 
 // ---- ア: the setting check at SessionStart / SessionStart の設定の確かめ ----------------------------------------------------
 
 type Start = [unknown, unknown[]];
 
-/** Run token-advice once at SessionStart. files is {relative path: text} (home/… or cwd/…). [the output JSON or null, the ledger's rules].
+/** Run token-advice once at SessionStart. files is {relative path: text} (home/… or cwd/…). [the output JSON or null, the decision log's rules].
  *  cwd left out is the case's cwd folder; given (5 too) it is sent as it is. mouth starts it from outside /
- *  token-advice を SessionStart で 1 回走らせる。files は {相対の道: 中身の文}（home/… か cwd/…）。(出力の JSON か null, 台帳の rule)。
+ *  token-advice を SessionStart で 1 回走らせる。files は {相対の道: 中身の文}（home/… か cwd/…）。(出力の JSON か null, 判定の記録の rule)。
  *  cwd を省けば件の cwd の folder、渡せば（5 も）そのまま送る。mouth なら外から起こす */
 function taStart(o: { source?: string; envVal?: string; files?: Record<string, string>; cwd?: unknown; mouth?: boolean } = {}): Start {
   const w = mkdtempSync(join(wk, "start-"));
@@ -178,7 +178,7 @@ test("**token-advice: 自動圧縮の設定が 300000 以下なら何も出さ�
       "home/.claude/settings.json": '{"autoCompactWindow": 900000}' } }),
   };
   const bad = Object.fromEntries(Object.entries(ok).filter(([, v]) => !(v[0] === null && JSON.stringify(v[1]) === '["setting_ok"]')));
-  assert.deepEqual(bad, {}, `食い違い（出力, 台帳）: ${JSON.stringify(bad)}`);
+  assert.deepEqual(bad, {}, `食い違い（出力, 判定の記録）: ${JSON.stringify(bad)}`);
 });
 
 test("**token-advice: 起動・再開でない SessionStart では、設定を確かめず何も出さない**", () => {
@@ -198,9 +198,9 @@ test("**token-advice: 圧縮の後（compact）の SessionStart でも自動圧�
   assert.deepEqual(ok, [null, ["setting_ok"]], msg);
 });
 
-//   A failed check prints nothing and is left in the ledger (made to fail with a cwd that is not a string: the reach test's branch
-//   setting_failed) / 確かめが落ちても何も出さず、台帳に残す（入力の cwd が文字列でない形で落とす。到達の試験の枝 setting_failed）
-test("**token-advice: 起動時の確かめが落ちても何も出さず、落ちたことを台帳に残す**", () => {
+//   A failed check prints nothing and is left in the decision log (made to fail with a cwd that is not a string: the reach test's branch
+//   setting_failed) / 確かめが落ちても何も出さず、判定の記録に残す（入力の cwd が文字列でない形で落とす。到達の試験の枝 setting_failed）
+test("**token-advice: 起動時の確かめが落ちても何も出さず、落ちたことを判定の記録に残す**", () => {
   assert.deepEqual(taStart({ cwd: 5 }), [null, ["setting_failed"]]);
 });
 
@@ -222,9 +222,9 @@ const stopEnv: Env = { HOME: join(TAW, "home"), MAYNAE_STATE_DIR: join(TAW, "st"
 type Stop = { status: number | null; stdout: string; rule: unknown };
 
 /** Run Stop once on a conversation whose transcript ends with usages (oldest first). Long user lines go before them, past the size read
- *  from the end. raw starts it from outside with that stdin. [the result, the ledger's last rule] /
+ *  from the end. raw starts it from outside with that stdin. [the result, the decision log's last rule] /
  *  記録の末尾が usages（古い順）の会話で Stop を 1 回走らせる。前に長い利用者の行を置き、末尾から読む大きさを越えさせる。
- *  raw なら外から、その標準入力で起こす。(結果, 台帳の最後の rule) */
+ *  raw なら外から、その標準入力で起こす。(結果, 判定の記録の最後の rule) */
 function taStop(usages: string[], sid = "T-tokstop", o: { extra?: Record<string, unknown>; env?: Env; raw?: string } = {}): Stop {
   const tp = join(TAW, sid + ".jsonl");
   let body = usage(999_000) + "\n";                               // the old large line at the head is not read (only the last line counts) / 頭の古い大きな行は読まない（最後の行だけを見る）
@@ -296,7 +296,7 @@ test("**token-advice: Stop では決して止めない**（再入・記録が無
   const bad = Object.fromEntries(Object.entries(never)
     .filter(([, r]) => r.status !== 0 || r.stdout.includes("block") || r.stdout.includes('"decision"'))
     .map(([k, r]) => [k, [r.status, r.stdout.slice(0, 80), r.rule]]));
-  const msg = `止めた回: ${JSON.stringify(bad)} ／ 書けない回の台帳=${never.unwritable.rule} ／ 再入=${never.reentry.stdout.slice(0, 80)}`;
+  const msg = `止めた回: ${JSON.stringify(bad)} ／ 書けない回の判定の記録=${never.unwritable.rule} ／ 再入=${never.reentry.stdout.slice(0, 80)}`;
   assert.deepEqual(bad, {}, msg);
   assert.equal(never.unwritable.rule, "context_failed", msg);
   assert.equal(never["no-transcript"].rule, "no_usage", msg);

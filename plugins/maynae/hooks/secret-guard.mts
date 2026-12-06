@@ -17,10 +17,10 @@
 //   `secrets.(json|yaml|yml|txt)`, `.netrc` `.npmrc` `.pypirc`, `.aws/credentials`, `.docker/config.json`. Public keys and templates
 //   pass: `.pub`, `.example`, `.sample`, `.template`. Measured before deciding: 0 hits in the repository (245 files) and in
 //   another local workspace; only the keys in ~/.ssh. What it stops never shows in ordinary work, so both reads and writes are stopped.
-//   The way out: write `allow SECRET` in the same command. That it was written stays in the ledger.
+//   The way out: write `allow SECRET` in the same command. That it was written stays in the decision log.
 //   何を見るか: 上の名前。公開鍵と雛形は通す。誤爆の見積り（実測してから決めた）: リポジトリ全体（245 ファイル）0 件、
 //   手元のほかの作業場 0 件、当たるのは ~/.ssh の鍵だけ。止める対象が通常の作業に 1 件も現れないので、読み書きとも止める。
-//   逃げ道: 同じ命令に `allow SECRET` と書けば通る。書いた事実は台帳に残る。
+//   逃げ道: 同じ命令に `allow SECRET` と書けば通る。書いた事実は判定の記録に残る。
 //
 //   Limits. It knows only names: a `notes.txt` holding a key is not stopped. A path built by shell expansion (`$(...)`) cannot be read,
 //   and then it is matched against the whole command. The environment variables themselves (`echo $AWS_SECRET_KEY`) are not looked at.

@@ -34,9 +34,9 @@ process.env.MAYNAE_LANG = "ja";
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GATE = join(PLUGIN, "hooks", "body-guard.mts");
 
-//   A folder of our own for the state and the ledger. The gate reads them on each call, so set them first; a check that needs its own
-//   ledger or state folder sets it around the call and puts it back
-//   状態・台帳の、自分だけの置き場。門は呼ぶたびに読むので、先に置く。自分の台帳・置き場が要る検査は、呼ぶ前後で置き換えて戻す
+//   A folder of our own for the state and the decision log. The gate reads them on each call, so set them first; a check that needs its own
+//   decision log or state folder sets it around the call and puts it back
+//   状態・判定の記録の、自分だけの置き場。門は呼ぶたびに読むので、先に置く。自分の判定の記録・置き場が要る検査は、呼ぶ前後で置き換えて戻す
 const wk = mkdtempSync(join(tmpdir(), "bg-wk-"));
 process.env.CLAUDE_PLUGIN_ROOT = PLUGIN;
 process.env.XDG_STATE_HOME = wk;
@@ -180,13 +180,13 @@ for (const [tool, agent, ti, why] of [
 test("body-guard: **`~` のままの入力も止める**（展開の枝）", () => {
   const out = call({ hook_event_name: "PreToolUse", agent_id: "b1", agent_type: "maynae:peer", tool_name: "Glob",
     tool_input: { pattern: "~/.claude/projects/**/*.jsonl" } });
-  assert.ok(denied(out)?.includes(TRANSCRIPT), "expanduser の枝を落としても緑だった（変異2）");
+  assert.ok(denied(out)?.includes(TRANSCRIPT), "expanduser の枝を落としても緑だった（壊した形 2）");
 });
 //   The conversation records: **not only projects** / 会話履歴の対象。**projects 以外**も止める
 for (const [t, why] of [["~/.claude/history.jsonl", "history.jsonl"], ["~/.claude/teams/x/config.json", "teams"]]) {
   test(`body-guard: **${why} も止める**（projects だけではない）`, () => {
     const out = call({ hook_event_name: "PreToolUse", agent_id: "b1", agent_type: "maynae:peer", tool_name: "Read", tool_input: { file_path: t } });
-    assert.ok(denied(out)?.includes(t), "対象を1つに減らしても緑だった（変異19）");
+    assert.ok(denied(out)?.includes(t), "対象を1つに減らしても緑だった（壊した形 19）");
   });
 }
 //   **Stop the glob that excludes, and teach where to search in the message** (2026-10-22: one product's gatekeeper sent `path: ~` with
@@ -209,7 +209,7 @@ test("body-guard: **家全体を除く glob で探しても止め、止める文
   test("body-guard: **名前空間の外は、会話の記録でも止めない**（数えるだけ）", () => {
     assert.equal(denied(got().out), null, "止める形にすると、記録の分析に使う体が巻き添えになる");
   });
-  test("body-guard: **名前空間の外が会話の記録に触ったら、台帳に残す**", () => {
+  test("body-guard: **名前空間の外が会話の記録に触ったら、判定の記録に残す**", () => {
     const { rows } = got();
     assert.ok(rows.some((r) => isRow(r, "pass", "transcript_unbound") && String(r.target).includes(".claude/projects")),
       `残った行=${JSON.stringify(rows.map((r) => [r.decision, r.rule]))}。残さないと「起きていない」と区別が付かない（族 I-23）`);
@@ -224,11 +224,11 @@ test("body-guard: **家全体を除く glob で探しても止め、止める文
     const rows = rowsOf(lg);
     return { rows, said: JSON.stringify(rows.map((r) => [r.decision, r.rule])) };
   });
-  test("body-guard: **外の体のふつうの読みは、台帳に残さない**（偽陽性）", () => {
+  test("body-guard: **外の体のふつうの読みは、判定の記録に残さない**（偽陽性）", () => {
     const { rows, said } = got();
     assert.ok(!rows.some((r) => r.rule === "transcript_unbound"), `残った行=${said}。対象の照合を外すと、全部の呼び出しが残る`);
   });
-  test("body-guard: **外の体でも、降りたことは台帳に残す**（分母）", () => {
+  test("body-guard: **外の体でも、降りたことは判定の記録に残す**（分母）", () => {
     const { rows, said } = got();
     assert.ok(rows.some((r) => isRow(r, "skip", "not_ours")), `残った行=${said}`);
   });
@@ -247,7 +247,7 @@ test("body-guard: **家全体を除く glob で探しても止め、止める文
   /** Call body-guard once for body aid, with its record's last reply at `tokens` of context: [output, the rules of its rows]. tail = the
    *  size (bytes) of a user line after the last reply. The reasons it could not read go to bcWhy[aid]. **Named `_bc_call` on purpose**:
    *  the contract test's static check reads the ids passed to `_bc_call(` in the TS tests /
-   *  体 aid の記録の最後の応答の文脈を tokens にして、body-guard を 1 回呼ぶ。[出力, 台帳の規則の並び]。tail は最後の応答の後に置く user の行の
+   *  体 aid の記録の最後の応答の文脈を tokens にして、body-guard を 1 回呼ぶ。[出力, 判定の記録の規則の並び]。tail は最後の応答の後に置く user の行の
    *  大きさ（バイト）。読めなかった理由は bcWhy[aid] に。**名は `_bc_call` のままにする**: 契約試験の静的検査が TS の試験の `_bc_call(` の id を読む */
   function _bc_call(aid: string, tokens: number | null = null, at = "general-purpose", st = "st", tail = 0): [string, string[]] {
     if (tokens !== null) {
@@ -285,27 +285,27 @@ test("body-guard: **家全体を除く glob で探しても止め、止める文
     assert.ok([bcSmall, bcNone, bcBad].every(([o]) => denied(o) === null),
       `25 万ちょうど=${bcSmall[0].slice(0, 80)} ／ 記録なし=${bcNone[0].slice(0, 80)} ／ 道の形=${bcBad[0].slice(0, 80)}`);
   });
-  test("**body-guard: 1 回止めた印を書けないときは止めず、台帳に残す**（止めると 2 回目も止まり、便を書けなくなる）", () => {
+  test("**body-guard: 1 回止めた印を書けないときは止めず、判定の記録に残す**（止めると 2 回目も止まり、便を書けなくなる）", () => {
     writeFileSync(join(bcDir, "blocked"), "");        // a file where the marks go, so a mark cannot be written / 印の置き場に file を置き、印を書けなくする
     const bcUnw = _bc_call("c6", 400_000, "general-purpose", "blocked");
-    assert.ok(denied(bcUnw[0]) === null && bcUnw[1].includes("context_unread"), `出力=${bcUnw[0].slice(0, 80)} 台帳=${bcUnw[1]}`);
+    assert.ok(denied(bcUnw[0]) === null && bcUnw[1].includes("context_unread"), `出力=${bcUnw[0].slice(0, 80)} 判定の記録=${bcUnw[1]}`);
   });
-  test("**body-guard: 体の記録を読めないときは、理由を台帳に残す**（記録の置き場が変わって門が黙って効かなくなったのを「0 件」と区別する）", () => {
+  test("**body-guard: 体の記録を読めないときは、理由を判定の記録に残す**（記録の置き場が変わって門が黙って効かなくなったのを「0 件」と区別する）", () => {
     low();
     assert.deepEqual([bcWhy["c4"], bcWhy["../c5"]], [["no_file"], ["bad_id"]]);
   });
   test("**body-guard: 最後の応答の後に大きな道具の結果の行が在っても、読み直して止める**", () => {
     //   a line after the last reply, larger than the first read from the end / 末尾から読む 1 回目の量より大きい行
     const bcTail = _bc_call("c7", 300_000, "general-purpose", "st", 300_000);
-    assert.ok(denied(bcTail[0])?.includes(FULL) && bcTail[1].includes("context_full"), `出力=${bcTail[0].slice(0, 80)} 台帳=${bcTail[1]}`);
+    assert.ok(denied(bcTail[0])?.includes(FULL) && bcTail[1].includes("context_full"), `出力=${bcTail[0].slice(0, 80)} 判定の記録=${bcTail[1]}`);
   });
   test("**body-guard: 道具を使えない体（目隠しの読み手）には、便を書けと言わない**（目隠しの規則がそのまま判定する）", () => {
     const bcBlind = _bc_call("c8", 400_000, "maynae:blind-reader");
     const r = denied(bcBlind[0]);
     assert.ok(!bcBlind[1].includes("context_full") && r === MSG["body-guard.blind"].ja && !r.includes("~/handoff") && bcBlind[1].includes("blind"),
-      `出力=${bcBlind[0].slice(0, 80)} 台帳=${bcBlind[1]}`);
+      `出力=${bcBlind[0].slice(0, 80)} 判定の記録=${bcBlind[1]}`);
   });
-  test("**body-guard: 体の記録を読む途中で例外が出ても止めず、台帳に残す**（落ちて閉じると体の仕事が全部止まる）", () => {
+  test("**body-guard: 体の記録を読む途中で例外が出ても止めず、判定の記録に残す**（落ちて閉じると体の仕事が全部止まる）", () => {
     mkdirSync(join(bcDir, "T-bc", "subagents", "agent-c9.jsonl"));   // the record's place is a folder (reading it throws) / 記録の置き場が directory（読むと例外）
     const bcDir9 = _bc_call("c9");
     assert.ok(denied(bcDir9[0]) === null && bcDir9[1].includes("context_unread") && String(bcWhy["c9"]).includes("Error"),
@@ -317,7 +317,7 @@ test("body-guard: **家全体を除く glob で探しても止め、止める文
 test("body-guard: **名前の照合は完全一致**（`blind-reader-2` を巻き込まない）", () => {
   const out = call({ hook_event_name: "PreToolUse", agent_id: "b2", agent_type: "maynae:blind-reader-2", tool_name: "Read",
     tool_input: { file_path: "/tmp/a.txt" } });
-  assert.equal(denied(out), null, "部分一致にしても緑だった（変異27）");
+  assert.equal(denied(out), null, "部分一致にしても緑だった（壊した形 27）");
 });
 
 //   **The bodies' namespace is a setting** (MAYNAE_AGENT_NS, default maynae): the blind reader of the set namespace is bound, the same

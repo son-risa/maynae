@@ -19,7 +19,7 @@
 //
 //     record   <STATE>/review/<content key>.json (also found by <sha>.json: older records are named by sha)
 //     記録     <STATE>/review/<中身の指紋>.json（<sha>.json でも引ける。古い形の記録は sha で名づく）
-//     escape   `allow NOREVIEW` outside quotes (it passes, and the ledger keeps it) / 逃げ道は引用の外の `allow NOREVIEW`（台帳に残る）
+//     escape   `allow NOREVIEW` outside quotes (it passes, and the decision log keeps it) / 逃げ道は引用の外の `allow NOREVIEW`（判定の記録に残る）
 //
 //   Anyone may write the record (the owner, another session, a reviewer); the gate looks only at whether one exists, not at who or at its content
 //   (looking at the content would make the gate a reviewer). It does not look at CI (push-guard does).
@@ -74,12 +74,12 @@ export const reviewDir = (): string => process.env.MAYNAE_REVIEW_DIR ?? join(sta
 export const PR_LOOSE = new RegExp(`${NB}gh${S}+pr${S}+create${NA}`, "u");
 export const ALLOW = new RegExp(`${NB}allow${S}+NOREVIEW${NA}`, "u");
 //   Branch 3 of the review loop: landing while the tree's record still has a repair, knowingly. **Looked at after the record is
-//   read** (NOREVIEW is looked at before, so the ledger could not tell "no record, escaped" from "landed knowing the repair") /
+//   read** (NOREVIEW is looked at before, so the decision log could not tell "no record, escaped" from "landed knowing the repair") /
 //   査読の輪の枝 3: repair が残るのを承知で着地する逃げ道。**記録を読んだ後で見る**
 export const ALLOW_REPAIR = new RegExp(`${NB}allow${S}+REPAIR${NA}`, "u");
 //   **The escape is looked for outside quotes** (2026-08-30, independent review): `--body` and `--title` are part of the command, and a
 //   body explaining this gate passed it (measured at char 744 of a 1,924-char letter) and was counted as "escaped on purpose" /
-//   **引用の中を外してから逃げ道を探す。** この器を説明する文を本文に貼るだけで素通りし、台帳には「意図して逃げた」と残った
+//   **引用の中を外してから逃げ道を探す。** この器を説明する文を本文に貼るだけで素通りし、判定の記録には「意図して逃げた」と残った
 export const QUOTED = /'[^']*'|"[^"]*"/gu;
 //   **A separator inside quotes is not a separator** (2026-09-03, borrowed from rc-guard's unquoted()): only the separators are masked,
 //   not the whole quote (masking `--title`'s words would disagree with ALLOW's "only inside quotes" count) /
@@ -324,10 +324,10 @@ function adviceIn(out: unknown): boolean {
   throw pyError("TypeError", `argument of type '${pyType(out)}' is not iterable`);
 }
 
-/** Branch 3 of the review loop: the round, advice and field errors copied to the ledger. **Never used to decide** (only the record's kind
+/** Branch 3 of the review loop: the round, advice and field errors copied to the decision log. **Never used to decide** (only the record's kind
  *  decides: a tool failing at the landing gate would stop the landing itself). On failure x_round_error tells empty from 0. Waits 5 s
  *  (dispatch cuts each gate at 10 s and a cut gate passes). A JSON error's text is node's, not Python's /
- *  査読の輪の枝 3: 台帳に写す巡・助言・欄の誤り。**止めるかどうかには使わない**。落ちたら x_round_error。待ちは 5 秒。
+ *  査読の輪の枝 3: 判定の記録に写す巡・助言・欄の誤り。**止めるかどうかには使わない**。落ちたら x_round_error。待ちは 5 秒。
  *  JSON の誤りの文は node のもの（Python の文とは違う） */
 export function roundInfo(key: string, cwd: unknown): Record<string, unknown> {
   const core = roundsCore();
@@ -359,7 +359,7 @@ export function roundInfo(key: string, cwd: unknown): Record<string, unknown> {
 // ---- `-R`, landing and drafts / `-R`・着地・下書き ----
 
 //   **The flags that take a value**; every other flag is a switch (2026-09-03, independent review): the list used to be the switches, so
-//   an unknown flag skipped `-R` and passed. The reverse makes an unknown flag run the check (a false stop is in the ledger; a false pass
+//   an unknown flag skipped `-R` and passed. The reverse makes an unknown flag run the check (a false stop is in the decision log; a false pass
 //   is not) / **値を取る旗の名簿。** これ以外は真偽と見なす（未知の旗の既定が「通す側」だった）
 export const VALUE_FLAGS = new Set(["--title", "-t", "--body", "-b", "--body-file", "-F", "--base", "-B", "--head", "-H", "--repo", "-R",
   "--assignee", "-a", "--label", "-l", "--milestone", "-m", "--project", "-p", "--reviewer", "-r", "--template", "-T"]);
@@ -637,7 +637,7 @@ function gate(d: Payload, event: unknown): void {
       x_by: byOf(r),
       x_at: cut(pyStr(pyGet(r, "at")), 32),
       //   **The second and later readers too** (2026-09-04): how many notes, how many said read_prior, every name (each cut to 40 first) /
-      //   2 人目以降も台帳に出す（各人を 40 字に切ってから繋ぐ）
+      //   2 人目以降も判定の記録に出す（各人を 40 字に切ってから繋ぐ）
       x_notes: notes.length,
       x_read_prior: notes.filter((n) => !falsy(pyGet(n, "read_prior"))).length,
       x_by_all: cut(all.map(byOf).join("|"), 200),
@@ -647,7 +647,7 @@ function gate(d: Payload, event: unknown): void {
       x_partial_all: all.map((x) => (falsy(pyGet(x, "partial")) ? "0" : "1")).join("|") });
     if (same === "same") {
       //   **Passed, but shown on the spot** (2026-08-30, after a reviewer's point): not stopped, visible now, counted later /
-      //   **通すが、その場で見せる。** 止めない・その場で見える・台帳に残る
+      //   **通すが、その場で見せる。** 止めない・その場で見える・判定の記録に残る
       process.stdout.write(text("pr-guard.same_session_review", { hit: cut(hitKey || "", 12), by: byOf(r) }));
     }
     return;

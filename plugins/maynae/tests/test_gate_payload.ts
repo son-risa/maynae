@@ -27,8 +27,8 @@ process.env.MAYNAE_LANG = "ja";
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GATE = join(PLUGIN, "hooks", "payload-guard.mts");
 
-//   A folder of our own for the state and the ledger. The gate reads them on each call, so set them first
-//   状態と台帳の、自分だけの置き場。門は呼ぶたびに読むので、先に置く
+//   A folder of our own for the state and the decision log. The gate reads them on each call, so set them first
+//   状態と判定の記録の、自分だけの置き場。門は呼ぶたびに読むので、先に置く
 const wk = mkdtempSync(join(tmpdir(), "pl-wk-"));
 process.env.CLAUDE_PLUGIN_ROOT = PLUGIN;
 process.env.XDG_STATE_HOME = wk;

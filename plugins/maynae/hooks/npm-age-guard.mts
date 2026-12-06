@@ -2,11 +2,11 @@
 // npm-age-guard —— **npm の 3 日待ちを、AI に勝手に外させない**（2026-10-25。この plugin へは 2026-12-02 に移した）。
 //
 //   Stops   a Bash command that takes the wait off or shortens it (the forms are in lib/npm-age-gate.mts)
-//   Passes  when the user's own message in this turn contains `allow NPM` (recorded in the ledger; the turn is read by lib/turn.mts)
+//   Passes  when the user's own message in this turn contains `allow NPM` (recorded in the decision log; the turn is read by lib/turn.mts)
 //   Skips   every other command (recorded as skip, for the denominator)
 //   止める  待ちを外す・短くする Bash の命令（形は lib/npm-age-gate.mts）
-//   通す    そのターンの利用者自身の発言に `allow NPM` があるとき（台帳に残る。ターンの読み方は lib/turn.mts）
-//   見ない  ほかの命令（台帳に skip と書く。分母のため）
+//   通す    そのターンの利用者自身の発言に `allow NPM` があるとき（判定の記録に残る。ターンの読み方は lib/turn.mts）
+//   見ない  ほかの命令（判定の記録に skip と書く。分母のため）
 //
 //   The judgement lives beside the hook (lib/npm-age-gate.mts) and ships with the plugin, so it always runs.
 //   If the gate itself fails, it closes (denies), as every gate does (lib/gate.mts run): a failed gate looks the same as a gate that passed.
