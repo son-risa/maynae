@@ -29,7 +29,7 @@ const GATE = join(PLUGIN, "hooks", "bell-guard.mts");
 const wk = mkdtempSync(join(tmpdir(), "bg-wk-"));
 const HD = join(wk, "handoff");
 mkdirSync(HD);
-const LETTER = join(HD, "2026-08-22-skill-to-qm-x.md");
+const LETTER = join(HD, "2026-08-22-skill-to-peer-x.md");
 writeFileSync(LETTER, "# 見本\n\n本文\n\n**おわり**\n", "utf-8");
 const TAIL = [...readFileSync(LETTER, "utf-8").replace(/\s+/gu, "")].slice(-60).join("");
 const LOG = join(wk, "state", "guard.jsonl");
@@ -133,7 +133,7 @@ test("bell-guard: **便の置き場が無ければ通す**（判定できない�
 test("bell-guard: **UTF-8 として読めない便が混じっても落ちない**（読める便の尾では通し、尾が無ければ判定で止める）", async () => {
   const bu = join(wk, "handoff-undecodable");
   mkdirSync(bu);
-  copyFileSync(LETTER, join(bu, "2026-08-22-skill-to-qm-x.md"));
+  copyFileSync(LETTER, join(bu, "2026-08-22-skill-to-peer-x.md"));
   writeFileSync(join(bu, "2026-09-30-x-to-y-broken.md"), Buffer.from([0x23, 0x20, 0xe3, 0x81, 0x20, 0x82, 0x81, 0xff, 0x0a]));
   const at = existsSync(LOG) ? readFileSync(LOG, "utf-8").split("\n").filter(Boolean).length : 0;
   const passed = !(await bell("あ".repeat(1500) + TAIL, bu)).includes("deny");

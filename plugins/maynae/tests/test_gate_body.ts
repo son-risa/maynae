@@ -198,9 +198,9 @@ test("body-guard: **家全体を除く glob で探しても止め、止める文
   const r = denied(out);
   assert.ok(r !== null && r.includes(TRANSCRIPT) && r.includes("~/handoff"), `出力=${out.slice(0, 120)}。教えないと門番は同じ形を出し直す（96 回）`);
 });
-//   **A body outside the namespace that touches the records is counted, not stopped** (2026-08-26; pointed out by qm: 42/42 went down
+//   **A body outside the namespace that touches the records is counted, not stopped** (2026-08-26; pointed out by another session: 42/42 went down
 //   as `body_not_ours`). `deny_blind` is right only inside the namespace; `deny_transcript` must hold for every body, and was a hole
-//   **名前空間の外の体が、会話の記録に触ったら数える。止めない**（2026-08-26。**指摘は qm。実測 42/42 が `body_not_ours` で降りていた**）。
+//   **名前空間の外の体が、会話の記録に触ったら数える。止めない**（2026-08-26。**指摘は別のセッション。実測 42/42 が `body_not_ours` で降りていた**）。
 //   `deny_blind` は名前空間の中で正しい。`deny_transcript` は**どの体でも読ませてはいけない** → **穴だった**
 {
   const lg = join(wk, "ns.jsonl");

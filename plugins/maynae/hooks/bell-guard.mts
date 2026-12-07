@@ -1,11 +1,11 @@
 // bell-guard — **do not let the content go in the message. Have it written in a letter, and send only the bell.**
 // bell-guard —— **中身をメッセージに書かせない。便に書いて、呼び鈴だけ送らせる。**
 //
-//   Why. The three sessions (skill / qm / measure) sent their content in the message body. Measured 2026-08-21: SendMessage 74 messages
+//   Why. Three sessions sent their content in the message body. Measured 2026-08-21: SendMessage 74 messages
 //   (all of 711 record files), of which bells 0 (counted in the 18 before the rule). measure's own 3 messages = 10,264 characters = 34% of
 //   the letters, and 4 findings in them were in no letter; without asking for a hand-over they would have been lost.
 //   Conversations disappear; letters stay. All three predicted they would be the first to break the rule: a discipline, not a mechanism.
-//   なぜ。3セッション（skill / qm / measure）は、中身をメッセージ本文で送っていた。2026-08-21 の実測で SendMessage 74通（記録 711ファイルの全数）、
+//   なぜ。3 つのセッションは、中身をメッセージ本文で送っていた。2026-08-21 の実測で SendMessage 74通（記録 711ファイルの全数）、
 //   うち呼び鈴と言えるもの 0通（規則を決める前の18通で数えた）。measure の自己申告 3通 = 10,264字 = 便の 34%、その中に便に書いていない
 //   発見が4件埋まっていて、引き継ぎを頼まなければそのまま消えていた。会話は消える。便は残る。規則にしたが、3者とも「自分が最初に破る」と
 //   予測した。規律であって機構ではない。
@@ -58,7 +58,7 @@
 //   ASCII でない数字（Python の int() は「８００」を読んだ。こちらは語と同じに落ちる）、止める文の handoff.py の道が実の道になる
 //   （node は入口の symlink を解く。Python の abspath は解かなかった）
 //
-// 発見者: 利用者 —— 2026-08-21「qmから呼び鈴は来るのでしょうか？」→ 74通中0通
+// 発見者: 利用者 —— 2026-08-21「（別のセッション）から呼び鈴は来るのでしょうか？」→ 74通中0通
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";

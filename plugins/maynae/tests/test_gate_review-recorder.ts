@@ -8,10 +8,10 @@
 // 書いた行を指紋まで読む。
 // 名前は契約試験の名前に、頭の「review-recorder: 」が無ければ足したもの。契約試験はこの file を走らせ、
 // 「TS の試験 test_gate_review-recorder.ts: review-recorder: …」として数える。
-//   Why the gate exists (2026-08-29, made with qm, two points fixed here): reviews were run in 5 or more spellings and none left "what was
+//   Why the gate exists (2026-08-29, made with another session, two points fixed here): reviews were run in 5 or more spellings and none left "what was
 //   reviewed" or "which result landed"; the starts could not be narrowed below a 6.7-times band (45 to 303). So one spelling was decided,
 //   the others are counted as review_unnamed, and **nothing is stopped**.
-//   門の由来（2026-08-29。qm と合意して作り、こちらが 2 点直した）: 審査は行われているが綴りが 5 通り以上あり、どれも「何を審査したか」
+//   門の由来（2026-08-29。別のセッションと合意して作り、こちらが 2 点直した）: 審査は行われているが綴りが 5 通り以上あり、どれも「何を審査したか」
 //   「その結果どれが載ったか」を残していない。起動の数は 45（形式を限った下限）〜303（語で拾った上限）の 6.7 倍の帯で狭められない。
 //   → 綴りを 1 つ決めて、他は `review_unnamed` として数える。**止めない。**
 import { after, test } from "node:test";
