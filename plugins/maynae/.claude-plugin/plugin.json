@@ -1,6 +1,6 @@
 {
   "name": "maynae",
   "version": "0.25.5",
-  "description": "Writing, reporting and research manners for Claude Code, a plain-writing checker, and a small hook framework with gates: one stops unscoped \"none\" or \"all\" claims, one lets a person choose what the AI may write.",
+  "description": "Gates (hooks) that stop an AI agent when it breaks a working manner, the manners (skills) for writing, reporting and research, and subagents for review with several reviewers.",
   "license": "MIT"
 }
