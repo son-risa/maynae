@@ -13,14 +13,19 @@ const OUT = join(ROOT, "docs", "requirements", "data", "mechanisms.json");
 export function build() {
   const reg = JSON.parse(readFileSync(join(PLUGIN, "hooks", "registry.json"), "utf8"));
   const hooks = JSON.parse(readFileSync(join(PLUGIN, "hooks", "hooks.json"), "utf8")).hooks;
+  //   dispatch.mts runs one event under another event's gates (a failed tool gets the after-tool gates); read that from its source
+  //   受け口は、ある行事を別の行事の門で走らせる（道具の失敗には道具の後の門）。受け口のコードから読む
+  const src = readFileSync(join(PLUGIN, "hooks", "dispatch.mts"), "utf8");
+  const runsAs = (ev) => (new RegExp(`EVENT === "${ev}"\\)[\\s\\S]{0,400}?hook_event_name: "(\\w+)"`).exec(src)?.[1] ?? null);
   const events = Object.keys(hooks).map((event) => {
     const h = hooks[event][0]?.hooks?.[0] ?? {};
-    const gates = (Array.isArray(reg[event]) ? reg[event] : []).map((g) => ({
+    const as = runsAs(event);
+    const gates = (Array.isArray(reg[as ?? event]) ? reg[as ?? event] : []).map((g) => ({
       matcher: g.matcher ?? "",
       gate: String(g.script).replace(/\.mts$/, ""),
       role: g.role ?? "",
     }));
-    return { event, entry: /dispatch\.mts/.test(h.command ?? "") ? "dispatch" : (h.command ?? ""), timeout_sec: h.timeout ?? null, gates };
+    return { event, ...(as ? { runs_gates_of: as } : {}), entry: /dispatch\.mts/.test(h.command ?? "") ? "dispatch" : (h.command ?? ""), timeout_sec: h.timeout ?? null, gates };
   });
   //   Events in the registry that hooks.json does not wire would never run / registry にあっても hooks.json が結ばない行事は走らない
   const unwired = Object.keys(reg).filter((k) => !k.startsWith("_") && !(k in hooks));

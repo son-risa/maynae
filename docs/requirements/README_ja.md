@@ -7,7 +7,7 @@ maynae はふつうのプログラムではありません。Claude Code がフ�
 | 層 | file | 1 行は何か |
 |---|---|---|
 | 1. 前提 | `data/premises.json` | 門が頼っている Claude Code の性質 1 つ。見える物・打てる手・時機・体の仕組み・届かない所・壊れたとき、の 6 種。根拠（文書・観察・試験）と、崩れたら何が起きるかを持つ。 |
-| 2. 仕組み | `data/mechanisms.json` | どの行事・どの道具でどの門が走るか、どの体がどの道具を持つか。`hooks/hooks.json`・`hooks/registry.json`・`agents/` から `gen-mechanisms.mjs` が**作る**。手で直さない。 |
+| 2. 仕組み | `data/mechanisms.json` | どの行事・どの道具でどの門が走るか、どの体がどの道具を持つか。`hooks/hooks.json`・`hooks/registry.json`・`hooks/dispatch.mts`（道具の失敗のように、別の行事の門で走らせる行事）・`agents/` から `gen-mechanisms.mjs` が**作る**。手で直さない。 |
 | 3. 判定 | `data/rules.json` | 1 本の門の条件 1 つ。いつ当たるか、門が何をするか（止める・知らせる・通す・記録だけ）、通る道を誰が開けられるか（人の一言・Claude が書ける語・子の体・別のセッション・誰も開けられない）。 |
 | 4. 要件詳細 | `data/details.json` | 要件 1 つを文で書いたもの。`from` で、どの門・判定・前提の上に立つかを名指す。 |
 | 5. 門の頁 | `../gates/` | 門ごとに 1 頁。何をするか、頼っている前提、届かない所。 |

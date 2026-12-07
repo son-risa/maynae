@@ -292,9 +292,46 @@
     },
     {
       "event": "PostToolUseFailure",
+      "runs_gates_of": "PostToolUse",
       "entry": "dispatch",
       "timeout_sec": 30,
-      "gates": []
+      "gates": [
+        {
+          "matcher": "Agent",
+          "gate": "peer-guard",
+          "role": "溜める"
+        },
+        {
+          "matcher": "Bash",
+          "gate": "hearsay-guard",
+          "role": "溜める"
+        },
+        {
+          "matcher": "Bash",
+          "gate": "cut-note",
+          "role": "添える"
+        },
+        {
+          "matcher": "Grep|Glob",
+          "gate": "cut-note",
+          "role": "添える"
+        },
+        {
+          "matcher": "*",
+          "gate": "intent-guard",
+          "role": "溜める"
+        },
+        {
+          "matcher": "Write|Edit",
+          "gate": "plain-note",
+          "role": "数える"
+        },
+        {
+          "matcher": "*",
+          "gate": "lang-guard",
+          "role": "数える"
+        }
+      ]
     }
   ],
   "unwired_events": [],
