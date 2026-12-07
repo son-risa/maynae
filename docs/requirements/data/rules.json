@@ -626,18 +626,18 @@
    },
    "decision": "止める",
    "opener": {
-    "who": "Claude が書ける",
+    "who": "利用者の語",
     "word": "allow SECRET",
     "read_from": {
-     "ja": "その呼び出しの文（Bash の命令・道具の引数）。Claude が自分で書く",
-     "en": "The call's text (the Bash command or the tool's arguments). Claude writes it itself"
+     "ja": "そのターンの利用者自身の発言（会話の記録から lib/turn.mts が読む）。2026-12-08 までは呼び出しの文で、Claude が書けた",
+     "en": "The user's own message in that turn (read from the transcript by lib/turn.mts). Until 2026-12-08 it was the call's text, which Claude could write"
     }
    },
-   "at": "plugins/maynae/hooks/secret-guard.mts:1415",
-   "why": "secret-guard.mts:1411 で候補の文に ALLOW を当て、1415 で deny secret を記録するのを読んだ。鍵の名だけを見る cut -s は通す（secret-guard.secret_cut_s の文）",
+   "at": "plugins/maynae/hooks/secret-guard.mts:1420",
+   "why": "secret-guard.mts:1416 でそのターンの利用者の発言（lastUserText）に ALLOW を当て、1420 で deny secret を記録するのを読んだ。鍵の名だけを見る cut -s は通す（secret-guard.secret_cut_s の文）",
    "doubt": {
-    "ja": "secret-guard.mts:39-45 の註では、止めた後の約 4 割が allow SECRET で通されていた。語を書くのは Claude なので、止めた後の判断も Claude に任される。",
-    "en": "The note at secret-guard.mts:39-45 says about 4 in 10 stops were passed with allow SECRET. Claude writes the word, so the decision after a stop is left to Claude."
+    "ja": "利用者の語を会話の記録から読むので、記録に書ける者は語を作れる。記録への書き込みは transcript-guard が止める。前に Claude が語を書けたころは、止めた後の約 4 割が語で通されていた（secret-guard.mts の頭の註）。",
+    "en": "The user's word is read from the transcript, so anyone who can write the transcript could forge it. Writing the transcript is stopped by transcript-guard. When Claude could write the word, about 4 in 10 stops were passed with it (the note at the head of secret-guard.mts)."
    }
   },
   {

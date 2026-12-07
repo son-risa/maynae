@@ -143,8 +143,8 @@
     "who": "利用者",
     "proof": "none",
     "does": {
-     "ja": "直さずに通すときは、通す語を書く。allow NPM と allow ROUND は利用者自身の発言にだけ効く。allow DISCARD・allow MAIN・allow NOREVIEW・allow REPAIR・allow SECRET・allow INTENT・allow LANG・allow VM は命令か返事の文に書けば効くので、Claude も書ける",
-     "en": "To pass without fixing, write the pass word. allow NPM and allow ROUND work only in the user's own message. allow DISCARD, MAIN, NOREVIEW, REPAIR, SECRET, INTENT, LANG and VM work when written in the command or the reply, so Claude can also write them"
+     "ja": "直さずに通すときは、通す語を書く。allow NPM・allow ROUND・allow SECRET は利用者自身の発言にだけ効く。allow DISCARD・allow MAIN・allow NOREVIEW・allow REPAIR・allow INTENT・allow LANG・allow VM は命令か返事の文に書けば効くので、Claude も書ける",
+     "en": "To pass without fixing, write the pass word. allow NPM, allow ROUND and allow SECRET work only in the user's own message. allow DISCARD, MAIN, NOREVIEW, REPAIR, INTENT, LANG and VM work when written in the command or the reply, so Claude can also write them"
     },
     "ops": [
      "R-014",

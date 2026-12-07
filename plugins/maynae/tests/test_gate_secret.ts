@@ -60,6 +60,17 @@ function sg(d: Record<string, unknown>): string {
 }
 const pre = (tool: string, ti: Record<string, unknown>) => sg({ hook_event_name: "PreToolUse", tool_name: tool, tool_input: ti });
 const bash = (command: string) => pre("Bash", { command });
+//   The allow word is built here, so this file does not carry it whole / 許しの語はここで組む（この file に丸ごと置かない）
+const ALLOW_W = "allow" + " SECRET";
+/** A transcript of the given lines (role, text); the gate reads the user's words in this turn from it / 会話の記録を作る。門はここからそのターンの利用者の語を読む */
+function said(...turns: Array<["human" | "assistant" | "task-notification", string]>): string {
+  const p = join(wk, `tr-${Math.random().toString(36).slice(2)}.jsonl`);
+  writeFileSync(p, turns.map(([who, text]) => JSON.stringify(who === "assistant"
+    ? { type: "assistant", message: { role: "assistant", content: [{ type: "text", text }] } }
+    : { type: "user", origin: { kind: who }, message: { role: "user", content: text } })).join("\n") + "\n");
+  return p;
+}
+const bashSaid = (command: string, transcript_path: string) => sg({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command }, transcript_path });
 type Row = Record<string, unknown>;
 const lines = (): string[] => existsSync(LOG) ? readFileSync(LOG, "utf-8").split("\n").filter(Boolean) : [];
 const rows = (): Row[] => lines().map((l) => JSON.parse(l) as Row).filter((r) => r.hook === "secret-guard");
@@ -131,14 +142,25 @@ for (const [tool, ti, want, why] of BY_NAME) {
 
 //   **The escape works.** A mechanism that does not work is soon ignored / **逃げ道が効く。** 効かない機構は、じきに無視される
 test("secret-guard: **`allow SECRET` と書けば通る**（判定の記録に残る）", () => {
-  assert.ok(!bash("cat ~/.aws/credentials  # allow SECRET").includes("deny"));
+  assert.ok(!bashSaid("cat ~/.aws/credentials", said(["human", `中身を見てよい。${ALLOW_W}`])).includes("deny"));
 });
 test("secret-guard: **逃げ道を使った事実が判定の記録に残る**", () => {
   const n0 = lines().length;
-  bash("cat ~/.aws/credentials  # allow SECRET");
+  bashSaid("cat ~/.aws/credentials", said(["human", `中身を見てよい。${ALLOW_W}`]));
   const fresh = lines().slice(n0).map((l) => JSON.parse(l) as Row);
   assert.ok(fresh.some((r) => r.hook === "secret-guard" && r.decision === "pass" && r.rule === "allow_secret"),
     `残った決定=${JSON.stringify(fresh.slice(-3))}`);
+});
+//   **Only the user's words open it** (2026-12-08). Before, the word in the command opened it, so Claude could open its own lock
+//   **開けるのは利用者の語だけ**（2026-12-08）。前は命令の中の語で開き、Claude が自分の錠を開けられた
+test("secret-guard: **命令の中に許しの語を書いただけでは通らない**", () => {
+  assert.ok(bash(`cat ~/.aws/credentials  # ${ALLOW_W}`).includes("deny"));
+  assert.ok(bashSaid(`cat ~/.aws/credentials  # ${ALLOW_W}`, said(["human", "見てください"])).includes("deny"));
+});
+test("secret-guard: Claude の文・自動の知らせ・前のターンの許しの語では通らない", () => {
+  assert.ok(bashSaid("cat ~/.aws/credentials", said(["human", "見てください"], ["assistant", `${ALLOW_W} で開けます`])).includes("deny"), "Claude の文");
+  assert.ok(bashSaid("cat ~/.aws/credentials", said(["human", ALLOW_W], ["assistant", "はい"], ["task-notification", "done"])).includes("deny"), "自動の知らせで始まったターン");
+  assert.ok(bashSaid("cat ~/.aws/credentials", said(["human", ALLOW_W], ["assistant", "はい"], ["human", "次へ"])).includes("deny"), "前のターン");
 });
 test("secret-guard: **通した段も判定の記録に残す**（0件が2通りに読めないように。族 I-23）", () => {
   const n0 = lines().length;
