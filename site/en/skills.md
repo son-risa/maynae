@@ -12,15 +12,17 @@ A manner is a Claude Code skill: a procedure the AI reads in the middle of its w
 | `report-manners` | Returning results or the current state of work | The first line says "working, waiting, was stopped or done" and what it is waiting for; a table gives minutes left per step with the basis. Check against 11 NG items before replying. | progress-note, progress-guard |
 | `research-manners` | Before saying "there is none", "that is all" or "I checked" | Before searching, decide what to look for and how far. Write where you looked and where you did not. Check against 10 NG items before replying. | hearsay-guard, cut-note |
 
-## The plain-writing checker
+## Picking out forms that tend to be unclear
 
-`plugins/maynae/bin/plain-lint.mjs` lists, with line numbers, the unclear forms in a document that a machine can find: internal names or numbers without a definition, abbreviations, long sentences, the writer's history, questions without options, and some Japanese phrasings.
+`plugins/maynae/bin/plain-lint.mjs` lists, with line numbers, the forms on the `plain-writing` checklist that a machine can find. It works line by line with regular expressions and by counting characters and words. It uses no LLM and no network. **It does not judge whether the text is clear.** The reader or the AI reads the lines it found and decides.
+
+The forms it picks out: internal names or numbers without a definition, abbreviations, long sentences, the writer's history, questions without options, and some Japanese phrasings.
 
 ```
 node plugins/maynae/bin/plain-lint.mjs [--json] [--medium mail|handwritten|word|slide|message] <document.md>
 ```
 
-- Hits are candidates to read and decide on, not verdicts. The exit code is always 0.
+- Hits are candidates to read and decide on, not verdicts. The exit code is 0 whatever it finds (2 only when no file is given).
 - Lines without Japanese are counted and printed, so an English document does not look "clean" only because the Japanese checks do not match it.
 
 ## The gate's core is not shipped

@@ -1,20 +1,12 @@
 # maynae
 
-A Claude Code plugin with three kinds of parts: manners (skills), a checker, and gates (hooks).
+A Claude Code plugin made of manners (skills), gates (hooks) and bodies (subagents).
 
 ## Manners (skills)
 
-- **`plain-writing`**: a checklist for documents and reports meant for a reader. It covers deciding the reader first, checking a draft for common kinds of unclear writing, choosing analogies, and how to write a report (say where each claim came from, name where you searched, keep caveats short).
+- **`plain-writing`**: a checklist for documents and reports meant for a reader. It covers deciding the reader first, checking a draft for common kinds of unclear writing, choosing analogies, and how to write a report (say where each claim came from, name where you searched, keep caveats short). It comes with `bin/plain-lint.mjs`, which picks out, with regular expressions, the forms on the checklist a machine can find (numbers or abbreviations without a definition, long sentences and so on). It only lists candidates; whether the text is clear is for the reader or the AI to judge.
 - **`report-manners`**: how to return the result or the current state of work. The first line says whether the work is in progress, waiting, stopped or done, and what it is waiting for; a table gives the minutes left per stage and the basis. 11 things not to do are checked before replying.
 - **`research-manners`**: how to search, count and check before saying "there is none", "that is all" or "I checked". Decide what to look for and how far before searching; say where you searched and where you did not. 10 things not to do are checked before replying.
-
-## The plain-writing checker
-
-`bin/plain-lint.mjs` lists the forms of unclear writing a machine can find in a document, with line numbers: internal names and numbers without a definition, abbreviations, long sentences, the writer's history, a question without choices, and some Japanese wordings. Each finding is a candidate to read, not a verdict. Prose lines with no Japanese are counted and reported, so that an English document does not look clean only because the Japanese checks could not apply. `--medium mail|handwritten|word|slide|message` adds the checks for where the text will be pasted. It only reads and always exits 0.
-
-```
-node plugins/maynae/bin/plain-lint.mjs [--json] [--medium <name>] <file.md>
-```
 
 What each gate decides, which hook events it runs at, and which properties of Claude Code it relies on are written as tables in [docs/requirements/](docs/requirements/README.md), with one page per gate in [docs/gates/](docs/gates/README.md). An overview of the five parts (gates, bodies, manners, the forwarding tool, tests) starts at [site/en/index.md](site/en/index.md).
 
