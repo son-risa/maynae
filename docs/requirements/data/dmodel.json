@@ -1,0 +1,1055 @@
+{
+ "DMR": [
+  {
+   "id": "guard.jsonl",
+   "did": "D-001",
+   "kind": "状態の file",
+   "what": {
+    "ja": "判定の記録。門ごと・呼び出しごとに判定を 1 行（時刻・門・判定・規則・session）。",
+    "en": "The decision log: one row per gate per call (time, gate, decision, rule, session)."
+   },
+   "pk": [
+    "行（追記だけ）"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "plugins/maynae/hooks/lib/gate.mts:164"
+   ],
+   "writers": [
+    "R-092"
+   ],
+   "readers": [
+    "R-052",
+    "R-071"
+   ]
+  },
+  {
+   "id": "guard.jsonl.version",
+   "did": "D-002",
+   "kind": "状態の file",
+   "what": {
+    "ja": "最後に走った門の版の印。",
+    "en": "The mark of the gate version that ran last."
+   },
+   "pk": [
+    "1 行"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "plugins/maynae/hooks/dispatch.mts:409"
+   ],
+   "writers": [
+    "R-093"
+   ],
+   "readers": [
+    "R-093"
+   ]
+  },
+  {
+   "id": "guard.jsonl.unbacked/",
+   "did": "D-003",
+   "kind": "状態の folder",
+   "what": {
+    "ja": "道具を呼ばずに観測を申告した体の控え（session ごとの .jsonl）。",
+    "en": "Notes of subagents that claimed observations without tool calls (one .jsonl per session)."
+   },
+   "pk": [
+    "session"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "plugins/maynae/hooks/peer-guard.mts:213",
+    "plugins/maynae/hooks/peer-guard.mts:242"
+   ],
+   "writers": [
+    "R-052"
+   ],
+   "readers": [
+    "R-071"
+   ]
+  },
+  {
+   "id": "gate/",
+   "did": "D-004",
+   "kind": "状態の folder",
+   "what": {
+    "ja": "門番の判定（課題文の指紋ごとの .json。判定・時刻・session）。",
+    "en": "Gatekeeper verdicts (one .json per task fingerprint: verdict, time, session)."
+   },
+   "pk": [
+    "課題文の指紋"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "plugins/maynae/hooks/peer-guard.mts:202",
+    "plugins/maynae/hooks/peer-guard.mts:596"
+   ],
+   "writers": [
+    "R-050",
+    "R-053"
+   ],
+   "readers": [
+    "R-033",
+    "R-034",
+    "R-035",
+    "R-036",
+    "R-037"
+   ]
+  },
+  {
+   "id": "pending/",
+   "did": "D-005",
+   "kind": "状態の folder",
+   "what": {
+    "ja": "返った査読の数（session と課題文の指紋ごと）。",
+    "en": "Counts of returned reviews (per session and task fingerprint)."
+   },
+   "pk": [
+    "session",
+    "課題文の指紋"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "plugins/maynae/hooks/peer-guard.mts:805"
+   ],
+   "writers": [
+    "R-051"
+   ],
+   "readers": [
+    "R-072"
+   ]
+  },
+  {
+   "id": "relay/",
+   "did": "D-006",
+   "kind": "状態の folder",
+   "what": {
+    "ja": "返った査読の本文の尾（突き合わせ役に渡す判定を確かめる材料）。",
+    "en": "Tails of returned review texts (used to check what is passed to the clusterer)."
+   },
+   "pk": [
+    "課題文の指紋"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "plugins/maynae/hooks/peer-guard.mts:420"
+   ],
+   "writers": [
+    "R-051"
+   ],
+   "readers": [
+    "R-039"
+   ]
+  },
+  {
+   "id": "review/",
+   "did": "D-007",
+   "kind": "状態の folder",
+   "what": {
+    "ja": "査読の記録（中身の鍵ごとの .json。指摘と kind）。門の文の手順で Claude が書く。",
+    "en": "Review records (one .json per content key: findings and kinds). Claude writes them following the gate's message."
+   },
+   "pk": [
+    "中身の鍵"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "plugins/maynae/hooks/pr-guard.mts:69"
+   ],
+   "writers": [],
+   "readers": [
+    "R-017",
+    "R-018",
+    "R-019",
+    "R-044"
+   ]
+  },
+  {
+   "id": "vm/",
+   "did": "D-008",
+   "kind": "状態の folder",
+   "what": {
+    "ja": "会話の始めに走っていた重い実行系の基準。",
+    "en": "The baseline of heavy runtimes running at session start."
+   },
+   "pk": [
+    "session と枝"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "plugins/maynae/hooks/peer-guard.mts:848"
+   ],
+   "writers": [
+    "R-069"
+   ],
+   "readers": [
+    "R-070"
+   ]
+  },
+  {
+   "id": "ci-local.json",
+   "did": "D-009",
+   "kind": "状態の file",
+   "what": {
+    "ja": "手元で CI と同じ検査を通した印（中身の鍵・通ったか・落ちた段の数）。書く道具は配布物に無い。",
+    "en": "The mark of passing local checks (content key, ok, failed stages). The writing tool is not shipped."
+   },
+   "pk": [
+    "1 つ"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "plugins/maynae/hooks/push-guard.mts:977"
+   ],
+   "writers": [],
+   "readers": [
+    "R-007"
+   ]
+  },
+  {
+   "id": "hearsay/",
+   "did": "D-010",
+   "kind": "状態の folder",
+   "what": {
+    "ja": "そのターンに走らせた・取り寄せた・読んだ道具の帳面。",
+    "en": "The turn's notebook of tools run, fetched or read."
+   },
+   "pk": [
+    "session とターン"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "plugins/maynae/hooks/hearsay-guard.mts:120",
+    "plugins/maynae/hooks/hearsay-guard.mts:507"
+   ],
+   "writers": [
+    "R-059"
+   ],
+   "readers": [
+    "R-054",
+    "R-055",
+    "R-057"
+   ]
+  },
+  {
+   "id": "intent/",
+   "did": "D-011",
+   "kind": "状態の folder",
+   "what": {
+    "ja": "そのターンに反証を探した跡の帳面。",
+    "en": "The turn's notebook of searches for counter-evidence."
+   },
+   "pk": [
+    "session とターン"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "plugins/maynae/hooks/intent-guard.mts:148"
+   ],
+   "writers": [
+    "R-062"
+   ],
+   "readers": [
+    "R-060"
+   ]
+  },
+  {
+   "id": "lang-guard/",
+   "did": "D-012",
+   "kind": "状態の folder",
+   "what": {
+    "ja": "道具の合間の文の言語の判定（次の道具を 1 回止めるかの印）。",
+    "en": "Language results for text between tools (the mark to stop the next tool once)."
+   },
+   "pk": [
+    "session と種類"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "plugins/maynae/hooks/lang-guard.mts:211"
+   ],
+   "writers": [
+    "R-067"
+   ],
+   "readers": [
+    "R-065"
+   ]
+  },
+  {
+   "id": "progress-note/",
+   "did": "D-013",
+   "kind": "状態の folder",
+   "what": {
+    "ja": "進み具合を聞かれたターンの印。",
+    "en": "The mark of a turn in which progress was asked."
+   },
+   "pk": [
+    "session とターン"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "plugins/maynae/hooks/progress-note.mts:88"
+   ],
+   "writers": [
+    "R-078"
+   ],
+   "readers": [
+    "R-068"
+   ]
+  },
+  {
+   "id": "plain-note/findings.jsonl",
+   "did": "D-014",
+   "kind": "状態の file",
+   "what": {
+    "ja": "分かりにくい形の見つけの記録。",
+    "en": "A log of unclear-writing findings."
+   },
+   "pk": [
+    "行（追記だけ）"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "plugins/maynae/hooks/plain-note.mts:102"
+   ],
+   "writers": [
+    "R-080"
+   ],
+   "readers": []
+  },
+  {
+   "id": "compact/<session>.md",
+   "did": "D-015",
+   "kind": "状態の file",
+   "what": {
+    "ja": "圧縮の前の書き置き（枝と HEAD・触れた便・直近の file・利用者の発言）。",
+    "en": "The note written before compaction (branch and HEAD, letters, recent files, user messages)."
+   },
+   "pk": [
+    "session"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "plugins/maynae/hooks/compact-note.mts:181"
+   ],
+   "writers": [
+    "R-076"
+   ],
+   "readers": [
+    "R-077"
+   ]
+  },
+  {
+   "id": "token-advice/<session>.json",
+   "did": "D-016",
+   "kind": "状態の file",
+   "what": {
+    "ja": "文脈の大きさを知らせた段の印。",
+    "en": "The mark of which context-size stage was already noted."
+   },
+   "pk": [
+    "session"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "plugins/maynae/hooks/token-advice.mts:219"
+   ],
+   "writers": [
+    "R-074",
+    "R-075"
+   ],
+   "readers": [
+    "R-075"
+   ]
+  },
+  {
+   "id": "body-context/<agent_id>.done",
+   "did": "D-017",
+   "kind": "状態の file",
+   "what": {
+    "ja": "子の体の文脈の上限で 1 回止めた印。",
+    "en": "The mark that a subagent was stopped once at the context limit."
+   },
+   "pk": [
+    "agent_id"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "plugins/maynae/hooks/body-guard.mts:364"
+   ],
+   "writers": [
+    "R-026"
+   ],
+   "readers": [
+    "R-026"
+   ]
+  },
+  {
+   "id": "node-compile-cache/",
+   "did": "D-018",
+   "kind": "状態の folder",
+   "what": {
+    "ja": "node の翻訳の控え。",
+    "en": "node's compile cache."
+   },
+   "pk": [
+    "file"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "plugins/maynae/hooks/dispatch.mts:71"
+   ],
+   "writers": [],
+   "readers": []
+  },
+  {
+   "id": "会話の記録（transcript）",
+   "did": "D-019",
+   "kind": "外の物",
+   "what": {
+    "ja": "Claude Code が書く会話の記録。maynae は読むだけ（書くのは止める）。",
+    "en": "The conversation transcript written by Claude Code. maynae only reads it (writing is stopped)."
+   },
+   "pk": [
+    "行"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "plugins/maynae/hooks/lib/turn.mts:23"
+   ],
+   "writers": [],
+   "readers": [
+    "R-014",
+    "R-044",
+    "R-023",
+    "R-024",
+    "R-073",
+    "R-076"
+   ]
+  },
+  {
+   "id": "便（~/handoff）",
+   "did": "D-020",
+   "kind": "外の物",
+   "what": {
+    "ja": "人と体が書く便。鈴の門が尾を照らし、圧縮の書き置きが触れた便を拾う。",
+    "en": "Letters written by people and subagents. The bell gate matches their tails; the compaction note lists those touched."
+   },
+   "pk": [
+    "file の名"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "plugins/maynae/hooks/bell-guard.mts:92",
+    "plugins/maynae/hooks/compact-note.mts:333"
+   ],
+   "writers": [],
+   "readers": [
+    "R-082",
+    "R-076"
+   ]
+  },
+  {
+   "id": "一覧の file（MAYNAE_LIST）",
+   "did": "D-021",
+   "kind": "外の物",
+   "what": {
+    "ja": "人が選ぶ一覧（watch と items）。Claude は書けない。",
+    "en": "The list a person chooses (watch and items). Claude cannot write it."
+   },
+   "pk": [
+    "1 つ"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "plugins/maynae/hooks/list-guard.mts:171"
+   ],
+   "writers": [],
+   "readers": [
+    "R-027",
+    "R-028"
+   ]
+  }
+ ],
+ "OPDM": {
+  "R-007": [
+   [
+    "D-009",
+    "ci-local.json",
+    1
+   ]
+  ],
+  "R-014": [
+   [
+    "D-019",
+    "会話の記録（transcript）",
+    1
+   ]
+  ],
+  "R-017": [
+   [
+    "D-007",
+    "review/",
+    1
+   ]
+  ],
+  "R-018": [
+   [
+    "D-007",
+    "review/",
+    1
+   ]
+  ],
+  "R-019": [
+   [
+    "D-007",
+    "review/",
+    1
+   ]
+  ],
+  "R-023": [
+   [
+    "D-019",
+    "会話の記録（transcript）",
+    1
+   ]
+  ],
+  "R-024": [
+   [
+    "D-019",
+    "会話の記録（transcript）",
+    1
+   ]
+  ],
+  "R-026": [
+   [
+    "D-017",
+    "body-context/<agent_id>.done",
+    1
+   ]
+  ],
+  "R-027": [
+   [
+    "D-021",
+    "一覧の file（MAYNAE_LIST）",
+    1
+   ]
+  ],
+  "R-028": [
+   [
+    "D-021",
+    "一覧の file（MAYNAE_LIST）",
+    1
+   ]
+  ],
+  "R-033": [
+   [
+    "D-004",
+    "gate/",
+    1
+   ]
+  ],
+  "R-034": [
+   [
+    "D-004",
+    "gate/",
+    1
+   ]
+  ],
+  "R-035": [
+   [
+    "D-004",
+    "gate/",
+    1
+   ]
+  ],
+  "R-036": [
+   [
+    "D-004",
+    "gate/",
+    1
+   ]
+  ],
+  "R-037": [
+   [
+    "D-004",
+    "gate/",
+    1
+   ]
+  ],
+  "R-039": [
+   [
+    "D-006",
+    "relay/",
+    1
+   ]
+  ],
+  "R-044": [
+   [
+    "D-007",
+    "review/",
+    1
+   ],
+   [
+    "D-019",
+    "会話の記録（transcript）",
+    1
+   ]
+  ],
+  "R-050": [
+   [
+    "D-004",
+    "gate/",
+    1
+   ]
+  ],
+  "R-051": [
+   [
+    "D-005",
+    "pending/",
+    1
+   ],
+   [
+    "D-006",
+    "relay/",
+    1
+   ]
+  ],
+  "R-052": [
+   [
+    "D-001",
+    "guard.jsonl",
+    1
+   ],
+   [
+    "D-003",
+    "guard.jsonl.unbacked/",
+    1
+   ]
+  ],
+  "R-053": [
+   [
+    "D-004",
+    "gate/",
+    1
+   ]
+  ],
+  "R-054": [
+   [
+    "D-010",
+    "hearsay/",
+    1
+   ]
+  ],
+  "R-055": [
+   [
+    "D-010",
+    "hearsay/",
+    1
+   ]
+  ],
+  "R-057": [
+   [
+    "D-010",
+    "hearsay/",
+    1
+   ]
+  ],
+  "R-059": [
+   [
+    "D-010",
+    "hearsay/",
+    1
+   ]
+  ],
+  "R-060": [
+   [
+    "D-011",
+    "intent/",
+    1
+   ]
+  ],
+  "R-062": [
+   [
+    "D-011",
+    "intent/",
+    1
+   ]
+  ],
+  "R-065": [
+   [
+    "D-012",
+    "lang-guard/",
+    1
+   ]
+  ],
+  "R-067": [
+   [
+    "D-012",
+    "lang-guard/",
+    1
+   ]
+  ],
+  "R-068": [
+   [
+    "D-013",
+    "progress-note/",
+    1
+   ]
+  ],
+  "R-069": [
+   [
+    "D-008",
+    "vm/",
+    1
+   ]
+  ],
+  "R-070": [
+   [
+    "D-008",
+    "vm/",
+    1
+   ]
+  ],
+  "R-071": [
+   [
+    "D-001",
+    "guard.jsonl",
+    1
+   ],
+   [
+    "D-003",
+    "guard.jsonl.unbacked/",
+    1
+   ]
+  ],
+  "R-072": [
+   [
+    "D-005",
+    "pending/",
+    1
+   ]
+  ],
+  "R-073": [
+   [
+    "D-019",
+    "会話の記録（transcript）",
+    1
+   ]
+  ],
+  "R-074": [
+   [
+    "D-016",
+    "token-advice/<session>.json",
+    1
+   ]
+  ],
+  "R-075": [
+   [
+    "D-016",
+    "token-advice/<session>.json",
+    1
+   ]
+  ],
+  "R-076": [
+   [
+    "D-015",
+    "compact/<session>.md",
+    1
+   ],
+   [
+    "D-019",
+    "会話の記録（transcript）",
+    1
+   ],
+   [
+    "D-020",
+    "便（~/handoff）",
+    1
+   ]
+  ],
+  "R-077": [
+   [
+    "D-015",
+    "compact/<session>.md",
+    1
+   ]
+  ],
+  "R-078": [
+   [
+    "D-013",
+    "progress-note/",
+    1
+   ]
+  ],
+  "R-080": [
+   [
+    "D-014",
+    "plain-note/findings.jsonl",
+    1
+   ]
+  ],
+  "R-082": [
+   [
+    "D-020",
+    "便（~/handoff）",
+    1
+   ]
+  ],
+  "R-092": [
+   [
+    "D-001",
+    "guard.jsonl",
+    1
+   ]
+  ],
+  "R-093": [
+   [
+    "D-002",
+    "guard.jsonl.version",
+    1
+   ]
+  ]
+ },
+ "DMOP": {
+  "guard.jsonl": {
+   "c": 3,
+   "e": 0,
+   "x": true,
+   "u": ""
+  },
+  "guard.jsonl.version": {
+   "c": 1,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "guard.jsonl.unbacked/": {
+   "c": 2,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "gate/": {
+   "c": 7,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "pending/": {
+   "c": 2,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "relay/": {
+   "c": 2,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "review/": {
+   "c": 4,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "vm/": {
+   "c": 2,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "ci-local.json": {
+   "c": 1,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "hearsay/": {
+   "c": 4,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "intent/": {
+   "c": 2,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "lang-guard/": {
+   "c": 2,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "progress-note/": {
+   "c": 2,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "plain-note/findings.jsonl": {
+   "c": 1,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "compact/<session>.md": {
+   "c": 2,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "token-advice/<session>.json": {
+   "c": 2,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "body-context/<agent_id>.done": {
+   "c": 1,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "node-compile-cache/": {
+   "c": 0,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "会話の記録（transcript）": {
+   "c": 6,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "便（~/handoff）": {
+   "c": 2,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "一覧の file（MAYNAE_LIST）": {
+   "c": 2,
+   "e": 0,
+   "x": false,
+   "u": ""
+  }
+ },
+ "outside": [],
+ "notes": [
+  "maynae に DB は無い。状態の置き場 <state>（MAYNAE_STATE_DIR、無ければ $XDG_STATE_HOME/maynae、さらに無ければ ~/.local/state/maynae）の file と folder を行にした。",
+  "判定の記録（guard.jsonl）はすべての門が書くので「横断」とし、OPDM には書く行（R-092）と、記録を数えて判じる行だけを載せた。",
+  "writers・readers は判定の表（rules.json）の行の id。主な行だけで、門の中の細かい読み書きは全部は辿っていない。",
+  "file の中の欄（ncol）は数えていない。ms・rels・src も空にした（DB の表でないため）。"
+ ],
+ "notes_at": []
+}

@@ -16,6 +16,8 @@ A Claude Code plugin with three kinds of parts: manners (skills), a checker, and
 node plugins/maynae/bin/plain-lint.mjs [--json] [--medium <name>] <file.md>
 ```
 
+What each gate decides, which hook events it runs at, and which properties of Claude Code it relies on are written as tables in [docs/requirements/](docs/requirements/README.md), with one page per gate in [docs/gates/](docs/gates/README.md).
+
 ## Gates (hooks)
 
 - **`hearsay-guard.mts`**: runs when Claude finishes a turn. It stops a reply that states something that came from outside (another session, a subagent) without checking it, and a reply that states a pass without its denominator. Three more forms are only recorded by default, not stopped and not shown: "none" or "all" after cutting the output (for example `| head`), "none" or "all" after searching without saying where, and "all tests passed" after running only some of them. `MAYNAE_HEARSAY_STOP=1` stops them too; `MAYNAE_HEARSAY_TELL=1` shows them without stopping. A reply passes as soon as the scope or a caveat is written.

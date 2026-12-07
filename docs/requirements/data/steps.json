@@ -1,0 +1,332 @@
+[
+ {
+  "id": "T-00",
+  "goal": {
+   "ja": "maynae を Claude Code に入れる",
+   "en": "Install maynae into Claude Code"
+  },
+  "checked": "無し（手順として通してはいない）",
+  "source": "2026-12-07 に maynae 0.25.2 のコードと README_ja.md を読んで組んだ",
+  "steps": [
+   {
+    "id": "T-00-1",
+    "stage": "配備の設定",
+    "who": "利用者",
+    "proof": "guide",
+    "does": {
+     "ja": "Node.js 22.18 以降を入れる（.mts を直に動かすため。依存も組み立ても要らない）",
+     "en": "Install Node.js 22.18 or later (to run .mts directly; no dependencies or build)"
+    },
+    "ops": [],
+    "screens": [],
+    "settings": [
+     "ST-061"
+    ],
+    "ext": [],
+    "xops": [],
+    "dm": []
+   },
+   {
+    "id": "T-00-2",
+    "stage": "配備の設定",
+    "who": "利用者",
+    "proof": "guide",
+    "does": {
+     "ja": "Claude Code で /plugin marketplace add にこの repo を渡し、/plugin install maynae@maynae を打つ",
+     "en": "In Claude Code, run /plugin marketplace add with this repository, then /plugin install maynae@maynae"
+    },
+    "ops": [],
+    "screens": [],
+    "settings": [],
+    "ext": [
+     "X-01"
+    ],
+    "xops": [],
+    "dm": []
+   },
+   {
+    "id": "T-00-3",
+    "stage": "配備の設定",
+    "who": "利用者",
+    "proof": "guide",
+    "does": {
+     "ja": "Claude Code を起動し直す（hooks.json は起動のときにだけ読まれる）",
+     "en": "Restart Claude Code (hooks.json is read only at start)"
+    },
+    "ops": [],
+    "screens": [],
+    "settings": [],
+    "ext": [
+     "X-01"
+    ],
+    "xops": [],
+    "dm": []
+   },
+   {
+    "id": "T-00-4",
+    "stage": "本人の準備",
+    "who": "利用者",
+    "proof": "none",
+    "does": {
+     "ja": "必要なら環境変数を置く（日本語の返事を求めるなら MAYNAE_REPLY_LANG=ja、状態の置き場を変えるなら MAYNAE_STATE_DIR など）",
+     "en": "Set environment variables if needed (MAYNAE_REPLY_LANG=ja for Japanese replies, MAYNAE_STATE_DIR to move the state folder, and so on)"
+    },
+    "ops": [],
+    "screens": [],
+    "settings": [
+     "ST-024",
+     "ST-035"
+    ],
+    "ext": [],
+    "xops": [],
+    "dm": []
+   }
+  ]
+ },
+ {
+  "id": "T-01",
+  "goal": {
+   "ja": "門に止められたあと、正しく先へ進む",
+   "en": "Go on correctly after a gate stops you"
+  },
+  "checked": "無し（手順として通してはいない）",
+  "source": "2026-12-07 に maynae 0.25.2 のコードと README_ja.md を読んで組んだ",
+  "needs": [
+   "T-00"
+  ],
+  "steps": [
+   {
+    "id": "T-01-1",
+    "stage": "門に当たる",
+    "who": "Claude",
+    "proof": "none",
+    "does": {
+     "ja": "道具を呼ぶかターンを終えようとして、門に止められる。止めた文（何が当たったか・なぜ・どうすれば通るか）を読む",
+     "en": "A tool call or the end of a turn is stopped by a gate. Read the message (what matched, why, how to pass)"
+    },
+    "ops": [
+     "R-012",
+     "R-009",
+     "R-017"
+    ],
+    "screens": [],
+    "settings": [],
+    "ext": [],
+    "xops": [],
+    "dm": [
+     "D-001"
+    ]
+   },
+   {
+    "id": "T-01-2",
+    "stage": "門に当たる",
+    "who": "Claude",
+    "proof": "none",
+    "does": {
+     "ja": "まず直す（commit してから捨てる・枝を切る・査読の記録を書く など）。直せば通る門が多い",
+     "en": "Fix first (commit before discarding, make a branch, write the review record and so on). Most gates pass once fixed"
+    },
+    "ops": [
+     "R-012",
+     "R-009",
+     "R-017"
+    ],
+    "screens": [],
+    "settings": [],
+    "ext": [],
+    "xops": [],
+    "dm": []
+   },
+   {
+    "id": "T-01-3",
+    "stage": "門に当たる",
+    "who": "利用者",
+    "proof": "none",
+    "does": {
+     "ja": "直さずに通すときは、通す語を書く。allow NPM と allow ROUND は利用者自身の発言にだけ効く。allow DISCARD・allow MAIN・allow NOREVIEW・allow REPAIR・allow SECRET・allow INTENT・allow LANG・allow VM は命令か返事の文に書けば効くので、Claude も書ける",
+     "en": "To pass without fixing, write the pass word. allow NPM and allow ROUND work only in the user's own message. allow DISCARD, MAIN, NOREVIEW, REPAIR, SECRET, INTENT, LANG and VM work when written in the command or the reply, so Claude can also write them"
+    },
+    "ops": [
+     "R-014",
+     "R-044",
+     "R-012",
+     "R-009",
+     "R-017",
+     "R-019",
+     "R-022",
+     "R-060",
+     "R-063",
+     "R-070"
+    ],
+    "screens": [],
+    "settings": [],
+    "ext": [],
+    "xops": [],
+    "dm": []
+   }
+  ]
+ },
+ {
+  "id": "T-02",
+  "goal": {
+   "ja": "人が選ぶ一覧で、AI が書いてよい語を決める",
+   "en": "Decide which words the AI may write, with a list a person chooses"
+  },
+  "checked": "無し（手順として通してはいない）",
+  "source": "2026-12-07 に maynae 0.25.2 のコードと README_ja.md を読んで組んだ",
+  "needs": [
+   "T-00"
+  ],
+  "steps": [
+   {
+    "id": "T-02-1",
+    "stage": "本人の準備",
+    "who": "利用者",
+    "proof": "none",
+    "does": {
+     "ja": "一覧の file を書く（{\"watch\": 正規表現, \"items\": [語, …]}）",
+     "en": "Write the list file ({\"watch\": regex, \"items\": [word, …]})"
+    },
+    "ops": [],
+    "screens": [],
+    "settings": [
+     "ST-057"
+    ],
+    "ext": [],
+    "xops": [],
+    "dm": [
+     "D-021"
+    ]
+   },
+   {
+    "id": "T-02-2",
+    "stage": "配備の設定",
+    "who": "利用者",
+    "proof": "none",
+    "does": {
+     "ja": "MAYNAE_LIST にその file の道を置き、Claude Code を開き直す",
+     "en": "Set MAYNAE_LIST to the file's path and restart Claude Code"
+    },
+    "ops": [],
+    "screens": [],
+    "settings": [
+     "ST-016"
+    ],
+    "ext": [],
+    "xops": [],
+    "dm": []
+   },
+   {
+    "id": "T-02-3",
+    "stage": "門に当たる",
+    "who": "Claude",
+    "proof": "none",
+    "does": {
+     "ja": "Write・Edit で一覧に無い語を書き足すと止まる。一覧の file そのものへの書き込みも止まる",
+     "en": "Adding a word not on the list with Write or Edit is stopped. Writing the list file itself is stopped too"
+    },
+    "ops": [
+     "R-028",
+     "R-027"
+    ],
+    "screens": [],
+    "settings": [],
+    "ext": [],
+    "xops": [],
+    "dm": []
+   },
+   {
+    "id": "T-02-4",
+    "stage": "本人の準備",
+    "who": "利用者",
+    "proof": "none",
+    "does": {
+     "ja": "足したい語があれば、人が一覧の file を直す",
+     "en": "If a word should be allowed, a person edits the list file"
+    },
+    "ops": [],
+    "screens": [],
+    "settings": [],
+    "ext": [],
+    "xops": [],
+    "dm": [
+     "D-021"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "T-03",
+  "goal": {
+   "ja": "止めずに、門が何を止めるかを数えて見る",
+   "en": "Count what the gates would stop, without stopping"
+  },
+  "checked": "無し（手順として通してはいない）",
+  "source": "2026-12-07 に maynae 0.25.2 のコードと README_ja.md を読んで組んだ",
+  "needs": [
+   "T-00"
+  ],
+  "steps": [
+   {
+    "id": "T-03-1",
+    "stage": "配備の設定",
+    "who": "利用者",
+    "proof": "none",
+    "does": {
+     "ja": "MAYNAE_OBSERVE に終わりの日付（YYYY-MM-DD）を置く。一部の門だけなら MAYNAE_OBSERVE_GATES に名を並べる",
+     "en": "Set an end date (YYYY-MM-DD) in MAYNAE_OBSERVE. For some gates only, list them in MAYNAE_OBSERVE_GATES"
+    },
+    "ops": [
+     "R-091"
+    ],
+    "screens": [],
+    "settings": [
+     "ST-018",
+     "ST-019"
+    ],
+    "ext": [],
+    "xops": [],
+    "dm": []
+   },
+   {
+    "id": "T-03-2",
+    "stage": "門に当たる",
+    "who": "仕組み",
+    "proof": "none",
+    "does": {
+     "ja": "その日まで、門は止めずに判定の記録に「止めたはず」の行を残す",
+     "en": "Until that date, gates do not stop and leave a \"would have stopped\" row in the decision log"
+    },
+    "ops": [
+     "R-091",
+     "R-092"
+    ],
+    "screens": [],
+    "settings": [],
+    "ext": [],
+    "xops": [],
+    "dm": [
+     "D-001"
+    ]
+   },
+   {
+    "id": "T-03-3",
+    "stage": "本人の準備",
+    "who": "利用者",
+    "proof": "none",
+    "does": {
+     "ja": "判定の記録（<state>/guard.jsonl）を読んで、どの門がどれだけ止めたかを数える",
+     "en": "Read the decision log (<state>/guard.jsonl) and count which gates would have stopped"
+    },
+    "ops": [],
+    "screens": [],
+    "settings": [],
+    "ext": [],
+    "xops": [],
+    "dm": [
+     "D-001"
+    ]
+   }
+  ]
+ }
+]

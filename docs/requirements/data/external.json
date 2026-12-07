@@ -1,0 +1,569 @@
+{
+ "XS": [
+  {
+   "id": "X-01",
+   "name": "Claude Code（行事の入力と会話の記録）",
+   "kind": "基盤",
+   "dir": "受ける",
+   "uses": [
+    "行事ごとに hook の入力（JSON）を標準入力で受ける",
+    "会話の記録（transcript_path の .jsonl）を読む",
+    "止める・知らせる・書き換えるを標準出力の JSON で返す"
+   ],
+   "auth": [
+    "なし"
+   ],
+   "who": [
+    "Claude Code の過程"
+   ],
+   "settings": [
+    "env:CLAUDE_PLUGIN_ROOT",
+    "env:CLAUDE_PROJECT_DIR",
+    "env:CLAUDE_CONFIG_DIR",
+    "env:CLAUDE_CODE_ENTRYPOINT",
+    "file:settings.json#autoCompactWindow"
+   ],
+   "fail": {
+    "look": "断",
+    "what": {
+     "ja": "入力の JSON が読めない・受け口が落ちると、止める行事（PreToolUse・Stop・SubagentStop・UserPromptSubmit）では止める（dispatch.mts:190、279-294）。記録が読めないときは門ごとに決まる（読めなければ判じない門が多い）。",
+     "en": "If the input JSON cannot be read or the entry point crashes, stopping events (PreToolUse, Stop, SubagentStop, UserPromptSubmit) stop (dispatch.mts:190, 279-294). When the transcript cannot be read, each gate decides (many skip)."
+    }
+   },
+   "exits": [
+    {
+     "entry": "hooks.json の行事 → node dispatch.mts",
+     "at": "plugins/maynae/hooks/hooks.json:1"
+    },
+    {
+     "entry": "registry.json の行事と道具の組",
+     "at": "plugins/maynae/hooks/registry.json:1"
+    }
+   ],
+   "outside": [],
+   "note": {
+    "ja": "maynae は Claude Code を呼ばない。Claude Code が maynae を呼ぶ。入力に何が載るか（agent_id・permission_mode・stop_hook_active など）は前提の覧に任せる。",
+    "en": "maynae does not call Claude Code; Claude Code calls maynae. What the input carries (agent_id, permission_mode, stop_hook_active and so on) is left to the premises list."
+   }
+  },
+  {
+   "id": "X-02",
+   "name": "GitHub（gh の命令）",
+   "kind": "外部の相手",
+   "dir": "出る",
+   "uses": [
+    "開いた PR を枝で引く（gh pr list）",
+    "Actions の走行を引く（gh run list・gh run view）",
+    "PR の HEAD を引く（gh pr view）",
+    "repo の情報を引く（gh api repos）"
+   ],
+   "auth": [
+    "本人の gh のログイン"
+   ],
+   "who": [
+    "利用者"
+   ],
+   "settings": [
+    "env:GH_HOST"
+   ],
+   "fail": {
+    "look": "通",
+    "what": {
+     "ja": "gh が誤りを返す・時間切れ（8〜25 秒）のときは、多くの規則が判じずに通す（push-guard.mts:502-506・1027）。PR の HEAD が読めないと着地を止める（pr-guard.mts:586）。",
+     "en": "When gh fails or times out (8 to 25 seconds), most rules pass without judging (push-guard.mts:502-506, 1027). If the PR's HEAD cannot be read, landing is stopped (pr-guard.mts:586)."
+    }
+   },
+   "exits": [
+    {
+     "entry": "gh（汎用の呼び口）",
+     "at": "plugins/maynae/hooks/push-guard.mts:478"
+    },
+    {
+     "entry": "gh run list",
+     "at": "plugins/maynae/hooks/push-guard.mts:727"
+    },
+    {
+     "entry": "gh pr list",
+     "at": "plugins/maynae/hooks/push-guard.mts:862"
+    },
+    {
+     "entry": "gh pr view",
+     "at": "plugins/maynae/hooks/pr-guard.mts:210"
+    }
+   ],
+   "outside": [],
+   "note": {
+    "ja": "読むだけで、GitHub に書かない。",
+    "en": "Read only; nothing is written to GitHub."
+   }
+  },
+  {
+   "id": "X-03",
+   "name": "git（手元の repo）",
+   "kind": "基盤",
+   "dir": "出る",
+   "uses": [
+    "枝・HEAD・未コミットの変更・遠隔追跡の参照を読む"
+   ],
+   "auth": [
+    "なし"
+   ],
+   "who": [
+    "利用者"
+   ],
+   "settings": [],
+   "fail": {
+    "look": "通",
+    "what": {
+     "ja": "git が読めないとき、捨てる命令の門は通す（discard-guard.mts:270）。",
+     "en": "When git cannot be read, the discard gate passes (discard-guard.mts:270)."
+    }
+   },
+   "exits": [
+    {
+     "entry": "git -C <dir> …",
+     "at": "plugins/maynae/hooks/branch-guard.mts:309"
+    },
+    {
+     "entry": "git -C <dir> …",
+     "at": "plugins/maynae/hooks/discard-guard.mts:110"
+    }
+   ],
+   "outside": [],
+   "note": {
+    "ja": "fetch も push もしない。遠隔の様子は手元の遠隔追跡の参照だけで見る。",
+    "en": "It neither fetches nor pushes. The remote is seen only through local remote-tracking refs."
+   }
+  },
+  {
+   "id": "X-04",
+   "name": "OS のプロセス表（ps・pgrep）",
+   "kind": "基盤",
+   "dir": "出る",
+   "uses": [
+    "受け口が自分の子の残りを探す",
+    "重い実行系（VM・コンテナ）の数を数える",
+    "走っている cargo を探す"
+   ],
+   "auth": [
+    "なし"
+   ],
+   "who": [
+    "利用者"
+   ],
+   "settings": [],
+   "fail": {
+    "look": "通",
+    "what": {
+     "ja": "数えられないときは判じない（peer-guard.mts:974 vm_undecidable、heavy-guard.mts:254 unseen）。",
+     "en": "When it cannot count, it does not judge (peer-guard.mts:974 vm_undecidable, heavy-guard.mts:254 unseen)."
+    }
+   },
+   "exits": [
+    {
+     "entry": "ps -A -o pid=,ppid=",
+     "at": "plugins/maynae/hooks/dispatch.mts:239"
+    },
+    {
+     "entry": "ps -Ao comm",
+     "at": "plugins/maynae/hooks/peer-guard.mts:833"
+    },
+    {
+     "entry": "pgrep",
+     "at": "plugins/maynae/hooks/heavy-guard.mts:196"
+    }
+   ],
+   "outside": [],
+   "note": {
+    "ja": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "X-05",
+   "name": "ディスクの空き（statfs）",
+   "kind": "基盤",
+   "dir": "出る",
+   "uses": [
+    "作業の folder のディスクの空きを読む"
+   ],
+   "auth": [
+    "なし"
+   ],
+   "who": [
+    "利用者"
+   ],
+   "settings": [
+    "env:MAYNAE_HEAVY_MIN_FREE_GB"
+   ],
+   "fail": {
+    "look": "通",
+    "what": {
+     "ja": "読めないと null を返し、重い命令を止めない見込み（heavy-guard.mts:182）。",
+     "en": "If it cannot read, it returns null and likely does not stop the heavy command (heavy-guard.mts:182)."
+    }
+   },
+   "exits": [
+    {
+     "entry": "statfsSync",
+     "at": "plugins/maynae/hooks/heavy-guard.mts:182"
+    }
+   ],
+   "outside": [],
+   "note": {
+    "ja": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "X-06",
+   "name": "/bin/sh（~名前 の展開）",
+   "kind": "基盤",
+   "dir": "出る",
+   "uses": [
+    "命令の中の ~名前 を家の folder に開く"
+   ],
+   "auth": [
+    "なし"
+   ],
+   "who": [
+    "利用者"
+   ],
+   "settings": [],
+   "fail": {
+    "look": "他",
+    "what": {
+     "ja": "時間切れは 5 秒。開けないときの扱いは門ごとで、細部は読んでいない。",
+     "en": "The timeout is 5 seconds. What happens when it fails depends on the gate; not read in detail."
+    }
+   },
+   "exits": [
+    {
+     "entry": "/bin/sh -c printf %s ~name",
+     "at": "plugins/maynae/hooks/body-guard.mts:219"
+    },
+    {
+     "entry": "/bin/sh -c printf %s ~name",
+     "at": "plugins/maynae/hooks/branch-guard.mts:170"
+    },
+    {
+     "entry": "/bin/sh -c printf %s ~name",
+     "at": "plugins/maynae/hooks/push-guard.mts:290"
+    }
+   ],
+   "outside": [],
+   "note": {
+    "ja": "",
+    "en": ""
+   }
+  },
+  {
+   "id": "X-07",
+   "name": "巡を数える道具（node の子）",
+   "kind": "外部の相手",
+   "dir": "出る",
+   "uses": [
+    "前の巡の査読の記録を読み、次の巡を続けるかの助言を得る"
+   ],
+   "auth": [
+    "なし"
+   ],
+   "who": [
+    "利用者"
+   ],
+   "settings": [
+    "env:MAYNAE_ROUNDS_CORE",
+    "env:MAYNAE_ROUNDS_CORE_PROJECT"
+   ],
+   "fail": {
+    "look": "断",
+    "what": {
+     "ja": "道具が動かないと巡を止める（peer-guard.mts:1251 round_crash）。道具が無いと知らせるだけで止めない（peer-guard.mts:1209）。",
+     "en": "If the tool fails, the round is stopped (peer-guard.mts:1251 round_crash). If the tool is missing, it only notes it (peer-guard.mts:1209)."
+    }
+   },
+   "exits": [
+    {
+     "entry": "node packages/core/bin/review-rounds.ts",
+     "at": "plugins/maynae/hooks/pr-guard.mts:339"
+    },
+    {
+     "entry": "node packages/core/bin/review-rounds.ts",
+     "at": "plugins/maynae/hooks/peer-guard.mts:481"
+    }
+   ],
+   "outside": [],
+   "note": {
+    "ja": "道具は配布物に入っていない。",
+    "en": "The tool is not shipped."
+   }
+  }
+ ],
+ "XOR": [
+  {
+   "id": "XO-001",
+   "system": "X-01",
+   "system_name": "Claude Code（行事の入力と会話の記録）",
+   "object": "hook の入力（行事の JSON）",
+   "verb": "取得",
+   "tool": "plugins/maynae/hooks/dispatch.mts（標準入力）",
+   "gate": "すべての行事",
+   "external_gate": "なし（Claude Code が子の過程として起こす）",
+   "destination": "入らない（その呼び出しの判定にだけ使う）",
+   "a_ops": [
+    "R-087",
+    "R-088",
+    "R-090"
+   ],
+   "certainty": "確か",
+   "note": ""
+  },
+  {
+   "id": "XO-002",
+   "system": "X-01",
+   "system_name": "Claude Code（行事の入力と会話の記録）",
+   "object": "会話の記録（.jsonl）",
+   "verb": "取得",
+   "tool": "plugins/maynae/hooks/lib/turn.mts:23 ほか",
+   "gate": "利用者の語を読む門・残った仕事を数える門・圧縮の書き置き",
+   "external_gate": "OS の file の権限",
+   "destination": "<state>/compact/ に一部を写す（機密らしい発言は写さない）",
+   "a_ops": [
+    "R-014",
+    "R-044",
+    "R-073",
+    "R-076"
+   ],
+   "certainty": "確か",
+   "note": ""
+  },
+  {
+   "id": "XO-003",
+   "system": "X-01",
+   "system_name": "Claude Code（行事の入力と会話の記録）",
+   "object": "道具の呼び出し",
+   "verb": "止める・書き換える",
+   "tool": "plugins/maynae/hooks/lib/gate.mts:236（deny）",
+   "gate": "PreToolUse の門",
+   "external_gate": "なし",
+   "destination": "入らない（判定の記録に 1 行）",
+   "a_ops": [
+    "R-001",
+    "R-085"
+   ],
+   "certainty": "確か",
+   "note": ""
+  },
+  {
+   "id": "XO-004",
+   "system": "X-02",
+   "system_name": "GitHub（gh の命令）",
+   "object": "開いた PR",
+   "verb": "一覧",
+   "tool": "plugins/maynae/hooks/push-guard.mts:862",
+   "gate": "押さずに終えるとき",
+   "external_gate": "本人の gh のログイン",
+   "destination": "入らない",
+   "a_ops": [
+    "R-010"
+   ],
+   "certainty": "確か",
+   "note": ""
+  },
+  {
+   "id": "XO-005",
+   "system": "X-02",
+   "system_name": "GitHub（gh の命令）",
+   "object": "Actions の走行",
+   "verb": "一覧",
+   "tool": "plugins/maynae/hooks/push-guard.mts:727",
+   "gate": "同じ枝に押すとき・走り直すとき",
+   "external_gate": "本人の gh のログイン",
+   "destination": "入らない",
+   "a_ops": [
+    "R-006",
+    "R-011"
+   ],
+   "certainty": "確か",
+   "note": ""
+  },
+  {
+   "id": "XO-006",
+   "system": "X-02",
+   "system_name": "GitHub（gh の命令）",
+   "object": "PR の HEAD",
+   "verb": "取得",
+   "tool": "plugins/maynae/hooks/pr-guard.mts:210",
+   "gate": "PR を着地させるとき",
+   "external_gate": "本人の gh のログイン",
+   "destination": "入らない",
+   "a_ops": [
+    "R-017",
+    "R-021"
+   ],
+   "certainty": "確か",
+   "note": ""
+  },
+  {
+   "id": "XO-007",
+   "system": "X-03",
+   "system_name": "git（手元の repo）",
+   "object": "枝・HEAD・未コミットの変更",
+   "verb": "取得",
+   "tool": "plugins/maynae/hooks/discard-guard.mts:110",
+   "gate": "捨てる命令・commit・push のとき",
+   "external_gate": "なし",
+   "destination": "入らない",
+   "a_ops": [
+    "R-004",
+    "R-009",
+    "R-012"
+   ],
+   "certainty": "確か",
+   "note": ""
+  },
+  {
+   "id": "XO-008",
+   "system": "X-03",
+   "system_name": "git（手元の repo）",
+   "object": "遠隔追跡の参照（origin/<枝>・origin/main）",
+   "verb": "取得",
+   "tool": "plugins/maynae/hooks/branch-guard.mts:331",
+   "gate": "push のとき",
+   "external_gate": "なし",
+   "destination": "入らない",
+   "a_ops": [
+    "R-004",
+    "R-005"
+   ],
+   "certainty": "確か",
+   "note": ""
+  },
+  {
+   "id": "XO-009",
+   "system": "X-04",
+   "system_name": "OS のプロセス表（ps・pgrep）",
+   "object": "走っている過程",
+   "verb": "一覧",
+   "tool": "plugins/maynae/hooks/peer-guard.mts:833",
+   "gate": "会話の始めと終わり・重い命令",
+   "external_gate": "なし",
+   "destination": "<state>/vm/ に基準を控える",
+   "a_ops": [
+    "R-069",
+    "R-070",
+    "R-016"
+   ],
+   "certainty": "確か",
+   "note": ""
+  },
+  {
+   "id": "XO-010",
+   "system": "X-04",
+   "system_name": "OS のプロセス表（ps・pgrep）",
+   "object": "受け口の子の残り",
+   "verb": "削除",
+   "tool": "plugins/maynae/hooks/dispatch.mts:239",
+   "gate": "門の時間切れのあと",
+   "external_gate": "なし",
+   "destination": "入らない（判定の記録に killed_stragglers）",
+   "a_ops": [
+    "R-088"
+   ],
+   "certainty": "見込み",
+   "note": "残りを止める細部（dispatch.mts:239-256）は頭だけ読んだ。"
+  },
+  {
+   "id": "XO-011",
+   "system": "X-05",
+   "system_name": "ディスクの空き（statfs）",
+   "object": "ディスクの空き",
+   "verb": "取得",
+   "tool": "plugins/maynae/hooks/heavy-guard.mts:182",
+   "gate": "重い命令のとき",
+   "external_gate": "なし",
+   "destination": "入らない",
+   "a_ops": [
+    "R-015"
+   ],
+   "certainty": "確か",
+   "note": ""
+  },
+  {
+   "id": "XO-012",
+   "system": "X-06",
+   "system_name": "/bin/sh（~名前 の展開）",
+   "object": "~名前 の家の folder",
+   "verb": "取得",
+   "tool": "plugins/maynae/hooks/body-guard.mts:219",
+   "gate": "道を読むとき",
+   "external_gate": "なし",
+   "destination": "入らない",
+   "a_ops": [
+    "R-024",
+    "R-009",
+    "R-005"
+   ],
+   "certainty": "確か",
+   "note": ""
+  },
+  {
+   "id": "XO-013",
+   "system": "X-07",
+   "system_name": "巡を数える道具（node の子）",
+   "object": "前の巡の助言",
+   "verb": "取得",
+   "tool": "plugins/maynae/hooks/peer-guard.mts:481",
+   "gate": "査読の巡を続けるとき",
+   "external_gate": "なし",
+   "destination": "入らない",
+   "a_ops": [
+    "R-044"
+   ],
+   "certainty": "確か",
+   "note": ""
+  }
+ ],
+ "XO": {
+  "not_listed": [
+   {
+    "at": "plugins/maynae/hooks/heavy-guard.mts:47",
+    "entry": "cargo・npm・pnpm・yarn",
+    "why": "命令の文を読んで重いかを判じるだけで、呼ばない。"
+   },
+   {
+    "at": "plugins/maynae/hooks/npm-age-guard.mts:37",
+    "entry": "npm",
+    "why": "命令の文を読むだけで、呼ばない。"
+   },
+   {
+    "at": "plugins/maynae/hooks/peer-guard.mts:833",
+    "entry": "docker・VM の道具",
+    "why": "ps の名を数えるだけで、呼ばない。"
+   },
+   {
+    "at": "plugins/maynae/bin/plain-lint.mjs",
+    "entry": "運用の道具（CLI）",
+    "why": "利用者が打つ道具。外部を呼ばない見込み（本文は読んでいない）。"
+   }
+  ],
+  "dynamic": [
+   {
+    "at": "plugins/maynae/hooks/bell-guard.mts:92",
+    "system": "X-01",
+    "what": "便の置き場は HANDOFF_DIR で決まる（既定 ~/handoff）。"
+   },
+   {
+    "at": "plugins/maynae/hooks/list-guard.mts:171",
+    "system": "X-01",
+    "what": "一覧の file の道は MAYNAE_LIST で決まる。"
+   }
+  ]
+ },
+ "notes": [
+  "X-01 は maynae を呼ぶ側なので「受ける」にした。ほかは maynae が呼ぶ「出る」。",
+  "どの外部も、maynae の側からは書かない（GitHub にも git の遠隔にも書かない）。書くのは状態の置き場（データの覧）だけ。",
+  "fail.look は 断＝止める、通＝判じずに通す、他＝門ごとに違う。",
+  "a_ops は判定の表（rules.json）の行の id。"
+ ]
+}

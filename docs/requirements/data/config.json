@@ -1,0 +1,219 @@
+{
+ "system": "maynae",
+ "title": {
+  "ja": "maynae 要件（判定の表と 5 覧）",
+  "en": "maynae requirements (decision table and five lists)"
+ },
+ "version": "0.25.2",
+ "actors": [
+  {
+   "key": "u",
+   "label": {
+    "ja": "利用者",
+    "en": "User"
+   },
+   "legend": {
+    "ja": "発言を打つ人です。道具は呼びません。人の手での編集は maynae の外です。allow NPM と allow ROUND はこの人の発言だけを読みます。",
+    "en": "The person who types messages. They call no tools; hand edits are outside maynae. allow NPM and allow ROUND read only this person's messages."
+   },
+   "relations": false
+  },
+  {
+   "key": "m",
+   "label": {
+    "ja": "Claude（主の会話）",
+    "en": "Claude (main session)"
+   },
+   "legend": {
+    "ja": "道具を呼び、ターンを終えます。命令の文と返事の文を書くので、そこに書く通す語は Claude も書けます。",
+    "en": "Calls tools and ends turns. It writes the command and reply texts, so pass words read from them can be written by Claude."
+   },
+   "relations": false
+  },
+  {
+   "key": "b",
+   "label": {
+    "ja": "子の体",
+    "en": "Subagent"
+   },
+   "legend": {
+    "ja": "agent_id の在る呼び出しです（agent_type では見分けません）。",
+    "en": "A call that carries agent_id (agent_type is not used to tell)."
+   },
+   "relations": false
+  },
+  {
+   "key": "s",
+   "label": {
+    "ja": "仕組み",
+    "en": "System"
+   },
+   "legend": {
+    "ja": "Claude Code の行事で maynae が自分で動くときです。",
+    "en": "maynae acting on its own on a Claude Code event."
+   },
+   "relations": false
+  }
+ ],
+ "decisions": [
+  {
+   "k": "止める",
+   "en": "stop",
+   "legend": {
+    "ja": "道具の呼び出しを断る（PreToolUse の deny）か、ターンの終わりを差し戻す（Stop・SubagentStop の block）。",
+    "en": "Refuse the tool call (PreToolUse deny) or send the end of the turn back (Stop/SubagentStop block)."
+   }
+  },
+  {
+   "k": "知らせる",
+   "en": "tell",
+   "legend": {
+    "ja": "止めずに文を差し込む（additionalContext・systemMessage）。",
+    "en": "Inject text without stopping (additionalContext, systemMessage)."
+   }
+  },
+  {
+   "k": "通す",
+   "en": "pass",
+   "legend": {
+    "ja": "判じずに、または判じたうえで通す。書き換えて通す門もある。",
+    "en": "Let the call through, with or without judging. One gate rewrites the command and lets it through."
+   }
+  },
+  {
+   "k": "記録だけ",
+   "en": "record only",
+   "legend": {
+    "ja": "状態の置き場か判定の記録に書くだけで、画面には何も出さない。",
+    "en": "Only write to the state folder or the decision log; nothing is shown."
+   }
+  }
+ ],
+ "openers": [
+  {
+   "k": "利用者の語",
+   "legend": {
+    "ja": "利用者自身の発言に書いた語でだけ開く。",
+    "en": "Opened only by a word in the user's own message."
+   }
+  },
+  {
+   "k": "Claude が書ける",
+   "legend": {
+    "ja": "命令か返事の文に書いた語で開く。Claude が自分で書ける。",
+    "en": "Opened by a word in the command or reply text, which Claude can write itself."
+   }
+  },
+  {
+   "k": "子の体",
+   "legend": {
+    "ja": "子の体であることで開く。",
+    "en": "Opened because the caller is a subagent."
+   }
+  },
+  {
+   "k": "別セッション",
+   "legend": {
+    "ja": "別のセッションへの送り方（便の尾）で開く。",
+    "en": "Opened by how a message to another session is sent (a letter's tail)."
+   }
+  },
+  {
+   "k": "無し",
+   "legend": {
+    "ja": "語では開かない。直せば通るものは read_from に書いた。",
+    "en": "No word opens it. If fixing it lets it through, read_from says how."
+   }
+  }
+ ],
+ "detail": [
+  {
+   "k": "event",
+   "label": {
+    "ja": "行事と道具",
+    "en": "Event and tool"
+   }
+  },
+  {
+   "k": "when",
+   "label": {
+    "ja": "条件",
+    "en": "Condition"
+   }
+  },
+  {
+   "k": "opener",
+   "label": {
+    "ja": "通る道を開けられる者",
+    "en": "Who can open the way"
+   }
+  },
+  {
+   "k": "at",
+   "label": {
+    "ja": "根拠",
+    "en": "Source"
+   },
+   "code": true
+  },
+  {
+   "k": "why",
+   "label": {
+    "ja": "確かめ方",
+    "en": "How it was traced"
+   }
+  },
+  {
+   "k": "doubt",
+   "label": {
+    "ja": "疑い・残り",
+    "en": "Doubts and leftovers"
+   }
+  }
+ ],
+ "screens": {
+  "applies": false,
+  "why": {
+   "ja": "該当しない。maynae には画面が無い。Claude Code の道具と行事に掛かる門と、作法（skill）と体（agent）だけを配る。",
+   "en": "Not applicable. maynae has no screens. It ships gates on Claude Code's tools and events, manners (skills) and subagents (agents) only."
+  }
+ },
+ "dmKinds": [
+  "状態の file",
+  "状態の folder",
+  "外の物"
+ ],
+ "steps": {
+  "stages": [
+   "配備の設定",
+   "本人の準備",
+   "門に当たる"
+  ],
+  "proofs": {
+   "guide": [
+    "cl cl-1",
+    "README の入れ方から"
+   ],
+   "none": [
+    "cl cl-4",
+    "書いていない"
+   ]
+  },
+  "who": {
+   "利用者": "u",
+   "Claude": "m",
+   "子の体": "b",
+   "仕組み": "s"
+  }
+ },
+ "text": {
+  "table_note": {
+   "ja": "出所: maynae 0.25.2（9ae1dbc）のコードを読んで書いた。registry.json の 45 行（25 本の門）を、判定の表の行の reg にどれも 1 回以上載せた。受け口（dispatch.mts）の決まり（落ちた門・時間切れ・土台が無い・止めの束ね・数えるだけの摘み・判定の記録・版の印）も gate が dispatch の行にした。表に載せない入口: 運用の道具（bin/plain-lint.mjs・send/mask_log.ts）、作法 3 本、体 5 体、門の無い行事（SessionEnd・Notification）。PostToolUseFailure は PostToolUse に訳して cut-note にだけ配る（dispatch.mts:315, 481-488）。",
+   "en": "Source: read from the code of maynae 0.25.2 (9ae1dbc). Every one of the 45 entries (25 gates) in registry.json appears at least once in a row's reg. The entry point's own rules (crashed gates, timeouts, missing base, combining stops, count-only knobs, the decision log, the version mark) are rows with gate dispatch. Not in the table: the CLI tools (bin/plain-lint.mjs, send/mask_log.ts), 3 skills, 5 agents, and events with no gate (SessionEnd, Notification). PostToolUseFailure is translated to PostToolUse and given only to cut-note (dispatch.mts:315, 481-488)."
+  },
+  "opener_note": {
+   "ja": "README_ja.md は allow DISCARD・allow MAIN・allow NOREVIEW・allow VM を人の一言のように書くが、コードは命令か返事の文を読む。表の opener はコードのとおりに書き、食い違いは doubt に書いた。",
+   "en": "README_ja.md describes allow DISCARD, MAIN, NOREVIEW and VM as a person's word, but the code reads the command or reply text. The opener column follows the code; the mismatch is in doubt."
+  }
+ }
+}

@@ -1,0 +1,30 @@
+# Requirements of maynae
+
+[日本語](README_ja.md)
+
+maynae is not an ordinary program. It is a set of gates that Claude Code runs at its hook events, so what it can guarantee rests on what Claude Code shows a hook, what a hook can do, and when it runs. These tables write that down in layers, read top to bottom:
+
+| layer | file | what one row is |
+|---|---|---|
+| 1. Premises | `data/premises.json` | One property of Claude Code that the gates rely on: what is seen, what can be done, when, how agents work, what is out of reach, what happens when something breaks. Each has its basis (docs, observation, test) and what breaks if it stops holding. |
+| 2. Mechanisms | `data/mechanisms.json` | Which gate runs at which hook event and for which tool, and which agents exist with which tools. **Generated** from `hooks/hooks.json`, `hooks/registry.json`, `hooks/dispatch.mts` (an event it runs under another event's gates, such as a failed tool) and `agents/` by `gen-mechanisms.mjs`; never edited by hand. |
+| 3. Decision rules | `data/rules.json` | One condition of one gate: when it applies, what the gate does (stop / tell / pass / record only), and who can open the way out (the person's own words, words Claude can write, a subagent, another session, or nobody). |
+| 4. Requirement details | `data/details.json` | One requirement in prose, with `from` naming the gate, the rules and the premises it stands on. |
+| 5. Gate pages | `../gates/` | One page per gate: what it does, the premises it relies on, and what it cannot reach. |
+
+Other lists: `settings.json` (every setting and file the gates read), `external.json` (what the gates talk to), `dmodel.json` (where state is kept), `steps.json` (the work flows the gates sit in), `config.json` (notes on what is not covered, such as screens).
+
+## How the tables stay true
+
+`plugins/maynae/tests/test_requirements_data.ts` checks, on every test run:
+
+- the mechanisms table equals what the wiring says;
+- every gate in the wiring has at least one decision rule, and every rule names a gate that is wired;
+- every premise id, rule id and gate named anywhere in the tables or gate pages exists;
+- every file under `plugins/maynae/` that the tables cite exists.
+
+Line numbers in the tables are where the text was read when it was written; they can drift as the code changes, and the test does not check them.
+
+## What these tables do not say
+
+A premise marked `unverified` in its basis was inferred from how the gates use it, not read in Claude Code's documentation. The gate pages mark statements that were not checked against the code.
