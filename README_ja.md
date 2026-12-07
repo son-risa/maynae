@@ -16,7 +16,7 @@ Claude Code のプラグインです。中身は、作法（skill）・点検器
 node plugins/maynae/bin/plain-lint.mjs [--json] [--medium <名前>] <文書.md>
 ```
 
-門がそれぞれ何を判じ、どの行事で走り、Claude Code のどの性質に頼っているかは、[docs/requirements/](docs/requirements/README_ja.md) に表で、門ごとの頁は [docs/gates/](docs/gates/README_ja.md) にあります。
+門がそれぞれ何を判じ、どの行事で走り、Claude Code のどの性質に頼っているかは、[docs/requirements/](docs/requirements/README_ja.md) に表で、門ごとの頁は [docs/gates/](docs/gates/README_ja.md) にあります。5 つの部品（門・体・作法・送る道具・試験）の案内は [site/ja/index.md](site/ja/index.md) から始まります。
 
 ## 門（フック）
 
@@ -25,9 +25,9 @@ node plugins/maynae/bin/plain-lint.mjs [--json] [--medium <名前>] <文書.md>
 - **`discard-guard.mts`**: `git checkout -- <道>`・`git restore`・`git reset --hard` が、commit していない作業を捨てるときに止めます。これらは黙って消すので、後から「捨てた」と「最初から無かった」の区別が付きません。命令の中の `allow DISCARD` で通ります（記録に残ります）。門が読むのは AI が書く命令の文なので、AI にも書けます。黙って捨てるのを防ぐ門で、捨てること自体を禁じる門ではありません。
 - **`stall-watch.mts`**: 返事の終わりのたびに、残っている仕事を動かす物が何も無いかを数えます（`: work add ID 文` で足し、`: work done ID` で閉じていない行があり、裏で走っている作業が 0 のとき）。段 0 は判定の記録に 1 行書くだけで、止めません。
 - **`rc-guard.mts`**: 切る・絞る道具（`| head`・`| tail`・`| grep` など）で終わるパイプの後ろで `$?` を読むのを止めます。そこでの `$?` は最後の道具の終了値で、測りたい道具のものではないので、失敗が成功に見えます。
-- **`transcript-guard.mts`**: 会話の記録に AI が書き込むのを止めます。門のいくつかは人の一言（`allow NPM` など）を記録から読むので、書き込んだ行が人の言葉として通ってしまうためです。人の発言から読む許しの語は `allow NPM` と `allow ROUND`（巡を数える道具が読む）だけです。ほかの `allow` の語は AI が書く命令や返事から読むので、AI にも書けます（通った記録は残ります）。
+- **`transcript-guard.mts`**: 会話の記録に AI が書き込むのを止めます。門のいくつかは人の一言（`allow NPM` など）を記録から読むので、書き込んだ行が人の言葉として通ってしまうためです。人の発言から読む許しの語は `allow NPM`・`allow SECRET`・`allow ROUND`（巡を数える道具が読む）だけです。ほかの `allow` の語は AI が書く命令や返事から読むので、AI にも書けます（通った記録は残ります）。
 - **`branch-guard.mts`**: マージ済みの枝に積んで押すのを止めます（足した分が main に届かない）。根に `maynae.json` がある repo では、`main`・`master` の上の commit も止めます（命令の中の `allow MAIN` で通ります。AI にも書けます）。
-- **`secret-guard.mts`**: 秘密の file（鍵・トークン・資格情報の file・OS の鍵束の中のサインイン）の値を、AI が読める所へ出す操作を止めます。Bash でも file の道具でも、読む・刷る・写す・送るが対象です。名前を書く・file を並べる・探す語に書くことは通します。確かに読めない命令は、命令全体に当てて判じます。
+- **`secret-guard.mts`**: 秘密の file（鍵・トークン・資格情報の file・OS の鍵束の中のサインイン）の値を、AI が読める所へ出す操作を止めます。Bash でも file の道具でも、読む・刷る・写す・送るが対象です。名前を書く・file を並べる・探す語に書くことは通します。確かに読めない命令は、命令全体に当てて判じます。そのターンの人自身の発言に `allow SECRET` があれば通ります（判定の記録に残ります）。命令の中や AI の文にある同じ語では通りません。
 - **`heavy-guard.mts`**: 作業中の folder のディスクの空きが `MAYNAE_HEAVY_MIN_FREE_GB`（既定 10。`0` で見ない）より少ないときの重い build・試験（cargo・npm・yarn・pnpm・bun）と、cargo が走っている間の 2 本目の重い cargo の命令を止めます。通す語はありません。空きを作るか、走っている cargo が終わるのを待ちます。
 - **`push-guard.mts`**: 押してはいけない時の `git push` を止めます。マージ済みの枝への押し、Actions の run が走っている間の押し、下書きでない開いた PR がある枝に commit を溜めたままの押しが対象です。根の `maynae.json` に `"ci"` の鍵がある repo では、手元の CI が今の中身で通った印（`<state>/ci-local.json`）が無い押しも止めます。鍵が無ければ印は求めません。pull_request の走行を、その後に既定の枝が進んだのに `gh run rerun` で走り直すのも止めます。走り直しは古い merge の版を使い回すので、代わりに PR を閉じて開き直す手順を示します。
 - **`pr-guard.mts`**: 読んだ記録が無いままの着地（下書きでない `gh pr create`・`gh pr ready`・`gh pr merge`）を止めます。記録は `<state>/review/<中身の鍵>.json` で、止めたときに書き方を示します。下書きの PR は記録なしで立てられます。命令の中の `allow NOREVIEW` で通ります（判定の記録に残ります。AI にも書けます）。止めるのは査読を求めた所だけです: 根の `maynae.json` の `"review": {"required": true}`、または `MAYNAE_REVIEW_REQUIRED=1`（`0` で切り、file より先に効きます）。門を取り込む製品は `MAYNAE_REVIEW_DEFAULT=1` で既定を「止める」にできます（repo の `"required": false` はこれより先に効きます）。ほかでは止めずに知らせます。
@@ -99,8 +99,10 @@ maynae を別の名前で組み込む製品のための設定が 2 つありま�
 ## 試験
 
 ```
-node --test plugins/maynae/tests/test_smoke.ts plugins/maynae/tests/test_plain_lint.ts
+env -u NODE_TEST_CONTEXT node --test plugins/maynae/tests/*.ts
 ```
+
+試験が何を確かめているかは [site/ja/tests.md](site/ja/tests.md) にあります。
 
 ## ライセンス
 

@@ -1,0 +1,108 @@
+{
+  "about": "Pages of site/en and site/ja (one entry per page pair) and the code each page describes. site/doc-drift.mjs lists the commits to these paths made after the page pair was last changed. 'reviewed' is the commit up to which someone checked the page against the code and found nothing to fix (null when never). / site/en と site/ja の頁（組ごとに 1 項目）と、頁が説明する code。site/doc-drift.mjs は、頁の組を最後に直した後にこれらの道に入った commit を並べる。reviewed は、頁を code と照らして直す所が無かった commit（まだなら null）。",
+  "pages": {
+    "index": {
+      "sources": [
+        "plugins/maynae/.claude-plugin/plugin.json",
+        "plugins/maynae/hooks/registry.json",
+        "plugins/maynae/agents",
+        "plugins/maynae/skills",
+        "plugins/maynae/send",
+        "plugins/maynae/tests"
+      ],
+      "reviewed": null
+    },
+    "use-cases": {
+      "sources": [
+        "plugins/maynae/hooks/registry.json",
+        "plugins/maynae/hooks/hearsay-guard.mts",
+        "plugins/maynae/hooks/intent-guard.mts",
+        "plugins/maynae/hooks/progress-guard.mts",
+        "plugins/maynae/hooks/progress-note.mts",
+        "plugins/maynae/hooks/secret-guard.mts",
+        "plugins/maynae/hooks/discard-guard.mts",
+        "plugins/maynae/hooks/push-guard.mts",
+        "plugins/maynae/hooks/branch-guard.mts",
+        "plugins/maynae/hooks/transcript-guard.mts",
+        "plugins/maynae/hooks/peer-guard.mts",
+        "plugins/maynae/hooks/payload-guard.mts",
+        "plugins/maynae/hooks/body-guard.mts",
+        "plugins/maynae/hooks/list-guard.mts",
+        "plugins/maynae/send/mask_log.ts"
+      ],
+      "reviewed": null
+    },
+    "get-started": {
+      "sources": [
+        ".claude-plugin/marketplace.json",
+        "plugins/maynae/hooks/lib/gate.mts",
+        "plugins/maynae/hooks/lang-guard.mts",
+        "plugins/maynae/hooks/branch-guard.mts",
+        "plugins/maynae/hooks/push-guard.mts",
+        "plugins/maynae/hooks/pr-guard.mts"
+      ],
+      "reviewed": null
+    },
+    "gates": {
+      "sources": [
+        "plugins/maynae/hooks/hooks.json",
+        "plugins/maynae/hooks/dispatch.mts",
+        "plugins/maynae/hooks/registry.json",
+        "plugins/maynae/hooks/lib/gate.mts",
+        "plugins/maynae/hooks/lib/turn.mts",
+        "docs/requirements/data/rules.json"
+      ],
+      "reviewed": null
+    },
+    "agents": {
+      "sources": [
+        "plugins/maynae/agents",
+        "plugins/maynae/hooks/body-guard.mts",
+        "plugins/maynae/hooks/peer-guard.mts",
+        "plugins/maynae/hooks/payload-guard.mts",
+        "plugins/maynae/hooks/review-recorder.mts",
+        "plugins/maynae/tests/test_agents.ts"
+      ],
+      "reviewed": null
+    },
+    "skills": {
+      "sources": [
+        "plugins/maynae/skills",
+        "plugins/maynae/bin/plain-lint.mjs",
+        "plugins/maynae/hooks/plain-note.mts"
+      ],
+      "reviewed": null
+    },
+    "send": {
+      "sources": [
+        "plugins/maynae/send/mask_log.ts",
+        "plugins/maynae/send/fields.json"
+      ],
+      "reviewed": null
+    },
+    "tests": {
+      "sources": [
+        "plugins/maynae/tests",
+        ".github/workflows/test.yml",
+        "site/doc-drift.mjs"
+      ],
+      "reviewed": null
+    },
+    "extending": {
+      "sources": [
+        "plugins/maynae/hooks/registry.json",
+        "plugins/maynae/hooks/lib/gate.mts",
+        "plugins/maynae/hooks/lib/repo-words.mts",
+        "plugins/maynae/data/gate_messages.json",
+        "docs/requirements/data/settings.json"
+      ],
+      "reviewed": null
+    },
+    "requirements": {
+      "sources": [
+        "docs/requirements"
+      ],
+      "reviewed": null
+    }
+  }
+}
