@@ -16,6 +16,8 @@ Claude Code のプラグインです。中身は、作法（skill）・点検器
 node plugins/maynae/bin/plain-lint.mjs [--json] [--medium <名前>] <文書.md>
 ```
 
+門がそれぞれ何を判じ、どの行事で走り、Claude Code のどの性質に頼っているかは、[docs/requirements/](docs/requirements/README_ja.md) に表で、門ごとの頁は [docs/gates/](docs/gates/README_ja.md) にあります。
+
 ## 門（フック）
 
 - **`hearsay-guard.mts`**: Claude がターンを終えるときに動きます。外から来た話（別のセッション・子の体の報告）を確かめずに言い切った返事と、分母なしに「通った」と言った返事を止めます。次の 3 つの形は、既定では判定の記録に残すだけで、止めず、画面にも出しません: 出力を切った後（`| head` など）の「無い」「全部」、どこを探したかを書かない「無い」「全部」、試験の一部だけを走らせた「全部通った」。`MAYNAE_HEARSAY_STOP=1` でこれらも止め、`MAYNAE_HEARSAY_TELL=1` で止めずに画面に出します。範囲か断りを一言書けば通ります。

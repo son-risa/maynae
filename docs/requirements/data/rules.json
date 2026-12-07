@@ -1,0 +1,2511 @@
+{
+ "rules": [
+  {
+   "id": "R-001",
+   "gate": "rc-guard",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:38"
+   ],
+   "group": {
+    "ja": "命令の終了値（$?）× 読む",
+    "en": "A command's exit status ($?) x read"
+   },
+   "when": {
+    "ja": "パイプ（|）の後ろで $? を読む命令を打つとき。$? はパイプの最後の命令の値なので、前の命令の失敗を見落とす。",
+    "en": "A command reads $? after a pipe (|). $? is the status of the last command in the pipe, so a failure earlier in the pipe is missed."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": {
+     "ja": "$? を先に変数に入れるか、パイプを外せば通る。通す語は無い",
+     "en": "Passes once $? is saved first or the pipe is removed. There is no word that lets it through"
+    }
+   },
+   "at": "plugins/maynae/hooks/rc-guard.mts:168",
+   "why": "registry の Bash の行から rc-guard.mts の main を辿り、record の deny after_pipe の行を見た。文は gate_messages.json の rc-guard.after_pipe",
+   "doubt": null
+  },
+  {
+   "id": "R-002",
+   "gate": "rc-guard",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:38"
+   ],
+   "group": {
+    "ja": "命令の終了値（$?）× 読む",
+    "en": "A command's exit status ($?) x read"
+   },
+   "when": {
+    "ja": "その実行系に無い旗（-c など）を打ち、失敗を `|| echo <数>` のような既定の値で覆うとき。",
+    "en": "A command uses a flag the tool does not have (such as -c) and hides the failure with a default value such as `|| echo <number>`."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": {
+     "ja": "無い旗を外せば通る。通す語は無い",
+     "en": "Passes once the missing flag is removed. There is no word that lets it through"
+    }
+   },
+   "at": "plugins/maynae/hooks/rc-guard.mts:158",
+   "why": "同じく record の deny missing_flag の行と rc-guard.missing_flag の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-003",
+   "gate": "rc-guard",
+   "event": "Stop",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:146"
+   ],
+   "group": {
+    "ja": "命令の終了値（$?）× 読む",
+    "en": "A command's exit status ($?) x read"
+   },
+   "when": {
+    "ja": "ターンを終えるとき。Stop では何も判じずに記録だけを残す。",
+    "en": "The turn ends. On Stop the gate judges nothing and only leaves a row."
+   },
+   "decision": "記録だけ",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/rc-guard.mts:142",
+   "why": "Stop の配線が在るので行にした。rc-guard.mts:142 で PreToolUse 以外は skip not_applicable",
+   "doubt": {
+    "ja": "Stop に配線する理由はコードからは読めなかった。",
+    "en": "The code does not say why the gate is wired to Stop."
+   }
+  },
+  {
+   "id": "R-004",
+   "gate": "branch-guard",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:33"
+   ],
+   "group": {
+    "ja": "遠隔の枝 × 送る（git push）",
+    "en": "A remote branch x send (git push)"
+   },
+   "when": {
+    "ja": "押そうとする枝が、もう main に取り込まれているとき。押しても main に入らない。",
+    "en": "The branch being pushed is already merged into main. Pushing it would not reach main."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": {
+     "ja": "新しい枝を切って押せば通る。通す語は無い",
+     "en": "Passes when pushed from a new branch. There is no word that lets it through"
+    }
+   },
+   "at": "plugins/maynae/hooks/branch-guard.mts:337",
+   "why": "record の deny merged_branch と branch-guard.merged_branch の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-005",
+   "gate": "push-guard",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:78"
+   ],
+   "group": {
+    "ja": "遠隔の枝 × 送る（git push）",
+    "en": "A remote branch x send (git push)"
+   },
+   "when": {
+    "ja": "押そうとする枝の遠隔の参照（origin/<枝>）が origin/main の祖先で、もう main に入っているとき。",
+    "en": "The remote ref of the branch (origin/<branch>) is an ancestor of origin/main, so it is already in main."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": {
+     "ja": "新しい枝を切って押せば通る。通す語は無い",
+     "en": "Passes when pushed from a new branch. There is no word that lets it through"
+    }
+   },
+   "at": "plugins/maynae/hooks/push-guard.mts:1017",
+   "why": "record の deny merged_branch と push-guard.merged_branch の文を見た",
+   "doubt": {
+    "ja": "branch-guard と push-guard の 2 つの門が、同じ「取り込み済みの枝に押す」を別の見方で止める。両方が当たると止める文が 2 つ並ぶ見込み（束ね方は dispatch.mts:562-567）。",
+    "en": "Two gates (branch-guard and push-guard) stop the same \"push to a merged branch\" in different ways. When both hit, two messages are likely shown together (merged in dispatch.mts:562-567)."
+   }
+  },
+  {
+   "id": "R-006",
+   "gate": "push-guard",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:78"
+   ],
+   "group": {
+    "ja": "遠隔の枝 × 送る（git push）",
+    "en": "A remote branch x send (git push)"
+   },
+   "when": {
+    "ja": "同じ枝で GitHub の CI がまだ走っているのに、また押すとき。押すたびに走行が 1 本積まれる。",
+    "en": "CI on GitHub is still running for the same branch and another push is made. Each push queues one more run."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": {
+     "ja": "走行が終わってから押せば通る。通す語は無い",
+     "en": "Passes after the runs finish. There is no word that lets it through"
+    }
+   },
+   "at": "plugins/maynae/hooks/push-guard.mts:1042",
+   "why": "record の deny ci_running と push-guard.ci_running の文を見た。走行の数は gh run list で読む（push-guard.mts:478-493）",
+   "doubt": null
+  },
+  {
+   "id": "R-007",
+   "gate": "push-guard",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:78"
+   ],
+   "group": {
+    "ja": "遠隔の枝 × 送る（git push）",
+    "en": "A remote branch x send (git push)"
+   },
+   "when": {
+    "ja": "repo の設定 file（maynae.json）に \"ci\" の鍵が在り、手元で CI と同じ検査を今の中身で通した印（<state>/ci-local.json）が無い・中身が違う・落ちたままのとき。",
+    "en": "The repo's settings file (maynae.json) has a \"ci\" key, and the mark that local checks passed on this content (<state>/ci-local.json) is missing, is for other content, or shows a failure."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": {
+     "ja": "手元で検査を通して印を書けば通る。通す語は無い",
+     "en": "Passes once the local checks pass and write the mark. There is no word that lets it through"
+    }
+   },
+   "at": "plugins/maynae/hooks/push-guard.mts:987",
+   "why": "push-guard.mts:975 で \"ci\" の鍵を見て、977 で印の道を決め、987 で deny unchecked を記録するのを読んだ",
+   "doubt": {
+    "ja": "印を書く道具は配布物に入っていない。\"ci\" を置いた repo では、利用者が自分で印を書く道具を用意しないと押せない。",
+    "en": "The tool that writes the mark is not shipped. In a repo with \"ci\", the user must provide such a tool, or every push stops."
+   }
+  },
+  {
+   "id": "R-008",
+   "gate": "push-guard",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:78"
+   ],
+   "group": {
+    "ja": "遠隔の枝 × 送る（git push）",
+    "en": "A remote branch x send (git push)"
+   },
+   "when": {
+    "ja": "枝の取り込みや CI の走行を gh や git で読めないとき（鍵を作れない・判じられない・走行が読めない）。",
+    "en": "gh or git cannot tell whether the branch is merged or whether CI is running (no key, undecidable, runs unreadable)."
+   },
+   "decision": "通す",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/push-guard.mts:1009",
+   "why": "push-guard.mts:1004 key_unknown・1009 undecidable・1027 runs_unknown がどれも pass で記録するのを見た",
+   "doubt": {
+    "ja": "読めないときは通す（開いたまま）。gh のログインが切れていると、この門は止めない。",
+    "en": "When it cannot read, it passes (fails open). If the gh login has expired, this gate does not stop."
+   }
+  },
+  {
+   "id": "R-009",
+   "gate": "branch-guard",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:33"
+   ],
+   "group": {
+    "ja": "幹の枝（main・master）× commit する",
+    "en": "The trunk branch (main or master) x commit"
+   },
+   "when": {
+    "ja": "repo の根に maynae の設定 file が在り、main か master の上で git commit を打つとき。cd で行き先が変わる commit は 1 本ずつ判じる。",
+    "en": "The repo root has a maynae settings file and git commit is run on main or master. Each commit in the command is judged with its own cd target."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "Claude が書ける",
+    "word": "allow MAIN",
+    "read_from": {
+     "ja": "同じ命令の文（tool_input の command）。Claude が自分で書く",
+     "en": "The same command text (tool_input.command). Claude writes it itself"
+    }
+   },
+   "at": "plugins/maynae/hooks/branch-guard.mts:378",
+   "why": "branch-guard.mts:369 で ALLOW_MAIN を命令の文に当て、当たらなければ commit ごとに枝を読み、378 で deny commit_on_trunk を記録するのを読んだ",
+   "doubt": {
+    "ja": "README_ja.md:27 は allow MAIN を人の一言のように書くが、コードは命令の文を読むので Claude が自分で書ける。",
+    "en": "README_ja.md:27 describes allow MAIN as a person's word, but the code reads the command text, so Claude can write it itself."
+   }
+  },
+  {
+   "id": "R-010",
+   "gate": "push-guard",
+   "event": "Stop",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:150"
+   ],
+   "group": {
+    "ja": "押していない commit × 抱えたままターンを終える",
+    "en": "Unpushed commits x end the turn while holding them"
+   },
+   "when": {
+    "ja": "今の枝に押していない commit が在り、その枝の PR が開いていて下書きでないときに、ターンを終えようとするとき。",
+    "en": "The turn is about to end while the branch has unpushed commits and its PR is open and not a draft."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": {
+     "ja": "押してから終えれば通る。通す語は無い",
+     "en": "Passes once the commits are pushed. There is no word that lets it through"
+    }
+   },
+   "at": "plugins/maynae/hooks/push-guard.mts:886",
+   "why": "push-guard.mts:879 held_draft_only・883 held_no_pr が pass、886 が deny held なのを見た。PR は gh pr list で読む（push-guard.mts:862）",
+   "doubt": {
+    "ja": "SubagentStop には配線が無いので、子の体が押さずに終えても止めない。",
+    "en": "It is not wired to SubagentStop, so a subagent that ends without pushing is not stopped."
+   }
+  },
+  {
+   "id": "R-011",
+   "gate": "push-guard",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:78"
+   ],
+   "group": {
+    "ja": "Actions の走行 × 走り直す（gh run rerun）",
+    "en": "An Actions run x rerun (gh run rerun)"
+   },
+   "when": {
+    "ja": "pull_request の走行を走り直そうとし、その走行が main に入った直しを拾わない古い merge の版を使うとき。",
+    "en": "A pull_request run is rerun, and the run uses an old merge commit that will not pick up a fix already on main."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": {
+     "ja": "新しい commit を押して走行を作り直せば通る。通す語は無い",
+     "en": "Passes once a new commit is pushed to create a new run. There is no word that lets it through"
+    }
+   },
+   "at": "plugins/maynae/hooks/push-guard.mts:508",
+   "why": "push-guard.mts:502-507 が読めないときと新しいときに pass、508 が deny rerun_stale なのを見た",
+   "doubt": {
+    "ja": "走行を読めないときは通す（push-guard.mts:502-506）。",
+    "en": "When the run cannot be read, it passes (push-guard.mts:502-506)."
+   }
+  },
+  {
+   "id": "R-012",
+   "gate": "discard-guard",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:43"
+   ],
+   "group": {
+    "ja": "未コミットの作業 × 捨てる",
+    "en": "Uncommitted work x discard"
+   },
+   "when": {
+    "ja": "git checkout -- ・git restore・git reset --hard・git clean -f などの捨てる命令で、捨てる範囲に未コミットの変更が在るとき。",
+    "en": "A discarding command (git checkout --, git restore, git reset --hard, git clean -f and so on) would throw away uncommitted changes in its scope."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "Claude が書ける",
+    "word": "allow DISCARD",
+    "read_from": {
+     "ja": "同じ命令の文（tool_input の command）。Claude が自分で書く",
+     "en": "The same command text (tool_input.command). Claude writes it itself"
+    }
+   },
+   "at": "plugins/maynae/hooks/discard-guard.mts:273",
+   "why": "discard-guard.mts:265 で ALLOW を命令の文に当て、271 で変更が無ければ pass、273 で deny uncommitted を記録するのを読んだ",
+   "doubt": {
+    "ja": "README_ja.md:23 は allow DISCARD を人の一言のように書くが、コードは命令の文を読むので Claude が自分で書ける。git stash は止めない（取り戻せるため、discard-guard.mts:21）。",
+    "en": "README_ja.md:23 describes allow DISCARD as a person's word, but the code reads the command text, so Claude can write it itself. git stash is not stopped (it can be undone, discard-guard.mts:21)."
+   }
+  },
+  {
+   "id": "R-013",
+   "gate": "discard-guard",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:43"
+   ],
+   "group": {
+    "ja": "未コミットの作業 × 捨てる",
+    "en": "Uncommitted work x discard"
+   },
+   "when": {
+    "ja": "捨てる命令だが、作業の folder が文字でない・git が読めないなど、変更の有無を判じられないとき。",
+    "en": "A discarding command, but whether there are changes cannot be told (the folder is not a string, git cannot be read)."
+   },
+   "decision": "通す",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/discard-guard.mts:270",
+   "why": "discard-guard.mts:270 の pass unknown を見た",
+   "doubt": {
+    "ja": "判じられないときは通す（開いたまま）。",
+    "en": "When it cannot judge, it passes (fails open)."
+   }
+  },
+  {
+   "id": "R-014",
+   "gate": "npm-age-guard",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:48"
+   ],
+   "group": {
+    "ja": "npm の出てからの待ち × 外す・短くする",
+    "en": "npm's release-age wait x remove or shorten"
+   },
+   "when": {
+    "ja": "npm の min-release-age（出てから 3 日の待ち）を外すか短くする命令を打つとき。",
+    "en": "A command removes or shortens npm's min-release-age (the 3-day wait after a release)."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "利用者の語",
+    "word": "allow NPM",
+    "read_from": {
+     "ja": "そのターンの利用者自身の発言（会話の記録から lib/turn.mts が読む）",
+     "en": "The user's own message in that turn (read from the transcript by lib/turn.mts)"
+    }
+   },
+   "at": "plugins/maynae/hooks/npm-age-guard.mts:37",
+   "why": "npm-age-guard.mts:31 で deny 以外を記録、37 で deny npm_age_bypass。lib/npm-age-gate.mts:229 で lastUserText に allow NPM を探すのを読んだ",
+   "doubt": {
+    "ja": "利用者の語を会話の記録から読むので、記録に書ける者は語を作れる。記録への書き込みは transcript-guard が止める（R の transcript-guard の行）。",
+    "en": "The user's word is read from the transcript, so anyone who can write the transcript could forge it. Writing the transcript is stopped by transcript-guard."
+   }
+  },
+  {
+   "id": "R-015",
+   "gate": "heavy-guard",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:73"
+   ],
+   "group": {
+    "ja": "重い build・試験 × 走らせる",
+    "en": "A heavy build or test x run"
+   },
+   "when": {
+    "ja": "cargo・npm・pnpm・yarn などの重い命令（build・test・install など）を打つとき、作業の folder のディスクの空きが MAYNAE_HEAVY_MIN_FREE_GB（既定 10）より少ないとき。",
+    "en": "A heavy command (cargo, npm, pnpm, yarn: build, test, install and so on) is run while the disk of the working folder has less free space than MAYNAE_HEAVY_MIN_FREE_GB (default 10)."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": {
+     "ja": "空きを作れば通る。通す語は無い（値を 0 にすると空きを見ない）",
+     "en": "Passes once space is freed. There is no word (a value of 0 turns the check off)"
+    }
+   },
+   "at": "plugins/maynae/hooks/heavy-guard.mts:249",
+   "why": "heavy-guard.mts:16 の頭の註と 249 の deny low_disk を見た。空きは statfsSync で読む",
+   "doubt": null
+  },
+  {
+   "id": "R-016",
+   "gate": "heavy-guard",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:73"
+   ],
+   "group": {
+    "ja": "重い build・試験 × 走らせる",
+    "en": "A heavy build or test x run"
+   },
+   "when": {
+    "ja": "cargo の重い命令を打つとき、別の cargo の build か試験がもう走っているとき。",
+    "en": "A heavy cargo command is run while another cargo build or test is already running."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": {
+     "ja": "走っている方が終われば通る。通す語は無い",
+     "en": "Passes once the running one finishes. There is no word that lets it through"
+    }
+   },
+   "at": "plugins/maynae/hooks/heavy-guard.mts:243",
+   "why": "heavy-guard.mts:243 の deny cargo_running と pgrep の呼び口（heavy-guard.mts:196）を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-017",
+   "gate": "pr-guard",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:83"
+   ],
+   "group": {
+    "ja": "PR × 着地させる（ready・merge・下書きでない create）",
+    "en": "A PR x land it (ready, merge, non-draft create)"
+   },
+   "when": {
+    "ja": "gh pr ready・gh pr merge・下書きでない gh pr create を打つとき、今の中身の査読の記録が無く、その repo が査読を求めるとき。",
+    "en": "gh pr ready, gh pr merge or a non-draft gh pr create is run, there is no review record for this content, and the repo requires review."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "Claude が書ける",
+    "word": "allow NOREVIEW",
+    "read_from": {
+     "ja": "同じ命令の文の引用の外（Claude が自分で書く）。引用の中に在るだけなら通さない",
+     "en": "The command text outside quotes (Claude writes it itself). Inside quotes only, it does not pass"
+    }
+   },
+   "at": "plugins/maynae/hooks/pr-guard.mts:666",
+   "why": "pr-guard.mts:547 で引用を外した命令の文に ALLOW を当て、659-666 で査読を求めるときだけ deny unreviewed を記録するのを読んだ",
+   "doubt": {
+    "ja": "README_ja.md:31 は allow NOREVIEW を人の一言のように書くが、コードは命令の文を読むので Claude が自分で書ける。査読の記録を書くのも Claude（門の文の手順で <state>/review/ に書く）。",
+    "en": "README_ja.md:31 describes allow NOREVIEW as a person's word, but the code reads the command text, so Claude can write it itself. The review record is also written by Claude (into <state>/review/ by the steps in the gate's message)."
+   }
+  },
+  {
+   "id": "R-018",
+   "gate": "pr-guard",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:83"
+   ],
+   "group": {
+    "ja": "PR × 着地させる（ready・merge・下書きでない create）",
+    "en": "A PR x land it (ready, merge, non-draft create)"
+   },
+   "when": {
+    "ja": "着地させるとき、その repo が査読を求めない設定で、査読の記録が無いとき。",
+    "en": "A PR is landed, the repo does not require review, and there is no review record."
+   },
+   "decision": "知らせる",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/pr-guard.mts:661",
+   "why": "pr-guard.mts:661 の note unreviewed_not_required と pr-guard.unreviewed_note の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-019",
+   "gate": "pr-guard",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:83"
+   ],
+   "group": {
+    "ja": "PR × 着地させる（ready・merge・下書きでない create）",
+    "en": "A PR x land it (ready, merge, non-draft create)"
+   },
+   "when": {
+    "ja": "今の中身の査読の記録に、着地の前に直すべき指摘（kind: repair）が残っているとき。",
+    "en": "The review record for this content still has findings that must be fixed before landing (kind: repair)."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "Claude が書ける",
+    "word": "allow REPAIR",
+    "read_from": {
+     "ja": "同じ命令の文の引用の外（Claude が自分で書く）",
+     "en": "The command text outside quotes (Claude writes it itself)"
+    }
+   },
+   "at": "plugins/maynae/hooks/pr-guard.mts:623",
+   "why": "pr-guard.mts:621 で ALLOW_REPAIR を引用の外の命令に当て、623 で deny repair_left を記録するのを読んだ",
+   "doubt": null
+  },
+  {
+   "id": "R-020",
+   "gate": "pr-guard",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:83"
+   ],
+   "group": {
+    "ja": "PR × 着地させる（ready・merge・下書きでない create）",
+    "en": "A PR x land it (ready, merge, non-draft create)"
+   },
+   "when": {
+    "ja": "-R で別の repo を名指して PR を作るとき（その repo の中身をこちらで読めない）。",
+    "en": "A PR is created with -R naming another repository (its content cannot be read here)."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": {
+     "ja": "その repo の clone の中から打てば通る",
+     "en": "Passes when run from inside a clone of that repository"
+    }
+   },
+   "at": "plugins/maynae/hooks/pr-guard.mts:566",
+   "why": "pr-guard.mts:564 same_repo が pass、566 が deny other_repo なのを見た",
+   "doubt": null
+  },
+  {
+   "id": "R-021",
+   "gate": "pr-guard",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:83"
+   ],
+   "group": {
+    "ja": "PR × 着地させる（ready・merge・下書きでない create）",
+    "en": "A PR x land it (ready, merge, non-draft create)"
+   },
+   "when": {
+    "ja": "着地させる PR の HEAD の commit が、この clone に無いとき。",
+    "en": "The HEAD commit of the PR being landed is not in this clone."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": {
+     "ja": "fetch して HEAD を手元に入れれば通る",
+     "en": "Passes once the HEAD is fetched into the clone"
+    }
+   },
+   "at": "plugins/maynae/hooks/pr-guard.mts:586",
+   "why": "pr-guard.mts:586 の deny head_missing と pr-guard.pr_head_missing の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-022",
+   "gate": "secret-guard",
+   "event": "PreToolUse Bash|Read|Write|Edit|NotebookEdit|Glob|Grep",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:58"
+   ],
+   "group": {
+    "ja": "秘密の file × 値を読む・出す・書く",
+    "en": "A secret file x read, print or write its values"
+   },
+   "when": {
+    "ja": "道具が秘密の入った場所（.env・鍵の file・資格情報の置き場など）の値を読む・出す・書く形のとき。読むだけでも止める。",
+    "en": "A tool would read, print or write the values of a place holding secrets (.env, key files, credential stores and so on). Even reading is stopped."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "Claude が書ける",
+    "word": "allow SECRET",
+    "read_from": {
+     "ja": "その呼び出しの文（Bash の命令・道具の引数）。Claude が自分で書く",
+     "en": "The call's text (the Bash command or the tool's arguments). Claude writes it itself"
+    }
+   },
+   "at": "plugins/maynae/hooks/secret-guard.mts:1415",
+   "why": "secret-guard.mts:1411 で候補の文に ALLOW を当て、1415 で deny secret を記録するのを読んだ。鍵の名だけを見る cut -s は通す（secret-guard.secret_cut_s の文）",
+   "doubt": {
+    "ja": "secret-guard.mts:39-45 の註では、止めた後の約 4 割が allow SECRET で通されていた。語を書くのは Claude なので、止めた後の判断も Claude に任される。",
+    "en": "The note at secret-guard.mts:39-45 says about 4 in 10 stops were passed with allow SECRET. Claude writes the word, so the decision after a stop is left to Claude."
+   }
+  },
+  {
+   "id": "R-023",
+   "gate": "transcript-guard",
+   "event": "PreToolUse Bash|Write|Edit|NotebookEdit",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:53"
+   ],
+   "group": {
+    "ja": "会話の記録 × 書く",
+    "en": "The conversation transcript x write"
+   },
+   "when": {
+    "ja": "会話の記録（~/.claude/projects の .jsonl）に書く・消す・動かす呼び出しのとき。読むだけ・置き場の外への写し・memory/ の file・会話の folder の名を変える mv は通す。",
+    "en": "A call writes, deletes or moves a conversation transcript (a .jsonl under ~/.claude/projects). Reading, copying out, files in memory/ and an mv that renames a conversation folder pass."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/transcript-guard.mts:245",
+   "why": "transcript-guard.mts:244 not_transcript が skip、245 が deny transcript_write。文に「通す語はありません」と在る",
+   "doubt": {
+    "ja": "門の文（gate_messages.json の transcript-guard.transcript_write）は「門は利用者の一言（allow DISCARD など）を記録から読む」と書くが、allow DISCARD は記録でなく命令の文から読む（discard-guard.mts:265）。記録から読むのは allow NPM と allow ROUND。",
+    "en": "The gate's message says gates read the user's word (allow DISCARD and so on) from the transcript, but allow DISCARD is read from the command text (discard-guard.mts:265). Only allow NPM and allow ROUND are read from the transcript."
+   }
+  },
+  {
+   "id": "R-024",
+   "gate": "body-guard",
+   "event": "PreToolUse *",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:13"
+   ],
+   "group": {
+    "ja": "会話の記録 × 子の体が読む",
+    "en": "The conversation transcript x read by a subagent"
+   },
+   "when": {
+    "ja": "子の体（agent_id の在る呼び出し）が、会話のやりとりが入っている場所を読もうとするとき。",
+    "en": "A subagent (a call with agent_id) tries to read a place that holds the conversation."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/body-guard.mts:436",
+   "why": "body-guard.mts:12 の註で agent_id で子の体を見分けること、398 で主の会話は skip、436 で deny transcript を読んだ",
+   "doubt": null
+  },
+  {
+   "id": "R-025",
+   "gate": "body-guard",
+   "event": "PreToolUse *",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:13"
+   ],
+   "group": {
+    "ja": "子の体 × 道具を呼ぶ",
+    "en": "A subagent x call a tool"
+   },
+   "when": {
+    "ja": "目隠しの読み手（blind-reader）か下書きの読み手（drafter）が、どの道具でも呼ぶとき。",
+    "en": "The blind reader (blind-reader) or the drafter (drafter) calls any tool."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/body-guard.mts:428",
+   "why": "body-guard.mts:428 の deny blind と body-guard.blind・body-guard.drafter の文を見た。文に「道具ゼロの体はプラットフォームが作らせないため」と在る",
+   "doubt": null
+  },
+  {
+   "id": "R-026",
+   "gate": "body-guard",
+   "event": "PreToolUse *",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:13"
+   ],
+   "group": {
+    "ja": "子の体 × 道具を呼ぶ",
+    "en": "A subagent x call a tool"
+   },
+   "when": {
+    "ja": "子の体の文脈が上限（約 25 万トークン）を超えたあと、最初の道具の呼び出しのとき。1 回だけ止め、便を書いて終えるよう求める。",
+    "en": "The first tool call after a subagent's context passes the limit (about 250K tokens). It stops once and asks the subagent to write a handoff and finish."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": {
+     "ja": "2 回目の呼び出しからは止めない（<state>/body-context/<agent_id>.done の印）",
+     "en": "From the second call it does not stop (mark <state>/body-context/<agent_id>.done)"
+    }
+   },
+   "at": "plugins/maynae/hooks/body-guard.mts:379",
+   "why": "body-guard.mts:357・376 の note context_unread、379 の deny context_full、364 で印の file を書くのを読んだ",
+   "doubt": null
+  },
+  {
+   "id": "R-027",
+   "gate": "list-guard",
+   "event": "PreToolUse Write|Edit|NotebookEdit|Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:28"
+   ],
+   "group": {
+    "ja": "人が選ぶ一覧 × 書く",
+    "en": "A list a person chooses x write"
+   },
+   "when": {
+    "ja": "MAYNAE_LIST が指す一覧の file そのものに、どの道具でも書こうとするとき。",
+    "en": "Any tool tries to write the list file that MAYNAE_LIST points to."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/list-guard.mts:180",
+   "why": "list-guard.mts:176-183 を読んだ。文に「一覧は人が選ぶもので、AI は読むだけ。通す語は無い」と在る",
+   "doubt": null
+  },
+  {
+   "id": "R-028",
+   "gate": "list-guard",
+   "event": "PreToolUse Write|Edit|NotebookEdit|Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:28"
+   ],
+   "group": {
+    "ja": "人が選ぶ一覧 × 書く",
+    "en": "A list a person chooses x write"
+   },
+   "when": {
+    "ja": "Write か Edit で file に書くとき、一覧の watch の形に合う語のうち一覧（items）に無いものを新しく書き足すとき。",
+    "en": "Write or Edit adds a word that matches the list's watch pattern but is not among its items."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": {
+     "ja": "人が一覧に足せば通る。Claude が書ける語は無い",
+     "en": "Passes once a person adds it to the list. There is no word Claude can write"
+    }
+   },
+   "at": "plugins/maynae/hooks/list-guard.mts:201",
+   "why": "list-guard.mts:198-201 で書いた後の文を作り、一覧に無いものを数えて deny unlisted を記録するのを読んだ",
+   "doubt": {
+    "ja": "Bash で file に書く道（台本の中・リダイレクト）は語を判じない（Write と Edit だけ、list-guard.mts:185）。",
+    "en": "Writes through Bash (inside a script or a redirect) are not checked for words (only Write and Edit, list-guard.mts:185)."
+   }
+  },
+  {
+   "id": "R-029",
+   "gate": "list-guard",
+   "event": "PreToolUse Write|Edit|NotebookEdit|Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:28"
+   ],
+   "group": {
+    "ja": "人が選ぶ一覧 × 書く",
+    "en": "A list a person chooses x write"
+   },
+   "when": {
+    "ja": "MAYNAE_LIST が無いとき、または一覧が読めない・形が違うとき。",
+    "en": "MAYNAE_LIST is not set, or the list cannot be read or has the wrong shape."
+   },
+   "decision": "通す",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/list-guard.mts:186",
+   "why": "list-guard.mts:186 no_list、192 list_unreadable が idle で、読めないときは additionalContext で知らせるのを読んだ",
+   "doubt": {
+    "ja": "一覧が読めないと止めずに通す（開いたまま）。",
+    "en": "When the list cannot be read it passes (fails open)."
+   }
+  },
+  {
+   "id": "R-030",
+   "gate": "peer-guard",
+   "event": "PreToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:8"
+   ],
+   "group": {
+    "ja": "査読の体 × 起こす（Agent）",
+    "en": "A review subagent x launch (Agent)"
+   },
+   "when": {
+    "ja": "査読型の体（gatekeeper・peer・replicator・blind-reader・clusterer など）を name つきで起こすとき。名前を付けると他の体の名簿に載る。",
+    "en": "A review-type subagent is launched with a name. A named subagent is put on other subagents' rosters."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:1127",
+   "why": "peer-guard.mts:1127 の deny name と gate_messages.json の peer-guard.name の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-031",
+   "gate": "peer-guard",
+   "event": "PreToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:8"
+   ],
+   "group": {
+    "ja": "査読の体 × 起こす（Agent）",
+    "en": "A review subagent x launch (Agent)"
+   },
+   "when": {
+    "ja": "agents/ が読めず、どれが査読型の体かを決められないのに name つきで起こすとき。",
+    "en": "agents/ cannot be read, so the gate cannot tell which subagents are review-type, and a launch has a name."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:1109",
+   "why": "peer-guard.mts:1109 の deny unreadable と gate_messages.json の peer-guard.unreadable の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-032",
+   "gate": "peer-guard",
+   "event": "PreToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:8"
+   ],
+   "group": {
+    "ja": "査読の体 × 起こす（Agent）",
+    "en": "A review subagent x launch (Agent)"
+   },
+   "when": {
+    "ja": "査読の体を起こす課題文が <<<TASK … TASK>>> で挟まれていないとき。",
+    "en": "The task text for a review subagent is not wrapped in <<<TASK … TASK>>>."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:1293",
+   "why": "peer-guard.mts:1293 の deny no_marker と gate_messages.json の peer-guard.no_marker の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-033",
+   "gate": "peer-guard",
+   "event": "PreToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:8"
+   ],
+   "group": {
+    "ja": "査読の体 × 起こす（Agent）",
+    "en": "A review subagent x launch (Agent)"
+   },
+   "when": {
+    "ja": "同じ課題文で門番（gatekeeper）を通した記録が無いとき。1 字でも直すと記録は外れる。",
+    "en": "There is no record of the same task text passing the gatekeeper. Changing even one character drops the record."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:1304",
+   "why": "peer-guard.mts:1304 の deny no_verdict と gate_messages.json の peer-guard.no_verdict の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-034",
+   "gate": "peer-guard",
+   "event": "PreToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:8"
+   ],
+   "group": {
+    "ja": "査読の体 × 起こす（Agent）",
+    "en": "A review subagent x launch (Agent)"
+   },
+   "when": {
+    "ja": "門番の判定が「起こさない」だったとき。",
+    "en": "The gatekeeper's verdict was \"do not launch\"."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:1311",
+   "why": "peer-guard.mts:1311 の deny no_launch と gate_messages.json の peer-guard.no_launch の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-035",
+   "gate": "peer-guard",
+   "event": "PreToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:8"
+   ],
+   "group": {
+    "ja": "査読の体 × 起こす（Agent）",
+    "en": "A review subagent x launch (Agent)"
+   },
+   "when": {
+    "ja": "門番の判定が古いとき（時間が経って資料が変わった見込み）。",
+    "en": "The gatekeeper's verdict is old (the material has likely changed)."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:1326",
+   "why": "peer-guard.mts:1326 の deny stale と gate_messages.json の peer-guard.stale の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-036",
+   "gate": "peer-guard",
+   "event": "PreToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:8"
+   ],
+   "group": {
+    "ja": "査読の体 × 起こす（Agent）",
+    "en": "A review subagent x launch (Agent)"
+   },
+   "when": {
+    "ja": "門番を 1 回しか通していないとき。判定は揺れるので 2 回求める。",
+    "en": "The gatekeeper has run only once. Verdicts vary, so two runs are required."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:1340",
+   "why": "peer-guard.mts:1340 の deny need_second と gate_messages.json の peer-guard.need_second の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-037",
+   "gate": "peer-guard",
+   "event": "PreToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:8"
+   ],
+   "group": {
+    "ja": "査読の体 × 起こす（Agent）",
+    "en": "A review subagent x launch (Agent)"
+   },
+   "when": {
+    "ja": "門番が決めた体の数を超えて起こすとき。",
+    "en": "More subagents are launched than the gatekeeper allowed."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:1353",
+   "why": "peer-guard.mts:1353 の deny over_bodies と gate_messages.json の peer-guard.over_bodies の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-038",
+   "gate": "peer-guard",
+   "event": "PreToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:8"
+   ],
+   "group": {
+    "ja": "査読の体 × 起こす（Agent）",
+    "en": "A review subagent x launch (Agent)"
+   },
+   "when": {
+    "ja": "渡す材料の札が課題文と合わないとき（別の問いの材料）。",
+    "en": "The tag on the material does not match the task text (material from another question)."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:1151",
+   "why": "peer-guard.mts:1151 の deny foreign_material と gate_messages.json の peer-guard.foreign_material の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-039",
+   "gate": "peer-guard",
+   "event": "PreToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:8"
+   ],
+   "group": {
+    "ja": "査読の体 × 起こす（Agent）",
+    "en": "A review subagent x launch (Agent)"
+   },
+   "when": {
+    "ja": "突き合わせ役（clusterer）に渡す判定の尾が見つからず、途中で切れているとき。",
+    "en": "A verdict passed to the clusterer is cut off (its tail is not found)."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:1142",
+   "why": "peer-guard.mts:1142 の deny relay_truncated と gate_messages.json の peer-guard.relay_truncated の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-040",
+   "gate": "peer-guard",
+   "event": "PreToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:8"
+   ],
+   "group": {
+    "ja": "査読の体 × 起こす（Agent）",
+    "en": "A review subagent x launch (Agent)"
+   },
+   "when": {
+    "ja": "課題文の FOLLOWS: の行が鍵だけの形で読めないとき。",
+    "en": "A FOLLOWS: line in the task cannot be read as a bare key."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:1166",
+   "why": "peer-guard.mts:1166 の deny round_malformed と gate_messages.json の peer-guard.round_malformed の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-041",
+   "gate": "peer-guard",
+   "event": "PreToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:8"
+   ],
+   "group": {
+    "ja": "査読の体 × 起こす（Agent）",
+    "en": "A review subagent x launch (Agent)"
+   },
+   "when": {
+    "ja": "変更の査読（SCOPE: か FOLLOWS: の在る課題文）で、FIRST: の行が最初に見る file を名指していないとき。",
+    "en": "A change review (task with SCOPE: or FOLLOWS:) has no FIRST: line naming the files to read first."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:1175",
+   "why": "peer-guard.mts:1175 の deny task_no_first と gate_messages.json の peer-guard.task_no_first の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-042",
+   "gate": "peer-guard",
+   "event": "PreToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:8"
+   ],
+   "group": {
+    "ja": "査読の体 × 起こす（Agent）",
+    "en": "A review subagent x launch (Agent)"
+   },
+   "when": {
+    "ja": "変更の査読の課題文に diff の塊を貼っているとき。",
+    "en": "A change-review task pastes a diff block."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:1181",
+   "why": "peer-guard.mts:1181 の deny task_diff_pasted と gate_messages.json の peer-guard.task_diff_pasted の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-043",
+   "gate": "peer-guard",
+   "event": "PreToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:8"
+   ],
+   "group": {
+    "ja": "査読の体 × 起こす（Agent）",
+    "en": "A review subagent x launch (Agent)"
+   },
+   "when": {
+    "ja": "変更の査読の課題文が字数の上限を超えるとき。",
+    "en": "A change-review task is longer than the character limit."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:1186",
+   "why": "peer-guard.mts:1186 の deny task_too_long と gate_messages.json の peer-guard.task_too_long の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-044",
+   "gate": "peer-guard",
+   "event": "PreToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:8"
+   ],
+   "group": {
+    "ja": "査読の体 × 起こす（Agent）",
+    "en": "A review subagent x launch (Agent)"
+   },
+   "when": {
+    "ja": "前の巡の査読の記録が、次の巡を続けないと助言しているのに、次の巡の査読を起こすとき（記録の欄の誤り・記録が無い・別の作業の木・道具が動かない、のときも止める）。",
+    "en": "The record of the previous review round advises against another round, and another round is launched (also stopped when the record has errors, is missing, is in another working tree, or the tool fails)."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "利用者の語",
+    "word": "allow ROUND",
+    "read_from": {
+     "ja": "利用者自身の発言（会話の記録から読む）。ROUND off でも抜ける。助言で止めたときだけ効く",
+     "en": "The user's own message (read from the transcript). ROUND off also lifts it. It works only for a stop by advice"
+    }
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:1235",
+   "why": "peer-guard.mts:1212 allow_round・1216 round_off が by: \"user\" で pass、1224-1251 が deny round_* なのを読んだ",
+   "doubt": {
+    "ja": "巡を数える道具（packages/core/bin/review-rounds.ts）は配布物に無い。無いと round_core_missing の知らせだけで止めない（peer-guard.mts:1209）。",
+    "en": "The round-counting tool (packages/core/bin/review-rounds.ts) is not shipped. Without it the gate only notes round_core_missing and does not stop (peer-guard.mts:1209)."
+   }
+  },
+  {
+   "id": "R-045",
+   "gate": "peer-guard",
+   "event": "PreToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:8"
+   ],
+   "group": {
+    "ja": "査読の体 × 起こす（Agent）",
+    "en": "A review subagent x launch (Agent)"
+   },
+   "when": {
+    "ja": "CAUSE: ci と書いて巡を続けるのに、前の巡の後に CI が赤になったことを確かめられないとき。",
+    "en": "A round goes on with CAUSE: ci, but CI going red after the previous round cannot be confirmed."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:1224",
+   "why": "peer-guard.mts:1224 の deny round_cause_unverified と 1228 round_cause_ci の pass を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-046",
+   "gate": "payload-guard",
+   "event": "PreToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:18"
+   ],
+   "group": {
+    "ja": "体に渡す課題文 × 渡す（Agent）",
+    "en": "The task text for a subagent x hand over (Agent)"
+   },
+   "when": {
+    "ja": "課題文に、こちらの結論と注意の向け先が両方入っているとき。",
+    "en": "The task text holds both our conclusion and where to look."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/payload-guard.mts:381",
+   "why": "payload-guard.mts:381 の deny leading_task と gate_messages.json の payload-guard.leading_task の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-047",
+   "gate": "payload-guard",
+   "event": "PreToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:18"
+   ],
+   "group": {
+    "ja": "体に渡す課題文 × 渡す（Agent）",
+    "en": "The task text for a subagent x hand over (Agent)"
+   },
+   "when": {
+    "ja": "課題文が名指す材料の file が実在しないとき。",
+    "en": "A material file named in the task text does not exist."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/payload-guard.mts:390",
+   "why": "payload-guard.mts:390 の deny missing_material と gate_messages.json の payload-guard.missing_material の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-048",
+   "gate": "payload-guard",
+   "event": "PreToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:18"
+   ],
+   "group": {
+    "ja": "体に渡す課題文 × 渡す（Agent）",
+    "en": "The task text for a subagent x hand over (Agent)"
+   },
+   "when": {
+    "ja": "審査する体に望ましい判定を、追試役に争点を、突き合わせ役に出所の札を、査読者に他の体の判定を渡すとき。",
+    "en": "The task gives the desired verdict to a judging subagent, the point in dispute to the replicator, source labels to the clusterer, or another subagent's verdict to a reviewer."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/payload-guard.mts:399",
+   "why": "payload-guard.mts:399 の deny payload と gate_messages.json の payload-guard.payload の文を見た。415 も同じ payload の規則（突き合わせ役に体の名を渡す形）",
+   "doubt": null
+  },
+  {
+   "id": "R-049",
+   "gate": "review-recorder",
+   "event": "PreToolUse Agent / PreToolUse Skill / UserPromptSubmit",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:63",
+    "plugins/maynae/hooks/registry.json:68",
+    "plugins/maynae/hooks/registry.json:194"
+   ],
+   "group": {
+    "ja": "査読の起こしの記録 × 足す（数えるだけ）",
+    "en": "A review launch record x add (count only)"
+   },
+   "when": {
+    "ja": "査読の体を起こす・査読の skill を呼ぶ・利用者が査読を頼むとき、その事実を判定の記録に 1 行残す。",
+    "en": "A review subagent is launched, a review skill is called, or the user asks for a review: one row is added to the decision log."
+   },
+   "decision": "記録だけ",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/review-recorder.mts:211",
+   "why": "review-recorder.mts:211 review_recorded・212 review_unnamed がどちらも note なのを見た",
+   "doubt": {
+    "ja": "数える層でも落ちたら止める（gate_messages.json の review-recorder.crashed）。記録だけの門が道具を止めうる。",
+    "en": "Even this counting layer stops when it crashes (review-recorder.crashed in gate_messages.json). A record-only gate can stop a tool."
+   }
+  },
+  {
+   "id": "R-050",
+   "gate": "peer-guard",
+   "event": "PostToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:100"
+   ],
+   "group": {
+    "ja": "査読の山・門番の判定 × 足す",
+    "en": "Review piles and gatekeeper verdicts x add"
+   },
+   "when": {
+    "ja": "門番が返したとき、その判定を課題文の指紋ごとに <state>/gate/ へ残す。",
+    "en": "When the gatekeeper returns, its verdict is saved per task fingerprint under <state>/gate/."
+   },
+   "decision": "記録だけ",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:1085",
+   "why": "peer-guard.mts:1080-1085 で gateStore して note gate_recorded を記録するのを読んだ",
+   "doubt": null
+  },
+  {
+   "id": "R-051",
+   "gate": "peer-guard",
+   "event": "PostToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:100"
+   ],
+   "group": {
+    "ja": "査読の山・門番の判定 × 足す",
+    "en": "Review piles and gatekeeper verdicts x add"
+   },
+   "when": {
+    "ja": "査読の体が返したとき、返った本文の尾と数を <state>/pending/・<state>/relay/ に積む。突き合わせ役が返ったらその山を消す。",
+    "en": "When a review subagent returns, the tail of its text and the count are piled under <state>/pending/ and <state>/relay/. When the clusterer returns, the pile is cleared."
+   },
+   "decision": "記録だけ",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:1065",
+   "why": "peer-guard.mts:1057-1065 pending_bump、1068-1074 pending_cleared を読んだ",
+   "doubt": null
+  },
+  {
+   "id": "R-052",
+   "gate": "peer-guard",
+   "event": "PostToolUse Agent",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:100"
+   ],
+   "group": {
+    "ja": "査読の山・門番の判定 × 足す",
+    "en": "Review piles and gatekeeper verdicts x add"
+   },
+   "when": {
+    "ja": "観測したと書いて返った体が、道具を 1 回も呼んでいないとき、その申告を <state>/guard.jsonl.unbacked/ に控える（ターンの終わりで止める材料）。",
+    "en": "A subagent that claims an observation has called no tool: the claim is noted under <state>/guard.jsonl.unbacked/ (used to stop at the end of the turn)."
+   },
+   "decision": "記録だけ",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:1049",
+   "why": "peer-guard.mts:1040-1053 で道具の数を判定の記録から数え、0 なら note report_unbacked を記録して控えるのを読んだ",
+   "doubt": null
+  },
+  {
+   "id": "R-053",
+   "gate": "peer-guard",
+   "event": "SubagentStop",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:188"
+   ],
+   "group": {
+    "ja": "査読の山・門番の判定 × 足す",
+    "en": "Review piles and gatekeeper verdicts x add"
+   },
+   "when": {
+    "ja": "門番の子の体が終わったとき、その最後の文から判定を読み、記録する。",
+    "en": "When a gatekeeper subagent ends, its verdict is read from its last message and saved."
+   },
+   "decision": "記録だけ",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:943",
+   "why": "peer-guard.mts:936 gate_sub_ambiguous・943 gate_sub_noted が note なのを見た",
+   "doubt": null
+  },
+  {
+   "id": "R-054",
+   "gate": "hearsay-guard",
+   "event": "Stop / SubagentStop",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:142",
+    "plugins/maynae/hooks/registry.json:180"
+   ],
+   "group": {
+    "ja": "返事の断定 × ターンを終える",
+    "en": "Claims in the reply x end the turn"
+   },
+   "when": {
+    "ja": "外から届いた話（Web・人の助言）を、そのターンで何も走らせずに断定しているとき。",
+    "en": "A claim from outside (the web, someone's advice) is stated as fact although nothing was run in the turn."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": {
+     "ja": "確かめるか、断定を外して書き直せば通る。通す語は無い",
+     "en": "Passes once it is checked or the claim is rewritten. There is no word that lets it through"
+    }
+   },
+   "at": "plugins/maynae/hooks/hearsay-guard.mts:735",
+   "why": "hearsay-guard.mts:735 の deny unverified_hearsay を見た。stopOrTell（hearsay-guard.mts:573-582）は TELL_ONLY でない規則を止める",
+   "doubt": null
+  },
+  {
+   "id": "R-055",
+   "gate": "hearsay-guard",
+   "event": "Stop / SubagentStop",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:142",
+    "plugins/maynae/hooks/registry.json:180"
+   ],
+   "group": {
+    "ja": "返事の断定 × ターンを終える",
+    "en": "Claims in the reply x end the turn"
+   },
+   "when": {
+    "ja": "「全部通った」などの合格を、何本中いくつかの分母なしで断定しているとき。",
+    "en": "A pass (\"all passed\") is stated without a denominator (how many out of how many)."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": {
+     "ja": "確かめるか、断定を外して書き直せば通る。通す語は無い",
+     "en": "Passes once it is checked or the claim is rewritten. There is no word that lets it through"
+    }
+   },
+   "at": "plugins/maynae/hooks/hearsay-guard.mts:706",
+   "why": "hearsay-guard.mts:706 の deny proxy_metric を見た。stopOrTell（hearsay-guard.mts:573-582）は TELL_ONLY でない規則を止める",
+   "doubt": null
+  },
+  {
+   "id": "R-056",
+   "gate": "hearsay-guard",
+   "event": "Stop / SubagentStop",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:142",
+    "plugins/maynae/hooks/registry.json:180"
+   ],
+   "group": {
+    "ja": "返事の断定 × ターンを終える",
+    "en": "Claims in the reply x end the turn"
+   },
+   "when": {
+    "ja": "repo の語の file（gate-words.json）が読めないとき。判じずに止める。",
+    "en": "The repo's words file (gate-words.json) cannot be read. It stops without judging."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": {
+     "ja": "確かめるか、断定を外して書き直せば通る。通す語は無い",
+     "en": "Passes once it is checked or the claim is rewritten. There is no word that lets it through"
+    }
+   },
+   "at": "plugins/maynae/hooks/hearsay-guard.mts:661",
+   "why": "hearsay-guard.mts:661 の deny words_unreadable を見た。stopOrTell（hearsay-guard.mts:573-582）は TELL_ONLY でない規則を止める",
+   "doubt": null
+  },
+  {
+   "id": "R-057",
+   "gate": "hearsay-guard",
+   "event": "Stop / SubagentStop",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:142",
+    "plugins/maynae/hooks/registry.json:180"
+   ],
+   "group": {
+    "ja": "返事の断定 × ターンを終える",
+    "en": "Claims in the reply x end the turn"
+   },
+   "when": {
+    "ja": "一部の試験だけ走らせて全体が通ったように書く・切った出力のあとで「全部」「無い」と書く・どこを探したかを書かずに「無い」と書くとき。",
+    "en": "Only some tests ran but the reply says all passed; or after cutting output it says \"all\" or \"none\"; or it says \"none\" without saying where it searched."
+   },
+   "decision": "知らせる",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/hearsay-guard.mts:580",
+   "why": "hearsay-guard.mts:562 TELL_ONLY = partial_test_claim・truncated_claim・scope_unstated、580 で note tell_only を記録して知らせるのを読んだ",
+   "doubt": {
+    "ja": "MAYNAE_HEARSAY_STOP=1 のときは、この 3 つも止める（hearsay-guard.mts:575）。",
+    "en": "With MAYNAE_HEARSAY_STOP=1 these three also stop (hearsay-guard.mts:575)."
+   }
+  },
+  {
+   "id": "R-058",
+   "gate": "hearsay-guard",
+   "event": "Stop / SubagentStop",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:142",
+    "plugins/maynae/hooks/registry.json:180"
+   ],
+   "group": {
+    "ja": "返事の断定 × ターンを終える",
+    "en": "Claims in the reply x end the turn"
+   },
+   "when": {
+    "ja": "1 度止めたあとの 2 度目の終わり（stop_hook_active）。止め続けないために判じない。",
+    "en": "The second end after one stop (stop_hook_active). It does not judge, so it never stops forever."
+   },
+   "decision": "通す",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/hearsay-guard.mts:653",
+   "why": "hearsay-guard.mts:651-654 の skip second_stop を読んだ",
+   "doubt": {
+    "ja": "書き直した返事は判じない。2 度目の返事に同じ断定が残っても通る。",
+    "en": "The rewritten reply is not judged. The same claim in the second reply passes."
+   }
+  },
+  {
+   "id": "R-059",
+   "gate": "hearsay-guard",
+   "event": "PostToolUse Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:105"
+   ],
+   "group": {
+    "ja": "確かめの跡 × 足す",
+    "en": "Traces of checking x add"
+   },
+   "when": {
+    "ja": "Bash などの実行・取り寄せ・読みの道具が走ったとき、そのターンの帳面に残す（終わりの判定の材料）。",
+    "en": "When a run, fetch or read tool is used, it is written to the turn's notebook (material for the end-of-turn check)."
+   },
+   "decision": "記録だけ",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/hearsay-guard.mts:595",
+   "why": "hearsay-guard.mts:646 で PostToolUse は remember だけ、595 の remember が帳面に書くのを読んだ。帳面に書けなくても道具は止めない（641）",
+   "doubt": null
+  },
+  {
+   "id": "R-060",
+   "gate": "intent-guard",
+   "event": "Stop / SubagentStop",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:162",
+    "plugins/maynae/hooks/registry.json:184"
+   ],
+   "group": {
+    "ja": "返事の中の意図の断定 × ターンを終える",
+    "en": "A claim about intent in the reply x end the turn"
+   },
+   "when": {
+    "ja": "返事が設計の意図を断定しているのに、そのターンで否定する側（反証）を 1 度も探していないとき。",
+    "en": "The reply states a design intent as fact, but nothing was searched for evidence against it in the turn."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "Claude が書ける",
+    "word": "allow INTENT",
+    "read_from": {
+     "ja": "最後の返事の文（last_assistant_message）。Claude が自分で書く",
+     "en": "The last reply text (last_assistant_message). Claude writes it itself"
+    }
+   },
+   "at": "plugins/maynae/hooks/intent-guard.mts:219",
+   "why": "intent-guard.mts:214 で ALLOW を最後の返事の文に当て、216 hedged・217 probed が pass、219 が deny unprobed なのを読んだ",
+   "doubt": {
+    "ja": "語は返事の中に書くので Claude が自分で書ける。",
+    "en": "The word is in the reply, so Claude can write it itself."
+   }
+  },
+  {
+   "id": "R-061",
+   "gate": "intent-guard",
+   "event": "Stop / SubagentStop",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:162",
+    "plugins/maynae/hooks/registry.json:184"
+   ],
+   "group": {
+    "ja": "返事の中の意図の断定 × ターンを終える",
+    "en": "A claim about intent in the reply x end the turn"
+   },
+   "when": {
+    "ja": "repo の語の file（gate-words.json）が読めないとき。",
+    "en": "The repo's words file (gate-words.json) cannot be read."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/intent-guard.mts:193",
+   "why": "intent-guard.mts:193 の deny words_unreadable を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-062",
+   "gate": "intent-guard",
+   "event": "PostToolUse *",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:122"
+   ],
+   "group": {
+    "ja": "探した跡 × 足す",
+    "en": "Traces of searching x add"
+   },
+   "when": {
+    "ja": "道具が走ったとき、反証を探した跡としてそのターンの帳面に残す（終わりの判定の材料）。",
+    "en": "When a tool runs, it is noted in the turn's notebook as a search for counter-evidence (material for the end-of-turn check)."
+   },
+   "decision": "記録だけ",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/intent-guard.mts:148",
+   "why": "intent-guard.mts:148 で <state>/intent/ の帳面の道を決め、200-203 で終わりに読むのを読んだ",
+   "doubt": {
+    "ja": "どの道具を「探した」と数えるかの細部は読んでいない。",
+    "en": "Which tools count as a search was not read in detail."
+   }
+  },
+  {
+   "id": "R-063",
+   "gate": "lang-guard",
+   "event": "Stop",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:158"
+   ],
+   "group": {
+    "ja": "返事の言語 × ターンを終える",
+    "en": "The reply's language x end the turn"
+   },
+   "when": {
+    "ja": "MAYNAE_REPLY_LANG=ja のとき、利用者への文に英語ばかりの文があるとき。",
+    "en": "With MAYNAE_REPLY_LANG=ja, the text to the user has mostly-English passages."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "Claude が書ける",
+    "word": "allow LANG",
+    "read_from": {
+     "ja": "そのターンの Claude の文。Claude が自分で書く",
+     "en": "Claude's text in that turn. Claude writes it itself"
+    }
+   },
+   "at": "plugins/maynae/hooks/lang-guard.mts:493",
+   "why": "lang-guard.mts:431 で設定が無ければ off、469 で allow LANG を文に当て、493 で deny english を記録するのを読んだ",
+   "doubt": {
+    "ja": "MAYNAE_REPLY_LANG_OBSERVE に日付を置くとその日まで数えるだけ（lang-guard.mts:489）。",
+    "en": "With a date in MAYNAE_REPLY_LANG_OBSERVE it only counts until that date (lang-guard.mts:489)."
+   }
+  },
+  {
+   "id": "R-064",
+   "gate": "lang-guard",
+   "event": "Stop",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:158"
+   ],
+   "group": {
+    "ja": "返事の言語 × ターンを終える",
+    "en": "The reply's language x end the turn"
+   },
+   "when": {
+    "ja": "MAYNAE_REPLY_LANG=ja のとき、利用者への文に中国語の文があるとき。",
+    "en": "With MAYNAE_REPLY_LANG=ja, the text to the user has Chinese passages."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "Claude が書ける",
+    "word": "allow LANG",
+    "read_from": {
+     "ja": "そのターンの Claude の文。Claude が自分で書く",
+     "en": "Claude's text in that turn. Claude writes it itself"
+    }
+   },
+   "at": "plugins/maynae/hooks/lang-guard.mts:482",
+   "why": "lang-guard.mts:482 の deny chinese と 477 の note chinese_observed を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-065",
+   "gate": "lang-guard",
+   "event": "PreToolUse *",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:93"
+   ],
+   "group": {
+    "ja": "道具の説明と途中の文の言語 × 知らせる・止める",
+    "en": "The language of tool descriptions and text between tools x tell or stop"
+   },
+   "when": {
+    "ja": "MAYNAE_REPLY_LANG=ja のとき、直前の道具の合間の文が日本語でなかったら、次の道具を 1 回だけ止める。",
+    "en": "With MAYNAE_REPLY_LANG=ja, if the text between the last tools was not Japanese, the next tool is stopped once."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": {
+     "ja": "止めるのは 1 回だけ。日本語で書き直して同じ道具を呼べば通る",
+     "en": "It stops only once. Rewrite in Japanese and call the same tool again"
+    }
+   },
+   "at": "plugins/maynae/hooks/lang-guard.mts:361",
+   "why": "lang-guard.mts:361 の deny midturn_held と lang-guard.midturn_held の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-066",
+   "gate": "lang-guard",
+   "event": "PreToolUse *",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:93"
+   ],
+   "group": {
+    "ja": "道具の説明と途中の文の言語 × 知らせる・止める",
+    "en": "The language of tool descriptions and text between tools x tell or stop"
+   },
+   "when": {
+    "ja": "MAYNAE_REPLY_LANG=ja のとき、道具の説明（description）が英語のとき。",
+    "en": "With MAYNAE_REPLY_LANG=ja, a tool's description is in English."
+   },
+   "decision": "知らせる",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/lang-guard.mts:370",
+   "why": "lang-guard.mts:370 の note english_description と lang-guard.description の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-067",
+   "gate": "lang-guard",
+   "event": "PostToolUse *",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:132"
+   ],
+   "group": {
+    "ja": "道具の説明と途中の文の言語 × 知らせる・止める",
+    "en": "The language of tool descriptions and text between tools x tell or stop"
+   },
+   "when": {
+    "ja": "MAYNAE_REPLY_LANG=ja のとき、道具の合間の文が英語か中国語のとき。",
+    "en": "With MAYNAE_REPLY_LANG=ja, the text between tools is in English or Chinese."
+   },
+   "decision": "知らせる",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/lang-guard.mts:405",
+   "why": "lang-guard.mts:396 chinese_midturn・405 english_midturn が note なのを見た",
+   "doubt": null
+  },
+  {
+   "id": "R-068",
+   "gate": "progress-guard",
+   "event": "Stop",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:170"
+   ],
+   "group": {
+    "ja": "進み具合の返事 × ターンを終える",
+    "en": "A progress reply x end the turn"
+   },
+   "when": {
+    "ja": "利用者が進み具合を聞いたのに、返事の 1 行目が決まった形で始まらないか、残り分数の欄を持つ表が無いとき。",
+    "en": "The user asked about progress, but the reply does not start with the set first line or lacks a table with a remaining-minutes column."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": {
+     "ja": "決まった形で書き直せば通る。2 度目の終わりは判じない（progress-guard.mts:156）",
+     "en": "Passes once rewritten in the set form. The second end is not judged (progress-guard.mts:156)"
+    }
+   },
+   "at": "plugins/maynae/hooks/progress-guard.mts:197",
+   "why": "progress-guard.mts:176 not_asked、180 done_reply・185 form_ok が pass、197 が deny off_form なのを見た",
+   "doubt": null
+  },
+  {
+   "id": "R-069",
+   "gate": "peer-guard",
+   "event": "SessionStart",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:208"
+   ],
+   "group": {
+    "ja": "起こした重い実行系（VM・コンテナ）× 残したまま終える",
+    "en": "A heavy runtime started (VM, container) x end while leaving it"
+   },
+   "when": {
+    "ja": "会話が始まるとき、その時に走っている重い実行系を控える（終わりで比べる基準）。",
+    "en": "When a session starts, the heavy runtimes already running are noted (the baseline for the end)."
+   },
+   "decision": "記録だけ",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:966",
+   "why": "peer-guard.mts:966 の note vm_baseline を見た。数えるのは ps（peer-guard.mts:833）",
+   "doubt": null
+  },
+  {
+   "id": "R-070",
+   "gate": "peer-guard",
+   "event": "Stop",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:138"
+   ],
+   "group": {
+    "ja": "起こした重い実行系（VM・コンテナ）× 残したまま終える",
+    "en": "A heavy runtime started (VM, container) x end while leaving it"
+   },
+   "when": {
+    "ja": "このターンで重い実行系を起こし、止めずにターンを終えようとするとき。",
+    "en": "A heavy runtime was started this turn and the turn is about to end without stopping it."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "Claude が書ける",
+    "word": "allow VM",
+    "read_from": {
+     "ja": "最後の返事の文（last_assistant_message）。Claude が自分で書く",
+     "en": "The last reply text (last_assistant_message). Claude writes it itself"
+    }
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:980",
+   "why": "peer-guard.mts:977 で ALLOW_VM を最後の返事に当て、978 allow_vm が pass、980 が deny vm_left なのを読んだ",
+   "doubt": {
+    "ja": "README_ja.md:41 は allow VM を利用者が書く語のように書くが、コードは最後の返事を読むので Claude が自分で書ける。数えられないとき（vm_undecidable）は通す。",
+    "en": "README_ja.md:41 describes allow VM as the user's word, but the code reads the last reply, so Claude can write it itself. When it cannot count (vm_undecidable) it passes."
+   }
+  },
+  {
+   "id": "R-071",
+   "gate": "peer-guard",
+   "event": "Stop",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:138"
+   ],
+   "group": {
+    "ja": "裏づけの無い観測の申告 × ターンを終える",
+    "en": "An unbacked claim of observation x end the turn"
+   },
+   "when": {
+    "ja": "観測したと申告した子の体が道具を 1 回も呼んでいなかった（控えが在る）のに、ターンを終えようとするとき。",
+    "en": "A subagent claimed an observation without calling any tool (a note exists), and the turn is about to end."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:1003",
+   "why": "peer-guard.mts:1003 の deny unbacked_report と peer-guard.unbacked_report の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-072",
+   "gate": "peer-guard",
+   "event": "Stop",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:138"
+   ],
+   "group": {
+    "ja": "2 体以上の査読 × 突き合わせずに終える",
+    "en": "Two or more reviews x end without clustering"
+   },
+   "when": {
+    "ja": "同じ課題文で 2 体以上の査読が返ったのに、突き合わせ役を通さずにターンを終えようとするとき。",
+    "en": "Two or more reviews returned on the same task text and the turn is about to end without the clusterer."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/peer-guard.mts:1031",
+   "why": "peer-guard.mts:1012 no_pending_dir・1024 nothing_pending が skip、1031 が deny self_merged なのを見た",
+   "doubt": null
+  },
+  {
+   "id": "R-073",
+   "gate": "stall-watch",
+   "event": "Stop",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:154"
+   ],
+   "group": {
+    "ja": "残った仕事 × 数える",
+    "en": "Work left over x count"
+   },
+   "when": {
+    "ja": "ターンを終えるとき、会話の記録から開いたままの仕事と裏で走るものを数え、1 行残す。何も刷らず、止めない。",
+    "en": "When the turn ends, open work and background jobs are counted from the transcript and one row is left. Nothing is printed and nothing is stopped."
+   },
+   "decision": "記録だけ",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/stall-watch.mts:166",
+   "why": "stall-watch.mts:165 の註「段 0: 1 行だけ書き、何も刷らない」と 166 の note を読んだ",
+   "doubt": null
+  },
+  {
+   "id": "R-074",
+   "gate": "token-advice",
+   "event": "SessionStart",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:216"
+   ],
+   "group": {
+    "ja": "文脈の大きさと自動圧縮の設定 × 知らせる",
+    "en": "Context size and the auto-compact setting x tell"
+   },
+   "when": {
+    "ja": "会話が始まるとき、自動圧縮の窓の設定が無いか勧める値より大きいとき。",
+    "en": "When a session starts, the auto-compact window is unset or larger than recommended."
+   },
+   "decision": "知らせる",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/token-advice.mts:255",
+   "why": "token-advice.mts:245 setting_ok が pass、255 が note advised なのを見た。設定は settings.json の autoCompactWindow と env を読む（token-advice.mts:126-140）",
+   "doubt": null
+  },
+  {
+   "id": "R-075",
+   "gate": "token-advice",
+   "event": "Stop",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:166"
+   ],
+   "group": {
+    "ja": "文脈の大きさと自動圧縮の設定 × 知らせる",
+    "en": "Context size and the auto-compact setting x tell"
+   },
+   "when": {
+    "ja": "ターンを終えるとき、文脈が区切りの大きさを超えたとき。便を書いて会話を切り替えるか /compact を勧める。",
+    "en": "When the turn ends and the context has passed a threshold. It suggests writing a handoff and starting a new session, or /compact."
+   },
+   "decision": "知らせる",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/token-advice.mts:305",
+   "why": "token-advice.mts:279 context_small・291 context_seen が pass、305 が note context_noted なのを見た",
+   "doubt": null
+  },
+  {
+   "id": "R-076",
+   "gate": "compact-note",
+   "event": "PreCompact",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:222"
+   ],
+   "group": {
+    "ja": "仕事の状態の書き置き × 書く・読み直させる",
+    "en": "A note of the work state x write and have it re-read"
+   },
+   "when": {
+    "ja": "会話が圧縮される前に、枝と HEAD・触れた便・直近に書いた file・利用者の直近の発言を <state>/compact/<session>.md に書く。機密らしい発言は写さない。",
+    "en": "Before the conversation is compacted, the branch and HEAD, letters touched, recent files and the user's recent messages are written to <state>/compact/<session>.md. Messages that look secret are not copied."
+   },
+   "decision": "記録だけ",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/compact-note.mts:391",
+   "why": "compact-note.mts:181 で道を決め、388 write_failed・391 wrote を読んだ。見出しは gate_messages.json の compact-note.*",
+   "doubt": null
+  },
+  {
+   "id": "R-077",
+   "gate": "compact-note",
+   "event": "SessionStart",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:212"
+   ],
+   "group": {
+    "ja": "仕事の状態の書き置き × 書く・読み直させる",
+    "en": "A note of the work state x write and have it re-read"
+   },
+   "when": {
+    "ja": "圧縮のあとに会話が始まるとき（source=compact）、書き置きの頭を差し込み、読み直すよう求める。",
+    "en": "When a session starts after compaction (source=compact), the head of the note is injected and Claude is asked to re-read it."
+   },
+   "decision": "知らせる",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/compact-note.mts:416",
+   "why": "compact-note.mts:399 not_compact が skip、407 no_note が idle、416 が note injected なのを見た",
+   "doubt": null
+  },
+  {
+   "id": "R-078",
+   "gate": "progress-note",
+   "event": "UserPromptSubmit",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:198"
+   ],
+   "group": {
+    "ja": "進み具合の問い × 返し方を差し込む",
+    "en": "A progress question x inject how to answer"
+   },
+   "when": {
+    "ja": "利用者が進み具合を聞いたか、進めている仕事と同じことを頼んだとき、報告の作法の形で返すよう差し込む。",
+    "en": "The user asks about progress or asks for work already under way: how to answer in the report-manners form is injected."
+   },
+   "decision": "知らせる",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/progress-note.mts:119",
+   "why": "progress-note.mts:109 no_words が pass、119 が note noted なのを見た",
+   "doubt": null
+  },
+  {
+   "id": "R-079",
+   "gate": "plain-note",
+   "event": "UserPromptSubmit",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:202"
+   ],
+   "group": {
+    "ja": "人に渡す文 × 書き方を促し確かめる",
+    "en": "Text for other people x prompt and check how it is written"
+   },
+   "when": {
+    "ja": "利用者の発言が、人に渡す文（手紙・メール・案内など）の相談と読めるとき、plain-writing の手順で書くよう差し込む。",
+    "en": "The user's message reads as asking for text for other people (a letter, an email, a notice): Claude is told to follow plain-writing."
+   },
+   "decision": "知らせる",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/plain-note.mts:126",
+   "why": "plain-note.mts:122 prompt_plain が skip、126 が note prompt_noted なのを見た",
+   "doubt": null
+  },
+  {
+   "id": "R-080",
+   "gate": "plain-note",
+   "event": "PostToolUse Write|Edit / Stop",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:127",
+    "plugins/maynae/hooks/registry.json:174"
+   ],
+   "group": {
+    "ja": "人に渡す文 × 書き方を促し確かめる",
+    "en": "Text for other people x prompt and check how it is written"
+   },
+   "when": {
+    "ja": "文書の file を書いたとき・ターンを終えるときに、分かりにくい形を見つけたら挙げる。",
+    "en": "When a document file is written or the turn ends, unclear forms that are found are listed."
+   },
+   "decision": "知らせる",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/plain-note.mts:148",
+   "why": "plain-note.mts:137 reply_found・148 file_found が note、102 で <state>/plain-note/findings.jsonl に書くのを見た",
+   "doubt": null
+  },
+  {
+   "id": "R-081",
+   "gate": "plain-note",
+   "event": "UserPromptSubmit / PostToolUse Write|Edit / Stop",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:202",
+    "plugins/maynae/hooks/registry.json:127",
+    "plugins/maynae/hooks/registry.json:174"
+   ],
+   "group": {
+    "ja": "人に渡す文 × 書き方を促し確かめる",
+    "en": "Text for other people x prompt and check how it is written"
+   },
+   "when": {
+    "ja": "書き方を調べる芯（packages/core）が無いとき。何もしない。",
+    "en": "The core that checks writing (packages/core) is missing. It does nothing."
+   },
+   "decision": "通す",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/plain-note.mts:114",
+   "why": "plain-note.mts:114 の idle no_core を見た",
+   "doubt": {
+    "ja": "packages/core は配布物に無い見込みで、そのときこの門は 3 つの行事すべてで何もしない。",
+    "en": "packages/core is likely not shipped, and then this gate does nothing on all three events."
+   }
+  },
+  {
+   "id": "R-082",
+   "gate": "bell-guard",
+   "event": "PreToolUse SendMessage",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:88"
+   ],
+   "group": {
+    "ja": "別のセッションへの長いメッセージ × 送る（SendMessage）",
+    "en": "A long message to another session x send (SendMessage)"
+   },
+   "when": {
+    "ja": "SendMessage の本文が上限（MAYNAE_BELL_MAX）以上で、便の尾（最後の行）を含まないとき。中身は便に書くよう求める。",
+    "en": "A SendMessage body is at or over the limit (MAYNAE_BELL_MAX) and does not contain the tail (last line) of a letter. The content must go in a letter."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "別セッション",
+    "word": null,
+    "read_from": {
+     "ja": "便を書き、その尾を本文に貼れば通る。尾は便を読まないと書けない",
+     "en": "Write a letter and paste its tail into the message. The tail cannot be written without reading the letter"
+    }
+   },
+   "at": "plugins/maynae/hooks/bell-guard.mts:268",
+   "why": "bell-guard.mts:226 ok（短い）、253 tail、265 tail_loose が pass、268 が deny no_letter なのを読んだ。便の置き場は ~/handoff（bell-guard.mts:92）",
+   "doubt": null
+  },
+  {
+   "id": "R-083",
+   "gate": "bell-guard",
+   "event": "PreToolUse SendMessage",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:88"
+   ],
+   "group": {
+    "ja": "別のセッションへの長いメッセージ × 送る（SendMessage）",
+    "en": "A long message to another session x send (SendMessage)"
+   },
+   "when": {
+    "ja": "子の体が親（team-lead か main）へ送るとき。",
+    "en": "A subagent sends to its parent (team-lead or main)."
+   },
+   "decision": "通す",
+   "opener": {
+    "who": "子の体",
+    "word": null,
+    "read_from": {
+     "ja": "agent_id が在り、宛先が team-lead か main なら長くても通す",
+     "en": "With agent_id and a recipient of team-lead or main, it passes even when long"
+    }
+   },
+   "at": "plugins/maynae/hooks/bell-guard.mts:235",
+   "why": "bell-guard.mts:233-236 で agent_id が在り宛先が親なら pass to_parent を読んだ",
+   "doubt": null
+  },
+  {
+   "id": "R-084",
+   "gate": "bell-guard",
+   "event": "PreToolUse SendMessage",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:88"
+   ],
+   "group": {
+    "ja": "別のセッションへの長いメッセージ × 送る（SendMessage）",
+    "en": "A long message to another session x send (SendMessage)"
+   },
+   "when": {
+    "ja": "便の置き場が無いか、便が 1 本も無いとき。",
+    "en": "There is no letters folder, or no letter in it."
+   },
+   "decision": "通す",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/bell-guard.mts:243",
+   "why": "bell-guard.mts:239-244 の skip no_letters と註「判定できないので通す」を読んだ",
+   "doubt": {
+    "ja": "便の置き場を作らなければ、長いメッセージは止まらない（開いたまま）。",
+    "en": "Without a letters folder, long messages are never stopped (fails open)."
+   }
+  },
+  {
+   "id": "R-085",
+   "gate": "cut-note",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:23"
+   ],
+   "group": {
+    "ja": "切る命令の出力 × 範囲を添える",
+    "en": "Cut output x add the range shown"
+   },
+   "when": {
+    "ja": "bypassPermissions の形で、最後の段が単純な head -N・tail -N・sed -n 'A,Bp' の命令のとき、命令を包んで「全体の何行のうちどこを見せたか」を 1 行添える形に書き換える。",
+    "en": "In bypassPermissions mode, a command whose last stage is a plain head -N, tail -N or sed -n 'A,Bp' is wrapped so that one line saying which lines of how many were shown is added."
+   },
+   "decision": "通す",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/cut-note.mts:419",
+   "why": "cut-note.mts:6-12 の頭の註、406 で権限のモードを見る、419 で note rewrote を記録して updatedInput を返すのを読んだ",
+   "doubt": {
+    "ja": "止めずに書き換える。ほかの門は書き換える前の命令で判じる（同じ入力を全部の門に渡す）。",
+    "en": "It rewrites rather than stops. The other gates judge the command before the rewrite (all gates get the same input)."
+   }
+  },
+  {
+   "id": "R-086",
+   "gate": "cut-note",
+   "event": "PostToolUse Bash / PostToolUse Grep|Glob / PostToolUseFailure",
+   "reg": [
+    "plugins/maynae/hooks/registry.json:110",
+    "plugins/maynae/hooks/registry.json:116"
+   ],
+   "group": {
+    "ja": "切る命令の出力 × 範囲を添える",
+    "en": "Cut output x add the range shown"
+   },
+   "when": {
+    "ja": "書き換えなかった切り方（&& が続く・head -c・grep -m・cut -c など）や、Grep・Glob・grep -r・rg の結果に、見た範囲・探した範囲を 1 行添える。道具が失敗したときも添える。",
+    "en": "Other cuts (followed by &&, head -c, grep -m, cut -c and so on) and Grep, Glob, grep -r and rg results get one line with the range shown or searched, also when the tool fails."
+   },
+   "decision": "知らせる",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/cut-note.mts:430",
+   "why": "cut-note.mts:430 noted・431 searched が note。registry.json:112 と 118 の on_failure、dispatch.mts:315 と 481-488 で失敗の行事を訳して配るのを読んだ",
+   "doubt": null
+  },
+  {
+   "id": "R-087",
+   "gate": "dispatch",
+   "event": "すべての行事",
+   "reg": [],
+   "group": {
+    "ja": "すべての門 × 受け口で束ねる",
+    "en": "All gates x combine at the entry point"
+   },
+   "when": {
+    "ja": "受け口そのもの（dispatch.mts）が落ちたとき。登録した門がまとめて止まるので、通さない。",
+    "en": "The entry point itself (dispatch.mts) crashes. All registered gates stop at once, so it does not let the call through."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/dispatch.mts:286",
+   "why": "dispatch.mts:279-294 の落ちたときの閉じ方と gate_messages.json の dispatch.crashed を読んだ",
+   "doubt": null
+  },
+  {
+   "id": "R-088",
+   "gate": "dispatch",
+   "event": "すべての行事",
+   "reg": [],
+   "group": {
+    "ja": "すべての門 × 受け口で束ねる",
+    "en": "All gates x combine at the entry point"
+   },
+   "when": {
+    "ja": "門の script が無い・起こせない・10 秒で終わらない・0 でない終了値で終わったとき、その門は落ちたとして扱う。",
+    "en": "A gate script is missing, cannot start, does not finish within 10 seconds, or exits non-zero: that gate is treated as crashed."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/dispatch.mts:344",
+   "why": "dispatch.mts:57 の時間切れ、325 missing_script・333 spawn_failed・344 timeout・360 guard_broken を crash として記録するのを読んだ。lib/gate.mts:223-259 で落ちた門は止める（PreToolUse は拒否、Stop は差し戻す）",
+   "doubt": {
+    "ja": "Stop の 2 度目（stop_hook_active）は、落ちても差し戻さない見込み（lib/gate.mts:242 の close が stopActive を受ける）。",
+    "en": "On the second Stop (stop_hook_active), a crash likely does not send the turn back (close in lib/gate.mts:242 takes stopActive)."
+   }
+  },
+  {
+   "id": "R-089",
+   "gate": "dispatch",
+   "event": "すべての行事",
+   "reg": [],
+   "group": {
+    "ja": "すべての門 × 受け口で束ねる",
+    "en": "All gates x combine at the entry point"
+   },
+   "when": {
+    "ja": "土台の hooks/lib/gate.mts が無いとき。門は落ちたときの閉じ方をそこから取り込むので、無いまま呼ぶと黙って通ってしまう。止める行事では止め、通す行事では通す。",
+    "en": "The base hooks/lib/gate.mts is missing. Gates import how to close on a crash from it, so they would silently pass. On stopping events it stops; on passing events it passes."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/dispatch.mts:507",
+   "why": "dispatch.mts:502-511 の base_missing_pass と base_missing を読んだ",
+   "doubt": null
+  },
+  {
+   "id": "R-090",
+   "gate": "dispatch",
+   "event": "すべての行事",
+   "reg": [],
+   "group": {
+    "ja": "すべての門 × 受け口で束ねる",
+    "en": "All gates x combine at the entry point"
+   },
+   "when": {
+    "ja": "2 つ以上の門が止めたとき、止める文を 1 つに束ねて返す。",
+    "en": "When two or more gates stop, their messages are combined into one."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/dispatch.mts:563",
+   "why": "dispatch.mts:562-567 の deny block を読んだ",
+   "doubt": null
+  },
+  {
+   "id": "R-091",
+   "gate": "dispatch",
+   "event": "すべての行事",
+   "reg": [],
+   "group": {
+    "ja": "すべての門 × 受け口で束ねる",
+    "en": "All gates x combine at the entry point"
+   },
+   "when": {
+    "ja": "MAYNAE_OBSERVE に今日以降の日付が在るとき、すべての門の止めを数えるだけにして通す。MAYNAE_OBSERVE_GATES は名指した門だけ。日付の無い値・切れた日付は知らせる。",
+    "en": "With a date on or after today in MAYNAE_OBSERVE, every gate's stop is only counted and the call passes. MAYNAE_OBSERVE_GATES does this for the named gates only. A value without a date or with a past date is noted."
+   },
+   "decision": "通す",
+   "opener": {
+    "who": "利用者の語",
+    "word": "MAYNAE_OBSERVE（環境変数）",
+    "read_from": {
+     "ja": "環境変数。利用者が置く",
+     "en": "An environment variable set by the user"
+    }
+   },
+   "at": "plugins/maynae/hooks/dispatch.mts:543",
+   "why": "dispatch.mts:98-131 で摘みを読み、528-545 で observe_gate_pass・observe_pass を記録するのを読んだ",
+   "doubt": {
+    "ja": "環境変数は Claude が Bash の中で置いても、門を呼ぶのは Claude Code の過程なので効かない見込み。確かめていない。",
+    "en": "Claude setting the variable inside Bash likely has no effect, because the gates are run by the Claude Code process. Not checked."
+   }
+  },
+  {
+   "id": "R-092",
+   "gate": "dispatch",
+   "event": "すべての行事",
+   "reg": [],
+   "group": {
+    "ja": "判定の記録 × 足す",
+    "en": "The decision log x add"
+   },
+   "when": {
+    "ja": "どの門も、判じた結果（止める・通す・知らせる・判じない・落ちた）を判定の記録（<state>/guard.jsonl）に 1 行足す。",
+    "en": "Every gate adds one row per decision (stop, pass, note, skip, crash) to the decision log (<state>/guard.jsonl)."
+   },
+   "decision": "記録だけ",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/lib/gate.mts:194",
+   "why": "lib/gate.mts:164 で道を決め、194-210 の recorder、dispatch.mts:174-186 を読んだ",
+   "doubt": null
+  },
+  {
+   "id": "R-093",
+   "gate": "dispatch",
+   "event": "すべての行事",
+   "reg": [],
+   "group": {
+    "ja": "門の版の印 × 更新",
+    "en": "The gate version mark x update"
+   },
+   "when": {
+    "ja": "門の版が前と変わったとき、印（<state>/guard.jsonl.version）を書き換え、1 行残す。",
+    "en": "When the gate version changes, the mark (<state>/guard.jsonl.version) is updated and one row is left."
+   },
+   "decision": "記録だけ",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "plugins/maynae/hooks/dispatch.mts:413",
+   "why": "dispatch.mts:405-417 を読んだ",
+   "doubt": null
+  }
+ ]
+}

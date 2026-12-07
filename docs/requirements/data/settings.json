@@ -1,0 +1,1499 @@
+{
+ "ST": [
+  {
+   "id": "ST-001",
+   "name": "env:MAYNAE_AGENT_NS",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "\"maynae\"",
+   "effect": {
+    "ja": "体を呼ぶときの名前の頭（maynae:peer の maynae）を決める。門の文が案内する体の名と、査読の体を見分ける名に効く。",
+    "en": "Sets the prefix of subagent names (the maynae in maynae:peer). It changes the names the gates' messages point to and the names used to recognise review subagents."
+   },
+   "reader": "plugins/maynae/hooks/payload-guard.mts:100",
+   "parent": null
+  },
+  {
+   "id": "ST-002",
+   "name": "env:MAYNAE_AGENT_ROOTS",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "読み口の行に無し（足さなければ plugin の agents/・~/.claude/agents/・<cwd>/.claude/agents/ とほかの plugin）",
+   "effect": {
+    "ja": "tools: を宣言した体を探す置き場を足す。足せるだけで、減らせない。",
+    "en": "Adds folders to search for subagents that declare tools:. Folders can only be added, not removed."
+   },
+   "reader": "plugins/maynae/hooks/peer-guard.mts:362",
+   "parent": null
+  },
+  {
+   "id": "ST-003",
+   "name": "env:MAYNAE_BELL_MAX",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "\"800\"（字）",
+   "effect": {
+    "ja": "SendMessage の本文がこの字数以上なら、便の尾が無いと止める。",
+    "en": "A SendMessage body at or over this many characters is stopped unless it carries a letter's tail."
+   },
+   "reader": "plugins/maynae/hooks/bell-guard.mts:95",
+   "parent": null
+  },
+  {
+   "id": "ST-004",
+   "name": "env:MAYNAE_BRAND",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "\"maynae\"",
+   "effect": {
+    "ja": "知らせの文の頭に付ける製品の名を決める。",
+    "en": "Sets the product name shown at the head of notices."
+   },
+   "reader": "plugins/maynae/hooks/lib/gate.mts:143",
+   "parent": null
+  },
+  {
+   "id": "ST-005",
+   "name": "env:MAYNAE_CONFIG_NAMES",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "無し（maynae.json だけ）",
+   "effect": {
+    "ja": "「この repo は maynae を使う」と宣言する file の名を足す（カンマ区切り）。幹の commit を止めるかどうかに効く。",
+    "en": "Adds file names that declare \"this repo uses maynae\" (comma-separated). It decides whether commits on the trunk are stopped."
+   },
+   "reader": "plugins/maynae/hooks/branch-guard.mts:114",
+   "parent": null
+  },
+  {
+   "id": "ST-006",
+   "name": "env:MAYNAE_GATE_COST_KT",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "100（千トークン）",
+   "effect": {
+    "ja": "門番に掛けるかどうかを、体の費用（千トークン）で切る線。",
+    "en": "The cost line (thousand tokens) above which a subagent must go through the gatekeeper."
+   },
+   "reader": "plugins/maynae/hooks/peer-guard.mts:209",
+   "parent": null
+  },
+  {
+   "id": "ST-007",
+   "name": "env:MAYNAE_GATE_DIR",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "<state>/gate",
+   "effect": {
+    "ja": "門番の判定を置く folder を決める。",
+    "en": "Sets the folder where gatekeeper verdicts are kept."
+   },
+   "reader": "plugins/maynae/hooks/peer-guard.mts:202",
+   "parent": null
+  },
+  {
+   "id": "ST-008",
+   "name": "env:MAYNAE_GATE_TTL_SEC",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "21600（6 時間）",
+   "effect": {
+    "ja": "門番の判定を古いとみなすまでの秒。",
+    "en": "Seconds after which a gatekeeper verdict counts as old."
+   },
+   "reader": "plugins/maynae/hooks/peer-guard.mts:204",
+   "parent": null
+  },
+  {
+   "id": "ST-009",
+   "name": "env:MAYNAE_GUARD_LOG",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "<state>/guard.jsonl",
+   "effect": {
+    "ja": "判定の記録の file の道を決める。",
+    "en": "Sets the path of the decision log file."
+   },
+   "reader": "plugins/maynae/hooks/dispatch.mts:69",
+   "parent": null
+  },
+  {
+   "id": "ST-010",
+   "name": "env:MAYNAE_HANDOFF_TOOL",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "無し（配布物は便の道具を持たない）",
+   "effect": {
+    "ja": "止める文で案内する便の道具の道。無ければ案内しない。",
+    "en": "The path of a letter tool named in stop messages. Without it, no tool is named."
+   },
+   "reader": "plugins/maynae/hooks/bell-guard.mts:286",
+   "parent": null
+  },
+  {
+   "id": "ST-011",
+   "name": "env:MAYNAE_HEARSAY_SOURCES",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "無し（「外部」「別セッション」だけ）",
+   "effect": {
+    "ja": "外から届いた話とみなす出どころの名を足す（カンマ区切り）。",
+    "en": "Adds names of outside sources (comma-separated) whose claims count as hearsay."
+   },
+   "reader": "plugins/maynae/hooks/hearsay-guard.mts:134",
+   "parent": null
+  },
+  {
+   "id": "ST-012",
+   "name": "env:MAYNAE_HEARSAY_STOP",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "無し（3 つの規則は知らせるだけ）",
+   "effect": {
+    "ja": "\"1\" のとき、範囲の断りの 3 つの規則（一部の試験・切った出力・探した所の無い「無い」）も止める。",
+    "en": "With \"1\", the three scope rules (partial tests, cut output, \"none\" without where) also stop."
+   },
+   "reader": "plugins/maynae/hooks/hearsay-guard.mts:575",
+   "parent": null
+  },
+  {
+   "id": "ST-013",
+   "name": "env:MAYNAE_HEARSAY_TELL",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "無し（記録だけ）",
+   "effect": {
+    "ja": "\"1\" のとき、知らせるだけの題を画面にも出す。",
+    "en": "With \"1\", tell-only notices are also shown on screen."
+   },
+   "reader": "plugins/maynae/hooks/hearsay-guard.mts:746",
+   "parent": null
+  },
+  {
+   "id": "ST-014",
+   "name": "env:MAYNAE_HEAVY_MIN_FREE_GB",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "10（GB。0 なら空きを見ない）",
+   "effect": {
+    "ja": "重い命令を止めるディスクの空きの下限。",
+    "en": "The minimum free disk space below which heavy commands are stopped."
+   },
+   "reader": "plugins/maynae/hooks/heavy-guard.mts:203",
+   "parent": null
+  },
+  {
+   "id": "ST-015",
+   "name": "env:MAYNAE_LANG",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "無し（LC_ALL→LC_MESSAGES→LANG、無ければ英語）",
+   "effect": {
+    "ja": "門の文の言語（ja か en）を決める。",
+    "en": "Sets the language of gate messages (ja or en)."
+   },
+   "reader": "plugins/maynae/hooks/lib/gate.mts:73",
+   "parent": null
+  },
+  {
+   "id": "ST-016",
+   "name": "env:MAYNAE_LIST",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "無し（人が選ぶ門は働かない）",
+   "effect": {
+    "ja": "人が選ぶ一覧の file の道。置くと、一覧そのものへの書き込みと、一覧に無い語の書き足しを止める。",
+    "en": "The path of the list file a person chooses. When set, writes to the list and new words not on the list are stopped."
+   },
+   "reader": "plugins/maynae/hooks/list-guard.mts:171",
+   "parent": null
+  },
+  {
+   "id": "ST-017",
+   "name": "env:MAYNAE_MASK_CHUNK",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "1048576（バイト）",
+   "effect": {
+    "ja": "判定の記録を隠して写す道具が 1 度に読む大きさ。",
+    "en": "How many bytes the log-masking tool reads at a time."
+   },
+   "reader": "plugins/maynae/send/mask_log.ts:312",
+   "parent": null
+  },
+  {
+   "id": "ST-018",
+   "name": "env:MAYNAE_OBSERVE",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "無し（止める）",
+   "effect": {
+    "ja": "終わりの日付を置くと、その日まで、すべての門の止めを数えるだけにして通す。日付の無い値は 1 版だけ知らせる。",
+    "en": "With an end date, every gate's stop is only counted and the call passes until that date. A value without a date is noted for one version only."
+   },
+   "reader": "plugins/maynae/hooks/dispatch.mts:98",
+   "parent": null
+  },
+  {
+   "id": "ST-019",
+   "name": "env:MAYNAE_OBSERVE_GATES",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "無し",
+   "effect": {
+    "ja": "名指した門だけを、終わりの日付まで数えるだけにする。",
+    "en": "Only the named gates are count-only until the end date."
+   },
+   "reader": "plugins/maynae/hooks/dispatch.mts:118",
+   "parent": null
+  },
+  {
+   "id": "ST-020",
+   "name": "env:MAYNAE_PEER_TAIL_HOURS",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "6（時間）",
+   "effect": {
+    "ja": "判定の記録を遡って読む時間の幅（体の道具の数を数えるとき）。",
+    "en": "How many hours back the decision log is read (when counting a subagent's tool calls)."
+   },
+   "reader": "plugins/maynae/hooks/peer-guard.mts:200",
+   "parent": null
+  },
+  {
+   "id": "ST-021",
+   "name": "env:MAYNAE_PEER_TAIL_MAX",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "1073741824（バイト）",
+   "effect": {
+    "ja": "判定の記録を遡って読む大きさの上限。",
+    "en": "The maximum size of the decision log read backwards."
+   },
+   "reader": "plugins/maynae/hooks/peer-guard.mts:201",
+   "parent": null
+  },
+  {
+   "id": "ST-022",
+   "name": "env:MAYNAE_PLAIN_CORE",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "connect",
+   "default": "読み口の行に無し（plugin の外の packages/core）",
+   "effect": {
+    "ja": "書き方を調べる芯の道。無いと plain-note は何もしない。",
+    "en": "The path of the core that checks writing. Without it, plain-note does nothing."
+   },
+   "reader": "plugins/maynae/hooks/plain-note.mts:91",
+   "parent": null
+  },
+  {
+   "id": "ST-023",
+   "name": "env:MAYNAE_PUSH_LOOKBACK",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "200",
+   "effect": {
+    "ja": "取り込み済みの枝かを判じるときに見るマージの数。",
+    "en": "How many merges are looked at to tell whether a branch is already merged."
+   },
+   "reader": "plugins/maynae/hooks/push-guard.mts:710",
+   "parent": null
+  },
+  {
+   "id": "ST-024",
+   "name": "env:MAYNAE_REPLY_LANG",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "無し（言語の門は働かない）",
+   "effect": {
+    "ja": "\"ja\" のとき、返事と道具の合間の文と道具の説明が日本語かを見る。",
+    "en": "With \"ja\", the reply, text between tools and tool descriptions are checked for Japanese."
+   },
+   "reader": "plugins/maynae/hooks/lang-guard.mts:422",
+   "parent": null
+  },
+  {
+   "id": "ST-025",
+   "name": "env:MAYNAE_REPLY_LANG_OBSERVE",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "無し（止める）",
+   "effect": {
+    "ja": "終わりの日付を置くと、その日まで言語の門は数えるだけにする。",
+    "en": "With an end date, the language gate only counts until that date."
+   },
+   "reader": "plugins/maynae/hooks/lang-guard.mts:473",
+   "parent": null
+  },
+  {
+   "id": "ST-026",
+   "name": "env:MAYNAE_REVIEW_DEFAULT",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "無し（false）",
+   "effect": {
+    "ja": "repo の設定に review.required が無いときの、査読を求めるかの既定。",
+    "en": "Whether review is required when the repo settings have no review.required."
+   },
+   "reader": "plugins/maynae/hooks/pr-guard.mts:429",
+   "parent": null
+  },
+  {
+   "id": "ST-027",
+   "name": "env:MAYNAE_REVIEW_DIR",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "<state>/review",
+   "effect": {
+    "ja": "査読の記録の置き場を決める。",
+    "en": "Sets the folder of review records."
+   },
+   "reader": "plugins/maynae/hooks/peer-guard.mts:206",
+   "parent": null
+  },
+  {
+   "id": "ST-028",
+   "name": "env:MAYNAE_REVIEW_REQUIRED",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "無し",
+   "effect": {
+    "ja": "査読を求めるかを決める。repo の設定より勝つ。",
+    "en": "Decides whether review is required. It wins over the repo settings."
+   },
+   "reader": "plugins/maynae/hooks/pr-guard.mts:423",
+   "parent": null
+  },
+  {
+   "id": "ST-029",
+   "name": "env:MAYNAE_REVIEW_UNNAMED_AGENTS",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "\"peer,maynae:peer\"",
+   "effect": {
+    "ja": "査読として数える体の名（カンマ区切り）。",
+    "en": "Names of subagents counted as reviews (comma-separated)."
+   },
+   "reader": "plugins/maynae/hooks/review-recorder.mts:87",
+   "parent": null
+  },
+  {
+   "id": "ST-030",
+   "name": "env:MAYNAE_ROUNDS_CORE",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "connect",
+   "default": "無し",
+   "effect": {
+    "ja": "巡を数える道具の道。",
+    "en": "The path of the round-counting tool."
+   },
+   "reader": "plugins/maynae/hooks/peer-guard.mts:469",
+   "parent": null
+  },
+  {
+   "id": "ST-031",
+   "name": "env:MAYNAE_ROUNDS_CORE_PROJECT",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "connect",
+   "default": "無し",
+   "effect": {
+    "ja": "巡を数える道具の道を、project の folder（CLAUDE_PROJECT_DIR）からの相対で指す。",
+    "en": "Points to the round-counting tool relative to the project folder (CLAUDE_PROJECT_DIR)."
+   },
+   "reader": "plugins/maynae/hooks/peer-guard.mts:467",
+   "parent": null
+  },
+  {
+   "id": "ST-032",
+   "name": "env:MAYNAE_SEND_CONFIG",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "connect",
+   "default": "$XDG_CONFIG_HOME/maynae/send.json",
+   "effect": {
+    "ja": "判定の記録を隠して写す道具の設定 file の道。",
+    "en": "The settings file of the log-masking tool."
+   },
+   "reader": "plugins/maynae/send/mask_log.ts:378",
+   "parent": null
+  },
+  {
+   "id": "ST-033",
+   "name": "env:MAYNAE_SHELL_SNAPSHOTS",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "~/.claude/shell-snapshots",
+   "effect": {
+    "ja": "Claude Code が残す殻の写しの置き場。grep が置き換えられているかを見るのに使う。",
+    "en": "Where Claude Code keeps shell snapshots. Used to see whether grep has been replaced."
+   },
+   "reader": "plugins/maynae/hooks/cut-note.mts:306",
+   "parent": null
+  },
+  {
+   "id": "ST-034",
+   "name": "env:MAYNAE_STALL_TEST_THROW",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "無し",
+   "effect": {
+    "ja": "試験のための摘み。\"1\" のとき stall-watch がわざと落ちる。",
+    "en": "A knob for tests. With \"1\", stall-watch crashes on purpose."
+   },
+   "reader": "plugins/maynae/hooks/stall-watch.mts:156",
+   "parent": null
+  },
+  {
+   "id": "ST-035",
+   "name": "env:MAYNAE_STATE_DIR",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "$XDG_STATE_HOME/maynae（無ければ ~/.local/state/maynae）",
+   "effect": {
+    "ja": "状態の置き場（<state>）を決める。判定の記録と門の帳面はすべてここに置く。",
+    "en": "Sets the state folder (<state>). The decision log and all gate notebooks live here."
+   },
+   "reader": "plugins/maynae/hooks/dispatch.mts:68",
+   "parent": null
+  },
+  {
+   "id": "ST-036",
+   "name": "env:MAYNAE_TASK_MAX_CHARS",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "4000（字）",
+   "effect": {
+    "ja": "変更の査読の課題文の字数の上限。",
+    "en": "The character limit of a change-review task."
+   },
+   "reader": "plugins/maynae/hooks/peer-guard.mts:205",
+   "parent": null
+  },
+  {
+   "id": "ST-037",
+   "name": "env:MAYNAE_VM_FAKE",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "無し",
+   "effect": {
+    "ja": "試験のための摘み。走っている重い実行系の一覧を差し替える。",
+    "en": "A knob for tests. Replaces the list of running heavy runtimes."
+   },
+   "reader": "plugins/maynae/hooks/peer-guard.mts:837",
+   "parent": null
+  },
+  {
+   "id": "ST-038",
+   "name": "env:MAYNAE_WORDS_FILE",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "無し",
+   "effect": {
+    "ja": "製品が全部の会話に渡す語の file。指したのに読めないと、伝聞と意図の門は判じずに止める。",
+    "en": "A words file a product hands to every session. If set but unreadable, the hearsay and intent gates stop without judging."
+   },
+   "reader": "plugins/maynae/hooks/lib/repo-words.mts:82",
+   "parent": null
+  },
+  {
+   "id": "ST-039",
+   "name": "env:XDG_STATE_HOME",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者（CLAUDE_* は Claude Code）",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "~/.local/state",
+   "effect": {
+    "ja": "MAYNAE_STATE_DIR が無いとき、状態の置き場の親になる。",
+    "en": "The parent of the state folder when MAYNAE_STATE_DIR is unset."
+   },
+   "reader": "plugins/maynae/hooks/dispatch.mts:68",
+   "parent": null
+  },
+  {
+   "id": "ST-040",
+   "name": "env:XDG_CONFIG_HOME",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者（CLAUDE_* は Claude Code）",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "~/.config",
+   "effect": {
+    "ja": "隠して写す道具の設定 file と、秘密の置き場を探す所に効く。",
+    "en": "Used for the masking tool's settings file and when looking for secret stores."
+   },
+   "reader": "plugins/maynae/hooks/secret-guard.mts:1008",
+   "parent": null
+  },
+  {
+   "id": "ST-041",
+   "name": "env:HANDOFF_DIR",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者（CLAUDE_* は Claude Code）",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "~/handoff",
+   "effect": {
+    "ja": "便の置き場。鈴の門と圧縮の書き置きが読む。",
+    "en": "The letters folder read by the bell gate and the compaction note."
+   },
+   "reader": "plugins/maynae/hooks/compact-note.mts:333",
+   "parent": null
+  },
+  {
+   "id": "ST-042",
+   "name": "env:NODE_COMPILE_CACHE",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者（CLAUDE_* は Claude Code）",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "<state>/node-compile-cache",
+   "effect": {
+    "ja": "node の翻訳の控えの置き場。",
+    "en": "Where node keeps its compile cache."
+   },
+   "reader": "plugins/maynae/hooks/dispatch.mts:71",
+   "parent": null
+  },
+  {
+   "id": "ST-043",
+   "name": "env:CLAUDE_PLUGIN_ROOT",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者（CLAUDE_* は Claude Code）",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "Claude Code が置く",
+   "effect": {
+    "ja": "plugin の根。語の file の相対の道と agents/ を読むのに使う。",
+    "en": "The plugin root, used for relative word-file paths and agents/."
+   },
+   "reader": "plugins/maynae/hooks/payload-guard.mts:351",
+   "parent": null
+  },
+  {
+   "id": "ST-044",
+   "name": "env:CLAUDE_PROJECT_DIR",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者（CLAUDE_* は Claude Code）",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "Claude Code が置く",
+   "effect": {
+    "ja": "project の folder。巡を数える道具の道に使う。",
+    "en": "The project folder, used to find the round-counting tool."
+   },
+   "reader": "plugins/maynae/hooks/peer-guard.mts:467",
+   "parent": null
+  },
+  {
+   "id": "ST-045",
+   "name": "env:CLAUDE_CONFIG_DIR",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者（CLAUDE_* は Claude Code）",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "~/.claude",
+   "effect": {
+    "ja": "会話の記録の置き場（projects/）を足す。",
+    "en": "Adds the transcript folder (projects/) to watch."
+   },
+   "reader": "plugins/maynae/hooks/transcript-guard.mts:53",
+   "parent": null
+  },
+  {
+   "id": "ST-046",
+   "name": "env:CLAUDE_CODE_ENTRYPOINT",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者（CLAUDE_* は Claude Code）",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "Claude Code が置く",
+   "effect": {
+    "ja": "\"cli\" のときだけ、止めた後の書き直しを 1 行で頼む（ほかは答えをまるごと）。",
+    "en": "Only with \"cli\" is a one-line rewrite asked after a stop (otherwise the whole answer)."
+   },
+   "reader": "plugins/maynae/hooks/hearsay-guard.mts:84",
+   "parent": null
+  },
+  {
+   "id": "ST-047",
+   "name": "env:CLAUDE_CODE_AUTO_COMPACT_WINDOW",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者（CLAUDE_* は Claude Code）",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "無し",
+   "effect": {
+    "ja": "自動圧縮の窓。勧めるかどうかを判じるときに読む。",
+    "en": "The auto-compact window, read to decide whether to give advice."
+   },
+   "reader": "plugins/maynae/hooks/token-advice.mts:90",
+   "parent": null
+  },
+  {
+   "id": "ST-048",
+   "name": "env:GH_HOST",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者（CLAUDE_* は Claude Code）",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "connect",
+   "default": "github.com",
+   "effect": {
+    "ja": "gh が向かうホスト。遠隔の名を比べるのに使う。",
+    "en": "The host gh talks to, used to compare remote names."
+   },
+   "reader": "plugins/maynae/hooks/push-guard.mts:349",
+   "parent": null
+  },
+  {
+   "id": "ST-049",
+   "name": "env:CURL_HOME",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者（CLAUDE_* は Claude Code）",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "無し",
+   "effect": {
+    "ja": "秘密の置き場（.netrc など）を探す所を足す。",
+    "en": "Adds a place to look for secret stores (.netrc and so on)."
+   },
+   "reader": "plugins/maynae/hooks/secret-guard.mts:1008",
+   "parent": null
+  },
+  {
+   "id": "ST-050",
+   "name": "env:LC_ALL",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者（CLAUDE_* は Claude Code）",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "無し",
+   "effect": {
+    "ja": "MAYNAE_LANG が無いとき、門の文の言語を決める。",
+    "en": "Sets the gate message language when MAYNAE_LANG is unset."
+   },
+   "reader": "plugins/maynae/hooks/lib/gate.mts:73",
+   "parent": null
+  },
+  {
+   "id": "ST-051",
+   "name": "env:LC_MESSAGES",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者（CLAUDE_* は Claude Code）",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "無し",
+   "effect": {
+    "ja": "同上（LC_ALL の次）。",
+    "en": "Same (after LC_ALL)."
+   },
+   "reader": "plugins/maynae/hooks/lib/gate.mts:73",
+   "parent": null
+  },
+  {
+   "id": "ST-052",
+   "name": "env:LANG",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者（CLAUDE_* は Claude Code）",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "無し",
+   "effect": {
+    "ja": "同上（LC_MESSAGES の次）。",
+    "en": "Same (after LC_MESSAGES)."
+   },
+   "reader": "plugins/maynae/hooks/lib/gate.mts:73",
+   "parent": null
+  },
+  {
+   "id": "ST-053",
+   "name": "file:maynae.json#ci",
+   "place": "repo の file",
+   "scope": "repo ごと",
+   "who": "repo の持ち主",
+   "entry": "file を書く（次の呼び出しから効く）",
+   "kind": "core",
+   "default": "無し（手元の CI の印を求めない）",
+   "effect": {
+    "ja": "repo の根の maynae.json に \"ci\" の鍵が在ると、手元で CI と同じ検査を通した印が無い push を止める。",
+    "en": "With a \"ci\" key in maynae.json at the repo root, a push without the mark of passing local checks is stopped."
+   },
+   "reader": "plugins/maynae/hooks/push-guard.mts:975",
+   "parent": null
+  },
+  {
+   "id": "ST-054",
+   "name": "file:maynae.json",
+   "place": "repo の file",
+   "scope": "repo ごと",
+   "who": "repo の持ち主",
+   "entry": "file を置く",
+   "kind": "core",
+   "default": "無し（幹の commit を止めない）",
+   "effect": {
+    "ja": "repo の根に在ると、main・master の上の commit を止める。",
+    "en": "When at the repo root, commits on main or master are stopped."
+   },
+   "reader": "plugins/maynae/hooks/branch-guard.mts:373",
+   "parent": null
+  },
+  {
+   "id": "ST-055",
+   "name": "file:maynae.json#review.required",
+   "place": "repo の file",
+   "scope": "repo ごと",
+   "who": "repo の持ち主",
+   "entry": "file を書く",
+   "kind": "core",
+   "default": "無し",
+   "effect": {
+    "ja": "査読を求めるかを repo ごとに決める。",
+    "en": "Decides per repo whether review is required."
+   },
+   "reader": "plugins/maynae/hooks/pr-guard.mts:422",
+   "parent": null
+  },
+  {
+   "id": "ST-056",
+   "name": "file:gate-words.json",
+   "place": "repo の file",
+   "scope": "repo ごと",
+   "who": "repo の持ち主",
+   "entry": "file を書く",
+   "kind": "core",
+   "default": "無し",
+   "effect": {
+    "ja": "repo が門に渡す語（intent_control・count_nouns）。読めないと伝聞と意図の門は止める。",
+    "en": "Words a repo hands to the gates (intent_control, count_nouns). If unreadable, the hearsay and intent gates stop."
+   },
+   "reader": "plugins/maynae/hooks/lib/repo-words.mts:5",
+   "parent": null
+  },
+  {
+   "id": "ST-057",
+   "name": "file:<MAYNAE_LIST>#watch,items",
+   "place": "利用者の file",
+   "scope": "MAYNAE_LIST が効く範囲",
+   "who": "利用者",
+   "entry": "file を書く（Claude は書けない）",
+   "kind": "core",
+   "default": "無し",
+   "effect": {
+    "ja": "見張る語の形（watch）と、書いてよい語の一覧（items）。人だけが直す。",
+    "en": "The pattern of watched words (watch) and the allowed words (items). Only a person edits it."
+   },
+   "reader": "plugins/maynae/hooks/list-guard.mts:71",
+   "parent": null
+  },
+  {
+   "id": "ST-058",
+   "name": "file:data/env-defaults.json",
+   "place": "plugin の file",
+   "scope": "配備全体",
+   "who": "利用者",
+   "entry": "file を書く",
+   "kind": "infra",
+   "default": "無し（配布物に無い）",
+   "effect": {
+    "ja": "MAYNAE_* の既定。環境に無いときだけ置く。呼ぶたびに読むので開き直しが要らない。",
+    "en": "Defaults for MAYNAE_* variables, used only when not in the environment. Read on each call, so no restart is needed."
+   },
+   "reader": "plugins/maynae/hooks/dispatch.mts:53",
+   "parent": null
+  },
+  {
+   "id": "ST-059",
+   "name": "file:~/.config/maynae/send.json#drop,hash",
+   "place": "利用者の file",
+   "scope": "利用者",
+   "who": "利用者",
+   "entry": "file を書く",
+   "kind": "connect",
+   "default": "無し",
+   "effect": {
+    "ja": "判定の記録を隠して写すときに、落とす欄と hash にする欄。",
+    "en": "Which fields are dropped and which are hashed when the log is masked."
+   },
+   "reader": "plugins/maynae/send/mask_log.ts:378",
+   "parent": null
+  },
+  {
+   "id": "ST-060",
+   "name": "file:settings.json#autoCompactWindow",
+   "place": "Claude Code の設定",
+   "scope": "利用者・project",
+   "who": "利用者",
+   "entry": "settings.json を書く（次の起動から）",
+   "kind": "infra",
+   "default": "無し（約 967K で圧縮）",
+   "effect": {
+    "ja": "Claude Code の自動圧縮の窓。token-advice が読み、勧める。",
+    "en": "Claude Code's auto-compact window. token-advice reads it and gives advice."
+   },
+   "reader": "plugins/maynae/hooks/token-advice.mts:126",
+   "parent": null
+  },
+  {
+   "id": "ST-061",
+   "name": "deploy:node",
+   "place": "配備の形",
+   "scope": "配備全体",
+   "who": "利用者",
+   "entry": "node を入れ替える",
+   "kind": "infra",
+   "default": "Node.js 22.18 以降",
+   "effect": {
+    "ja": "門は node で .mts を直に走らせる。古い node では門が落ち、落ちた門は止める。",
+    "en": "Gates run .mts files directly with node. An older node makes gates crash, and a crashed gate stops."
+   },
+   "reader": "README_ja.md:60",
+   "parent": null
+  }
+ ],
+ "SCL": {
+  "ST-001": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-002": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-003": {
+   "c": "①入口",
+   "s": "確か",
+   "n": 1
+  },
+  "ST-004": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-005": {
+   "c": "①入口",
+   "s": "確か",
+   "n": 1
+  },
+  "ST-006": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-007": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-008": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-009": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-010": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-011": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-012": {
+   "c": "①入口",
+   "s": "確か",
+   "n": 1
+  },
+  "ST-013": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-014": {
+   "c": "①入口",
+   "s": "確か",
+   "n": 1
+  },
+  "ST-015": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-016": {
+   "c": "①入口",
+   "s": "確か",
+   "n": 3
+  },
+  "ST-017": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-018": {
+   "c": "①入口",
+   "s": "確か",
+   "n": 1
+  },
+  "ST-019": {
+   "c": "①入口",
+   "s": "確か",
+   "n": 1
+  },
+  "ST-020": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-021": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-022": {
+   "c": "③つなぎ先",
+   "s": "確か"
+  },
+  "ST-023": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-024": {
+   "c": "①入口",
+   "s": "確か",
+   "n": 5
+  },
+  "ST-025": {
+   "c": "①入口",
+   "s": "確か",
+   "n": 2
+  },
+  "ST-026": {
+   "c": "①入口",
+   "s": "確か",
+   "n": 2
+  },
+  "ST-027": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-028": {
+   "c": "①入口",
+   "s": "確か",
+   "n": 2
+  },
+  "ST-029": {
+   "c": "②結果",
+   "s": "確か"
+  },
+  "ST-030": {
+   "c": "③つなぎ先",
+   "s": "確か"
+  },
+  "ST-031": {
+   "c": "③つなぎ先",
+   "s": "確か"
+  },
+  "ST-032": {
+   "c": "③つなぎ先",
+   "s": "確か"
+  },
+  "ST-033": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-034": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-035": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-036": {
+   "c": "①入口",
+   "s": "確か",
+   "n": 1
+  },
+  "ST-037": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-038": {
+   "c": "①入口",
+   "s": "確か",
+   "n": 2
+  },
+  "ST-039": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-040": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-041": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-042": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-043": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-044": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-045": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-046": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-047": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-048": {
+   "c": "③つなぎ先",
+   "s": "確か"
+  },
+  "ST-049": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-050": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-051": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-052": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-053": {
+   "c": "①入口",
+   "s": "確か",
+   "n": 1
+  },
+  "ST-054": {
+   "c": "①入口",
+   "s": "確か",
+   "n": 1
+  },
+  "ST-055": {
+   "c": "①入口",
+   "s": "確か",
+   "n": 2
+  },
+  "ST-056": {
+   "c": "①入口",
+   "s": "確か",
+   "n": 2
+  },
+  "ST-057": {
+   "c": "①入口",
+   "s": "確か",
+   "n": 1
+  },
+  "ST-058": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-059": {
+   "c": "③つなぎ先",
+   "s": "確か"
+  },
+  "ST-060": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-061": {
+   "c": "④土台",
+   "s": "確か"
+  }
+ },
+ "GN": {
+  "ST-003": {
+   "n": "env:MAYNAE_BELL_MAX",
+   "w": "SendMessage の本文がこの字数以上なら、便の尾が無いと止める。",
+   "s": "確か",
+   "e": "plugins/maynae/hooks/bell-guard.mts:95"
+  },
+  "ST-005": {
+   "n": "env:MAYNAE_CONFIG_NAMES",
+   "w": "「この repo は maynae を使う」と宣言する file の名を足す（カンマ区切り）。幹の commit を止めるかどうかに効く。",
+   "s": "確か",
+   "e": "plugins/maynae/hooks/branch-guard.mts:114"
+  },
+  "ST-012": {
+   "n": "env:MAYNAE_HEARSAY_STOP",
+   "w": "\"1\" のとき、範囲の断りの 3 つの規則（一部の試験・切った出力・探した所の無い「無い」）も止める。",
+   "s": "確か",
+   "e": "plugins/maynae/hooks/hearsay-guard.mts:575"
+  },
+  "ST-014": {
+   "n": "env:MAYNAE_HEAVY_MIN_FREE_GB",
+   "w": "重い命令を止めるディスクの空きの下限。",
+   "s": "確か",
+   "e": "plugins/maynae/hooks/heavy-guard.mts:203"
+  },
+  "ST-016": {
+   "n": "env:MAYNAE_LIST",
+   "w": "人が選ぶ一覧の file の道。置くと、一覧そのものへの書き込みと、一覧に無い語の書き足しを止める。",
+   "s": "確か",
+   "e": "plugins/maynae/hooks/list-guard.mts:171"
+  },
+  "ST-018": {
+   "n": "env:MAYNAE_OBSERVE",
+   "w": "終わりの日付を置くと、その日まで、すべての門の止めを数えるだけにして通す。日付の無い値は 1 版だけ知らせる。",
+   "s": "確か",
+   "e": "plugins/maynae/hooks/dispatch.mts:98"
+  },
+  "ST-019": {
+   "n": "env:MAYNAE_OBSERVE_GATES",
+   "w": "名指した門だけを、終わりの日付まで数えるだけにする。",
+   "s": "確か",
+   "e": "plugins/maynae/hooks/dispatch.mts:118"
+  },
+  "ST-024": {
+   "n": "env:MAYNAE_REPLY_LANG",
+   "w": "\"ja\" のとき、返事と道具の合間の文と道具の説明が日本語かを見る。",
+   "s": "確か",
+   "e": "plugins/maynae/hooks/lang-guard.mts:422"
+  },
+  "ST-025": {
+   "n": "env:MAYNAE_REPLY_LANG_OBSERVE",
+   "w": "終わりの日付を置くと、その日まで言語の門は数えるだけにする。",
+   "s": "確か",
+   "e": "plugins/maynae/hooks/lang-guard.mts:473"
+  },
+  "ST-026": {
+   "n": "env:MAYNAE_REVIEW_DEFAULT",
+   "w": "repo の設定に review.required が無いときの、査読を求めるかの既定。",
+   "s": "確か",
+   "e": "plugins/maynae/hooks/pr-guard.mts:429"
+  },
+  "ST-028": {
+   "n": "env:MAYNAE_REVIEW_REQUIRED",
+   "w": "査読を求めるかを決める。repo の設定より勝つ。",
+   "s": "確か",
+   "e": "plugins/maynae/hooks/pr-guard.mts:423"
+  },
+  "ST-036": {
+   "n": "env:MAYNAE_TASK_MAX_CHARS",
+   "w": "変更の査読の課題文の字数の上限。",
+   "s": "確か",
+   "e": "plugins/maynae/hooks/peer-guard.mts:205"
+  },
+  "ST-038": {
+   "n": "env:MAYNAE_WORDS_FILE",
+   "w": "製品が全部の会話に渡す語の file。指したのに読めないと、伝聞と意図の門は判じずに止める。",
+   "s": "確か",
+   "e": "plugins/maynae/hooks/lib/repo-words.mts:82"
+  },
+  "ST-053": {
+   "n": "file:maynae.json#ci",
+   "w": "repo の根の maynae.json に \"ci\" の鍵が在ると、手元で CI と同じ検査を通した印が無い push を止める。",
+   "s": "確か",
+   "e": "plugins/maynae/hooks/push-guard.mts:975"
+  },
+  "ST-054": {
+   "n": "file:maynae.json",
+   "w": "repo の根に在ると、main・master の上の commit を止める。",
+   "s": "確か",
+   "e": "plugins/maynae/hooks/branch-guard.mts:373"
+  },
+  "ST-055": {
+   "n": "file:maynae.json#review.required",
+   "w": "査読を求めるかを repo ごとに決める。",
+   "s": "確か",
+   "e": "plugins/maynae/hooks/pr-guard.mts:422"
+  },
+  "ST-056": {
+   "n": "file:gate-words.json",
+   "w": "repo が門に渡す語（intent_control・count_nouns）。読めないと伝聞と意図の門は止める。",
+   "s": "確か",
+   "e": "plugins/maynae/hooks/lib/repo-words.mts:5"
+  },
+  "ST-057": {
+   "n": "file:<MAYNAE_LIST>#watch,items",
+   "w": "見張る語の形（watch）と、書いてよい語の一覧（items）。人だけが直す。",
+   "s": "確か",
+   "e": "plugins/maynae/hooks/list-guard.mts:71"
+  }
+ },
+ "GATE": {
+  "R-082": [
+   "ST-003"
+  ],
+  "R-009": [
+   "ST-005",
+   "ST-054"
+  ],
+  "R-057": [
+   "ST-012"
+  ],
+  "R-015": [
+   "ST-014"
+  ],
+  "R-027": [
+   "ST-016"
+  ],
+  "R-028": [
+   "ST-016",
+   "ST-057"
+  ],
+  "R-029": [
+   "ST-016"
+  ],
+  "R-091": [
+   "ST-018",
+   "ST-019"
+  ],
+  "R-063": [
+   "ST-024",
+   "ST-025"
+  ],
+  "R-064": [
+   "ST-024",
+   "ST-025"
+  ],
+  "R-065": [
+   "ST-024"
+  ],
+  "R-066": [
+   "ST-024"
+  ],
+  "R-067": [
+   "ST-024"
+  ],
+  "R-017": [
+   "ST-026",
+   "ST-028",
+   "ST-055"
+  ],
+  "R-018": [
+   "ST-026",
+   "ST-028",
+   "ST-055"
+  ],
+  "R-043": [
+   "ST-036"
+  ],
+  "R-056": [
+   "ST-038",
+   "ST-056"
+  ],
+  "R-061": [
+   "ST-038",
+   "ST-056"
+  ],
+  "R-007": [
+   "ST-053"
+  ]
+ },
+ "OV": [
+  {
+   "names": [
+    "env:MAYNAE_GUARD_LOG",
+    "env:MAYNAE_STATE_DIR",
+    "env:XDG_STATE_HOME"
+   ],
+   "order": "MAYNAE_GUARD_LOG が勝つ。無ければ MAYNAE_STATE_DIR/guard.jsonl、さらに無ければ XDG_STATE_HOME/maynae",
+   "how": "plugins/maynae/hooks/dispatch.mts:68-69; plugins/maynae/hooks/lib/gate.mts:137, 164"
+  },
+  {
+   "names": [
+    "env:MAYNAE_LANG",
+    "env:LC_ALL",
+    "env:LC_MESSAGES",
+    "env:LANG"
+   ],
+   "order": "左から順に、最初に値の在るもの。どれも無ければ英語",
+   "how": "plugins/maynae/hooks/lib/gate.mts:72-78"
+  },
+  {
+   "names": [
+    "env:MAYNAE_REVIEW_REQUIRED",
+    "file:maynae.json#review.required",
+    "env:MAYNAE_REVIEW_DEFAULT"
+   ],
+   "order": "左から順に勝つ。どれも無ければ求めない",
+   "how": "plugins/maynae/hooks/pr-guard.mts:422-433"
+  },
+  {
+   "names": [
+    "env:MAYNAE_*",
+    "file:data/env-defaults.json"
+   ],
+   "order": "環境が勝つ。file は環境に無い名だけを置く",
+   "how": "plugins/maynae/hooks/dispatch.mts:45-56"
+  },
+  {
+   "names": [
+    "env:CLAUDE_CODE_AUTO_COMPACT_WINDOW",
+    "file:settings.json#autoCompactWindow"
+   ],
+   "order": "環境が勝つ。file は project の local・project・利用者の順",
+   "how": "plugins/maynae/hooks/token-advice.mts:126-140"
+  },
+  {
+   "names": [
+    "env:MAYNAE_ROUNDS_CORE_PROJECT",
+    "env:MAYNAE_ROUNDS_CORE"
+   ],
+   "order": "project からの道を先に見て、次に MAYNAE_ROUNDS_CORE",
+   "how": "plugins/maynae/hooks/peer-guard.mts:466-470"
+  },
+  {
+   "names": [
+    "env:MAYNAE_SEND_CONFIG",
+    "env:XDG_CONFIG_HOME"
+   ],
+   "order": "MAYNAE_SEND_CONFIG が勝つ。無ければ XDG_CONFIG_HOME/maynae/send.json",
+   "how": "plugins/maynae/send/mask_log.ts:378"
+  }
+ ],
+ "SP": [],
+ "UR": [
+  {
+   "at": "plugins/maynae/hooks/dispatch.mts:53",
+   "what": "data/env-defaults.json は MAYNAE_ で始まる任意の名を置く。名は実行時の file で決まるので、行にしたのは file の 1 つだけ。"
+  }
+ ],
+ "notes": [
+  "MAYNAE_* は本体（tests を除く plugins/maynae の hooks・send）が読む 38 名を行にした。試験だけが読む名（MAYNAE_A・MAYNAE_B・MAYNAE_D・MAYNAE_N・MAYNAE_BLIND_DIR・MAYNAE_HANDOFF_DIR）は除いた。",
+  "MAYNAE_STALL_TEST_THROW と MAYNAE_VM_FAKE は本体が読むが、試験のための摘みなので ④土台 に置いた。",
+  "effect は ja と en の対にした（見本は日本語の文字列だけ）。",
+  "①入口 の n は、その設定が開け閉めする判定の表（rules.json）の行の数。GATE は判定の表の行 → 設定の行。"
+ ]
+}

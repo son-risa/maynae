@@ -1,0 +1,62 @@
+# pr-guard
+
+[日本語](pr-guard_ja.md) · [All gates](README.md)
+
+## What it guards
+A PR should not land before someone has read its current contents. This gate stops a landing when there is no record that the contents were read, where review is required.
+
+## When it runs
+| Event | Tools | Role |
+|---|---|---|
+| PreToolUse | Bash | decides |
+
+## When it stops or tells
+- A landing is `gh pr create` without `--draft`, `gh pr ready`, or `gh pr merge`. A draft (`gh pr create --draft` / `-d`, `gh pr ready --undo`) needs no record (rule `draft`).
+- **No review record** (rule `unreviewed`). The record is `<state>/review/<content key>.json`. The content key is a fingerprint of every tracked file. An older record named by the commit sha is also found. The stop message shows how to write the record. A record that cannot be read counts as none.
+  - It stops only where review is required. Otherwise it tells and does not stop (rule `unreviewed_not_required`).
+- **A repair left in the record** (rule `repair_left`). When the record lists findings with `kind: repair`, the landing stops until they are fixed.
+- **Another repository** (rule `other_repo`). `gh pr create -R <owner/repo>` for a repo other than this tree's `origin` is stopped, because this tree's contents cannot be judged for it.
+- **PR head not in this clone** (rule `head_missing`). For `merge` and `ready`, it looks up the record by the PR's own head commit. If that commit is not in the clone, it asks for a `git fetch`.
+- When the record was written by the same session, it passes but prints a note.
+- It follows `cd <dir>` before the command. Outside a git tree (and without `-R`) it does not judge.
+
+## How to get through
+- Write `allow NOREVIEW` in the same command, **outside quotes**. Words inside `--title` or `--body` do not count. The pass is logged (rule `allow_noreview`).
+- Write `allow REPAIR` in the same command, outside quotes, to land with a repair left. The ids of the repairs are logged (rule `allow_repair`).
+- Or write the review record, then land.
+
+## Settings
+| Variable | Default | Meaning |
+|---|---|---|
+| `MAYNAE_REVIEW_REQUIRED` | (not set) | `1` requires review, `0` turns it off. It wins over the repo's file. |
+| `MAYNAE_REVIEW_DEFAULT` | (not set) | For a product that takes the gates in: `1` requires review by default. A repo's own `"review": {"required": false}` still wins. |
+| `MAYNAE_REVIEW_DIR` | `<state>/review` | The folder of review records. |
+| `MAYNAE_CONFIG_NAMES` | (empty) | More settings file names next to `maynae.json`. |
+
+The order is: `MAYNAE_REVIEW_REQUIRED`, then `"review": {"required": true|false}` in `maynae.json` at the root, then `MAYNAE_REVIEW_DEFAULT`, then not required.
+
+## Example message
+> **About to land without a review record** (`gh pr merge`; HEAD `1a2b3c4d5e6f`, fingerprint `9f8e7d6c5b4a`, records in `<state>/review`).
+> A draft (`gh pr create --draft`) needs no record. For ready, merge, or a non-draft create, read `git diff main...HEAD` in this branch's tree and leave the record below first. …
+
+> **This PR (create) has no review record.** … This repo does not require review, so it is **not stopped**.
+
+## What it relies on
+- action: `P-PREDENY` A `deny` answer to PreToolUse stops the tool call before it runs, and Claude sees the reason. (from the code's comments)
+- seen: `P-TOOLINPUT` The hook input carries the whole Bash command as text (`tool_input.command`) before it runs. (from the code's comments)
+- seen: `P-CWD` The hook input carries the session's working folder (`cwd`); the gate follows `cd` in the command from there. (from the code's comments)
+- seen: `P-HOSTTOOLS` `git` can be run from the hook and reads the same repository the command will touch. (from the code's comments)
+- seen: `P-HOSTTOOLS` `gh` is installed and signed in, so the gate can ask GitHub about runs and PRs. (from the code's comments)
+- seen: `P-REVIEW-RECORD-TRUSTED` Anyone who can write files can write the review record; the gate checks only that it exists, not who wrote it or what it says. (from the code's comments)
+- on failure: `P-GATETIMEOUT` A gate still running after 10 seconds is cut off and passes; the cut is written as a crash row. (from the code's comments)
+- on failure: `P-GATECRASH` A gate that throws an error stops the call (deny on PreToolUse, block on Stop) instead of letting it through. (from the code's comments)
+- body model: `P-SUBAGENTHOOKS` Tool calls made by subagents go through the same PreToolUse hooks as the main conversation. (not checked)
+
+## Where it cannot see
+- Landing from the GitHub web page, another tool, or a person: only `gh pr` in Bash is seen.
+- The GitHub API called directly (`gh api`, `curl`) and MCP tools.
+- Whether the record reflects a real reading: it is not judged.
+
+## Where it records
+- The decision log `<state>/guard.jsonl`. Stopping rules: `unreviewed`, `repair_left`, `other_repo`, `head_missing`. Others: `reviewed`, `draft`, `allow_noreview`, `allow_repair`, `allow_in_quotes`, `same_repo`, `head`, `unreviewed_not_required`, `no_repo`, `not_create`.
+- It reads review records in `<state>/review/` (or `MAYNAE_REVIEW_DIR`). It does not write them.

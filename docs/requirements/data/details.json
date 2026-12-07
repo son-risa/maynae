@@ -1,0 +1,1735 @@
+{
+ "RD": [
+  {
+   "id": "RD-1",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "secret-guard runs before Bash, Read, Write, Edit, NotebookEdit, Glob and Grep and stops a call that would read or write a file holding secrets, judged by its name (such as .env, private keys like id_rsa, *.pem / *.p12, .npmrc / .netrc / .pypirc, secrets.json, .aws/credentials, .docker/config.json, credentials files). Reading is stopped as well as writing, because a value that has been read stays in the conversation transcript. Public keys (.pub) and templates (.example, .sample, .template, .dist) pass; writing `allow SECRET` in the same command lets the call through, and the decision log keeps that it was written.",
+   "ja": "secret-guard は、Bash・Read・Write・Edit・NotebookEdit・Glob・Grep を使う前に働き、秘密が入っている file を読む・書く呼び出しを止める。file は名前で判じる（.env、id_rsa などの秘密鍵、*.pem・*.p12、.npmrc・.netrc・.pypirc、secrets.json、.aws/credentials、.docker/config.json、credentials の file など）。読んだ値は会話の記録に残って消せないので、書くだけでなく読むのも止める。公開鍵（.pub）と雛形（.example・.sample・.template・.dist）は通す。同じ命令に `allow SECRET` と書けば通り、書いたことは判定の記録に残る。"
+  },
+  {
+   "id": "RD-2",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "For grep, egrep, fgrep, rg and ag, secret-guard does not count as files read the search pattern (the first plain word, or the value of -e / --regexp, including a short flag cluster that ends in e) or the exclusions (--exclude / --exclude-dir, an rg glob starting with \"!\", ag's --ignore / --ignore-dir). Include globs and the pattern file given with -f are still counted as files read. This reading applies only to the grep family, not to sed or awk.",
+   "ja": "secret-guard は、grep・egrep・fgrep・rg・ag の探す語（最初のふつうの語、または -e・--regexp の値。e で終わる短い旗の束の値も含む）と、外す指定（--exclude・--exclude-dir、rg の「!」で始まる glob、ag の --ignore・--ignore-dir）を、読む file に数えない。含める glob と -f で渡した file は、読む file に数える。この読み方は grep の仲間だけに使い、sed と awk には使わない。"
+  },
+  {
+   "id": "RD-3",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "When the last part of a path ends in a source-code extension (.ts, .js, .py, .go, .rs, .css and others; not .md, .txt, .html or .sh), secret-guard judges only that last part and does not apply the credential(s) word rule, so a source file whose name merely looks like a secret passes. A secret name with a source extension added (such as .env.ts) is still stopped. Paths in Bash commands and paths given to tools such as Read are judged the same way.",
+   "ja": "secret-guard は、道の最後の部分がソースの拡張子（.ts・.js・.py・.go・.rs・.css など。.md・.txt・.html・.sh は含まない）で終わるとき、その最後の部分だけを見て、credential(s) の語の決まりを当てない。名前が秘密に似ているだけのソースの file は通す。秘密の名にソースの拡張子を付けた名（.env.ts など）は止める。Bash の命令の中の道も、Read などの道具に渡す道も、同じに判じる。"
+  },
+  {
+   "id": "RD-4",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "secret-guard reads an include glob given as a separate word to rg's -g / --glob / --iglob or grep's --include as a file read, not as the search pattern. A glob without \"/\" is judged as if it could match a file at any depth below, so a bare secret name there is stopped.",
+   "ja": "secret-guard は、rg の -g・--glob・--iglob と grep の --include に別の語で渡した含める glob を、探す語と取り違えず、読む file として判じる。「/」の無い glob は下の階のどこの file にも当たると見て、そこに書いた素の秘密の名も止める。"
+  },
+  {
+   "id": "RD-5",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "secret-guard stops a source-looking name that hides a secret name behind one more extension (such as secrets.json.ts), and checks names joined with \",\" one by one. For a glob whose last part is a source-file name, it judges only that last part. .md is not treated as a source extension.",
+   "ja": "secret-guard は、秘密の名の後ろにもう 1 段の拡張子を挟んでソースの拡張子を付けた名（secrets.json.ts など）を止め、「,」でつないだ名は 1 つずつ見る。最後の部分がソースの名の glob は、その部分だけで判じる。.md はソースの拡張子に数えない。"
+  },
+  {
+   "id": "RD-6",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "secret-guard reads the flags of grep, egrep, fgrep and rg with a table per tool: a flag that takes a value takes the rest of its short cluster or the next word, so a cluster such as -rne or -rf counts as giving the pattern (or pattern file) and the first plain word is then not taken as the pattern; after \"--\" every word is a plain word; a flag not in the table is read as taking no value (grep's -C is not read as taking one). For ag, only the values of --ignore / --ignore-dir are left out.",
+   "ja": "secret-guard は、grep・egrep・fgrep・rg の旗を道具ごとの表で読む。値を取る旗は、短い旗の束の残りか次の語を値に取る。このため -rne や -rf のような束も探す語（または探す語の file）を渡す旗と読み、最初のふつうの語を探す語として外さない。「--」の後ろはどの語もふつうの語と読む。表に無い旗は値を取らないと読む（grep の -C も値を取らないと読む）。ag では --ignore・--ignore-dir の値だけを外す。"
+  },
+  {
+   "id": "RD-7",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "secret-guard lets a grep-family command through when it prints only names or counts (grep's -c / -l / -L / -q, rg's -c / -l / -q / --files, ag's -g / -l / -L / -c and their long forms), even if an include glob or the pattern holds a secret name. Such a flag counts only at a flag position: before \"--\" and not as the value of another flag (the -l in `-e -l` is a pattern). rg's -L (follow symlinks) does not count. A quoted \">\" or \"<\" does not make the next word be skipped.",
+   "ja": "secret-guard は、名前か数だけを出す grep の仲間の命令（grep の -c・-l・-L・-q、rg の -c・-l・-q・--files、ag の -g・-l・-L・-c と、その長い旗）を、含める glob や探す語に秘密の名があっても通す。こうした旗は、旗の位置（「--」の前で、ほかの旗の値でない所）にあるときだけ数える（`-e -l` の -l は探す語）。rg の -L（symlink をたどる旗）は数えない。引用した「>」「<」があっても、その次の語を飛ばさない。"
+  },
+  {
+   "id": "RD-8",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "secret-guard does not stop on the word credential(s) when it is: a word without \"/\" and without a \".\" or copy mark after the word (part of a code name like get_credential, a word in a sentence, a sentence-ending \".\"); a member of a program object (obj.credentials.name); git's credential.helper and similar config keys; a directory written with a trailing \"/\"; a URL other than file://; a git exclusion pathspec (:!x, :^x, :(exclude)x); or a name after a \":\" with nothing before it. A bare name is still stopped as an argument of a command that prints contents, as the input after \"<\", and after git's \"--\". The same holds when the command cannot be parsed and the whole command is checked.",
+   "ja": "secret-guard は、credential(s) の語が次の形のときは止めない: 「/」が無く、語の後ろに「.」も写しの印も無い語（get_credential のようなプログラムの名の一部・文の中の語・文の終わりの「.」）、プログラムの物の中身（obj.credentials.name）、git の credential.helper などの設定の名、末尾に「/」を付けた dir、file:// でない URL、git の除く pathspec（:!x・:^x・:(exclude)x）、前に何も無い「:」の後ろの名。ただし、中身を出す命令の引数・「<」の入力・git の「--」の後ろでは、素の名も止める。命令を読めずに命令全体を見るときも同じ。"
+  },
+  {
+   "id": "RD-9",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "secret-guard stops the word credential(s) when it has the shape of a credentials file's name or path: the last part of a path, with anything ending in \".\", \"_\" or \"-\" before it and, after it, the end, \".\", \"_\", \"~\", a \"-\" not followed by a letter, or a copy mark like \" (1)\" or \" copy\" (any extension); a name without \"/\" followed by \".\" or a copy mark; a dotfile such as .git-credentials; any file inside a directory so named (source files aside); a piece of a glob or {a,b}; a file:// path; curl's @file; a git revision:path (tags, branches, @{…}, ^{…}) and :0:path; and a name after git's \"--\". As an argument of a command that prints or copies contents (cat, base64, cp and others) and as the input after \"<\", even a bare name without \"/\" is stopped; inside program text (-c, -e, a python heredoc) a name joined with \"_\" or \"-\" (like legacy_credentials) is stopped too. Words in Bash and paths given to tools such as Read are judged alike; a bare name in grep's --include, rg's -g or the Grep tool's glob is stopped because it selects files at any depth.",
+   "ja": "secret-guard は、credential(s) の語が秘密の file の名か道の形のときは止める: 道の最後の部分の名で、前が「.」「_」「-」で終わる何かで、後ろが終わり・「.」・「_」・「~」・英字の続かない「-」・写しの印（「 (1)」「 copy」など）のもの（拡張子は問わない）、「/」の無い名で後ろに「.」か写しの印があるもの、.git-credentials のような「.」で始まる名、その名の dir の中の file（ソースは除く）、glob や {a,b} の片、file:// の道、curl の @file、git の 版:道（タグ・枝・@{…}・^{…}）と :0:道、git の「--」の後ろの名。中身を出すか写す命令（cat・base64・cp など）の引数と「<」の入力では、「/」の無い素の名も止める。プログラムの本文（-c・-e・python の heredoc）では、前に「_」か「-」でつないだ名（legacy_credentials など）も止める。Bash の語も Read などの道具の道も同じに判じる。grep の --include・rg の -g・Grep の道具の glob に書いた素の名は、下の階のどこの file も選ぶので止める。"
+  },
+  {
+   "id": "RD-10",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "secret-guard reads the singular secret.json, secret.yaml, secret.yml, secret.txt or secret.env followed by a single \"l\" at the end of the word (such as secret.jsonl) as a different name and does not stop it. The plural secrets.jsonl and names like secret.json5 or secret.jsonc are stopped.",
+   "ja": "secret-guard は、単数の secret.json・secret.yaml・secret.yml・secret.txt・secret.env の後ろに「l」が 1 字だけ付いて語が終わる名（secret.jsonl など）を別の名と読み、止めない。複数形の secrets.jsonl や、secret.json5・secret.jsonc などは止める。"
+  },
+  {
+   "id": "RD-11",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "secret-guard stops any command that, after quotes, \"\\\" and line continuations are removed, contains the name of Claude Code's own keychain item, however the flags are written or security is called. It also stops `git credential fill` and a credential helper's `get`. This rule does not look at other keychain items.",
+   "ja": "secret-guard は、引用符・「\\」・行の継ぎを外した命令のどこかに、Claude Code 自身の鍵束の項目の名があれば、旗の書き方や security の呼び方を問わず止める。git credential fill と、credential helper の get も止める。この決まりは、ほかの鍵束の項目を見ない。"
+  },
+  {
+   "id": "RD-12",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "When a directory named credential(s) is written with a trailing \"/\", secret-guard stops it in commands that print or carry away contents (grep, rg and ag reading contents; cat, cp, tar, zip and the like) and lets it through in commands that only look at names (ls, git add, grep -l).",
+   "ja": "secret-guard は、credential(s) の名の dir を末尾の「/」つきで書いた語を、中身を出すか運び出す命令（中身を読む grep・rg・ag、cat・cp・tar・zip など）では止め、名前を見るだけの命令（ls・git add・grep -l）では止めない。"
+  },
+  {
+   "id": "RD-13",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "When the word credential(s) is followed by a URL query `?<name>=` and the rest has no \"/\", secret-guard reads the word as a URL and does not stop it for that word (also when the whole command is checked because it cannot be parsed). A bare \"?\" or `?*` is read as a glob and stopped; file:// is stopped even with a query; a word inside a directory so named is stopped even with a query; names joined with \",\" in the query are checked one by one.",
+   "ja": "secret-guard は、credential(s) の語の後ろに URL の問い `?<名>=` が続き、その後ろに「/」の無い語を URL と読み、その語では止めない（命令を読めずに命令全体を見るときも同じ）。素の「?」や `?*` は glob と読んで止める。file:// は問いが続いても止める。その名の dir の中の語は問いが続いても止める。問いの中で「,」でつないだ名は 1 つずつ見る。"
+  },
+  {
+   "id": "RD-14",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "secret-guard does not stop on the word credential(s) in a word at the URL position of curl, wget, httpie (http, https) or xh: for curl and wget, every plain word that is not a flag's value; for httpie and xh, the first plain word, or the second when the first is an upper-case METHOD. Flag values (-T, -d @file, -F f=@file, -K, -o, -H @file, wget's -i, --post-file and others), httpie request items, and words starting with `file:` or `@` are still checked as file names. Only flags known to take no value are listed; any other flag is read as taking a value (falling to the stopping side), and values in the `a=b` form (`-F \"f=<file\"`) are kept.",
+   "ja": "secret-guard は、curl・wget・httpie（http・https）・xh の URL の位置の語では、credential(s) の語で止めない。URL の位置とは、curl と wget では旗の値でないふつうの語すべて、httpie と xh では最初のふつうの語（最初が大文字の METHOD なら 2 つ目）。旗の値（-T・-d @file・-F f=@file・-K・-o・-H @file・wget の -i・--post-file など）、httpie の要求の項目、`file:` か `@` で始まる語は、これまでどおり file の名として見る。値を取らないと確かな旗だけを表に置き、表に無い旗は値を取ると読む（止める側に倒れる）。`a=b` の形の旗の値（`-F \"f=<file\"`）も外さない。"
+  },
+  {
+   "id": "RD-15",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "Even in a word at the URL position of curl, wget, httpie or xh, secret-guard still stops secret names other than the credential(s) word (.aws/credentials, .env, private keys, .git-credentials and the like).",
+   "ja": "secret-guard は、curl・wget・httpie・xh の URL の位置の語でも、credential(s) の語のほかの秘密の名（.aws/credentials・.env・秘密鍵・.git-credentials など）は止める。"
+  },
+  {
+   "id": "RD-16",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "secret-guard applies the URL query exception (credential(s)?<name>=) only to a word the shell does not reshape: the query value holds no \"$\", \"{\", \"}\", backquote, quote, \"(\", \")\", \"\\\", space, \"?\" or \"*\" (\"[\" and \"]\" may stay); the word holds no \"|\", \"^\" or \"+\" anywhere (a regex tool could match the secret file with them); and before the query only a leading bare $NAME or ${NAME} (NAME not IFS) may expand. When the whole command is checked because it cannot be parsed, the exception is not taken if the command has ${…}, $(…), backquotes, process substitution, a zsh modifier on a bare name, or a change of IFS, or if the word does not start a shell word.",
+   "ja": "secret-guard は、URL の問いの例外（credential(s)?<名>=）を、殻が形を変えない語だけに取る。問いの値に「$」「{」「}」・逆引用符・引用符・「(」「)」・「\\」・空白・「?」・「*」を含まない（「[」「]」は含んでよい）。語のどこにも「|」「^」「+」を含まない（正規表現で読む道具では、これらで秘密の file に当たりうる）。問いより前で展開してよいのは、頭の素の $NAME・${NAME}（NAME は IFS でない）だけ。命令を読めずに命令全体を見るときは、命令に ${…}・$(…)・逆引用符・プロセス置換・素の名への zsh の修飾・IFS の変更があるか、語が殻の語の頭でなければ、例外を取らない。"
+  },
+  {
+   "id": "RD-17",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "For httpie (http, https) and xh, if a flag not in the table took the next word (without \"=\") before the URL candidate, secret-guard relaxes nothing at the URL position; only a word that is the URL in both readings passes.",
+   "ja": "secret-guard は、httpie（http・https）と xh で、URL の候補より前に表に無い旗が「=」無しで次の語を取っていたら、URL の位置を何も緩めない。両方の読みで URL になる語だけを通す。"
+  },
+  {
+   "id": "RD-18",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "secret-guard relaxes nothing at curl's URL position when the command has --proto-default (or --proto-default=) or -K / --config (also inside a short flag cluster). Unless the first word after curl is -q or --disable, it also relaxes nothing when a curl config file ($CURL_HOME, $XDG_CONFIG_HOME, ~/.config or ~, named .curlrc or curlrc) has any line other than comments (#) and blank lines (including -K lines and url = lines), or cannot be read.",
+   "ja": "secret-guard は、curl に --proto-default（--proto-default= も）か -K・--config（短い旗の束の中も）があれば、URL の位置を何も緩めない。curl の後ろの最初の語が -q・--disable でなければ、設定の file（$CURL_HOME・$XDG_CONFIG_HOME・~/.config・~ の .curlrc と curlrc）に註（#）と空行のほかの行が 1 行でもあるとき（-K の行や url = の行も含む）か、その file を読めないときも、何も緩めない。"
+  },
+  {
+   "id": "RD-19",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "secret-guard does not read a word as a URL, but checks it as a path, when the word of curl, wget, httpie or xh contains `file:` anywhere (any case), or when a curl word without -g / --globoff contains any of { } [ ]. In that case \"://\" is also read as \"/\".",
+   "ja": "secret-guard は、curl・wget・httpie・xh の語のどこかに file: を含むとき（大文字・小文字を問わない）と、-g・--globoff の無い curl の語に { } [ ] のどれかを含むときは、その語を URL と読まず、道として見る。そのとき「://」を「/」とも読む。"
+  },
+  {
+   "id": "RD-20",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "In the arguments of curl, wget, httpie or xh, when the word after a quoted (or escaped) redirection mark starts with \"-\", secret-guard reads it as a flag instead of skipping it as the redirection target, so the values of -T, --upload-file or -i are not taken as URLs.",
+   "ja": "secret-guard は、curl・wget・httpie・xh の引数で、引用した（または逃がした）向け替えの記号の次の語が「-」で始まるときは、その語を向け替えの宛先として飛ばさず、旗として読む。このため -T・--upload-file・-i の値を URL と読まない。"
+  },
+  {
+   "id": "RD-21",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "secret-guard treats curl's -g / --globoff as applying only within the group of URLs separated by --next or -: (including words before it in that group, but not other groups).",
+   "ja": "secret-guard は、curl の -g・--globoff を、--next・-: で区切った URL の組の中だけに効くと読む。その組の中では -g より前の語にも効き、ほかの組には効かない。"
+  },
+  {
+   "id": "RD-22",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "For curl, wget, httpie and xh, when a flag not in the table (long or short) takes the next word as its value and that word starts with \"-\" (other than \"-\" alone), secret-guard checks it as a value and also reads it as a flag, so -T, --upload-file, -K, --proto-default or -i cannot be hidden. A word read again this way can only make the check stricter (closing the URL position, starting the next group, taking a value): \"--\" is not read again as the end of flags, and a re-read -g / --globoff does not turn off globbing.",
+   "ja": "secret-guard は、curl・wget・httpie・xh で表に無い旗（長い旗も短い旗も）が次の語を値に取るとき、その語が「-」で始まれば（「-」1 字は除く）、値として見たうえで旗としても読む。このため -T・--upload-file・-K・--proto-default・-i を隠せない。読み直した語は止める側の働き（URL の位置を閉じる・次の組に移る・値を取る）だけを持つ。「--」は旗の終わりとして読み直さず、読み直した -g・--globoff は glob を切らない。"
+  },
+  {
+   "id": "RD-23",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "When the shell's `command` (also with -p) is followed by grep, egrep, fgrep or rg, secret-guard reads the rest by that grep's rules (the search pattern is not taken as a file). After any other word, `command …` is read in the ordinary way.",
+   "ja": "secret-guard は、殻の `command`（-p つきも）の後ろが grep・egrep・fgrep・rg のときだけ、その grep の決まりで読む（探す語を file と読まない）。後ろがほかの語なら、`command …` をふつうに読む。"
+  },
+  {
+   "id": "RD-24",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "When the whole command is checked because it cannot be parsed, secret-guard reads an interpreter's program text (python, node, ruby or perl with -c / -e) as a program only up to the end of that step (\";\", \"|\", \"&\", a newline or an unmatched \")\" outside quotes). Joined quotes, the words after the text and a here-string stay in the step; if there is $(, a backquote or an unclosed quote, it reads to the end. Every -c / -e in the command is read.",
+   "ja": "secret-guard は、命令を読めずに命令全体を見るとき、解釈系（python・node・ruby・perl）の -c・-e の本文をプログラムとして読む範囲を、その段の終わり（引用の外の「;」「|」「&」・改行・対の無い「)」）までにする。つないだ引用・本文の後ろの語・here-string も段に入る。$(・逆引用符・閉じない引用があれば、最後まで読む。命令の中のどの -c・-e も読む。"
+  },
+  {
+   "id": "RD-25",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "Only when the whole command is checked word by word because it cannot be parsed, secret-guard does not read a word that is exactly one of the browser Credential Management API's four methods (credentials.get, create, store, preventSilentAccess) as a file name. When the command can be parsed, and inside program text, these words are stopped.",
+   "ja": "secret-guard は、命令を読めずに命令全体を語ごとに見るときだけ、語まるごとがブラウザの Credential Management API の 4 つの関数（credentials.get・create・store・preventSilentAccess）なら、file の名と読まない。命令を読めるときと、プログラムの本文の中では、これらの語を止める。"
+  },
+  {
+   "id": "RD-26",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "secret-guard also stops forms that put a secret's value out without the file name standing as a plain argument. Each step is read both as written and with leading wrapper words removed (sudo, env, timeout, nice, `{`, then and the like). When sed or awk get their script through a flag (--expression, --file, --regexp, --source, --include, --exec or a unique abbreviation, or a short cluster containing e or f), the first plain word is read as a file. For git commit it checks the file read by -F, --file, -t, --template and --pathspec-from-file (abbreviations too). Forms where file, du or wc read names from a file (file -f, file -m, du -X, --files-from, --files0-from, --magic-file, --exclude-from, abbreviations too) are not treated as look-only, and a bare name there is a file. For python, node, ruby and perl, the program text (after a flag cluster containing c or e, --eval, --print, -p, text joined to the flag, or - for stdin) and the words after it (arguments and a here-string) are read like the text itself. When the whole command is checked because it cannot be parsed, a bare name after a command that prints contents is still read as a file (each step split by the shell's quoting; heredoc bodies, sed and awk scripts and steps whose command word is quoted are left out).",
+   "ja": "secret-guard は、file の名がふつうの引数として見えない形でも、値を出す形なら止める。段はそのままの形と、前に置く命令（sudo・env・timeout・nice・`{`・then など）を外した形の両方で読む。sed・awk が台本を旗（--expression・--file・--regexp・--source・--include・--exec とその略した形、または e か f を含む短い旗の束）で受け取ったら、最初のふつうの語を file と読む。git commit では、-F・--file・-t・--template・--pathspec-from-file（略した形も）が読む file を見る。file・du・wc が file の行を名前として読む形（file -f・file -m・du -X・--files-from・--files0-from・--magic-file・--exclude-from、略した形も）は見るだけの形と扱わず、素の名も file と読む。python・node・ruby・perl では、プログラムの本文（c か e を含む旗の束・--eval・--print・-p の後ろ、旗につないだ本文、標準入力の -）と、その後ろの語（引数と here-string）を本文と同じに読む。命令を読めずに命令全体を見るときも、中身を出す命令の後ろの素の名を file と読む（段の中は殻の引用の決まりで語に割り、heredoc の本文・sed と awk の台本・頭が引用の中にある段は外す）。"
+  },
+  {
+   "id": "RD-27",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "secret-guard picks every word with a glob mark outside quotes and backslashes from the whole command (*, ?, [ ] with POSIX classes; braces {a,b} and {a..c} are expanded first; a leading $PWD, $HOME, ~ or ~+ is resolved), expands it in the input's cwd and in every directory named by cd or pushd in the command, and stops if it matches a file with a secret name. It does not rely on which command or step the word is in. Names starting with \".\" match only a pattern starting with \".\", or when dotglob or zsh's (D) is present; only files match, and a glob in the directory part is not expanded. Globs in a step whose command only looks at names or sizes (ls, stat, file, wc, du, test, realpath, dirname, basename) are not expanded when that form is look-only; this exception is dropped when such a command is redefined as a function, when names are passed to xargs, or when either reading of the wrapper flags is not look-only. Case patterns and comments are not picked up; $( ) inside double quotes is read as outside quotes; subshells, backquotes, $'…', globs in a cd target, and the text of sh -c and eval are read too. With nocaseglob, case is ignored.",
+   "ja": "secret-guard は、命令全体から、引用符と「\\」の外に glob の印を持つ語（*・?・[ ] と POSIX の組。中括弧の {a,b}・{a..c} は先に開き、頭の $PWD・$HOME・~・~+ は読む）を拾い、入力の cwd と、命令の中の cd・pushd が名指す dir のすべてで広げる。秘密の名の file に当たれば止める。命令の頭や段の読み方には頼らない。「.」で始まる名は、「.」で始まる型のときか、dotglob や zsh の (D) があるときだけ取る。当たるのは file だけで、dir の部分の glob は開かない。名前や大きさを見るだけの命令（ls・stat・file・wc・du・test・realpath・dirname・basename）の段の glob は、その形が見るだけなら広げない。ただし、その命令を関数で作り直した形・名前を xargs に渡す形・旗の読み方によって見るだけと言えない形では、この例外を取らない。case の型と註の中は拾わない。二重引用の中の $( ) は引用の外として読む。subshell・逆引用符・$'…'・cd の先の glob・sh -c と eval の文も読む。nocaseglob があれば大文字と小文字を区別しない。"
+  },
+  {
+   "id": "RD-28",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "secret-guard reads jq's first argument as the filter, not as a file (with -f, --from-file or a short cluster containing f, it is read as a file). Secret files among the second and later words are stopped.",
+   "ja": "secret-guard は、jq の最初の引数を式として読み、file と読まない（-f・--from-file か、f を含む短い旗の束があれば file として読む）。2 つ目からの語の秘密の file は止める。"
+  },
+  {
+   "id": "RD-29",
+   "from": [
+    "gate:secret-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "secret-guard reads the name in `import \"<name>\" as $x` (a data import) inside a jq filter as a file, and stops if <name> or <name>.json is a secret file; a filter written in double quotes is read the same way. Importing definitions (import without $, and include) is not stopped.",
+   "ja": "secret-guard は、jq の式の中の `import \"<名>\" as $x`（データの取り込み）の名を file として読み、<名> か <名>.json が秘密の file なら止める。式を二重引用で書いた形も同じ。定義の取り込み（$ の無い import と include）は止めない。"
+  },
+  {
+   "id": "RD-30",
+   "from": [
+    "gate:transcript-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "transcript-guard stops, before it runs, a Bash command by the AI that writes to a conversation transcript (.jsonl under ~/.claude/projects): a redirection or tee to it, sed -i or perl -i on it, truncate, rm, shred or dd of= on it, copying or moving something into the transcript folder, and one-line code or a heredoc for python, node, perl, ruby and the like that names the folder and writes.",
+   "ja": "transcript-guard は、AI が会話の記録（~/.claude/projects の下の .jsonl）に書く Bash を、走る前に止める。止めるのは、そこへのリダイレクトや tee、そこへの sed -i・perl -i・truncate・rm・shred・dd of=、置き場への写しや移し、置き場の名と書く呼び出しを含む python・node・perl・ruby などの 1 行のコードや heredoc。"
+  },
+  {
+   "id": "RD-31",
+   "from": [
+    "gate:transcript-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "transcript-guard does not stop a Bash command that only reads a transcript (cat, grep, tail, copying it out of the folder, python that only opens it to read), a copy into a memory/ folder, or moving a whole conversation folder.",
+   "ja": "transcript-guard は、会話の記録を読むだけの Bash（cat・grep・tail・置き場の外への写し・読むだけの python）、memory/ の folder への写し、会話の folder ごとの移しを止めない。"
+  },
+  {
+   "id": "RD-32",
+   "from": [
+    "gate:transcript-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE",
+    "P-OOR-MCP"
+   ],
+   "en": "transcript-guard stops Write, Edit and NotebookEdit by the AI on a .jsonl in a transcript folder: ~/.claude/projects, $CLAUDE_CONFIG_DIR/projects, and the folder of this session's transcript_path. Files under memory/ and .jsonl files outside these folders pass.",
+   "ja": "transcript-guard は、記録の置き場の .jsonl への AI の Write・Edit・NotebookEdit を止める。記録の置き場とは、~/.claude/projects・$CLAUDE_CONFIG_DIR/projects・この会話の transcript_path がある置き場を指す。memory/ の下の file と、置き場の外の .jsonl は通す。"
+  },
+  {
+   "id": "RD-33",
+   "from": [
+    "gate:transcript-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "When transcript-guard stops a call, it returns a reason that names the parts that hit, and writes a transcript_write row to the decision log.",
+   "ja": "transcript-guard は呼び出しを止めたとき、当たった所を示す理由の文を返し、判定の記録に transcript_write の行を書く。"
+  },
+  {
+   "id": "RD-34",
+   "from": [
+    "gate:transcript-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "transcript-guard also reads the commands inside a shell's -c, eval, a heredoc fed to a shell, and process substitution, and the command after a wrapper (timeout, sudo, env, xargs and the like), and stops them when they write a transcript.",
+   "ja": "transcript-guard は、殻の -c・eval・殻に流す heredoc・プロセス置換の中の命令と、包む命令（timeout・sudo・env・xargs など）の後ろの命令も読み、記録に書くなら止める。"
+  },
+  {
+   "id": "RD-35",
+   "from": [
+    "gate:transcript-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "transcript-guard stops replacing a conversation folder (moving something from outside into the transcript folder, or rm of a folder there) and writing through a link that points into the transcript folder. Renaming a folder inside the transcript folder passes.",
+   "ja": "transcript-guard は、会話の folder の差し替え（外の物を記録の置き場へ mv する・置き場の folder を rm する）と、置き場を指すリンクを通した書き込みを止める。置き場の中で folder の名を変えるのは通す。"
+  },
+  {
+   "id": "RD-36",
+   "from": [
+    "gate:push-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "push-guard stops a `git push` to a branch that has already been merged into main. It looks for the branch name in the subjects of the merge commits on origin/main (`Merge pull request #N from <owner>/<branch>`), reading up to 200 merges (MAYNAE_PUSH_LOOKBACK). When it cannot judge (no remote branch, no origin/main), it lets the push through and writes that in the decision log.",
+   "ja": "push-guard は、もう main に合流した枝への `git push` を止める。origin/main の合流の commit の表題（`Merge pull request #N from <所有者>/<枝>`）に枝の名前があるかを、新しい方から 200 件まで（MAYNAE_PUSH_LOOKBACK で変えられる）見て決める。遠隔の枝や origin/main が無くて判じられないときは通し、そのことを判定の記録に書く。"
+  },
+  {
+   "id": "RD-37",
+   "from": [
+    "gate:push-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE",
+    "P-OOR-HUMAN",
+    "P-STOPBLOCK"
+   ],
+   "en": "When a turn ends (Stop) on a branch that has commits not yet pushed to origin, push-guard checks the branch's open PRs. If at least one open PR is not a draft, it stops the end of the turn and asks to push first, because a merge at that moment would leave the held commits out. If the open PRs are all drafts, or there is no open PR, or gh cannot answer, it lets the turn end.",
+   "ja": "ターンの終わり（Stop）に、origin へ押していない commit が枝にあると、push-guard はその枝の開いた PR を見る。下書きでない開いた PR が 1 本でもあれば、ターンを終えるのを止めて先に押すよう求める（そのまま合流されると、溜めた commit が入らないため）。開いた PR が下書きだけのとき・開いた PR が無いとき・gh が答えないときは、ターンを終えてよい。"
+  },
+  {
+   "id": "RD-38",
+   "from": [
+    "gate:push-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "In a repo whose settings file (maynae.json, or a name added with MAYNAE_CONFIG_NAMES) has a \"ci\" key, push-guard stops a `git push` unless a local CI tool has left a passing stamp (`ci-local.json` in the state folder) for exactly the current tracked contents. A missing stamp, a stamp for other contents, or a failing stamp all stop the push. Repos without the \"ci\" key are not checked.",
+   "ja": "設定 file（maynae.json、または MAYNAE_CONFIG_NAMES で足した名前）に \"ci\" の鍵がある repo では、手元の CI の道具が今の中身に対して通った印（状態の folder の `ci-local.json`）を残していなければ、push-guard は `git push` を止める。印が無い・別の中身の印・落ちた印は、どれも止める。\"ci\" の鍵が無い repo では見ない。"
+  },
+  {
+   "id": "RD-39",
+   "from": [
+    "gate:push-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "push-guard stops a `git push` while a CI run on that branch is still running, so that changes are gathered and pushed once. When it cannot read the runs (no origin, gh missing or failing), it lets the push through.",
+   "ja": "その枝で CI がまだ走っている間は、push-guard が `git push` を止める（変更を溜めてから 1 回押すため）。走っている CI を読めない（origin が無い・gh が無い・失敗した）ときは通す。"
+  },
+  {
+   "id": "RD-40",
+   "from": [
+    "gate:push-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "When a push names its destination with a refspec (`src:dst`, `refs/heads/<name>`, or just a branch name), push-guard judges the destination branch, not the branch checked out in the working folder. When the destination cannot be read, is HEAD, or is not a branch, it judges the branch checked out, as before. Redirections such as `2>&1` and `> file` are not taken as destinations.",
+   "ja": "push が refspec（`src:dst`・`refs/heads/<名>`・名前だけ）で宛先を名指すとき、push-guard は作業 folder で今いる枝でなく、宛先の枝で判じる。宛先が読めない・HEAD・枝でない参照のときは、これまでどおり今いる枝で判じる。`2>&1`・`> file` のような出力の向け先は宛先に数えない。"
+  },
+  {
+   "id": "RD-41",
+   "from": [
+    "gate:push-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "push-guard lets through a push that only deletes remote branches (`--delete`, `-d`, `:<branch>`), and writes the deleted branches in the `deleting` field of the decision log. If the same push also writes a branch, it judges the branch written.",
+   "ja": "遠隔の枝を消すだけの push（`--delete`・`-d`・`:<枝>`）は、push-guard が通し、消す枝を判定の記録の `deleting` 欄に書く。同じ push で書き込む枝もあれば、その書き込む枝で判じる。"
+  },
+  {
+   "id": "RD-42",
+   "from": [
+    "gate:push-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "Before judging, push-guard puts in the values of variables set earlier in the same command by a step of nothing but assignments (`S=/path;`, `export S=…`), and HOME and `~`, into the folders of `cd`, `pushd` and `git -C`. A value given only to one command (`X=1 cmd`) is not used.",
+   "ja": "push-guard は判じる前に、同じ命令の中で代入だけの段（`S=/path;`・`export S=…`）が入れた変数と、HOME・`~` を、`cd`・`pushd`・`git -C` の folder に置き換える。1 つの命令にだけ渡す値（`X=1 cmd`）は使わない。"
+  },
+  {
+   "id": "RD-43",
+   "from": [
+    "gate:push-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "push-guard does not count `git -C X push` written in the body of a git heredoc (the message of `git commit -F - <<EOF`) as a push. Other heredoc bodies may be run, so a push spelled there still counts. A `git … push` spelled inside quotes also still counts: the command is then judged with the older reading (the working folder, `cd` and `git -C`).",
+   "ja": "push-guard は、git の heredoc の本文（`git commit -F - <<EOF` で書く commit の文）にある `git -C X push` の字を push と数えない。ほかの heredoc の本文は走りうるので、そこにある push の字は数える。引用符の中の `git … push` の字も数え、そのときは前の読み方（作業 folder と `cd`・`git -C`）で判じる。"
+  },
+  {
+   "id": "RD-44",
+   "from": [
+    "gate:push-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "push-guard lets a push through to a branch with CI still running only when the command itself first settles every running run by its number, with one of three forms at the very start of the command: `gh run cancel N … &&`, `gh run watch N … &&`, or `until [ \"$(gh run view N …)\" = completed ]; do sleep K; done` (optionally preceded by `gh run cancel N;`). The settled numbers are kept in the decision log. Anything else does not count: a run cancelled after the push, in the background, under `timeout`, after `||` or a condition, in a function, a comment, a `for` or `while` loop, or an `until` loop that can give up.",
+   "ja": "CI が走っている枝への push を push-guard が通すのは、命令が走っている CI をすべて番号で先に片づけるときだけ。形は、命令の頭にある次の 3 つに限る: `gh run cancel N … &&`、`gh run watch N … &&`、`until [ \"$(gh run view N …)\" = completed ]; do sleep K; done`（前に `gh run cancel N;` があってもよい）。片づけた番号は判定の記録に残す。push の後の取り消し・裏で走らせる形・`timeout` の下・`||` や条件の後ろ・関数の中・註・`for` や `while` の繰り返し・諦めて抜ける `until` は数えない。"
+  },
+  {
+   "id": "RD-45",
+   "from": [
+    "gate:push-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "push-guard does not read these as a destination and judges the branch checked out instead: names that mean the current branch (`@`, `head` in any case), words that cannot be branch names (such as xargs's `{}`), and any push whose step contains `$(…)` or a backquote.",
+   "ja": "次のものは宛先と読まず、push-guard は今いる枝で判じる: 今いる枝を指す名（`@`、大文字小文字を問わない `head`）、枝の名に使えない字を含む語（xargs の `{}` など）、段に `$(…)` か逆引用符がある push。"
+  },
+  {
+   "id": "RD-46",
+   "from": [
+    "gate:push-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "When fewer pushes can be read step by step than `git … push` is spelled in the command (outside git's own heredoc bodies; bodies fed to a shell or ssh are kept), or when a `cd` or `pushd` appears inside parentheses, push-guard judges with the older reading: the working folder plus the spelled `cd` and `git -C`, and the branch checked out there.",
+   "ja": "命令の中の `git … push` の字（git の heredoc の本文は除く。shell や ssh に渡す heredoc の本文は除かない）より段で読めた push が少ないとき、または括弧の中に `cd`・`pushd` があるとき、push-guard は前の読み方（作業 folder と、字で書かれた `cd`・`git -C`、そこで今いる枝）で判じる。"
+  },
+  {
+   "id": "RD-47",
+   "from": [
+    "gate:branch-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "branch-guard stops a `git push` when the remote tip of the branch (origin/<branch>) is already contained in origin/main, because commits added there never reach main. A branch not yet on the remote, or main itself, passes. It does not catch squash merges, and it reads the remote-tracking refs as they are (no fetch).",
+   "ja": "branch-guard は、押す枝の遠隔の先（origin/<枝>）がもう origin/main に含まれているとき、`git push` を止める。そこに足した commit は main に届かないため。まだ遠隔に無い枝と main そのものは通す。squash の合流は見分けられず、遠隔追跡の参照は fetch せずにそのまま読む。"
+  },
+  {
+   "id": "RD-48",
+   "from": [
+    "gate:branch-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT"
+   ],
+   "en": "branch-guard stops a `git commit` on main or master, in repos that have maynae.json (or a name added with MAYNAE_CONFIG_NAMES) at their root; `allow MAIN` lets it through. For each commit and push, it judges the repo the command goes to by `cd` or `git -C`, not the session's working folder; a `cd` inside parentheses does not carry past them.",
+   "ja": "branch-guard は、根に maynae.json（または MAYNAE_CONFIG_NAMES で足した名前）がある repo で、main か master の上の `git commit` を止める。`allow MAIN` と書けば通る。commit と push ごとに、セッションの作業 folder でなく、命令が `cd`・`git -C` で向かう repo で判じる。括弧の中の `cd` は括弧の外に効かない。"
+  },
+  {
+   "id": "RD-49",
+   "from": [
+    "gate:pr-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-HUMAN",
+    "P-OOR-SHELLTEXT"
+   ],
+   "en": "pr-guard looks for a review record of the current contents before a landing (`gh pr ready`, `gh pr merge`, or a `gh pr create` that is not a draft); a draft needs no record. Without a record it stops the landing only where review is required: MAYNAE_REVIEW_REQUIRED=1, or `\"review\": {\"required\": true}` in the repo's maynae.json, or MAYNAE_REVIEW_DEFAULT=1 when the file says nothing. Elsewhere it prints a notice and lets it through. `allow NOREVIEW` outside quotes lets it through.",
+   "ja": "pr-guard は、着地（`gh pr ready`・`gh pr merge`・下書きでない `gh pr create`）の前に、今の中身を読んだ査読の記録があるかを見る。下書きは記録なしで通す。記録が無いとき止めるのは、査読を求める repo だけ（MAYNAE_REVIEW_REQUIRED=1、repo の maynae.json の `\"review\": {\"required\": true}`、file が何も言わないときの MAYNAE_REVIEW_DEFAULT=1）。ほかの repo では知らせを出して通す。引用の外の `allow NOREVIEW` で通る。"
+  },
+  {
+   "id": "RD-50",
+   "from": [
+    "gate:pr-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-HUMAN",
+    "P-OOR-SHELLTEXT"
+   ],
+   "en": "If the review record of the current tree has a `findings` list and any finding with `kind: repair` is left, pr-guard stops the landing. `allow REPAIR` written outside quotes lets it through, and the ids of the repairs let through are kept in the decision log. Only the record's JSON decides; the round-counting tool is called only to copy the round, advice and counts per kind into the decision log, and its failure does not stop the landing.",
+   "ja": "今の木の査読の記録に `findings` の一覧があり、`kind: repair` の指摘が残っていれば、pr-guard は着地を止める。引用の外に `allow REPAIR` と書けば通り、通した repair の id は判定の記録に残る。止めるかどうかは記録の JSON だけで決める。巡を数える道具は、巡・助言・種類ごとの数を判定の記録に写すためだけに呼び、その道具が落ちても着地は止めない。"
+  },
+  {
+   "id": "RD-51",
+   "from": [
+    "gate:discard-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT"
+   ],
+   "en": "discard-guard stops `git reset --hard`, `git checkout`/`git restore` of paths, and `git clean -f` when `git status --porcelain` shows uncommitted changes they would throw away (for paths, only within those paths), and lists every file. Writing `allow DISCARD` in the same command lets it through and is kept in the decision log. `git stash` is not stopped.",
+   "ja": "discard-guard は、`git reset --hard`・道を指した `git checkout`／`git restore`・`git clean -f` を、`git status --porcelain` で未コミットの変更が見つかるとき（道を指したときはその範囲だけ）に止め、消えてしまう file を全部見せる。同じ命令に `allow DISCARD` と書けば通り、そのことは判定の記録に残る。`git stash` は止めない。"
+  },
+  {
+   "id": "RD-52",
+   "from": [
+    "gate:rc-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-OOR-SHELLTEXT"
+   ],
+   "en": "rc-guard stops a command that reads `$?` right after a pipe whose last step is a cutting or filtering tool (head, tail, grep, sed, wc, and the like), because `$?` then holds that tool's exit code, not the measured one. It passes when the last step is the tool being measured, when the command uses `PIPESTATUS` or `pipefail`, and when the `|` is inside quotes.",
+   "ja": "rc-guard は、切る・絞る道具（head・tail・grep・sed・wc など）で終わるパイプのすぐ後ろで `$?` を読む命令を止める。そのとき `$?` は測りたい道具でなく最後の道具の終了値になるため。パイプの最後が測りたい道具そのもののとき・`PIPESTATUS` か `pipefail` を使うとき・`|` が引用符の中にあるときは通す。"
+  },
+  {
+   "id": "RD-53",
+   "from": [
+    "gate:heavy-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "heavy-guard treats these as heavy commands: cargo build, test, check, clippy, run, doc, install, bench, mutants, nextest and similar; `node --test`; `npm ci`/`install`/`test` and `npm run build…`/`test…`; pnpm, yarn and bun install, add, test and build (and a bare `yarn`); `npx tsc`/`bunx tsc`; `flutter build`; `xcodebuild`; `docker build` (also buildx and compose); `tamarin-prover`; `pytest` and `python -m pytest`; and `pip install`, `python -m pip install` and `uv pip install`.",
+   "ja": "heavy-guard が重い命令とみなすのは次のとおり: cargo の build・test・check・clippy・run・doc・install・bench・mutants・nextest など、`node --test`、`npm ci`・`install`・`test` と `npm run build…`・`test…`、pnpm・yarn・bun の install・add・test・build（何も付けない `yarn` も）、`npx tsc`・`bunx tsc`、`flutter build`、`xcodebuild`、`docker build`（buildx と compose も）、`tamarin-prover`、`pytest` と `python -m pytest`、`pip install`・`python -m pip install`・`uv pip install`。"
+  },
+  {
+   "id": "RD-54",
+   "from": [
+    "gate:heavy-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "heavy-guard does not treat light commands of the same tools (such as `cargo fmt`, `npm view`, `pip list`), help, version or dry-run requests, or the same words appearing as arguments of other commands (such as inside `git` or `echo`) as heavy.",
+   "ja": "heavy-guard は、同じ道具の軽い命令（`cargo fmt`・`npm view`・`pip list` など）、使い方・版・試し走り（`--help`・`--version`・`--dry-run`）だけを聞く命令、ほかの命令（`git`・`echo` など）の引数に出る同じ語を、重い命令とみなさない。"
+  },
+  {
+   "id": "RD-55",
+   "from": [
+    "gate:heavy-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "heavy-guard also finds a heavy command behind wrappers (timeout, nice, env, sudo, xargs and others) and assignments, in chained commands, in a shell's `-c` string, in `eval`, inside loops and `if`, inside command substitution, and after `find -exec`.",
+   "ja": "heavy-guard は、包む命令（timeout・nice・env・sudo・xargs など）や代入の後ろ、つないだ命令、殻の `-c` の文字列、`eval`、繰り返しや `if` の中、コマンド置換の中、`find -exec` の後ろにある重い命令も見つける。"
+  },
+  {
+   "id": "RD-56",
+   "from": [
+    "gate:heavy-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "heavy-guard stops a heavy command when free disk space is below the minimum, and stops a heavy cargo command while another cargo build or test is already running. When it cannot see what it needs (pgrep is missing or fails with an exit code other than 0 or 1, or free space cannot be read), it does not take that as \"nothing running\" or \"enough space\": it lets the command through and writes a note in the decision log.",
+   "ja": "heavy-guard は、ディスクの空きが下限より少ないとき重い命令を止め、cargo の build か試験がもう走っているとき次の重い cargo を止める。必要なものが見えないとき（pgrep が無い、または 0 と 1 以外で終わった、空きが読めない）は「走っていない」「空きは足りる」と読まず、止めずに通して判定の記録に note と書く。"
+  },
+  {
+   "id": "RD-57",
+   "from": [
+    "gate:heavy-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "The minimum free space is MAYNAE_HEAVY_MIN_FREE_GB (default 10 GB; 0 turns the space check off; a value that cannot be read means the default). Free space is the smallest of the disk holding the working folder (or its nearest existing parent) and the system disks (`/`, and `/System/Volumes/Data` where it exists).",
+   "ja": "空きの下限は MAYNAE_HEAVY_MIN_FREE_GB（既定 10 GB。0 で空きを見ない。読めない値は既定）。空きは、作業中の folder のあるディスク（folder が無ければ在る親）とシステムのディスク（`/`、在れば `/System/Volumes/Data`）のうち、いちばん少ないもので量る。"
+  },
+  {
+   "id": "RD-58",
+   "from": [
+    "gate:heavy-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "When heavy-guard stops a heavy command for low disk space, it returns a message with the free and minimum GB, and writes `low_disk` with the free GB in the decision log.",
+   "ja": "空きが足りずに重い命令を止めたとき、heavy-guard は空きと下限の GB を書いた理由の文を返し、判定の記録に `low_disk` と空きの GB を書く。"
+  },
+  {
+   "id": "RD-59",
+   "from": [
+    "gate:heavy-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "When there is enough space, heavy-guard lets a heavy command through without any output and writes `heavy_ok` in the decision log; a command that is not heavy is written as `skip`.",
+   "ja": "空きが足りるとき、heavy-guard は重い命令を何も出さずに通し、判定の記録に `heavy_ok` と書く。重くない命令は `skip` と書く。"
+  },
+  {
+   "id": "RD-60",
+   "from": [
+    "gate:heavy-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "heavy-guard finds a running cargo build or test with pgrep over the whole command line (`-fl` on macOS, `-af` on Linux). The pattern matches cargo build, test, clippy, run, doc, bench, mutants and similar, and not `cargo fmt` or names that only contain cargo (such as cargo-watch). When it stops, the message and the decision log (`cargo_running`) show what is running. Two heavy cargo commands put in the background in one command are also stopped.",
+   "ja": "heavy-guard は、走っている cargo の build・試験を、pgrep で命令行の全体（macOS は `-fl`、Linux は `-af`）から探す。当たるのは cargo の build・test・clippy・run・doc・bench・mutants などで、`cargo fmt` や名前の一部に cargo を含むだけのもの（cargo-watch など）には当たらない。止めるときは、走っているものを止める文と判定の記録（`cargo_running`）に書く。1 つの命令で裏に回した重い cargo 2 本も止める。"
+  },
+  {
+   "id": "RD-61",
+   "from": [
+    "gate:npm-age-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-TRANSCRIPTWRITER",
+    "P-TRANSCRIPTSHAPE",
+    "P-QUEUED",
+    "P-TRANSCRIPTPATH",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE",
+    "P-OOR-OTHERTOOLS"
+   ],
+   "en": "npm-age-guard stops a Bash command that takes npm's 3-day release wait (`min-release-age`) off or makes it shorter than 3 days, through the environment variables `npm_config_min_release_age` and `npm_config_before`, the npm/npx flags `--min-release-age` and `--before`, or `npm config set` / `delete`. It passes only when the user's own message at the head of this turn contains `allow NPM`, which is kept in the decision log; words in Claude's text, messages from other sessions, and automatic notices do not count. Words that are arguments of other commands, inside quotes, in comments, or in heredoc bodies not given to a shell are not read as commands.",
+   "ja": "npm-age-guard は、npm の 3 日待ち（`min-release-age`）を外す、または 3 日より短くする Bash の命令を止める。対象は、環境変数 `npm_config_min_release_age`・`npm_config_before`、npm と npx の旗 `--min-release-age`・`--before`、`npm config set`・`delete`。通すのは、そのターンの頭の利用者自身の発言に `allow NPM` があるときだけで、判定の記録に残る。Claude の文・ほかのセッションからの文・自動の知らせの中の語は数えない。ほかの命令の引数・引用符の中・註・殻に渡さない heredoc の本文は命令と読まない。"
+  },
+  {
+   "id": "RD-62",
+   "from": [
+    "gate:npm-age-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-TRANSCRIPTWRITER",
+    "P-TRANSCRIPTSHAPE",
+    "P-QUEUED",
+    "P-TRANSCRIPTPATH",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "npm-age-guard also reads the command behind wrappers (timeout, sudo, nice, xargs, env and others) and their arguments, behind keywords (`!`, `{`, `if`, `then` and others), across lines joined by a trailing `\\`, inside `$'…'`, in a shell's `-c` and `<<<` strings, in heredocs fed to a shell (including `cat <<X | bash`), and in `eval`'s words; it also stops `npm config`/`c`/`conf unset` and `npm set`. A `--before` date or `npm_config_before` at least 3 days old is not stopped, since it makes the wait stricter. Strings piped into a shell (`echo … | bash`), variables, aliases and functions are not seen.",
+   "ja": "npm-age-guard は、包む命令（timeout・sudo・nice・xargs・env など）とその値の後ろ、語（`!`・`{`・`if`・`then` など）の後ろ、行末の `\\` で続けた行、`$'…'` の中、殻の `-c` と `<<<` の文字列、殻に渡す heredoc（`cat <<X | bash` も）、`eval` の語の中にある形も読む。`npm config`・`c`・`conf` の `unset` と `npm set` も止める。3 日以上前の日付の `--before` と `npm_config_before` は止めない（待ちをむしろ厳しくするため）。殻へ流し込む文字列（`echo … | bash`）・変数・alias・関数は見えない。"
+  },
+  {
+   "id": "RD-63",
+   "from": [
+    "gate:npm-age-guard",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY",
+    "P-TRANSCRIPTWRITER",
+    "P-TRANSCRIPTSHAPE",
+    "P-QUEUED",
+    "P-TRANSCRIPTPATH",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "npm-age-guard keeps a quote open across newlines, so an example inside a multi-line commit message is not stopped while a command after the closed quote is read. It reads the inside of backquotes and of `\"$(…)\"`, and the `-c` of dash and ksh, as commands, and does not take a shell after `||` as one fed by a heredoc. Nesting too deep to read is stopped as a matched form, not as a crash.",
+   "ja": "npm-age-guard は、引用符を改行の後ろまで続けて読む。だから複数行の commit の文の中の例文は止めず、引用符を閉じた後ろの命令は読む。逆引用符と `\"$(…)\"` の中、dash と ksh の `-c` の中も命令として読み、`||` の後ろの殻を heredoc を受ける殻と読まない。読めないほど深い入れ子は、落ちたのでなく当たった形として止める。"
+  },
+  {
+   "id": "RD-64",
+   "from": [
+    "gate:hearsay-guard",
+    "P-LASTREPLY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-STOPBLOCK",
+    "P-STOPONCE"
+   ],
+   "en": "When a turn ran a search (grep, rg, find, ls or glob) without cutting its output, and the final reply claims \"none\" or \"all\" without saying where it searched, hearsay-guard records this as scope_unstated in the decision log. By default it does not stop the turn (see the tell-only rule); with MAYNAE_HEARSAY_STOP=1 it stops and asks for one line (up to 120 characters) saying where was searched and where was not.",
+   "ja": "ターンの中で出力を切らずに探す命令（grep・rg・find・ls・glob）を走らせ、最後の返事で「無い」「全部」と言いながら、どこを探したかを書いていないとき、hearsay-guard は scope_unstated として判定の記録に残す。既定ではターンを止めない（知らせるだけの決まり）。MAYNAE_HEARSAY_STOP=1 なら止めて、どこを探してどこは見ていないかを 1 行（120 字まで）で書くよう求める。"
+  },
+  {
+   "id": "RD-65",
+   "from": [
+    "gate:hearsay-guard",
+    "P-LASTREPLY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-STOPBLOCK",
+    "P-STOPONCE"
+   ],
+   "en": "When a line of the final reply asserts a pass in bold with \"all\" (**全/すべて/全部 … PASS/緑/通過/合格/成功**) and gives no count (such as \"12 本\" or \"12/12\"), hearsay-guard stops the turn and asks for the result in the form \"N of N\". A correction or a quotation in 「」 is not stopped.",
+   "ja": "最後の返事のある行が、太字で「全部」の合格（**全・すべて・全部 … PASS・緑・通過・合格・成功**）を言い切り、数（「12 本」「12/12」など）を書いていなければ、hearsay-guard はそのターンを止め、「N 本中 N 本」の形で書くよう求める。訂正の文や「」の中の引用は止めない。"
+  },
+  {
+   "id": "RD-66",
+   "from": [
+    "gate:hearsay-guard",
+    "P-LASTREPLY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-STOPBLOCK",
+    "P-STOPONCE"
+   ],
+   "en": "When a turn ran some test files (test_*.py/.js/.ts/.mts) and the final reply says the tests passed, but fewer test files were run than exist in the repository and the reply gives no count or does not say only some were run, hearsay-guard records this as partial_test_claim. By default it does not stop the turn (see the tell-only rule); with MAYNAE_HEARSAY_STOP=1 it stops and shows how many were run out of how many exist.",
+   "ja": "ターンの中で試験の file（test_*.py・.js・.ts・.mts）を走らせ、最後の返事で試験が通ったと書いたのに、走らせた数が repository に在る試験の file の数より少なく、本数も「一部だけ」も書いていないとき、hearsay-guard は partial_test_claim として記録に残す。既定ではターンを止めない（知らせるだけの決まり）。MAYNAE_HEARSAY_STOP=1 なら止めて、走らせた本数と在る本数を示す。"
+  },
+  {
+   "id": "RD-67",
+   "from": [
+    "gate:hearsay-guard",
+    "P-LASTREPLY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-STOPBLOCK",
+    "P-STOPONCE",
+    "P-TOOLRESPONSE",
+    "P-FAILEVENT"
+   ],
+   "en": "hearsay-guard splits a command at ;, &&, || and newlines. When the part with a cutting tool (head, tail, grep -m …) starts with a command that acts (git push/commit/checkout/merge …, gh pr create/merge …, npm install, mkdir, rm …), it is not read as a cut; a cut of any other command's output in that part is. It is also not a cut when the output had fewer lines than the cut limit. A hearsay sentence is not stopped when every sentence with a hearsay or assertion mark ends by saying it is someone else's words (\"とのことです\", \"と言っています\" …). When the cut-output rule stops, it asks for one line (up to 120 characters) on how far was looked.",
+   "ja": "hearsay-guard は命令を ;・&&・||・改行で区切る。切る道具（head・tail・grep -m など）がある区切りの頭が、実際に何かをする命令（git の push・commit・checkout・merge など、gh pr create・merge など、npm install、mkdir、rm など）なら「切った」と読まない。ほかの命令の出力を同じ区切りで切ったときは「切った」と読む。出力の行数が切る上限より少なければ、切れていないと読む。伝聞や言い切りの印がある文が、どれも文末で人の話だと示していれば（「とのことです」「と言っています」など）、伝聞としては止めない。切った出力の決まりで止めるときは、どこまで見たかを 1 行（120 字まで）で書くよう求める。"
+  },
+  {
+   "id": "RD-68",
+   "from": [
+    "gate:hearsay-guard",
+    "P-LASTREPLY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-STOPBLOCK",
+    "P-STOPONCE",
+    "P-TOOLRESPONSE",
+    "P-FAILEVENT"
+   ],
+   "en": "When a turn cut the output of a command that does not act (| head, | tail, grep -m, Read with limit, Grep with head_limit …) and the final reply claims \"none\" or \"all\" without a scope or a hedge, hearsay-guard records this as truncated_claim. A cut of a command that acts, or an output shorter than the cut limit, is not a cut. By default it does not stop the turn (see the tell-only rule); with MAYNAE_HEARSAY_STOP=1 it stops and names the command used.",
+   "ja": "ターンの中で、実際に何かをする命令でない命令の出力を切り（| head・| tail・grep -m・limit 付きの Read・head_limit 付きの Grep など）、最後の返事で範囲も断りも書かずに「無い」「全部」と言ったとき、hearsay-guard は truncated_claim として記録に残す。何かをする命令の出力を切っただけのときと、出力が切る上限より短いときは「切った」と読まない。既定ではターンを止めない（知らせるだけの決まり）。MAYNAE_HEARSAY_STOP=1 なら止めて、使った命令を示す。"
+  },
+  {
+   "id": "RD-69",
+   "from": [
+    "gate:hearsay-guard",
+    "P-LASTREPLY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-STOPBLOCK",
+    "P-STOPONCE"
+   ],
+   "en": "hearsay-guard reads a sentence as stating a scope when it contains \"見込み\" (estimate) together with a sign that the work is not finished (\"途中\", \"まだ調べて…\", \"残りは未調査\", \"N 件中 M 件まで\" with M < N) in the same sentence. \"見込み\" alone, \"見込み違い\", or the unfinished sign in another sentence does not count.",
+   "ja": "hearsay-guard は、「見込み」と、終わっていないこと（「途中」「まだ調べて…」「残りは未調査」、M が N より小さい「N 件中 M 件まで」など）が同じ文にあるときだけ、その文を範囲を書いた文と読む。「見込み」だけ、「見込み違い」、終わっていないことが別の文にあるだけのときは、範囲を書いたと読まない。"
+  },
+  {
+   "id": "RD-70",
+   "from": [
+    "gate:hearsay-guard",
+    "P-LASTREPLY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-STOPBLOCK",
+    "P-STOPONCE"
+   ],
+   "en": "Every decision log row hearsay-guard writes on Stop and SubagentStop, including rows where it stopped the turn, carries the length of the judged reply (msg_len), because a stopped reply is not kept anywhere else.",
+   "ja": "hearsay-guard が Stop と SubagentStop で書く判定の記録の行には、止めた行も含めて、判定した返事の長さ（msg_len）を必ず入れる。止められた返事は、ほかのどこにも残らないため。"
+  },
+  {
+   "id": "RD-71",
+   "from": [
+    "gate:hearsay-guard",
+    "P-LASTREPLY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-STOPBLOCK",
+    "P-STOPONCE"
+   ],
+   "en": "hearsay-guard does not read a bare \"ない\" or \"ありません\" as a claim that nothing exists; only forms that report a search result count (a noun such as 該当・ファイル・呼び出し元 followed by \"は ない\", or verbs such as 見つからない・当たらない・存在しない). Sections such as \"確かめた範囲\", \"読んだ範囲\", \"見た範囲\", \"見ていない範囲\", or a \"範囲:\" line that does not just say \"all\", are read as a scope.",
+   "ja": "hearsay-guard は、ただの「ない」「ありません」を「無い」という網羅の主張と読まない。探した結果を言う形（該当・ファイル・呼び出し元などの名詞の後の「は ない」、「見つからない」「当たらない」「存在しない」など）だけを読む。「確かめた範囲」「読んだ範囲」「見た範囲」「見ていない範囲」などの節や、「全部」とだけ言うのでない「範囲:」の行は、範囲を書いたと読む。"
+  },
+  {
+   "id": "RD-72",
+   "from": [
+    "gate:hearsay-guard",
+    "P-LASTREPLY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-STOPBLOCK",
+    "P-STOPONCE"
+   ],
+   "en": "A sentence that states a count with the whole (\"58 段すべて\", \"12 本中 12 本\", \"全 9 件\", \"12 件・失敗 0\") is not read by hearsay-guard as a claim of \"all\"; only those words are removed, and the rest of the reply is still read. A zero count of failures with no total (\"落ちた検査は 0 件\") is read as a count only when no output was cut in that turn.",
+   "ja": "数と全体を同じ文で言う分母の言い方（「58 段すべて」「12 本中 12 本」「全 9 件」「12 件・失敗 0」）を、hearsay-guard は「全部」の主張と読まない。消すのはその言い方の語だけで、返事の残りは今までどおり読む。全体の数の無い失敗 0 の形（「落ちた検査は 0 件」）は、そのターンで出力を切っていないときだけ分母と読む。"
+  },
+  {
+   "id": "RD-73",
+   "from": [
+    "gate:hearsay-guard",
+    "P-LASTREPLY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-STOPBLOCK",
+    "P-STOPONCE"
+   ],
+   "en": "hearsay-guard does not judge a reply rewritten after it stopped the turn (so it never stops forever), but records that it passed it without judging (second_stop). When it asks for a fix, it asks for the whole answer to be rewritten, without dropping its lists or numbers, where only the last message comes back (claude -p, a subagent, or an unknown entry point), and for only one added line about the scope on the interactive screen (Stop with CLAUDE_CODE_ENTRYPOINT=cli), where the stopped answer stays in view.",
+   "ja": "hearsay-guard は、止めた後に書き直された返事を判定しない（止め続けないため）。判定せずに通したことは second_stop として記録に残す。直しを頼むときは、最後の文しか返らない場面（claude -p・体（subagent）・入口が分からないとき）では、止められる前の答えの一覧や数を省かずに答えをまるごと書き直すよう頼む。止められた答えが画面に残る対話の画面（CLAUDE_CODE_ENTRYPOINT=cli の Stop）では、範囲の 1 行だけを足すよう頼む。"
+  },
+  {
+   "id": "RD-74",
+   "from": [
+    "gate:hearsay-guard",
+    "P-LASTREPLY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-STOPBLOCK",
+    "P-STOPONCE"
+   ],
+   "en": "For its three forms (a claim of \"all\" or \"none\" after a cut output, the same after a search, and a test pass after running only some tests), hearsay-guard does not read these as a claim or a missing scope: a \"範囲:\" line, a count with its whole (\"N 件・失敗 0\"), words in 「」『』 followed by \"と読む\" or \"という\", a table label \"（全件）\", a question (\"〜ないか\"), talk of what is to come (\"緑なら\"), picking one item into a variable (`x=$(… | head -1)`), and \"ログ全体を数えると\". It still acts on \"全部を見ました\", \"範囲: 全部\", one's own conclusion merely put in 「」, a pass written before a later \"緑なら\", and \"緑になるまで直しました\".",
+   "ja": "hearsay-guard の 3 つの形（切った出力の後の「全部」「無い」・探した後の「全部」「無い」・一部の試験での合格）では、次のものを言い切りや範囲の欠けと読まない。「範囲:」の行、全体の数を添えた数（「N 件・失敗 0」）、「と読む」「という」が続く「」『』の中の語、表の札「（全件）」、問い（「〜ないか」）、これからの話（「緑なら」）、1 つを変数に入れる `x=$(… | head -1)`、「ログ全体を数えると」。ただし「全部を見ました」「範囲: 全部」、自分の結論を「」でくくっただけの文、後ろの文の「緑なら」より前に書いた合格、「緑になるまで直しました」は、今までどおり対象にする。"
+  },
+  {
+   "id": "RD-75",
+   "from": [
+    "gate:hearsay-guard",
+    "P-LASTREPLY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-STOPBLOCK",
+    "P-STOPONCE"
+   ],
+   "en": "For three forms (partial_test_claim, truncated_claim and scope_unstated) hearsay-guard does not stop the turn for now; it keeps the same judgment and writes a note row with tell_only under the same rule name. Nothing is shown on screen unless MAYNAE_HEARSAY_TELL=1, which tells the user the title. Other forms still stop, even in the same reply. With MAYNAE_HEARSAY_STOP=1 these three forms stop as well.",
+   "ja": "hearsay-guard は、3 つの形（partial_test_claim・truncated_claim・scope_unstated）では当面ターンを止めない。判定は変えず、同じ規則の名で tell_only を付けた note の行を判定の記録に残す。画面には出さない。MAYNAE_HEARSAY_TELL=1 なら利用者に題を知らせる。ほかの形は、同じ返事の中でも今までどおり止める。MAYNAE_HEARSAY_STOP=1 なら、この 3 つも止める。"
+  },
+  {
+   "id": "RD-76",
+   "from": [
+    "gate:cut-note",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-REWRITE",
+    "P-PERMMODE",
+    "P-ADDCONTEXT",
+    "P-TOOLRESPONSE",
+    "P-FAILEVENT"
+   ],
+   "en": "When a Bash command ends in a simple `| head -n N`, `| tail -n N` or `| sed -n 'A,Bp'` and cut-note rewrites it, the output is first held whole, then cut the same way, and one line is added that gives the total number of lines and the lines that were not shown.",
+   "ja": "Bash の命令が単純な `| head -n N`・`| tail -n N`・`| sed -n 'A,Bp'` で終わり、cut-note がその命令を書き換えるとき、cut-note は出力をいったん全部ためてから同じように切り、全体の行数と表示しなかった行の範囲を 1 行添える。"
+  },
+  {
+   "id": "RD-77",
+   "from": [
+    "gate:cut-note",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-REWRITE",
+    "P-PERMMODE",
+    "P-ADDCONTEXT",
+    "P-TOOLRESPONSE",
+    "P-FAILEVENT"
+   ],
+   "en": "cut-note rewrites a cutting command only when the permission mode is bypassPermissions. In any other mode, or when the mode is not given, the command runs unchanged and cut-note adds a note after the tool saying which part cut the result.",
+   "ja": "cut-note が切る命令を書き換えるのは、権限の確認を省く形（bypassPermissions）のときだけ。ほかの形のときや、形が分からないときは、命令をそのまま走らせ、道具の後に「どこで結果が切られたか」の注記を添える。"
+  },
+  {
+   "id": "RD-78",
+   "from": [
+    "gate:cut-note",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-REWRITE",
+    "P-PERMMODE",
+    "P-ADDCONTEXT",
+    "P-TOOLRESPONSE",
+    "P-FAILEVENT"
+   ],
+   "en": "Every note cut-note adds after a tool ends with one sentence that names the skill research-manners, to read before writing \"none\", \"all\" or \"checked\".",
+   "ja": "cut-note が道具の後に添える注記は、どれも終わりに 1 文を足し、「無い」「全部」「確かめた」と書く前に読むスキル research-manners を名指しする。"
+  },
+  {
+   "id": "RD-79",
+   "from": [
+    "gate:intent-guard",
+    "P-LASTREPLY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-STOPBLOCK",
+    "P-STOPONCE"
+   ],
+   "en": "When the final reply states the intent of code as a fact (\"上流のバグ\", \"設計の意図\", \"意図的に\", \"設計どおり\", \"想定されている\" …), intent-guard stops the turn unless, in the same turn, a search tool's input named a test, a spec or a control (test, spec, 対照, baseline …). Saying in the reply that it was not checked (\"確かめていない\", \"推測\" …) or writing `allow INTENT` lets it through; both are recorded. Whether the claim is right is not judged.",
+   "ja": "最後の返事でコードの意図を事実として言い切った（「上流のバグ」「設計の意図」「意図的に」「設計どおり」「想定されている」など）のに、同じターンで探す道具の入力に試験・仕様・対照（test・spec・対照・baseline など）が出ていなければ、intent-guard はそのターンを止める。返事に「確かめていない」「推測」などと断るか、`allow INTENT` と書けば通し、どちらも記録に残す。言い切りが正しいかは判定しない。"
+  },
+  {
+   "id": "RD-80",
+   "from": [
+    "gate:lang-guard",
+    "P-LASTREPLY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-STOPBLOCK",
+    "P-STOPONCE"
+   ],
+   "en": "When MAYNAE_REPLY_LANG=ja is set, lang-guard reads every text the assistant wrote in the turn at Stop and, if the texts are mostly English (or any is Chinese), blocks the end of the turn and asks for the reply to be rewritten in Japanese; Japanese replies pass. Code, URLs and paths are not counted, and writing `allow LANG` in the reply lets an English reply through. Without the setting, lang-guard does nothing.",
+   "ja": "MAYNAE_REPLY_LANG=ja のとき、lang-guard はターンの終わり（Stop）に、そのターンで書いた文を全部読む。英語ばかりの文（または中国語の文）があれば、ターンを終わらせずに日本語で書き直すよう返す。日本語の返事は通す。コード・URL・道は数えず、返事に `allow LANG` と書けば英語でも通す。この設定が無ければ、lang-guard は何もしない。"
+  },
+  {
+   "id": "RD-81",
+   "from": [
+    "gate:bell-guard",
+    "P-TOOLINPUT",
+    "P-AGENTID",
+    "P-SESSIONID",
+    "P-PREDENY",
+    "P-BODYRESULT"
+   ],
+   "en": "When a SendMessage body is 800 characters or longer (MAYNAE_BELL_MAX), bell-guard stops it unless the body shows where the content is kept: the last 60 characters of a handoff file (spaces ignored) in the handoff folder (HANDOFF_DIR, by default ~/handoff). Write the content in a handoff file and send only a short bell. When there is no handoff folder or no handoff file yet, it lets the message through.",
+   "ja": "SendMessage の本文が 800 字以上（MAYNAE_BELL_MAX で変えられる）のとき、bell-guard は、中身の置き場を示していなければ止める。置き場を示すとは、引き継ぎの file の置き場（HANDOFF_DIR、既定は ~/handoff）にある file の最後の 60 字（空白は見ない）を本文に入れることを言う。中身は引き継ぎの file に書き、メッセージは短い呼び鈴だけにする。置き場が無いか、file が 1 つも無いときは通す。"
+  },
+  {
+   "id": "RD-82",
+   "from": [
+    "gate:bell-guard",
+    "P-TOOLINPUT",
+    "P-AGENTID",
+    "P-SESSIONID",
+    "P-PREDENY",
+    "P-BODYRESULT"
+   ],
+   "en": "bell-guard lets a long report through when a subagent (the call has an agent_id) sends it to its parent (to is team-lead or main), because the report also reaches the parent as the subagent's result. A long message from the main thread to team-lead, or from a subagent to another session (such as bridge:), still needs the handoff file's tail.",
+   "ja": "bell-guard は、体（subagent。呼び出しに agent_id がある）が親（宛先が team-lead か main）へ送る長い報告を通す。報告は体の結果としても親に届くため。agent_id の無い親から team-lead へ送る長い文や、体から別のセッション（bridge: など）へ送る長い文は、これまでどおり引き継ぎの file の最後の語を求めて止める。"
+  },
+  {
+   "id": "RD-83",
+   "from": [
+    "gate:bell-guard",
+    "P-TOOLINPUT",
+    "P-AGENTID",
+    "P-SESSIONID",
+    "P-PREDENY",
+    "P-BODYRESULT"
+   ],
+   "en": "bell-guard also lets a long message through when it names a handoff file (its file name without .md) and holds that file's tail read loosely: spaces, the marks * ` # _ ~ > | and full-width or half-width forms are ignored on both sides. The tail is either the last 60 characters, or the file's last lines counted from the end until they reach 20 characters, used only when no other handoff file ends the same way. A tail shorter than 20 characters, a name alone, or the name of a file that does not exist does not pass. The name must stand alone (not touching a letter, digit, _ or -), and INDEX.md is not treated as a handoff file.",
+   "ja": "bell-guard は、本文が引き継ぎの file の名（.md を除いた名）を書き、その file の最後の語をゆるく読んで含むときも、長いメッセージを通す。ゆるく読むとは、両方の側で空白・記号 * ` # _ ~ > |・全角と半角の違いを見ないことを言う。最後の語には、最後の 60 字か、file の最後の行（末尾から 20 字に届くまで前の行も足す）を使う。最後の行は、ほかのどの file も同じ形で終わらないときだけ使う。20 字に足りない語・名だけ・無い file の名では通さない。名の前後が英字・数字・_・- でないことが要り、INDEX.md は引き継ぎの file として扱わない。"
+  },
+  {
+   "id": "RD-84",
+   "from": [
+    "gate:progress-note",
+    "P-PROMPT",
+    "P-ADDCONTEXT",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL"
+   ],
+   "en": "When the text the user typed has a word asking how the work is going, or asking to keep going with the current work (進捗, 進み具合, 何分, 進めてください, 合流まで), progress-note adds a note for the model at UserPromptSubmit. The note asks for an answer in the report-manners shape: a first line \"進めています。いまは○○を待っています（あと約 N 分）\" and a table of each job's state, minutes left and reason. For a slash command, only the arguments after the command name are read.",
+   "ja": "利用者が打った文に、進み具合を聞く語か、進めている作業を続けるよう頼む語（進捗・進み具合・何分・進めてください・合流まで）があると、progress-note は UserPromptSubmit でモデル向けの注記を入れる。注記は、報告の作法（report-manners）の形で返すよう求める。形とは、1 行目の「進めています。いまは○○を待っています（あと約 N 分）」と、仕事ごとの状態・残りの分数・根拠の表を言う。slash command では、命令の名前を外した引数だけを見る。"
+  },
+  {
+   "id": "RD-85",
+   "from": [
+    "gate:progress-note",
+    "P-PROMPT",
+    "P-ADDCONTEXT",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL"
+   ],
+   "en": "progress-note ignores words that the user did not type: pasted text, system-reminder blocks and task-notification blocks are removed before it looks. A slash command with no arguments adds nothing. When no such word is left, it prints nothing.",
+   "ja": "progress-note は、利用者が打っていない文の中の語を数えない。貼り付けた文・system-reminder の塊・task-notification の塊を外してから探す。引数の無い slash command では何も入れない。語が残らなければ、何も出さない。"
+  },
+  {
+   "id": "RD-86",
+   "from": [
+    "gate:progress-note",
+    "P-PROMPT",
+    "P-ADDCONTEXT",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL"
+   ],
+   "en": "progress-note never stops a prompt. For another event, a broken input, a prompt that is not a string, or a decision log it cannot write, it does not block; when its inside fails, it prints nothing and writes the failure to the decision log.",
+   "ja": "progress-note は、利用者の発言を決して止めない。行事が違う・入力が壊れている・prompt が文字列でない・判定の記録を書けない、のどの場合も block を出さない。中の処理が落ちたときは何も出さず、落ちたことを判定の記録に書く。"
+  },
+  {
+   "id": "RD-87",
+   "from": [
+    "gate:progress-guard",
+    "P-PROMPT",
+    "P-LASTREPLY",
+    "P-STOPBLOCK",
+    "P-STOPONCE"
+   ],
+   "en": "In a turn where the user's own words asked how the work is going, progress-guard checks the last reply at Stop. If the first non-empty line does not start with \"進めています。いまは\" (in English, \"In progress. Now waiting for\"), or the reply has no table with a \"残り\" (Remaining) header and a cell with \"分\" (min), it stops the reply once and asks for a rewrite, showing a one-line sample and the table header.",
+   "ja": "利用者自身の発言で進み具合を聞かれたターンでは、progress-guard が Stop で最後の返事を確かめる。最初の空でない行が「進めています。いまは」（英語なら \"In progress. Now waiting for\"）で始まらないか、「残り」（Remaining）の見出しと「分」（min）を含む表が無ければ、返事を 1 回止める。そして書き直しの見本 1 行と表の見出しを添えて、書き直させる。"
+  },
+  {
+   "id": "RD-88",
+   "from": [
+    "gate:progress-guard",
+    "P-PROMPT",
+    "P-LASTREPLY",
+    "P-STOPBLOCK",
+    "P-STOPONCE"
+   ],
+   "en": "progress-guard does not stop a reply that is already in shape, a turn where the user did not ask how the work is going, or the second Stop of the same turn (the rewrite after it stopped); the second Stop is only recorded. It also does not stop when there is no turn mark or when its check fails.",
+   "ja": "progress-guard は、形どおりの返事・利用者が進み具合を聞いていないターン・同じターンの 2 回目の Stop（止めた後の書き直し）では止めない。2 回目は記録だけ残す。ターンの印が無いときと、確かめが落ちたときも止めない。"
+  },
+  {
+   "id": "RD-89",
+   "from": [
+    "gate:progress-guard",
+    "P-PROMPT",
+    "P-LASTREPLY",
+    "P-STOPBLOCK",
+    "P-STOPONCE"
+   ],
+   "en": "progress-guard does not stop a reply that says all the work is over: the first sentence of the first line is a finished form (合流しました, 終わりました, 済みました, 完了しました, or merged, done, finished, completed), or every cell of the remaining column says 0 分 / 0 min or 済み. A reply that only states the time left (such as \"約 20 分です。\") is still stopped.",
+   "ja": "progress-guard は、仕事が全部終わったと言う返事を止めない。終わったと言う返事とは、1 行目の最初の文が完了の形（合流しました・終わりました・済みました・完了しました、英語なら merged・done・finished・completed）か、表の残りの欄がどれも 0 分か済みの返事を言う。残り時間だけを言う返事（「約 20 分です。」など）は、これまでどおり止める。"
+  },
+  {
+   "id": "RD-90",
+   "from": [
+    "gate:progress-guard",
+    "P-PROMPT",
+    "P-LASTREPLY",
+    "P-STOPBLOCK",
+    "P-STOPONCE"
+   ],
+   "en": "At Stop, progress-guard deletes the turn mark once it has read it, whether it then stops the reply or lets it pass. A later Stop with no new user message is therefore not stopped by an old question.",
+   "ja": "progress-guard は Stop でターンの印を読んだら、止めるときも通すときも、その印を消す。だから、利用者の新しい発言が無い次の Stop を、前の問いのせいで止めることはない。"
+  },
+  {
+   "id": "RD-91",
+   "from": [
+    "gate:stall-watch",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-LASTREPLY",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL"
+   ],
+   "en": "At the end of each reply, stall-watch judges a reply as one a stopping gate would stop (would_stop) when work rows the assistant must move itself (self) are left and no background job is running. If even one background job is running, or the rows left only wait on the person or another conversation, it passes. For now it only writes one decision log row per reply and never stops.",
+   "ja": "stall-watch は返事の終わりのたびに、自分が動かす仕事（self）の行が残り、裏で走っている作業が 0 なら、止める門なら止める返事（would_stop）と判じる。裏で 1 つでも走っていれば通し、残りが人か相手の会話の待ちだけなら通す。今は返事ごとに判定の記録に 1 行書くだけで、止めない。"
+  },
+  {
+   "id": "RD-92",
+   "from": [
+    "gate:stall-watch",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-LASTREPLY",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL"
+   ],
+   "en": "stall-watch does not count work commands or background jobs in subagent lines (isSidechain) or in lines that resend old calls; it reads only this conversation's user and assistant lines and applies each tool call once, by its id.",
+   "ja": "stall-watch は、体の行（isSidechain）と、古い呼び出しを送り直す行の中の仕事の命令と裏の作業を数えない。この会話の user と assistant の行だけを読み、道具の呼び出しは id ごとに 1 回だけ当てる。"
+  },
+  {
+   "id": "RD-93",
+   "from": [
+    "gate:stall-watch",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-LASTREPLY",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL"
+   ],
+   "en": "stall-watch never stops a reply, even when it fails: it catches its own failure and only writes it to the decision log.",
+   "ja": "stall-watch は、自分が落ちたときも返事を止めない。落ちたことを自分で受け止め、判定の記録に書くだけにする。"
+  },
+  {
+   "id": "RD-94",
+   "from": [
+    "gate:stall-watch",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-LASTREPLY",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL"
+   ],
+   "en": "stall-watch reads work commands joined with ; or && one by one when the next part starts with \": work\". A ; inside the text of a work row stays part of the text.",
+   "ja": "stall-watch は、; や && でつないだ仕事の命令も、次の部分が「: work」で始まれば 1 つずつ読む。仕事の行の文の中の ; は文のままにする。"
+  },
+  {
+   "id": "RD-95",
+   "from": [
+    "gate:stall-watch",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-LASTREPLY",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL"
+   ],
+   "en": "stall-watch adds rows for questions between conversations: a question sent to another conversation waits on that peer, and a question received becomes the assistant's own work until it sends a reply. It treats a peer's address and name as the same peer, and does not count a message whose sending was refused.",
+   "ja": "stall-watch は、会話どうしの問いで行を足す。ほかの会話へ送った問いは相手の待ちに、受けた問いは返事を送るまで自分の仕事になる。相手の宛先と名前は同じ相手として扱い、送るのを拒まれたメッセージは数えない。"
+  },
+  {
+   "id": "RD-96",
+   "from": [
+    "gate:plain-note",
+    "P-TRANSCRIPTWRITER",
+    "P-TRANSCRIPTSHAPE",
+    "P-QUEUED",
+    "P-LASTREPLY",
+    "P-ADDCONTEXT",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL"
+   ],
+   "en": "When a checking core is available (MAYNAE_PLAIN_CORE, or packages/core next to the plugin) and the user's own message asks for a text to hand to people (a letter, a mail, a message, a notice and the like), plain-note adds a note before the reply: confirm the reader and the use (if they are unknown, ask once with choices), and put the text to hand over in a ```文面:<use> fence. A message that only says \"write\" (書いて), and words inside notices added by the harness or other conversations, do not trigger it. Without a core, plain-note does nothing.",
+   "ja": "確かめる芯が使えるとき（MAYNAE_PLAIN_CORE か、plugin の横の packages/core）、利用者自身の発言が人に渡す文（手紙・メール・メッセージ・案内など）の相談なら、plain-note は返事の前に注記を入れる。注記は、読み手と使い道を確かめる（分からなければ選択肢で 1 回だけ聞く）ことと、渡す文面を ```文面:<使い道> の囲みに入れることを促す。「書いて」だけの発言や、ハーネスやほかの会話が入れた知らせの中の語では促さない。芯が無いとき、plain-note は何もしない。"
+  },
+  {
+   "id": "RD-97",
+   "from": [
+    "gate:plain-note",
+    "P-TRANSCRIPTWRITER",
+    "P-TRANSCRIPTSHAPE",
+    "P-QUEUED",
+    "P-LASTREPLY",
+    "P-ADDCONTEXT",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL"
+   ],
+   "en": "When a checking core is available, plain-note checks the last reply at Stop: text inside a ```文面:<use> fence is checked by the tactics for that use (for example, line length for handwriting, a subject and a closing for mail), and the rest of the chat only by the common tactics (such as overly long sentences). It also checks a document file for people (.md, .txt, or files under handoff or docs folders) after Write or Edit. It writes the hits to <state>/plain-note/findings.jsonl. The tactics and the judgment come from the core.",
+   "ja": "確かめる芯が使えるとき、plain-note は Stop で最後の返事を確かめる。```文面:<使い道> の囲みの中はその使い道の手筋（たとえば手書きの 1 行の長さ、メールの件名と結び）で、残りの会話の文は共通の手筋（長すぎる 1 文など）だけで確かめる。人に渡す文書の file（.md・.txt、handoff や docs の下の file）を Write・Edit で書いた後も確かめる。当たりは <状態の置き場>/plain-note/findings.jsonl に書く。手筋と判定は芯が持つ。"
+  },
+  {
+   "id": "RD-98",
+   "from": [
+    "gate:plain-note",
+    "P-TRANSCRIPTWRITER",
+    "P-TRANSCRIPTSHAPE",
+    "P-QUEUED",
+    "P-LASTREPLY",
+    "P-ADDCONTEXT",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL"
+   ],
+   "en": "plain-note never stops anything (it only records). On re-entry, a broken input, a core that cannot answer, hits it cannot write, or an empty reply, it outputs no block and no deny; when its inside fails, it writes the failure to the decision log.",
+   "ja": "plain-note は何も止めない（記録だけ残す）。再入・入力が壊れている・芯が答えられない・当たりを書けない・返事が空、のどの場合も block も deny も出さない。中の処理が落ちたときは、落ちたことを判定の記録に書く。"
+  },
+  {
+   "id": "RD-99",
+   "from": [
+    "gate:plain-note",
+    "P-TRANSCRIPTWRITER",
+    "P-TRANSCRIPTSHAPE",
+    "P-QUEUED",
+    "P-LASTREPLY",
+    "P-ADDCONTEXT",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL"
+   ],
+   "en": "In the decision log, plain-note keeps only the rule ids, the uses, the starting point (event and tool) and the time. It does not keep the text of the user's message or of the reply, which may contain names or private matters.",
+   "ja": "plain-note は判定の記録に、規則の id・使い道・起点（行事と道具）・時刻だけを残す。利用者の発言や返事の文（手紙の相手の名前や私事を含むことがある）は残さない。"
+  },
+  {
+   "id": "RD-100",
+   "from": [
+    "gate:compact-note",
+    "P-COMPACT",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-TRANSCRIPTWRITER",
+    "P-QUEUED",
+    "P-ADDCONTEXT",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL"
+   ],
+   "en": "Before the conversation is compacted, compact-note writes the state of the work to a file in the state folder: the time, the trigger, the working folder, the branch and HEAD, up to 10 of the user's own latest messages, up to 20 files written lately and up to 5 handoff files touched. After compaction it has that file read again, within 2,000 characters. Text the user did not type (tool results, automatic notices, other sessions' messages, hook and command output, the summary) is not counted as the user's words, secrets are masked or dropped, and no failure stops the compaction.",
+   "ja": "会話を圧縮する前に、compact-note は仕事の状態を状態の置き場の file に書く。中身は、時刻・trigger・作業の folder・枝と HEAD・直近の利用者自身の発言 10 件まで・直近に書いた file 20 件まで・触れた引き継ぎの file 5 件まで。圧縮の後には、その file を 2,000 字以内の注記で読み直させる。利用者が打っていない文（道具の結果・自動の知らせ・ほかのセッションの知らせ・フックや命令の出力・要約）は発言に数えず、機密は伏せるか落とす。どんな失敗でも圧縮は止めない。"
+  },
+  {
+   "id": "RD-101",
+   "from": [
+    "gate:token-advice",
+    "P-SESSIONSOURCE",
+    "P-TRANSCRIPTSHAPE",
+    "P-SAMESESSION",
+    "P-TRANSCRIPTPATH",
+    "P-ADDCONTEXT"
+   ],
+   "en": "At SessionStart after a start, a resume or a compaction, token-advice reads the auto-compact setting in this order: the environment variable CLAUDE_CODE_AUTO_COMPACT_WINDOW, then autoCompactWindow or env.CLAUDE_CODE_AUTO_COMPACT_WINDOW in the project's .claude/settings.local.json, the project's .claude/settings.json, and ~/.claude/settings.json. Only when no value is found, or the value in effect is over 300,000, does it show the recommended value and how to write it in settings.json, both as a notice to the user and as a note to the model. At 300,000 or less it shows nothing. It never changes a setting.",
+   "ja": "token-advice は、起動・再開・圧縮の後の SessionStart で、自動圧縮の設定をこの順に読む。環境変数 CLAUDE_CODE_AUTO_COMPACT_WINDOW、次に project の .claude/settings.local.json、project の .claude/settings.json、~/.claude/settings.json の autoCompactWindow か env.CLAUDE_CODE_AUTO_COMPACT_WINDOW の順。値がどこにも無いか、効く値が 300,000 を超えるときだけ、推奨の値と settings.json の書き方を、利用者向けの知らせとモデル向けの注記の両方で出す。300,000 以下なら何も出さない。設定は変えない。"
+  },
+  {
+   "id": "RD-102",
+   "from": [
+    "gate:token-advice",
+    "P-SESSIONSOURCE",
+    "P-TRANSCRIPTSHAPE",
+    "P-SAMESESSION",
+    "P-TRANSCRIPTPATH",
+    "P-ADDCONTEXT"
+   ],
+   "en": "At Stop, token-advice reads the context size from the usage of the last assistant line of the main conversation transcript (input, cache read and cache creation tokens added). When it is over 250,000, it shows a notice to the user, at most once per stage (250,000, 350,000, 450,000 and so on) in the same session; if the auto-compact setting is missing or over 300,000, the notice also recommends it. It never stops at Stop, and when its inside fails it shows nothing.",
+   "ja": "token-advice は Stop で、会話の記録の最後の assistant の行（体の行は除く）の usage から文脈の大きさを出す（入力・キャッシュの読み・キャッシュの作成のトークンの和）。250,000 を超えたら利用者向けの知らせを出す。同じ session では、25 万・35 万・45 万…の段ごとに 1 回まで出す。自動圧縮の設定が無いか 300,000 を超えるときは、知らせに設定の勧めも足す。Stop では決して止めず、中の処理が落ちても何も出さない。"
+  },
+  {
+   "id": "RD-103",
+   "from": [
+    "gate:body-guard",
+    "P-AGENTID",
+    "P-SESSIONID",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-SAMESESSION",
+    "P-PREDENY",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL"
+   ],
+   "en": "Before a subagent's tool call, body-guard reads the context size of the subagent's last reply in its conversation transcript. If it is over 250,000 tokens, body-guard refuses that call once and asks the subagent to write what it did, what it checked and what remains as a handoff file in `~/handoff`, then finish; from the second call on it lets calls through. This applies to every subagent, inside the plugin's namespace or not, except the blind reader and the drafter, which use no tools. When the transcript cannot be read, the ID is not in the expected form, or the mark cannot be written, it does not refuse and only records it in the decision log.",
+   "ja": "体（subagent）が道具を呼ぶ前に、body-guard は体の会話の記録から、最後の応答の文脈の大きさを読む。250,000 トークンを超えていれば、その呼び出しを 1 回だけ止め、やったこと・確かめたこと・残りを `~/handoff` に引き継ぎの file として書いて終えるよう返す。2 回目からは通す。plugin の名前空間の内でも外でも、どの体にも当てる。ただし道具を使わない目隠しの読み手と下書きの読み手には当てない。記録が読めないとき・番号の形が違うとき・止めた印を書けないときは止めず、判定の記録に残すだけにする。"
+  },
+  {
+   "id": "RD-104",
+   "from": [
+    "gate:payload-guard",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-PREDENY"
+   ],
+   "en": "When a maynae subagent is started, payload-guard checks the prompt for what would undo that subagent's role and refuses the start if found: the desired verdict (\"期待:\", \"正解:\", \"VERDICT:\" …) for the gatekeeper, blind-reader and peer; another subagent's verdict for the peer; the point in dispute for the replicator; and source labels or subagent names for the clusterer. A format line that lists both LAUNCH and NO_LAUNCH is not treated as a desired verdict.",
+   "ja": "maynae の体（subagent）を起こすとき、payload-guard は頼みの文に、その体の役をなくしてしまう内容が無いかを見て、あれば起動を止める。門番・blind-reader・peer には望ましい判定（「期待:」「正解:」「VERDICT:」など）、peer にはほかの体の判定、replicator には争点、clusterer には出どころの札や体の名前。LAUNCH と NO_LAUNCH を両方並べた書式の行は、望ましい判定と読まない。"
+  },
+  {
+   "id": "RD-105",
+   "from": [
+    "gate:payload-guard",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-PREDENY"
+   ],
+   "en": "When a maynae subagent that has payload rules (gatekeeper, blind-reader, peer, replicator, clusterer) is started, and its prompt contains both a first-person conclusion (\"私の見立てでは\", \"と思われます\" …) and a pointer to where to look (\"重点的に見て\", \"に注目して\" …), payload-guard refuses the start, because the subagent would decide where to look before looking. Either one alone is allowed.",
+   "ja": "規則を持つ maynae の体（門番・blind-reader・peer・replicator・clusterer）を起こすとき、頼みの文にこちらの結論（「私の見立てでは」「と思われます」など）と、見る先の指示（「重点的に見て」「に注目して」など）が両方あれば、payload-guard は起動を止める。体が探す前に探す先を決めてしまうため。片方だけなら止めない。"
+  },
+  {
+   "id": "RD-106",
+   "from": [
+    "gate:payload-guard",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-PREDENY"
+   ],
+   "en": "When a maynae subagent that has payload rules is started and a line of its prompt is only a file path that does not exist (relative to the working folder), payload-guard refuses the start and lists the missing paths, so that \"not there\" is not read downstream as \"nothing wrong\". It does not refuse when the prompt says the file does not exist yet (\"まだ無い\", \"これから作\" …). Paths mentioned inside a sentence are not checked.",
+   "ja": "規則を持つ maynae の体を起こすとき、頼みの文に file の道だけを書いた行があり、その file が作業の folder から見て存在しなければ、payload-guard は起動を止め、無い道を示す。「無い」が後で「問題なし」と読まれないため。頼みの文に「まだ無い」「これから作る」などと書いてあれば止めない。文の途中で触れただけの道は見ない。"
+  },
+  {
+   "id": "RD-107",
+   "from": [
+    "gate:review-recorder",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-PROMPT"
+   ],
+   "en": "review-recorder writes a decision log row each time a review is started, and never stops anything. Starting the code-reviewer subagent, the code-review skill, or typing /code-review at the start of a prompt is counted as review_recorded; the peer subagent (names set by MAYNAE_REVIEW_UNNAMED_AGENTS, default peer,maynae:peer) and ultrareview are counted as review_unnamed. Each row carries the repository name and a fingerprint of the tracked files. Other subagents, such as the gatekeeper, and commands quoted later in a prompt are not counted.",
+   "ja": "review-recorder は、審査を起こすたびに判定の記録に 1 行を残し、何も止めない。code-reviewer の体（subagent）・code-review のスキル・プロンプトの頭に打った /code-review は review_recorded、peer の体（名前は MAYNAE_REVIEW_UNNAMED_AGENTS で決め、既定は peer,maynae:peer）と ultrareview は review_unnamed として数える。行には repository の名前と、追跡している file の指紋を入れる。門番などほかの体や、プロンプトの後ろの行で引用した命令は数えない。"
+  },
+  {
+   "id": "RD-108",
+   "from": [
+    "gate:peer-guard",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE"
+   ],
+   "en": "At the end of a turn, if two or more review subagents have returned on the same task text in this session and the clusterer subagent has not been given their results, peer-guard stops the turn once and asks for the results to be merged by the clusterer, not by the main agent. The gatekeeper, blind-reader, clusterer and drafter subagents are not counted.",
+   "ja": "ターンの終わりに、このセッションで同じ課題文に対して査読の体（subagent）が 2 体以上返っているのに、突き合わせの体（clusterer）にまだ渡していなければ、peer-guard はそのターンを 1 回止め、結果の突き合わせを自分でせず clusterer に頼むよう求める。門番・blind-reader・clusterer・drafter の体は数えない。"
+  },
+  {
+   "id": "RD-109",
+   "from": [
+    "gate:peer-guard",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-SESSIONID"
+   ],
+   "en": "When a maynae subagent (other than blind-reader and drafter, which work without tools) returns a report that claims observations (\"観測回数 N 回\", \"observations: N\", or a wc -l / grep / rg command) but the decision log shows no tool call by that subagent in this session within the last MAYNAE_PEER_TAIL_HOURS hours (default 6), peer-guard stops the turn at its end and names the subagent and the claim.",
+   "ja": "maynae の体（subagent。道具を使わない blind-reader と drafter を除く）が観測をしたと書いた報告（「観測回数 N 回」「observations: N」、wc -l・grep・rg の命令）を返したのに、判定の記録にその体がこのセッションで道具を呼んだ行が直近 MAYNAE_PEER_TAIL_HOURS 時間（既定 6）の中に無ければ、peer-guard はターンの終わりにそのターンを止め、体の名前と申告を示す。"
+  },
+  {
+   "id": "RD-110",
+   "from": [
+    "gate:peer-guard",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE"
+   ],
+   "en": "peer-guard keeps the last 60 characters (spaces removed) of each review subagent's returned text. When the clusterer subagent is started on the same task text and its prompt does not contain every one of those tails, peer-guard refuses the start and names the subagents whose text was cut or summarized.",
+   "ja": "peer-guard は、査読の体（subagent）が返した文の最後の 60 字（空白を除く）を控える。同じ課題文で突き合わせの体（clusterer）を起こすとき、その頼みの文に控えた末尾が 1 つでも欠けていれば、peer-guard は起動を止め、文を切ったり要約したりして渡した体の名前を示す。"
+  },
+  {
+   "id": "RD-111",
+   "from": [
+    "gate:peer-guard",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-HOSTTOOLS",
+    "P-TRANSCRIPTWRITER",
+    "P-QUEUED"
+   ],
+   "en": "peer-guard notes which heavy runtimes (qemu-system, vfkit, colima, podman, OrbStack, Docker, VirtualBox) are running when the session starts and at each turn end. If a new one is running at the end of a turn, it stops the turn and asks for it to be stopped, unless the final reply contains `allow VM` (recorded in the decision log).",
+   "ja": "peer-guard は、会話の始めとターンの終わりごとに、重い実行系（qemu-system・vfkit・colima・podman・OrbStack・Docker・VirtualBox）のどれが走っているかを控える。ターンの終わりに前より増えたものが走っていれば、そのターンを止めて、止めてから終わるよう求める。最後の返事に `allow VM` と書けば通し、判定の記録に残す。"
+  },
+  {
+   "id": "RD-112",
+   "from": [
+    "gate:peer-guard",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE"
+   ],
+   "en": "When the gatekeeper subagent is started and the prompt has a `FOLLOWS:` line that is not just a review record key (for example, a key followed by finding numbers), peer-guard refuses the start and shows the unreadable line, instead of skipping it silently.",
+   "ja": "門番の体（gatekeeper）を起こすとき、頼みの文の `FOLLOWS:` の行が鍵だけの形で読めなければ（鍵の後ろに指摘の番号を書いたなど）、peer-guard は黙って飛ばさずに起動を止め、読めない行を示す。"
+  },
+  {
+   "id": "RD-113",
+   "from": [
+    "gate:peer-guard",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE"
+   ],
+   "en": "When the previous round's review record names a commit that is not in the current working folder, peer-guard looks it up in the tree named by the prompt's `TREE:` line, but only when that is an absolute path to an existing folder that holds the commit. Otherwise it refuses to start the gatekeeper.",
+   "ja": "前の巡の査読の記録が指す commit が今の作業の folder に無いとき、peer-guard は頼みの文の `TREE:` の行が指す木で探す。ただし、それが絶対の道で、在る folder で、その commit を持つときだけ。そうでなければ門番の起動を止める。"
+  },
+  {
+   "id": "RD-114",
+   "from": [
+    "gate:peer-guard",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE"
+   ],
+   "en": "When a maynae subagent other than the clusterer is started for a change review (the prompt has a `SCOPE:` or `FOLLOWS:` line), peer-guard refuses the start unless a `FIRST:` line names 1 to 10 files (paths with \".\" or \"/\") to read first, no diff is pasted into the prompt, and the prompt is at most MAYNAE_TASK_MAX_CHARS characters (default 4000). Prompts with neither line are not checked.",
+   "ja": "変更の査読（頼みの文に `SCOPE:` か `FOLLOWS:` の行がある）で、clusterer 以外の maynae の体を起こすとき、peer-guard は、`FIRST:` の行で最初に読む file（「.」か「/」を含む道）を 1〜10 本名指し、diff を貼らず、文を MAYNAE_TASK_MAX_CHARS 字（既定 4000）以内にしていなければ、起動を止める。どちらの行も無い頼みは見ない。"
+  },
+  {
+   "id": "RD-115",
+   "from": [
+    "gate:peer-guard",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-TRANSCRIPTWRITER",
+    "P-QUEUED"
+   ],
+   "en": "When peer-guard stops the gatekeeper only because the previous round's advice is not \"continue\", it lets the start through if the round counter reports the user's own `allow ROUND`, and writes the reason that followed it to the decision log. `allow ROUND` does not lift a stop for any other reason (a missing record, problems in the record, a commit in another tree, a crash).",
+   "ja": "前の巡の助言が「続けてよい」でないことだけで peer-guard が門番の起動を止めるとき、巡を数える道具が利用者自身の `allow ROUND` を返していれば通し、その後ろに書かれた理由を判定の記録に残す。ほかの理由の止め（記録が無い・記録に誤りがある・commit が別の木にある・道具が落ちた）は `allow ROUND` では通らない。"
+  },
+  {
+   "id": "RD-116",
+   "from": [
+    "gate:peer-guard",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE"
+   ],
+   "en": "When the gatekeeper subagent is started with a `FOLLOWS:` line (the key of the previous round's review record), peer-guard runs the round counter on that record and refuses the start unless the advice is \"continue\". It also refuses, without advice, when the record is missing, has errors, its commit cannot be found, or the counter fails. If no round counter is configured (MAYNAE_ROUNDS_CORE_PROJECT or MAYNAE_ROUNDS_CORE), it lets the start through and records that.",
+   "ja": "門番の体（gatekeeper）を起こす頼みの文に `FOLLOWS:` の行（前の巡の査読の記録の鍵）があれば、peer-guard は巡を数える道具にその記録を通し、助言が「続けてよい」でなければ起動を止める。記録が無い・記録に誤りがある・記録の commit が見つからない・道具が落ちたときも、助言を出さずに止める。巡を数える道具を設定していない（MAYNAE_ROUNDS_CORE_PROJECT・MAYNAE_ROUNDS_CORE が無い）ときは通し、そのことを記録に残す。"
+  },
+  {
+   "id": "RD-117",
+   "from": [
+    "gate:peer-guard",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-TRANSCRIPTWRITER",
+    "P-QUEUED"
+   ],
+   "en": "When peer-guard would stop the gatekeeper only because of the previous round's advice, and the round counter reports that the user turned rounds off with `ROUND off` for this branch, peer-guard lets the start through and writes each pass to the decision log with its target. It does not do this when any of the stops is for a reason other than advice.",
+   "ja": "前の巡の助言だけが理由で peer-guard が門番の起動を止めるところで、巡を数える道具が、利用者がこの枝で `ROUND off` と書いたと返していれば、peer-guard は通し、そのたびに対象と一緒に判定の記録に残す。助言でない理由の止めが 1 つでも混ざるときは通さない。"
+  },
+  {
+   "id": "RD-118",
+   "from": [
+    "gate:peer-guard",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE"
+   ],
+   "en": "Before the gatekeeper subagent starts (when its declared cost is below MAYNAE_GATE_COST_KT, default 100), peer-guard runs a record search tool on the prompt (waiting up to 4 seconds) and, when it finds lines, appends them after the `<<<TASK … TASK>>>` block so the task hash does not change. It never stops: when there are no keys, the tool is missing, or it fails, the prompt is left as it is and the result is recorded. Prompts of other subagents are not changed.",
+   "ja": "門番の体（gatekeeper）を起こす前に（その体が宣言した費用が MAYNAE_GATE_COST_KT（既定 100）より小さいとき）、peer-guard は記録を探す道具に頼みの文を渡し（待つのは 4 秒まで）、当たった行があれば `<<<TASK … TASK>>>` の塊の外の後ろに足す。課題文のハッシュは変わらない。この段は止めない。鍵が無い・道具が無い・道具が落ちたときは頼みの文を変えずに通し、結果を判定の記録に残す。ほかの体の頼みの文は変えない。"
+  },
+  {
+   "id": "RD-119",
+   "from": [
+    "gate:peer-guard",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE"
+   ],
+   "en": "When peer-guard reads times from the decision log, it reads `\"at\": \"…\"` and `\"at\":\"…\"` (with or without a space after the colon) as the same time, because some rows are written without the space.",
+   "ja": "peer-guard は判定の記録から時刻を読むとき、`\"at\":` の後に空白が有っても無くても同じ時刻として読む。空白なしで書かれる行もあるため。"
+  },
+  {
+   "id": "RD-120",
+   "from": [
+    "gate:dispatch",
+    "P-EVENTS",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL",
+    "P-HOOKTIMEOUT",
+    "P-GATETIMEOUT"
+   ],
+   "en": "The messages gates show (stops, notices and crash messages) come from data/gate_messages.json, whose entries have Japanese and English. The language is chosen from MAYNAE_LANG, then LC_ALL, LC_MESSAGES and LANG (Japanese when the value starts with \"ja\"), and English otherwise. When the table cannot be read, the gate still stops, with a short message in the chosen language that says the table could not be read.",
+   "ja": "門が人に見せる文（止める文・知らせ・門が落ちたときの文）は data/gate_messages.json の表から引き、表の項目は日本語と英語の両方を持つ。言語は MAYNAE_LANG、次に LC_ALL・LC_MESSAGES・LANG の順に見て（値が「ja」で始まれば日本語）、どれも無ければ英語にする。表が読めないときも門は止め、選んだ言語の短い文で、表が読めなかったと書く。"
+  },
+  {
+   "id": "RD-121",
+   "from": [
+    "gate:dispatch",
+    "P-EVENTS",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL",
+    "P-HOOKTIMEOUT",
+    "P-GATETIMEOUT"
+   ],
+   "en": "With MAYNAE_OBSERVE_GATES=END:gate,gate (END is a date YYYY-MM-DD), the hook entry does not let the named gates stop anything until that date; each time one of them would have stopped, it writes `observe_gate_pass` to the decision log, and the named gates' rows carry `observe: true`. Other gates stop as usual. If the date is missing, the form is wrong, the date is not a real calendar date or is more than 31 days ahead, or the date has passed, every gate stops as usual and one row is written to the decision log at Stop.",
+   "ja": "MAYNAE_OBSERVE_GATES=終わりの日付:門,門（日付は YYYY-MM-DD）と書くと、門の受け口は、名指しした門をその日付まで止めさせない。名指しの門が止めたはずの回は、判定の記録に `observe_gate_pass` として残し、名指しの門の行には `observe: true` を付ける。ほかの門はふつうに止める。日付が無い・形が違う・暦に無い日付や 31 日より先の日付・日付を過ぎたときは、どの門もふつうに止め、Stop のときに判定の記録に 1 行残す。"
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+# discard-guard
+
+[日本語](discard-guard_ja.md) · [All gates](README.md)
+
+## What it guards
+Some git commands throw away work that is not committed, without asking and without printing anything. Afterwards nobody can tell "thrown away" from "never there". This gate stops them when they would really throw something away.
+
+## When it runs
+| Event | Tools | Role |
+|---|---|---|
+| PreToolUse | Bash | decides |
+
+## When it stops or tells
+- It looks for three forms: `git reset --hard`, `git checkout <path>` / `git checkout -- <path>` / `git restore <path>`, and `git clean -f`. `git -C <dir>` is read too.
+- Before such a command runs, it counts the changes with `git status --porcelain` (changed files and untracked files). If there is something, it stops and lists every name (rule `uncommitted`). If nothing would be lost, it passes (rule `nothing`).
+- For `checkout` and `restore` with paths, it looks only at those paths. Switching or making a branch (`git checkout <branch>`, `-b`, `--orphan`, `--detach`) is not a discard.
+- When git cannot be read, it passes (rule `unknown`).
+- It does not stop `git stash` (the work can be taken back), `rm`, or a command built by shell expansion (`$(…)`, variables).
+
+## How to get through
+- Write `allow DISCARD` in the same command. It passes, and the decision log keeps that it was written (rule `allow_discard`).
+- Better: set the work aside first with `git stash -u`, or save it with `git diff > <file>`.
+
+## Settings
+None of its own.
+
+## Example message
+> **There are 2 uncommitted changes, and this operation throws them away.**
+>
+>   What you tried: git reset --hard
+>
+> … **Set it aside first.**
+>   git stash -u          → set aside instead of discarding (recoverable)
+>
+> **If you really mean to discard, write `allow DISCARD` in the same command.**
+
+## What it relies on
+- action: `P-PREDENY` A `deny` answer to PreToolUse stops the tool call before it runs, and Claude sees the reason. (from the code's comments)
+- seen: `P-TOOLINPUT` The hook input carries the whole Bash command as text (`tool_input.command`) before it runs. (from the code's comments)
+- seen: `P-CWD` The hook input carries the session's working folder (`cwd`); the gate follows `cd` in the command from there. (from the code's comments)
+- seen: `P-HOSTTOOLS` `git` can be run from the hook and reads the same repository the command will touch. (from the code's comments)
+- on failure: `P-GATETIMEOUT` A gate still running after 10 seconds is cut off and passes; the cut is written as a crash row. (from the code's comments)
+- on failure: `P-GATECRASH` A gate that throws an error stops the call (deny on PreToolUse, block on Stop) instead of letting it through. (from the code's comments)
+- body model: `P-SUBAGENTHOOKS` Tool calls made by subagents go through the same PreToolUse hooks as the main conversation. (not checked)
+
+## Where it cannot see
+- `rm` and other tools that delete files: only git is looked at.
+- A command built by shell expansion (`$(…)`, variables): it cannot be read and is passed.
+- A discard run inside a script, or by a person by hand.
+- When git cannot be read, it passes (it does not stop on a guess).
+
+## Where it records
+- The decision log `<state>/guard.jsonl`. Rules: `uncommitted` (stopped, with the count and the file names), `allow_discard`, `nothing`, `unknown` (passed), `not_destructive`, `not_bash` (not its business).

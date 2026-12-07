@@ -1,0 +1,62 @@
+# pr-guard
+
+[English](pr-guard.md) · [門の一覧](README_ja.md)
+
+## 守るもの
+PR は、誰かが今の中身を読んでから着地させるべきです。この門は、査読を求めた所で、中身を読んだ記録が無いままの着地を止めます。
+
+## 動くとき
+| 行事 | 道具 | 役 |
+|---|---|---|
+| PreToolUse | Bash | 判定 |
+
+## 止める・知らせる条件
+- 着地とは、下書きでない `gh pr create`、`gh pr ready`、`gh pr merge` のことです。下書き（`gh pr create --draft`・`-d`、`gh pr ready --undo`）は記録なしで通します（規則 `draft`）。
+- **読んだ記録が無い**（規則 `unreviewed`）。記録は `<state>/review/<中身の鍵>.json` です。中身の鍵は、追跡している全部の file から作った指紋です。commit の sha で名付けた古い記録も探します。止めたときの文に、記録の書き方を示します。読めない記録は「無い」と同じに扱います。
+  - 止めるのは、査読を求めた所だけです。ほかでは止めずに知らせます（規則 `unreviewed_not_required`）。
+- **記録に repair が残っている**（規則 `repair_left`）。記録に `kind: repair` の指摘があれば、直すまで着地を止めます。
+- **別の repo**（規則 `other_repo`）。この木の `origin` と違う repo への `gh pr create -R <持ち主/repo>` を止めます。この木の中身では、その PR を判じられないからです。
+- **PR の HEAD がこの clone に無い**（規則 `head_missing`）。`merge` と `ready` では、PR 自身の HEAD の中身で記録を引きます。その commit が clone に無ければ、`git fetch` を求めます。
+- 記録を書いたのが同じセッションなら、通しますが、知らせを出します。
+- 命令の前の `cd <folder>` をたどります。git の木の外では（`-R` が無ければ）判じません。
+
+## 通る道
+- 同じ命令の、**引用符の外**に `allow NOREVIEW` と書けば通ります。`--title` や `--body` の中の語は数えません。通したことは記録に残ります（規則 `allow_noreview`）。
+- repair が残ったまま着地するなら、同じ命令の引用符の外に `allow REPAIR` と書きます。repair の id は記録に残ります（規則 `allow_repair`）。
+- または、読んだ記録を書いてから着地します。
+
+## 設定
+| 変数 | 既定 | 意味 |
+|---|---|---|
+| `MAYNAE_REVIEW_REQUIRED` | （無し） | `1` で査読を求める、`0` で求めない。repo の file より先に効く。 |
+| `MAYNAE_REVIEW_DEFAULT` | （無し） | 門を取り込む製品のための既定。`1` で査読を求める。repo の `"review": {"required": false}` の方が先に効く。 |
+| `MAYNAE_REVIEW_DIR` | `<state>/review` | 読んだ記録の置き場。 |
+| `MAYNAE_CONFIG_NAMES` | （空） | `maynae.json` のほかに読む設定の file の名前。 |
+
+効く順: `MAYNAE_REVIEW_REQUIRED` → 根の `maynae.json` の `"review": {"required": true|false}` → `MAYNAE_REVIEW_DEFAULT` → 求めない。
+
+## 止めたときの文の例
+> **読んだ記録が無いまま着地しようとしています**（`gh pr merge`。HEAD `1a2b3c4d5e6f`・指紋 `9f8e7d6c5b4a`・置き場 `<state>/review`）。
+> 下書き（`gh pr create --draft`）なら記録なしで立てられます。ready・merge・下書きでない create は、この枝の木で `git diff main...HEAD` を読み、次の記録を残してから打ってください。…
+
+> **この PR（create）には、査読の記録がありません。** …この repo は査読を求めていないので、**止めていません。**
+
+## 頼っている前提
+- 打てる手: `P-PREDENY` PreToolUse に `deny` を返すと、道具の呼び出しは走る前に止まり、Claude は理由を読める。（コードの註による）
+- 見える物: `P-TOOLINPUT` hook の入力には、走る前の Bash の命令の全文が文字列で載る（`tool_input.command`）。（コードの註による）
+- 見える物: `P-CWD` hook の入力にはセッションの作業 folder（`cwd`）が載る。門は命令の中の `cd` をそこからたどる。（コードの註による）
+- 見える物: `P-HOSTTOOLS` hook の中から `git` を走らせられ、命令が触る repo と同じものを読める。（コードの註による）
+- 見える物: `P-HOSTTOOLS` `gh` が入っていてサインイン済みなので、門は GitHub に走行や PR のことを聞ける。（コードの註による）
+- 見える物: `P-REVIEW-RECORD-TRUSTED` 読んだ記録は file を書ける誰でも書ける。門は在るかだけを見て、誰が書いたか・中身が正しいかは見ない。（コードの註による）
+- 壊れたとき: `P-GATETIMEOUT` 10 秒で終わらない門は切られて通す側になる。切ったことは crash の行に書く。（コードの註による）
+- 壊れたとき: `P-GATECRASH` 門が例外で落ちたら、通さずに止める（PreToolUse では deny、Stop では block）。（コードの註による）
+- 体の仕組み: `P-SUBAGENTHOOKS` 子の体の道具の呼び出しも、主の会話と同じ PreToolUse の hook を通る。（確かめていない）
+
+## 届かない所
+- GitHub の画面・別の道具・人の手での着地。見るのは Bash の `gh pr` だけ。
+- GitHub の API を直に呼ぶ形（`gh api`・`curl`）と MCP の道具。
+- 記録が本当に読んだ結果か。判じない。
+
+## 記録の置き場
+- 判定の記録 `<state>/guard.jsonl`。止める規則は `unreviewed`・`repair_left`・`other_repo`・`head_missing`。ほかに `reviewed`・`draft`・`allow_noreview`・`allow_repair`・`allow_in_quotes`・`same_repo`・`head`・`unreviewed_not_required`・`no_repo`・`not_create`。
+- 読んだ記録は `<state>/review/`（または `MAYNAE_REVIEW_DIR`）から読みます。門は記録を書きません。
