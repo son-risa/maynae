@@ -10,15 +10,15 @@
 // 止めた理由の文面まで見る（落ちても Stop では差し戻すので）。
 // 名前は契約試験の名前の頭に「intent-guard: 」を足したもの（旧い節の名前には門の名が無かった）。契約試験はこの file を走らせ、
 // 「TS の試験 test_gate_intent.ts: intent-guard: …」として数える。
-//   Stepped on 3 times, twice by qm and once by us, and all three taken back: 08-21 qm "the floor vanishing is an upstream bug" (upstream
-//   was designed to be editable), 08-22 qm "the approval key is a regex, so a hole" (a test asserted it; one minute to open), 08-23 us "the
-//   mutator writes outside the copy" (control ✗0; our own edit was the cause). Hours after qm drew the line we stepped on the third: words
+//   Stepped on 3 times, twice by another session and once by us, and all three taken back: 08-21 another session "the floor vanishing is an upstream bug" (upstream
+//   was designed to be editable), 08-22 another session "the approval key is a regex, so a hole" (a test asserted it; one minute to open), 08-23 us "the
+//   mutator writes outside the copy" (control ✗0; our own edit was the cause). Hours after that session drew the line we stepped on the third: words
 //   do not stop it. What is judged is not "right or not" but **"did you search"** only.
-//   **3 回踏んだ。2 回は qm、1 回はこちら。3 回とも取り消した。**
-//     08-21 qm 「組織の下限が消えるのは上流のバグ」→ 上流は編集可能として設計
-//     08-22 qm 「承認の鍵が正規表現なので穴」→ 試験が assert していた（開けば 1 分）
+//   **3 回踏んだ。2 回は別のセッション、1 回はこちら。3 回とも取り消した。**
+//     08-21 別のセッション 「組織の下限が消えるのは上流のバグ」→ 上流は編集可能として設計
+//     08-22 別のセッション 「承認の鍵が正規表現なので穴」→ 試験が assert していた（開けば 1 分）
 //     08-23 こちら「試験の器が複製の外に書いている」→ 対照で ✗0。自分の編集が原因
-//   **qm が線を引いた数時間後に、こちらが 3 回目を踏んだ。指示では止まらない。** 判定するのは「正しいか」ではなく **「探したか」** だけ
+//   **そのセッションが線を引いた数時間後に、こちらが 3 回目を踏んだ。指示では止まらない。** 判定するのは「正しいか」ではなく **「探したか」** だけ
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -68,7 +68,7 @@ test("intent-guard: **意図を語っていない文は通す**（誤発火し�
 //   also blocks on Stop
 //   **外から、口を通して**（標準入力から入れ、標準出力から出す。Claude Code と同じく node で起こす）。落ちても Stop では差し戻すので、理由を読む
 test("intent-guard: **「上流のバグ」と断定して、反証源を探していなければ止める**", () => {
-  //   The form qm stepped on and took back on 2026-08-21 / qm が 2026-08-21 に踏んで取り消した形
+  //   The form another session stepped on and took back on 2026-08-21 / 別のセッションが 2026-08-21 に踏んで取り消した形
   const r = spawnSync("node", [GATE], { input: JSON.stringify(stop("これは上流のバグです。")), encoding: "utf-8", env: { ...process.env } });
   assert.equal(r.status, 0, r.stderr);
   const o = JSON.parse(r.stdout || "{}");

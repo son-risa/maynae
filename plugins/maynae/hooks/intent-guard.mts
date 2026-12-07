@@ -1,20 +1,20 @@
 // intent-guard — **to state the "intent" of someone else's code, first look at what could deny it.**
 // intent-guard —— **他人のコードの「意図」を言うなら、否定する側を先に見たことを要求する。**
 //
-//   Why. Stepped on 3 times, twice by qm and once here, and all 3 were retracted:
-//     2026-08-21  qm: "the org floor disappears because of an **upstream bug**" → upstream had designed it to be editable
-//     2026-08-22  qm: "the approval key is a regex, so **there is a hole**" → `test/orchestrator.test.ts:1930` asserted that behavior
-//                 ("opening the test file would have told me in a minute", qm's own words)
+//   Why. Stepped on 3 times, twice by another session and once here, and all 3 were retracted:
+//     2026-08-21  another session: "the org floor disappears because of an **upstream bug**" → upstream had designed it to be editable
+//     2026-08-22  another session: "the approval key is a regex, so **there is a hole**" → `test/orchestrator.test.ts:1930` asserted that behavior
+//                 ("opening the test file would have told me in a minute", that session's own words)
 //     2026-08-23  here: "the mutator **writes outside the copy**" → a control run (no change) showed ✗0; our own edit was the cause
 //   All 3 times the design was stated from the implementation alone, and the counter-evidence (a test, a control, another run) was there,
-//   a minute away, and not searched for. qm drew the line (2026-08-23, tactic P22); we stepped on it a few hours later, so an instruction
+//   a minute away, and not searched for. That session drew the line (2026-08-23, tactic P22); we stepped on it a few hours later, so an instruction
 //   alone does not stop it.
-//   なぜ。3 回踏んだ（2 回は qm、1 回はこちら）。3 回とも取り消した:
-//     2026-08-21  qm 「組織の下限が消えるのは**上流のバグ**」→ 上流は下限を編集可能として設計していた
-//     2026-08-22  qm 「承認の鍵が正規表現なので**穴がある**」→ `test/orchestrator.test.ts:1930` がその挙動を assert していた
-//                 （「試験ファイルを開けば 1 分で分かった」qm 自身の言葉）
+//   なぜ。3 回踏んだ（2 回は別のセッション、1 回はこちら）。3 回とも取り消した:
+//     2026-08-21  別のセッション 「組織の下限が消えるのは**上流のバグ**」→ 上流は下限を編集可能として設計していた
+//     2026-08-22  別のセッション 「承認の鍵が正規表現なので**穴がある**」→ `test/orchestrator.test.ts:1930` がその挙動を assert していた
+//                 （「試験ファイルを開けば 1 分で分かった」そのセッション自身の言葉）
 //     2026-08-23  こちら 「試験の器が**複製の外に書いている**」→ 対照（触らずに走らせる）で ✗0。自分の編集が原因だった
-//   3 回とも実装だけを読んで設計を断定し、否定する側の材料（試験・対照・別の走行）は探せば 1 分の所に在った。qm が線を引いた
+//   3 回とも実装だけを読んで設計を断定し、否定する側の材料（試験・対照・別の走行）は探せば 1 分の所に在った。そのセッションが線を引いた
 //   （2026-08-23、手筋 P22）。その数時間後にこちらが 3 回目を踏んだので、指示だけでは止まらないと分かった。
 //
 //   What it asks. A final message that states a design ("意図" "設計どおり" "上流のバグ" …) needs, in the same turn, a tool call that
@@ -52,7 +52,7 @@
 //   対になっていない半分の文字（lone surrogate）を含む道具の入力（Python はターンの file を書く途中で落ち、溜めた痕跡ごと空にした。
 //   こちらは書く）
 //
-// 発見者: 別セッション —— qm が線を引いた（2026-08-23）。3 回目はこちらが踏んだ
+// 発見者: 別セッション —— そのセッションが線を引いた（2026-08-23）。3 回目はこちらが踏んだ
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { falsy, isEntry, PY_WS, pyDumps, recorder, run, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
