@@ -21,7 +21,7 @@ The value of a secret should not enter the conversation. A write to a file can b
 - Limits: it knows only names, so a key inside `notes.txt` is not stopped. Environment variables (`echo $TOKEN`) are not looked at.
 
 ## How to get through
-- Write `allow SECRET` in the same command or tool input. It passes, and the pass is logged (rule `allow_secret`).
+- The user writes `allow SECRET` in their own message in this turn. It passes, and the pass is logged (rule `allow_secret`). The word in the command, in Claude's text, in a relayed message or in an automatic notice does not count (until 2026-12-08 the word in the command opened it).
 - To see only the key names of a `.env`-style file, use `cut -s -d= -f1 <file>`. The message says so when adding `-s` would pass.
 
 ## Settings
@@ -35,7 +35,7 @@ None of its own. It reads curl's config files (`.curlrc`) to decide whether a `c
 >
 > **Even reading is stopped.** A write can be undone, but **a read puts the value into the conversation log and cannot be undone.** …
 >
-> **If you really need it, write `allow SECRET` in the same command.**
+> **If you really need it, tell the user why.** It passes when the user writes `allow SECRET` in their own message in this turn
 
 ## What it relies on
 - action: `P-PREDENY` A `deny` answer to PreToolUse stops the tool call before it runs, and Claude sees the reason. (from the code's comments)
