@@ -108,14 +108,14 @@ const TRANSCRIPT_SUFFIXES = [
   ".claude/teams",
 ];
 
-// ---- 4. **A body past 250,000 tokens of context is stopped once and made to write a letter** (2026-10-25, token inventory candidate 2) ----
-//   One product's count (the week of 10-17): named workers (CI, tests, implementation) read 300,000 to 570,000 again in one call. Asking in
+// ---- 4. **A body past 250,000 tokens of context is stopped once and made to write a letter** (2026-10-25) ----
+//   Measured once: named workers (CI, tests, implementation) read 300,000 to 570,000 again in one call. Asking in
 //   the task text gets forgotten, so **it applies to every body, inside the namespace or not**. **Once per body**: from the second call
 //   it passes (a body kept stopped cannot write the letter). The body's record is `<session>/subagents/agent-<agent_id>.jsonl` next to
 //   main's record (checked on the real thing). **A record that cannot be read does not stop**: this rule is for saving, and closing on
 //   a failure would stop all of a body's work.
-// ---- 4. **文脈が 25 万を超えた体は、1 回だけ止めて便に書かせる**（2026-10-25、トークンの棚卸しの候補 2）----
-//   ある製品の集計（10-17 の週）: 名前付きの係（CI・試験・実装）が 1 回の呼び出しで 30〜57 万を読み直していた。
+// ---- 4. **文脈が 25 万を超えた体は、1 回だけ止めて便に書かせる**（2026-10-25）----
+//   測った例: 名前付きの係（CI・試験・実装）が 1 回の呼び出しで 30〜57 万を読み直していた。
 //   課題文で頼むだけでは頼み忘れるので、**名前空間の内外を問わず、どの体にも当てる。**
 //   **1 体につき 1 回だけ止める。** 2 回目からは通す（止めたままだと便を書けない）。
 //   体の記録は main の記録の隣の `<session>/subagents/agent-<agent_id>.jsonl`（実物で確かめた）。

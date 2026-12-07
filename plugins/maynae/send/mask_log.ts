@@ -8,12 +8,11 @@
 // この file は単独で動く（fields.json と 2 つだけを別の機械へ送るため）。
 // 置き場の決め方は hooks/lib/gate.mts と同じ順で、ここに写してある。
 //
-// It gives the same bytes as the earlier Python version for the same input:
-// the pseudonyms (kind C) must not change, or the daily data loses continuity.
-// That is why JSON is read and written with Python's rules here (1.0 stays 1.0,
-// big integers stay exact, NaN and Infinity are accepted, key order is kept).
-// 以前の mask_log.py と同じ入力に同じ bytes を返す。仮名（C）が変わると日ごとの
-// データがつながらなくなる。そのため JSON は Python の決まりで読み書きする。
+// The same input always gives the same bytes, so a pseudonym (kind C) does not change
+// from one run to the next. That is why JSON is read and written with fixed rules here
+// (1.0 stays 1.0, big integers stay exact, NaN and Infinity are accepted, key order is kept).
+// 同じ入力には、いつも同じ bytes を返す。仮名（C）が走らせるたびに変わらないように。
+// そのため JSON は決まった規則で読み書きする（1.0 は 1.0 のまま、大きな整数は正確に、など）。
 //
 // ## How it works / 仕組み
 //
