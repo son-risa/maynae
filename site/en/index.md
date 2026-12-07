@@ -2,10 +2,10 @@
 
 [日本語](../ja/index.md)
 
-maynae is a Claude Code plugin that **makes the AI keep working manners**. Manners asked for in words get forgotten in the middle of a long task. maynae turns some of them into hooks (gates), and a machine stops the AI when it does not keep them.
+maynae is a set of parts that **make an AI agent keep its working manners**. Manners asked for in words get forgotten in the middle of a long task. maynae turns some of them into hooks (gates), and a machine stops the AI when it does not keep them.
 
 - Version: `0.25.5`
-- Runs on: Claude Code (now). Other harnesses are planned ([use cases](use-cases.md))
+- Harnesses: Claude Code (as a plugin). AMATE next. Others are being looked at ([use cases](use-cases.md))
 - Needs: Node.js 22.18 or later. No dependencies, no build step
 - License: MIT
 

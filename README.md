@@ -1,6 +1,28 @@
 # maynae
 
-A Claude Code plugin made of manners (skills), gates (hooks) and bodies (subagents).
+maynae is a set of parts that **make an AI agent keep its working manners**.
+
+In the middle of a long task, an AI agent forgets the manners it was asked to keep in words. It says "there are no others" without saying where it looked, answers "how far along is it?" without saying what it is waiting for, or goes to read a secret file. Asking again does not stop it happening again. maynae checks the manners that matter by machine and stops the agent when it does not keep them. A stop says what matched and how to get through.
+
+There are three parts.
+
+- **Manners (skills)**: procedures the agent reads in the middle of its work. There are three: for writing, reporting and researching.
+- **Gates (hooks)**: small scripts that run before and after the agent uses a tool and when it ends its turn. They stop a move that breaks a manner, or add a note. A stop names the manner to read.
+- **Bodies (subagents)**: subagents for reviewing one point with several reviewers who do not know each other's judgments.
+
+There is also a tool that filters sensitive information out of the gates' audit log for forwarding (`send/`).
+
+## Supported harnesses
+
+A harness connects an AI model to tools and to the conversation record and runs it as an agent. maynae's gates sit on the hooks a harness calls on each event.
+
+| Harness | Status |
+|---|---|
+| Claude Code | Supported, as a plugin (see "Install" below). |
+| AMATE | Next (planned). |
+| pi, Codex CLI, Gemini CLI, OpenClaw, Hermes Agent and others | We are looking at whether they can be supported. |
+
+Today the gates are written in the shape of Claude Code's hook input and output. The plan is to split them into a core that decides (independent of any harness) and an adapter per harness, so that adding an adapter makes the same gates, manners and bodies run on another harness. Whether each harness behaviour a gate relies on (can it stop before a tool, can it read the conversation record, and so on) holds on another harness is checked premise by premise in the [requirements tables](docs/requirements/README.md).
 
 ## Manners (skills)
 
@@ -49,11 +71,11 @@ What each gate decides, which hook events it runs at, and which properties of Cl
 node plugins/maynae/send/mask_log.ts IN OUT [--day YYYY-MM-DD]
 ```
 
-## Requirements
+## Requirements (Claude Code)
 
 Node.js 22.18 or later, which runs `.ts` and `.mts` files directly. No dependencies, no build step.
 
-## Install
+## Install (Claude Code)
 
 ```
 /plugin marketplace add son-risa/maynae
