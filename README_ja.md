@@ -18,8 +18,8 @@ node plugins/maynae/bin/plain-lint.mjs [--json] [--medium <名前>] <文書.md>
 
 ## 門（フック）
 
-- **`hearsay-guard.mts`**: Claude がターンを終えるときに動きます。出力を切った後（`| head` など）や、どこを探したかを書かずに「無い」「全部」と書いた返事、試験の一部だけを走らせて「全部通った」と書いた返事などを止めます。範囲か断りを一言書けば通ります。
-- **`cut-note.mts`**: Bash の命令の最後が単純な `| head -N`・`| tail -N`・`| sed -n 'A,Bp'` のとき、同じ行を見せたうえで「[全体 57 行のうち 1〜5 行目を表示。6〜57 行目は見ていません]」のような 1 行を添える形に書き換えます。ほかの切り方や、Grep・Glob の結果、`grep -r`・`rg` には、見せていない所・探していない所を一言添えます。何も止めません。
+- **`hearsay-guard.mts`**: Claude がターンを終えるときに動きます。外から来た話（別のセッション・子の体の報告）を確かめずに言い切った返事と、分母なしに「通った」と言った返事を止めます。次の 3 つの形は、既定では判定の記録に残すだけで、止めず、画面にも出しません: 出力を切った後（`| head` など）の「無い」「全部」、どこを探したかを書かない「無い」「全部」、試験の一部だけを走らせた「全部通った」。`MAYNAE_HEARSAY_STOP=1` でこれらも止め、`MAYNAE_HEARSAY_TELL=1` で止めずに画面に出します。範囲か断りを一言書けば通ります。
+- **`cut-note.mts`**: Bash の命令の最後が単純な `| head -N`・`| tail -N`・`| sed -n 'A,Bp'` のとき、同じ行を見せたうえで「[全体 57 行のうち 1〜5 行目を表示。6〜57 行目は見ていません]」のような 1 行を添える形に書き換えます。書き換えるのは権限の確認を省く形（`bypassPermissions`）のときだけです。ほかの形では、書き換えた命令に Claude Code が許可を求めてしまうので、書き換えずに道具の後に注記を添えます。ほかの切り方や、Grep・Glob の結果、`grep -r`・`rg` には、見せていない所・探していない所を一言添えます。何も止めません。
 - **`discard-guard.mts`**: `git checkout -- <道>`・`git restore`・`git reset --hard` が、commit していない作業を捨てるときに止めます。これらは黙って消すので、後から「捨てた」と「最初から無かった」の区別が付きません。命令の中の `allow DISCARD` で通ります（記録に残ります）。門が読むのは AI が書く命令の文なので、AI にも書けます。黙って捨てるのを防ぐ門で、捨てること自体を禁じる門ではありません。
 - **`stall-watch.mts`**: 返事の終わりのたびに、残っている仕事を動かす物が何も無いかを数えます（`: work add ID 文` で足し、`: work done ID` で閉じていない行があり、裏で走っている作業が 0 のとき）。段 0 は判定の記録に 1 行書くだけで、止めません。
 - **`rc-guard.mts`**: 切る・絞る道具（`| head`・`| tail`・`| grep` など）で終わるパイプの後ろで `$?` を読むのを止めます。そこでの `$?` は最後の道具の終了値で、測りたい道具のものではないので、失敗が成功に見えます。
@@ -34,7 +34,7 @@ node plugins/maynae/bin/plain-lint.mjs [--json] [--medium <名前>] <文書.md>
 - **`lang-guard.mts`**: `MAYNAE_REPLY_LANG=ja` のときだけ動きます。ターンの終わりに、そのターンで書いた文を全部読み、英語ならそのターンのうちに日本語でまとめ直させます。道具の合間の文が英語なら知らせ、次の道具を 1 回止めます。既定では何もしません。返事の中の `allow LANG` で通ります（記録に残ります）。
 - **`bell-guard.mts`**: 別の体やセッションへの長いメッセージ（`SendMessage`、既定 800 字、`MAYNAE_BELL_MAX`）を、中身の置き場（file の名前と末尾の語）を示さない限り止めます。中身は残る file に書き、メッセージは呼び鈴だけにします。
 - **`progress-note.mts`・`progress-guard.mts`**: 進み具合を聞かれたら、`progress-note` が `report-manners` の形で返すよう一言差し込みます。`progress-guard` は、1 行目に何を待っているか（「進めています。いまは○○を待っています」）が無いか、残り分数の表が無い返事を 1 回止めます。
-- **`plain-note.mts`**: 人に渡す文の相談なら `plain-writing` の手筋を促し、書いた文を確かめて、当たりを `<state>/plain-note/findings.jsonl` に残します。止めません。
+- **`plain-note.mts`**: 人に渡す文の相談なら `plain-writing` の手筋を促し、書いた文を確かめて、当たりを `<state>/plain-note/findings.jsonl` に残します。止めません。**確かめる芯は、この repo には入っていません**。`MAYNAE_PLAIN_CORE`（plugin の置き場からの道か、絶対の道）で芯を指してください。芯が無ければ何もせず、判定の記録に `no_core` と書きます。
 - **`compact-note.mts`・`token-advice.mts`**: `compact-note` は会話の圧縮の前に仕事の状態を書き置き、圧縮の後に読み直させます。`token-advice` は自動圧縮の設定が無いか大きすぎるとき、推奨の値を知らせます。どちらも設定を変えず、止めません。
 - **査読の体（`agents/`）**: 1 つの論点を何人かで査読するための 5 体の下位エージェントです。`gatekeeper`（査読者を起こしてよいかを決める）、`peer`（査読者）、`replicator`（論点を知らされずに事実を確かめる）、`blind-reader`（課題文だけを読む）、`clusterer`（出どころを伏せた判定をまとめる）。
 - **`body-guard.mts`・`payload-guard.mts`・`review-recorder.mts`**: その体を役のとおりに働かせます。`body-guard` は目隠しの読み手（と、製品が自前で持つ `drafter` という名前の体）に道具を 1 つも使わせず、どの体にも会話の記録を読ませません。`payload-guard` は体に答えを渡してしまう課題文（望む判定・他の体の判定・追試役への論点・在らない file）を止めます。`review-recorder` は査読を起こすたびに判定の記録に数えるだけです。体の名前空間は `MAYNAE_AGENT_NS`（既定は `maynae`）です。
@@ -80,7 +80,17 @@ node plugins/maynae/send/mask_log.ts IN OUT [--day YYYY-MM-DD]
 
 門は判定ごとに 1 行を判定の記録に残します。置き場は `MAYNAE_STATE_DIR` で、既定は `~/.local/state/maynae/guard.jsonl` です。止めずにしばらく様子を見たいときは、`MAYNAE_OBSERVE` に終わりの日付（`YYYY-MM-DD`）を入れます。その日までは、門は判定の記録に書くだけです。ほかの値では、ふつうに止めます。
 
+maynae を別の名前で組み込む製品のための設定が 2 つあります。`MAYNAE_CONFIG_NAMES` は、`maynae.json` と並んで「門が縛る repo」の印になる file の名前を足します（コンマ区切り、道は書かない）。`MAYNAE_HEARSAY_SOURCES` は、hearsay-guard が「別のセッション」と同じに扱う外の出どころの名前を足します（コンマ区切り、文字のまま照らす）。
+
 2 つの門は、分野ごとの語を語の file から受け取ります。形は `{"intent_control": [...], "count_nouns": [...]}` です。`intent_control` は、intent-guard が「試験・仕様・対照を見に行った」と数える語を足します。`count_nouns` は、hearsay-guard が読む名詞を足します。「N 本の○○がすべて」では分母を書いた形と読み、「○○はもう無い」では「無い」と言い切った形と読みます。**主張を通す側の語（`intent_control` の全部と、分母としての `count_nouns`）は、製品の file からだけ受け取ります。**maynae を組み込む製品は、`MAYNAE_WORDS_FILE` でその file を指します（相対の道は plugin の根 `CLAUDE_PLUGIN_ROOT` から読みます）。この file は、作業がどの folder でも全部の会話に届きます。repo も自分の `gate-words.json` を置けます。門は作業の folder から上へ、木の根（`maynae.json` か `MAYNAE_CONFIG_NAMES` の名前のある folder）までこの file を探します。ただし、この file は木で働く誰でも書けるので、ここの語は門の止めを増やす側にしか使いません。使うのは `count_nouns` を「○○はもう無い」の形に足すことだけで、ほかは受け取りません。製品の file は 2 つの一覧を両方持つ必要があります（空の一覧でかまいません）。次のときは、製品が頼んだより少ない語で判定しないよう、ターンの終わりで止めます（規則 `words_unreadable`）。`MAYNAE_WORDS_FILE` が空の文字列のとき、指した file が無いとき、file に一覧が欠けているとき、語の file が JSON として読めないとき、一覧の形が違うとき。製品の語なしで動かすときは、`MAYNAE_WORDS_FILE` を環境から消してください。空の文字列にすると止まります。
+
+ほかの設定（どれも任意）:
+
+- 置き場: `MAYNAE_GUARD_LOG`（判定の記録の file）、`MAYNAE_GATE_DIR` と `MAYNAE_REVIEW_DIR`（peer-guard の判定と査読の記録。既定は `<state>/gate` と `<state>/review`）、`MAYNAE_SHELL_SNAPSHOTS`（cut-note が Claude Code の殻の写しを探す所）、`MAYNAE_HANDOFF_TOOL`（bell-guard が文で案内する便の器）、`MAYNAE_PLAIN_CORE`（plain-note を参照）。
+- 門の出し方と止め方: `MAYNAE_BRAND`（知らせの頭の名前。既定は `maynae`）、`MAYNAE_OBSERVE_GATES`（`終わりの日付:門,門`。日付までは名指しの門は止めずに、止めたはずの回を記録だけする。正しい日付が無ければ、どの門も止める）、`MAYNAE_REPLY_LANG_OBSERVE=1`（lang-guard は数えるだけ）、`MAYNAE_HEARSAY_STOP` と `MAYNAE_HEARSAY_TELL`（hearsay-guard を参照）。
+- peer-guard の上限: `MAYNAE_GATE_TTL_SEC`（門番の判定が効く秒。既定 21600）、`MAYNAE_TASK_MAX_CHARS`（既定 4000）、`MAYNAE_GATE_COST_KT`（既定 100）、`MAYNAE_PEER_TAIL_HOURS` と `MAYNAE_PEER_TAIL_MAX`（判定の記録をどこまで遡って読むか。既定 6 時間と 1 GiB）、`MAYNAE_AGENT_ROOTS`（体の file を確かめる置き場を足す）、`MAYNAE_REVIEW_UNNAMED_AGENTS`（review-recorder が `name` なしで受ける査読の体の名。既定 `peer,maynae:peer`）。
+- push-guard: `MAYNAE_PUSH_LOOKBACK`（遡って見るマージの数。既定 200）。
+- 試験だけが使う: `MAYNAE_STALL_TEST_THROW`、`MAYNAE_VM_FAKE`。
 
 門の文は日本語と英語があります。言語は `MAYNAE_LANG`、次に `LC_ALL`・`LC_MESSAGES`・`LANG` の順で決まり、どれも無ければ英語です。
 
