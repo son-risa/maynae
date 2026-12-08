@@ -1,22 +1,36 @@
 # maynae
 
-A Claude Code plugin with three kinds of parts: manners (skills), a checker, and gates (hooks).
+maynae is a set of parts that **make an AI agent keep its working manners**.
+
+In the middle of a long task, an AI agent forgets the manners it was asked to keep in words. It says "there are no others" without saying where it looked, answers "how far along is it?" without saying what it is waiting for, or goes to read a secret file. Asking again does not stop it happening again. maynae checks the manners that matter by machine and stops the agent when it does not keep them. A stop says what matched and how to get through.
+
+There are three parts.
+
+- **Manners (skills)**: procedures the agent reads in the middle of its work. There are three: for writing, reporting and researching.
+- **Gates (hooks)**: small scripts that run before and after the agent uses a tool and when it ends its turn. They stop a move that breaks a manner, or add a note. A stop names the manner to read.
+- **Bodies (subagents)**: subagents for reviewing one point with several reviewers who do not know each other's judgments.
+
+There is also a tool that filters sensitive information out of the gates' audit log for forwarding (`send/`).
+
+## Supported harnesses
+
+A harness connects an AI model to tools and to the conversation record and runs it as an agent. maynae's gates sit on the hooks a harness calls on each event.
+
+| Harness | Status |
+|---|---|
+| Claude Code | Supported, as a plugin (see "Install" below). |
+| AMATE | Next (planned). |
+| pi, Codex CLI, Gemini CLI, OpenClaw, Hermes Agent and others | We are looking at whether they can be supported. |
+
+Today the gates are written in the shape of Claude Code's hook input and output. The plan is to split them into a core that decides (independent of any harness) and an adapter per harness, so that adding an adapter makes the same gates, manners and bodies run on another harness. Whether each harness behaviour a gate relies on (can it stop before a tool, can it read the conversation record, and so on) holds on another harness is checked premise by premise in the [requirements tables](docs/requirements/README.md).
 
 ## Manners (skills)
 
-- **`plain-writing`**: a checklist for documents and reports meant for a reader. It covers deciding the reader first, checking a draft for common kinds of unclear writing, choosing analogies, and how to write a report (say where each claim came from, name where you searched, keep caveats short).
+- **`plain-writing`**: a checklist for documents and reports meant for a reader. It covers deciding the reader first, checking a draft for common kinds of unclear writing, choosing analogies, and how to write a report (say where each claim came from, name where you searched, keep caveats short). It comes with `bin/plain-lint.mjs`, which picks out, with regular expressions, the forms on the checklist a machine can find (numbers or abbreviations without a definition, long sentences and so on). It only lists candidates; whether the text is clear is for the reader or the AI to judge.
 - **`report-manners`**: how to return the result or the current state of work. The first line says whether the work is in progress, waiting, stopped or done, and what it is waiting for; a table gives the minutes left per stage and the basis. 11 things not to do are checked before replying.
 - **`research-manners`**: how to search, count and check before saying "there is none", "that is all" or "I checked". Decide what to look for and how far before searching; say where you searched and where you did not. 10 things not to do are checked before replying.
 
-## The plain-writing checker
-
-`bin/plain-lint.mjs` lists the forms of unclear writing a machine can find in a document, with line numbers: internal names and numbers without a definition, abbreviations, long sentences, the writer's history, a question without choices, and some Japanese wordings. Each finding is a candidate to read, not a verdict. Prose lines with no Japanese are counted and reported, so that an English document does not look clean only because the Japanese checks could not apply. `--medium mail|handwritten|word|slide|message` adds the checks for where the text will be pasted. It only reads and always exits 0.
-
-```
-node plugins/maynae/bin/plain-lint.mjs [--json] [--medium <name>] <file.md>
-```
-
-What each gate decides, which hook events it runs at, and which properties of Claude Code it relies on are written as tables in [docs/requirements/](docs/requirements/README.md), with one page per gate in [docs/gates/](docs/gates/README.md).
+What each gate decides, which hook events it runs at, and which properties of Claude Code it relies on are written as tables in [docs/requirements/](docs/requirements/README.md), with one page per gate in [docs/gates/](docs/gates/README.md). An overview of the five parts (gates, bodies, manners, the forwarding tool, tests) starts at [site/en/index.md](site/en/index.md).
 
 ## Gates (hooks)
 
@@ -25,9 +39,9 @@ What each gate decides, which hook events it runs at, and which properties of Cl
 - **`discard-guard.mts`**: stops `git checkout -- <path>`, `git restore` and `git reset --hard` when they would throw away work that is not committed. They delete it silently, and afterwards nobody can tell "thrown away" from "never there". `allow DISCARD` in the command lets it through (logged). The gate reads the command, which the AI writes, so the AI can write it too: the gate keeps work from being thrown away silently, not from being thrown away.
 - **`stall-watch.mts`**: at the end of each reply, counts whether work is left that nothing will move (a row added with `: work add ID text` and not closed with `: work done ID`, while no background job is running). Stage 0 only writes a decision log row; it never stops.
 - **`rc-guard.mts`**: stops reading `$?` after a pipe that ends in a tool that cuts or filters (`| head`, `| tail`, `| grep` and the like). There `$?` is the exit code of that last tool, not of the tool being measured, so a failure reads as a success.
-- **`transcript-guard.mts`**: stops the AI from writing into the conversation transcript. Some gates read the person's own words (such as `allow NPM`) from the transcript, so a written line could pass for the person's. Only `allow NPM` and `allow ROUND` (read by the round counter) are read from the person's own message; the other `allow` words are read from what the AI writes (a command or its reply), so the AI can write them too, and passing that way is logged.
+- **`transcript-guard.mts`**: stops the AI from writing into the conversation transcript. Some gates read the person's own words (such as `allow NPM`) from the transcript, so a written line could pass for the person's. Only `allow NPM`, `allow SECRET` and `allow ROUND` (read by the round counter) are read from the person's own message; the other `allow` words are read from what the AI writes (a command or its reply), so the AI can write them too, and passing that way is logged.
 - **`branch-guard.mts`**: stops pushing on top of a branch that is already merged (what is added never reaches main), and, in a repository that has `maynae.json` at its root, committing on `main` or `master` (`allow MAIN` in the command lets it through; the AI can write it too).
-- **`secret-guard.mts`**: stops operations that would put the value of a secret file (keys, tokens, credential files, the sign-in in the OS keychain) where the AI can read it: reading, printing, copying or sending it, through Bash or the file tools. Mentioning a name, listing a file or writing a search word for it still passes. A command it cannot read for sure is matched as a whole.
+- **`secret-guard.mts`**: stops operations that would put the value of a secret file (keys, tokens, credential files, the sign-in in the OS keychain) where the AI can read it: reading, printing, copying or sending it, through Bash or the file tools. Mentioning a name, listing a file or writing a search word for it still passes. A command it cannot read for sure is matched as a whole. `allow SECRET` in the person's own message in that turn lets it through (logged); the same word in a command or in the AI's text does not.
 - **`heavy-guard.mts`**: stops a heavy build or test (cargo, npm, yarn, pnpm, bun) when the disk holding the working folder has less free space than `MAYNAE_HEAVY_MIN_FREE_GB` (default 10, `0` turns it off), and a second heavy cargo command while one is already running. No word lets it through: free some space, or wait for the running cargo to end.
 - **`push-guard.mts`**: stops a `git push` at the wrong time: to a merged branch, while an Actions run is going, or with commits held on a branch that has an open non-draft PR. In a repo whose `maynae.json` at the root has a `"ci"` key, it also stops a push whose current contents have no passing local CI stamp (`<state>/ci-local.json`); without that key the stamp is not asked for. It also stops `gh run rerun` of a pull_request run when the default branch has moved since the run: a rerun reuses the old merge commit, so it shows how to close and reopen the PR instead.
 - **`pr-guard.mts`**: stops a landing (`gh pr create` without `--draft`, `gh pr ready`, `gh pr merge`) when no one has recorded reading it. The record is `<state>/review/<content key>.json`; the stop message shows how to write it. A draft PR needs no record. `allow NOREVIEW` in the command passes (logged; the AI can write it too). It stops only where review is required: `"review": {"required": true}` in `maynae.json` at the root, or `MAYNAE_REVIEW_REQUIRED=1` (`0` turns it off and wins over the file). A product that takes the gates in can stop by default with `MAYNAE_REVIEW_DEFAULT=1`; a repo's own `"required": false` still wins over it. Elsewhere it tells and does not stop.
@@ -49,19 +63,19 @@ What each gate decides, which hook events it runs at, and which properties of Cl
 
   `watch` is a regular expression that finds the things the list is about (its first group, or the whole match). A Write or Edit that adds a watched thing **not** in `items` is stopped. Any write to the list file itself is stopped too, with no word to let it pass: only a person edits the list. Without `MAYNAE_LIST` the gate sleeps.
 
-## Masking a gate log before you share it
+## Filtering an audit log before forwarding it
 
-`send/mask_log.ts` writes a copy of the decision log with only the fields on a list. Fixed words outside the list become `other`, identifiers become salted hashes, free text is never written, and timestamps keep only the minute. Your own rules in `~/.config/maynae/send.json` (`{"drop": [...], "hash": [...]}`) can only make the copy smaller; any other key stops the run and writes nothing. It prints counts only, never values.
+`send/mask_log.ts` filters sensitive information out of the gates' audit log (the decision log) for forwarding. It writes a copy of the decision log with only the fields on a list. Fixed words outside the list become `other`, identifiers become salted hashes, free text is never written, and timestamps keep only the minute. Your own rules in `~/.config/maynae/send.json` (`{"drop": [...], "hash": [...]}`) can only make the copy smaller; any other key stops the run and writes nothing. It prints counts only, never values.
 
 ```
 node plugins/maynae/send/mask_log.ts IN OUT [--day YYYY-MM-DD]
 ```
 
-## Requirements
+## Requirements (Claude Code)
 
 Node.js 22.18 or later, which runs `.ts` and `.mts` files directly. No dependencies, no build step.
 
-## Install
+## Install (Claude Code)
 
 ```
 /plugin marketplace add son-risa/maynae
@@ -101,8 +115,10 @@ Gate messages come in Japanese and English. The language is taken from `MAYNAE_L
 ## Test
 
 ```
-node --test plugins/maynae/tests/test_smoke.ts plugins/maynae/tests/test_plain_lint.ts
+env -u NODE_TEST_CONTEXT node --test plugins/maynae/tests/*.ts
 ```
+
+What the tests check is in [site/en/tests.md](site/en/tests.md).
 
 ## License
 
