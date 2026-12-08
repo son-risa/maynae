@@ -16,12 +16,12 @@ maynae はふつうのプログラムではありません。Claude Code がフ�
 
 ## 表が正しいままでいる仕組み
 
-`plugins/maynae/tests/test_requirements_data.ts` が、試験のたびに次を確かめます。
+`tests/test_requirements_data.ts` が、試験のたびに次を確かめます。
 
 - 仕組みの表が、配線のとおりであること。
 - 配線にあるどの門にも判定の行が 1 つ以上あり、判定の行の門はどれも配線にあること。
 - 表と門の頁が名指す前提・判定・門の id が、すべて在ること。
-- 表が引く `plugins/maynae/` の下の file が、すべて在ること。
+- 表が引く `packages/`・`adapters/`・`tests/` の下の file が、すべて在ること。
 
 表の行番号は、書いたときに読んだ所です。コードが変わるとずれることがあり、試験は行番号を確かめません。
 

@@ -2,7 +2,7 @@
 
 [日本語](README_ja.md)
 
-One page per gate in `plugins/maynae/hooks/registry.json` (25 gates). The one-line summaries in the top-level `README.md` stay; these pages are the longer version.
+One page per gate in `adapters/claude-code/hooks/registry.json` (25 gates). The one-line summaries in the top-level `README.md` stay; these pages are the longer version.
 
 Each page has the same sections: what it guards, when it runs, when it stops or tells, how to get through, settings, an example message, what it relies on, where it cannot see, and where it records.
 

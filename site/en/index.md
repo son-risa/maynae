@@ -4,7 +4,7 @@
 
 maynae is a set of parts that **make an AI agent keep its working manners**. Manners asked for in words get forgotten in the middle of a long task. maynae turns some of them into hooks (gates), and a machine stops the AI when it does not keep them.
 
-- Version: `0.25.9`
+- Version: `0.26.0`
 - Harnesses: Claude Code (as a plugin). AMATE next. Others are being looked at ([use cases](use-cases.md))
 - Needs: Node.js 22.18 or later. No dependencies, no build step
 - License: MIT
@@ -13,11 +13,11 @@ maynae is a set of parts that **make an AI agent keep its working manners**. Man
 
 | Part | Where | What it does | Page |
 |---|---|---|---|
-| Gates (hooks) | `plugins/maynae/hooks/` | Run before and after tool calls and at the end of a turn, and stop or add a note when the AI breaks a manner. 25 gates. | [Gates](gates.md) |
-| Bodies (subagents) | `plugins/maynae/agents/` | Five subagents for reviewing one point with several reviewers. The definition says which tools a body has; gates bind what it may point them at. | [Bodies](agents.md) |
-| Manners (skills) | `plugins/maynae/skills/` | Three procedures for writing, reporting and researching. Also where a gate's stop message points. | [Manners](skills.md) |
-| Forwarding tool | `plugins/maynae/send/` | Filters sensitive information out of the gates' audit log for forwarding. | [Forwarding tool](send.md) |
-| Tests | `plugins/maynae/tests/` | 29 test files for the gates, bodies, tables and messages. They run on GitHub for every PR. | [Tests and checks](tests.md) |
+| Gates (hooks) | `packages/core/hooks/` | Run before and after tool calls and at the end of a turn, and stop or add a note when the AI breaks a manner. 25 gates. | [Gates](gates.md) |
+| Bodies (subagents) | `packages/bodies/agents/` | Five subagents for reviewing one point with several reviewers. The definition says which tools a body has; gates bind what it may point them at. | [Bodies](agents.md) |
+| Manners (skills) | `packages/manners/skills/` | Three procedures for writing, reporting and researching. Also where a gate's stop message points. | [Manners](skills.md) |
+| Forwarding tool | `packages/send/` | Filters sensitive information out of the gates' audit log for forwarding. | [Forwarding tool](send.md) |
+| Tests | `tests/` | 29 test files for the gates, bodies, tables and messages. They run on GitHub for every PR. | [Tests and checks](tests.md) |
 
 ## Design principles
 

@@ -18,7 +18,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "plugins/maynae/hooks/lib/gate.mts:164"
+    "packages/core/hooks/lib/gate.mts:164"
    ],
    "writers": [
     "R-092"
@@ -46,7 +46,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "plugins/maynae/hooks/dispatch.mts:409"
+    "adapters/claude-code/hooks/dispatch.mts:409"
    ],
    "writers": [
     "R-093"
@@ -73,8 +73,8 @@
    "pg": [],
    "gap": [],
    "at": [
-    "plugins/maynae/hooks/peer-guard.mts:213",
-    "plugins/maynae/hooks/peer-guard.mts:242"
+    "packages/core/hooks/peer-guard.mts:213",
+    "packages/core/hooks/peer-guard.mts:242"
    ],
    "writers": [
     "R-052"
@@ -101,8 +101,8 @@
    "pg": [],
    "gap": [],
    "at": [
-    "plugins/maynae/hooks/peer-guard.mts:202",
-    "plugins/maynae/hooks/peer-guard.mts:596"
+    "packages/core/hooks/peer-guard.mts:202",
+    "packages/core/hooks/peer-guard.mts:596"
    ],
    "writers": [
     "R-050",
@@ -135,7 +135,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "plugins/maynae/hooks/peer-guard.mts:805"
+    "packages/core/hooks/peer-guard.mts:805"
    ],
    "writers": [
     "R-051"
@@ -162,7 +162,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "plugins/maynae/hooks/peer-guard.mts:420"
+    "packages/core/hooks/peer-guard.mts:420"
    ],
    "writers": [
     "R-051"
@@ -189,7 +189,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "plugins/maynae/hooks/pr-guard.mts:69"
+    "packages/core/hooks/pr-guard.mts:69"
    ],
    "writers": [],
    "readers": [
@@ -217,7 +217,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "plugins/maynae/hooks/peer-guard.mts:848"
+    "packages/core/hooks/peer-guard.mts:848"
    ],
    "writers": [
     "R-069"
@@ -244,7 +244,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "plugins/maynae/hooks/push-guard.mts:977"
+    "packages/core/hooks/push-guard.mts:977"
    ],
    "writers": [],
    "readers": [
@@ -269,8 +269,8 @@
    "pg": [],
    "gap": [],
    "at": [
-    "plugins/maynae/hooks/hearsay-guard.mts:120",
-    "plugins/maynae/hooks/hearsay-guard.mts:507"
+    "packages/core/hooks/hearsay-guard.mts:120",
+    "packages/core/hooks/hearsay-guard.mts:507"
    ],
    "writers": [
     "R-059"
@@ -299,7 +299,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "plugins/maynae/hooks/intent-guard.mts:148"
+    "packages/core/hooks/intent-guard.mts:148"
    ],
    "writers": [
     "R-062"
@@ -326,7 +326,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "plugins/maynae/hooks/lang-guard.mts:211"
+    "packages/core/hooks/lang-guard.mts:211"
    ],
    "writers": [
     "R-067"
@@ -353,7 +353,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "plugins/maynae/hooks/progress-note.mts:88"
+    "packages/core/hooks/progress-note.mts:88"
    ],
    "writers": [
     "R-078"
@@ -380,7 +380,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "plugins/maynae/hooks/plain-note.mts:102"
+    "packages/core/hooks/plain-note.mts:102"
    ],
    "writers": [
     "R-080"
@@ -405,7 +405,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "plugins/maynae/hooks/compact-note.mts:181"
+    "packages/core/hooks/compact-note.mts:181"
    ],
    "writers": [
     "R-076"
@@ -432,7 +432,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "plugins/maynae/hooks/token-advice.mts:219"
+    "packages/core/hooks/token-advice.mts:219"
    ],
    "writers": [
     "R-074",
@@ -460,7 +460,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "plugins/maynae/hooks/body-guard.mts:364"
+    "packages/core/hooks/body-guard.mts:364"
    ],
    "writers": [
     "R-026"
@@ -487,7 +487,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "plugins/maynae/hooks/dispatch.mts:71"
+    "adapters/claude-code/hooks/dispatch.mts:71"
    ],
    "writers": [],
    "readers": []
@@ -510,7 +510,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "plugins/maynae/hooks/lib/turn.mts:23"
+    "packages/core/hooks/lib/turn.mts:23"
    ],
    "writers": [],
    "readers": [
@@ -540,8 +540,8 @@
    "pg": [],
    "gap": [],
    "at": [
-    "plugins/maynae/hooks/bell-guard.mts:92",
-    "plugins/maynae/hooks/compact-note.mts:333"
+    "packages/core/hooks/bell-guard.mts:92",
+    "packages/core/hooks/compact-note.mts:333"
    ],
    "writers": [],
    "readers": [
@@ -567,7 +567,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "plugins/maynae/hooks/list-guard.mts:171"
+    "packages/core/hooks/list-guard.mts:171"
    ],
    "writers": [],
    "readers": [

@@ -2,7 +2,7 @@
 
 [日本語](../ja/agents.md)
 
-A body is the definition of a subagent that Claude Code starts. Each lives in `plugins/maynae/agents/` as one Markdown file, with its name, description and tools in the header. maynae has five, all for **reviewing one point with several reviewers**.
+A body is the definition of a subagent that Claude Code starts. Each lives in `packages/bodies/agents/` as one Markdown file, with its name, description and tools in the header. maynae has five, all for **reviewing one point with several reviewers**.
 
 ## The five bodies
 

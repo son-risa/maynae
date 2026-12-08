@@ -16,12 +16,12 @@ Other lists: `settings.json` (every setting and file the gates read), `external.
 
 ## How the tables stay true
 
-`plugins/maynae/tests/test_requirements_data.ts` checks, on every test run:
+`tests/test_requirements_data.ts` checks, on every test run:
 
 - the mechanisms table equals what the wiring says;
 - every gate in the wiring has at least one decision rule, and every rule names a gate that is wired;
 - every premise id, rule id and gate named anywhere in the tables or gate pages exists;
-- every file under `plugins/maynae/` that the tables cite exists.
+- every file under `packages/`, `adapters/` and `tests/` that the tables cite exists.
 
 Line numbers in the tables are where the text was read when it was written; they can drift as the code changes, and the test does not check them.
 

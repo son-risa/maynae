@@ -13,7 +13,7 @@
     "ja": "体を呼ぶときの名前の頭（maynae:peer の maynae）を決める。門の文が案内する体の名と、査読の体を見分ける名に効く。",
     "en": "Sets the prefix of subagent names (the maynae in maynae:peer). It changes the names the gates' messages point to and the names used to recognise review subagents."
    },
-   "reader": "plugins/maynae/hooks/payload-guard.mts:100",
+   "reader": "packages/core/hooks/payload-guard.mts:100",
    "parent": null
   },
   {
@@ -29,7 +29,7 @@
     "ja": "tools: を宣言した体を探す置き場を足す。足せるだけで、減らせない。",
     "en": "Adds folders to search for subagents that declare tools:. Folders can only be added, not removed."
    },
-   "reader": "plugins/maynae/hooks/peer-guard.mts:362",
+   "reader": "packages/core/hooks/peer-guard.mts:362",
    "parent": null
   },
   {
@@ -45,7 +45,7 @@
     "ja": "SendMessage の本文がこの字数以上なら、便の尾が無いと止める。",
     "en": "A SendMessage body at or over this many characters is stopped unless it carries a letter's tail."
    },
-   "reader": "plugins/maynae/hooks/bell-guard.mts:95",
+   "reader": "packages/core/hooks/bell-guard.mts:95",
    "parent": null
   },
   {
@@ -61,7 +61,7 @@
     "ja": "知らせの文の頭に付ける製品の名を決める。",
     "en": "Sets the product name shown at the head of notices."
    },
-   "reader": "plugins/maynae/hooks/lib/gate.mts:143",
+   "reader": "packages/core/hooks/lib/gate.mts:143",
    "parent": null
   },
   {
@@ -77,7 +77,7 @@
     "ja": "「この repo は maynae を使う」と宣言する file の名を足す（カンマ区切り）。幹の commit を止めるかどうかに効く。",
     "en": "Adds file names that declare \"this repo uses maynae\" (comma-separated). It decides whether commits on the trunk are stopped."
    },
-   "reader": "plugins/maynae/hooks/branch-guard.mts:114",
+   "reader": "packages/core/hooks/branch-guard.mts:114",
    "parent": null
   },
   {
@@ -93,7 +93,7 @@
     "ja": "門番に掛けるかどうかを、体の費用（千トークン）で切る線。",
     "en": "The cost line (thousand tokens) above which a subagent must go through the gatekeeper."
    },
-   "reader": "plugins/maynae/hooks/peer-guard.mts:209",
+   "reader": "packages/core/hooks/peer-guard.mts:209",
    "parent": null
   },
   {
@@ -109,7 +109,7 @@
     "ja": "門番の判定を置く folder を決める。",
     "en": "Sets the folder where gatekeeper verdicts are kept."
    },
-   "reader": "plugins/maynae/hooks/peer-guard.mts:202",
+   "reader": "packages/core/hooks/peer-guard.mts:202",
    "parent": null
   },
   {
@@ -125,7 +125,7 @@
     "ja": "門番の判定を古いとみなすまでの秒。",
     "en": "Seconds after which a gatekeeper verdict counts as old."
    },
-   "reader": "plugins/maynae/hooks/peer-guard.mts:204",
+   "reader": "packages/core/hooks/peer-guard.mts:204",
    "parent": null
   },
   {
@@ -141,7 +141,7 @@
     "ja": "判定の記録の file の道を決める。",
     "en": "Sets the path of the decision log file."
    },
-   "reader": "plugins/maynae/hooks/dispatch.mts:69",
+   "reader": "adapters/claude-code/hooks/dispatch.mts:69",
    "parent": null
   },
   {
@@ -157,7 +157,7 @@
     "ja": "止める文で案内する便の道具の道。無ければ案内しない。",
     "en": "The path of a letter tool named in stop messages. Without it, no tool is named."
    },
-   "reader": "plugins/maynae/hooks/bell-guard.mts:286",
+   "reader": "packages/core/hooks/bell-guard.mts:286",
    "parent": null
   },
   {
@@ -173,7 +173,7 @@
     "ja": "外から届いた話とみなす出どころの名を足す（カンマ区切り）。",
     "en": "Adds names of outside sources (comma-separated) whose claims count as hearsay."
    },
-   "reader": "plugins/maynae/hooks/hearsay-guard.mts:134",
+   "reader": "packages/core/hooks/hearsay-guard.mts:134",
    "parent": null
   },
   {
@@ -189,7 +189,7 @@
     "ja": "\"1\" のとき、範囲の断りの 3 つの規則（一部の試験・切った出力・探した所の無い「無い」）も止める。",
     "en": "With \"1\", the three scope rules (partial tests, cut output, \"none\" without where) also stop."
    },
-   "reader": "plugins/maynae/hooks/hearsay-guard.mts:575",
+   "reader": "packages/core/hooks/hearsay-guard.mts:575",
    "parent": null
   },
   {
@@ -205,7 +205,7 @@
     "ja": "\"1\" のとき、知らせるだけの題を画面にも出す。",
     "en": "With \"1\", tell-only notices are also shown on screen."
    },
-   "reader": "plugins/maynae/hooks/hearsay-guard.mts:746",
+   "reader": "packages/core/hooks/hearsay-guard.mts:746",
    "parent": null
   },
   {
@@ -221,7 +221,7 @@
     "ja": "重い命令を止めるディスクの空きの下限。",
     "en": "The minimum free disk space below which heavy commands are stopped."
    },
-   "reader": "plugins/maynae/hooks/heavy-guard.mts:203",
+   "reader": "packages/core/hooks/heavy-guard.mts:203",
    "parent": null
   },
   {
@@ -237,7 +237,7 @@
     "ja": "門の文の言語（ja か en）を決める。",
     "en": "Sets the language of gate messages (ja or en)."
    },
-   "reader": "plugins/maynae/hooks/lib/gate.mts:73",
+   "reader": "packages/core/hooks/lib/gate.mts:73",
    "parent": null
   },
   {
@@ -253,7 +253,7 @@
     "ja": "人が選ぶ一覧の file の道。置くと、一覧そのものへの書き込みと、一覧に無い語の書き足しを止める。",
     "en": "The path of the list file a person chooses. When set, writes to the list and new words not on the list are stopped."
    },
-   "reader": "plugins/maynae/hooks/list-guard.mts:171",
+   "reader": "packages/core/hooks/list-guard.mts:171",
    "parent": null
   },
   {
@@ -269,7 +269,7 @@
     "ja": "判定の記録を隠して写す道具が 1 度に読む大きさ。",
     "en": "How many bytes the log-masking tool reads at a time."
    },
-   "reader": "plugins/maynae/send/mask_log.ts:312",
+   "reader": "packages/send/mask_log.ts:312",
    "parent": null
   },
   {
@@ -285,7 +285,7 @@
     "ja": "終わりの日付を置くと、その日まで、すべての門の止めを数えるだけにして通す。日付の無い値は 1 版だけ知らせる。",
     "en": "With an end date, every gate's stop is only counted and the call passes until that date. A value without a date is noted for one version only."
    },
-   "reader": "plugins/maynae/hooks/dispatch.mts:98",
+   "reader": "adapters/claude-code/hooks/dispatch.mts:98",
    "parent": null
   },
   {
@@ -301,7 +301,7 @@
     "ja": "名指した門だけを、終わりの日付まで数えるだけにする。",
     "en": "Only the named gates are count-only until the end date."
    },
-   "reader": "plugins/maynae/hooks/dispatch.mts:118",
+   "reader": "adapters/claude-code/hooks/dispatch.mts:118",
    "parent": null
   },
   {
@@ -317,7 +317,7 @@
     "ja": "判定の記録を遡って読む時間の幅（体の道具の数を数えるとき）。",
     "en": "How many hours back the decision log is read (when counting a subagent's tool calls)."
    },
-   "reader": "plugins/maynae/hooks/peer-guard.mts:200",
+   "reader": "packages/core/hooks/peer-guard.mts:200",
    "parent": null
   },
   {
@@ -333,7 +333,7 @@
     "ja": "判定の記録を遡って読む大きさの上限。",
     "en": "The maximum size of the decision log read backwards."
    },
-   "reader": "plugins/maynae/hooks/peer-guard.mts:201",
+   "reader": "packages/core/hooks/peer-guard.mts:201",
    "parent": null
   },
   {
@@ -349,7 +349,7 @@
     "ja": "書き方を調べる芯の道。無いと plain-note は何もしない。",
     "en": "The path of the core that checks writing. Without it, plain-note does nothing."
    },
-   "reader": "plugins/maynae/hooks/plain-note.mts:91",
+   "reader": "packages/core/hooks/plain-note.mts:91",
    "parent": null
   },
   {
@@ -365,7 +365,7 @@
     "ja": "取り込み済みの枝かを判じるときに見るマージの数。",
     "en": "How many merges are looked at to tell whether a branch is already merged."
    },
-   "reader": "plugins/maynae/hooks/push-guard.mts:710",
+   "reader": "packages/core/hooks/push-guard.mts:710",
    "parent": null
   },
   {
@@ -381,7 +381,7 @@
     "ja": "\"ja\" のとき、返事と道具の合間の文と道具の説明が日本語かを見る。",
     "en": "With \"ja\", the reply, text between tools and tool descriptions are checked for Japanese."
    },
-   "reader": "plugins/maynae/hooks/lang-guard.mts:422",
+   "reader": "packages/core/hooks/lang-guard.mts:422",
    "parent": null
   },
   {
@@ -397,7 +397,7 @@
     "ja": "終わりの日付を置くと、その日まで言語の門は数えるだけにする。",
     "en": "With an end date, the language gate only counts until that date."
    },
-   "reader": "plugins/maynae/hooks/lang-guard.mts:473",
+   "reader": "packages/core/hooks/lang-guard.mts:473",
    "parent": null
   },
   {
@@ -413,7 +413,7 @@
     "ja": "repo の設定に review.required が無いときの、査読を求めるかの既定。",
     "en": "Whether review is required when the repo settings have no review.required."
    },
-   "reader": "plugins/maynae/hooks/pr-guard.mts:429",
+   "reader": "packages/core/hooks/pr-guard.mts:429",
    "parent": null
   },
   {
@@ -429,7 +429,7 @@
     "ja": "査読の記録の置き場を決める。",
     "en": "Sets the folder of review records."
    },
-   "reader": "plugins/maynae/hooks/peer-guard.mts:206",
+   "reader": "packages/core/hooks/peer-guard.mts:206",
    "parent": null
   },
   {
@@ -445,7 +445,7 @@
     "ja": "査読を求めるかを決める。repo の設定より勝つ。",
     "en": "Decides whether review is required. It wins over the repo settings."
    },
-   "reader": "plugins/maynae/hooks/pr-guard.mts:423",
+   "reader": "packages/core/hooks/pr-guard.mts:423",
    "parent": null
   },
   {
@@ -461,7 +461,7 @@
     "ja": "査読として数える体の名（カンマ区切り）。",
     "en": "Names of subagents counted as reviews (comma-separated)."
    },
-   "reader": "plugins/maynae/hooks/review-recorder.mts:87",
+   "reader": "packages/core/hooks/review-recorder.mts:87",
    "parent": null
   },
   {
@@ -477,7 +477,7 @@
     "ja": "巡を数える道具の道。",
     "en": "The path of the round-counting tool."
    },
-   "reader": "plugins/maynae/hooks/peer-guard.mts:469",
+   "reader": "packages/core/hooks/peer-guard.mts:469",
    "parent": null
   },
   {
@@ -493,7 +493,7 @@
     "ja": "巡を数える道具の道を、project の folder（CLAUDE_PROJECT_DIR）からの相対で指す。",
     "en": "Points to the round-counting tool relative to the project folder (CLAUDE_PROJECT_DIR)."
    },
-   "reader": "plugins/maynae/hooks/peer-guard.mts:467",
+   "reader": "packages/core/hooks/peer-guard.mts:467",
    "parent": null
   },
   {
@@ -509,7 +509,7 @@
     "ja": "判定の記録を隠して写す道具の設定 file の道。",
     "en": "The settings file of the log-masking tool."
    },
-   "reader": "plugins/maynae/send/mask_log.ts:378",
+   "reader": "packages/send/mask_log.ts:378",
    "parent": null
   },
   {
@@ -525,7 +525,7 @@
     "ja": "Claude Code が残す殻の写しの置き場。grep が置き換えられているかを見るのに使う。",
     "en": "Where Claude Code keeps shell snapshots. Used to see whether grep has been replaced."
    },
-   "reader": "plugins/maynae/hooks/cut-note.mts:306",
+   "reader": "packages/core/hooks/cut-note.mts:306",
    "parent": null
   },
   {
@@ -541,7 +541,7 @@
     "ja": "試験のための摘み。\"1\" のとき stall-watch がわざと落ちる。",
     "en": "A knob for tests. With \"1\", stall-watch crashes on purpose."
    },
-   "reader": "plugins/maynae/hooks/stall-watch.mts:156",
+   "reader": "packages/core/hooks/stall-watch.mts:156",
    "parent": null
   },
   {
@@ -557,7 +557,7 @@
     "ja": "状態の置き場（<state>）を決める。判定の記録と門の帳面はすべてここに置く。",
     "en": "Sets the state folder (<state>). The decision log and all gate notebooks live here."
    },
-   "reader": "plugins/maynae/hooks/dispatch.mts:68",
+   "reader": "adapters/claude-code/hooks/dispatch.mts:68",
    "parent": null
   },
   {
@@ -573,7 +573,7 @@
     "ja": "変更の査読の課題文の字数の上限。",
     "en": "The character limit of a change-review task."
    },
-   "reader": "plugins/maynae/hooks/peer-guard.mts:205",
+   "reader": "packages/core/hooks/peer-guard.mts:205",
    "parent": null
   },
   {
@@ -589,7 +589,7 @@
     "ja": "試験のための摘み。走っている重い実行系の一覧を差し替える。",
     "en": "A knob for tests. Replaces the list of running heavy runtimes."
    },
-   "reader": "plugins/maynae/hooks/peer-guard.mts:837",
+   "reader": "packages/core/hooks/peer-guard.mts:837",
    "parent": null
   },
   {
@@ -605,7 +605,7 @@
     "ja": "製品が全部の会話に渡す語の file。指したのに読めないと、伝聞と意図の門は判じずに止める。",
     "en": "A words file a product hands to every session. If set but unreadable, the hearsay and intent gates stop without judging."
    },
-   "reader": "plugins/maynae/hooks/lib/repo-words.mts:82",
+   "reader": "packages/core/hooks/lib/repo-words.mts:82",
    "parent": null
   },
   {
@@ -621,7 +621,7 @@
     "ja": "MAYNAE_STATE_DIR が無いとき、状態の置き場の親になる。",
     "en": "The parent of the state folder when MAYNAE_STATE_DIR is unset."
    },
-   "reader": "plugins/maynae/hooks/dispatch.mts:68",
+   "reader": "adapters/claude-code/hooks/dispatch.mts:68",
    "parent": null
   },
   {
@@ -637,7 +637,7 @@
     "ja": "隠して写す道具の設定 file と、秘密の置き場を探す所に効く。",
     "en": "Used for the masking tool's settings file and when looking for secret stores."
    },
-   "reader": "plugins/maynae/hooks/secret-guard.mts:1008",
+   "reader": "packages/core/hooks/secret-guard.mts:1008",
    "parent": null
   },
   {
@@ -653,7 +653,7 @@
     "ja": "便の置き場。鈴の門と圧縮の書き置きが読む。",
     "en": "The letters folder read by the bell gate and the compaction note."
    },
-   "reader": "plugins/maynae/hooks/compact-note.mts:333",
+   "reader": "packages/core/hooks/compact-note.mts:333",
    "parent": null
   },
   {
@@ -669,7 +669,7 @@
     "ja": "node の翻訳の控えの置き場。",
     "en": "Where node keeps its compile cache."
    },
-   "reader": "plugins/maynae/hooks/dispatch.mts:71",
+   "reader": "adapters/claude-code/hooks/dispatch.mts:71",
    "parent": null
   },
   {
@@ -685,7 +685,7 @@
     "ja": "plugin の根。語の file の相対の道と agents/ を読むのに使う。",
     "en": "The plugin root, used for relative word-file paths and agents/."
    },
-   "reader": "plugins/maynae/hooks/payload-guard.mts:351",
+   "reader": "packages/core/hooks/payload-guard.mts:351",
    "parent": null
   },
   {
@@ -701,7 +701,7 @@
     "ja": "project の folder。巡を数える道具の道に使う。",
     "en": "The project folder, used to find the round-counting tool."
    },
-   "reader": "plugins/maynae/hooks/peer-guard.mts:467",
+   "reader": "packages/core/hooks/peer-guard.mts:467",
    "parent": null
   },
   {
@@ -717,7 +717,7 @@
     "ja": "会話の記録の置き場（projects/）を足す。",
     "en": "Adds the transcript folder (projects/) to watch."
    },
-   "reader": "plugins/maynae/hooks/transcript-guard.mts:53",
+   "reader": "packages/core/hooks/transcript-guard.mts:53",
    "parent": null
   },
   {
@@ -733,7 +733,7 @@
     "ja": "\"cli\" のときだけ、止めた後の書き直しを 1 行で頼む（ほかは答えをまるごと）。",
     "en": "Only with \"cli\" is a one-line rewrite asked after a stop (otherwise the whole answer)."
    },
-   "reader": "plugins/maynae/hooks/hearsay-guard.mts:84",
+   "reader": "packages/core/hooks/hearsay-guard.mts:84",
    "parent": null
   },
   {
@@ -749,7 +749,7 @@
     "ja": "自動圧縮の窓。勧めるかどうかを判じるときに読む。",
     "en": "The auto-compact window, read to decide whether to give advice."
    },
-   "reader": "plugins/maynae/hooks/token-advice.mts:90",
+   "reader": "packages/core/hooks/token-advice.mts:90",
    "parent": null
   },
   {
@@ -765,7 +765,7 @@
     "ja": "gh が向かうホスト。遠隔の名を比べるのに使う。",
     "en": "The host gh talks to, used to compare remote names."
    },
-   "reader": "plugins/maynae/hooks/push-guard.mts:349",
+   "reader": "packages/core/hooks/push-guard.mts:349",
    "parent": null
   },
   {
@@ -781,7 +781,7 @@
     "ja": "秘密の置き場（.netrc など）を探す所を足す。",
     "en": "Adds a place to look for secret stores (.netrc and so on)."
    },
-   "reader": "plugins/maynae/hooks/secret-guard.mts:1008",
+   "reader": "packages/core/hooks/secret-guard.mts:1008",
    "parent": null
   },
   {
@@ -797,7 +797,7 @@
     "ja": "MAYNAE_LANG が無いとき、門の文の言語を決める。",
     "en": "Sets the gate message language when MAYNAE_LANG is unset."
    },
-   "reader": "plugins/maynae/hooks/lib/gate.mts:73",
+   "reader": "packages/core/hooks/lib/gate.mts:73",
    "parent": null
   },
   {
@@ -813,7 +813,7 @@
     "ja": "同上（LC_ALL の次）。",
     "en": "Same (after LC_ALL)."
    },
-   "reader": "plugins/maynae/hooks/lib/gate.mts:73",
+   "reader": "packages/core/hooks/lib/gate.mts:73",
    "parent": null
   },
   {
@@ -829,7 +829,7 @@
     "ja": "同上（LC_MESSAGES の次）。",
     "en": "Same (after LC_MESSAGES)."
    },
-   "reader": "plugins/maynae/hooks/lib/gate.mts:73",
+   "reader": "packages/core/hooks/lib/gate.mts:73",
    "parent": null
   },
   {
@@ -845,7 +845,7 @@
     "ja": "repo の根の maynae.json に \"ci\" の鍵が在ると、手元で CI と同じ検査を通した印が無い push を止める。",
     "en": "With a \"ci\" key in maynae.json at the repo root, a push without the mark of passing local checks is stopped."
    },
-   "reader": "plugins/maynae/hooks/push-guard.mts:975",
+   "reader": "packages/core/hooks/push-guard.mts:975",
    "parent": null
   },
   {
@@ -861,7 +861,7 @@
     "ja": "repo の根に在ると、main・master の上の commit を止める。",
     "en": "When at the repo root, commits on main or master are stopped."
    },
-   "reader": "plugins/maynae/hooks/branch-guard.mts:373",
+   "reader": "packages/core/hooks/branch-guard.mts:373",
    "parent": null
   },
   {
@@ -877,7 +877,7 @@
     "ja": "査読を求めるかを repo ごとに決める。",
     "en": "Decides per repo whether review is required."
    },
-   "reader": "plugins/maynae/hooks/pr-guard.mts:422",
+   "reader": "packages/core/hooks/pr-guard.mts:422",
    "parent": null
   },
   {
@@ -893,7 +893,7 @@
     "ja": "repo が門に渡す語（intent_control・count_nouns）。読めないと伝聞と意図の門は止める。",
     "en": "Words a repo hands to the gates (intent_control, count_nouns). If unreadable, the hearsay and intent gates stop."
    },
-   "reader": "plugins/maynae/hooks/lib/repo-words.mts:5",
+   "reader": "packages/core/hooks/lib/repo-words.mts:5",
    "parent": null
   },
   {
@@ -909,7 +909,7 @@
     "ja": "見張る語の形（watch）と、書いてよい語の一覧（items）。人だけが直す。",
     "en": "The pattern of watched words (watch) and the allowed words (items). Only a person edits it."
    },
-   "reader": "plugins/maynae/hooks/list-guard.mts:71",
+   "reader": "packages/core/hooks/list-guard.mts:71",
    "parent": null
   },
   {
@@ -925,7 +925,7 @@
     "ja": "MAYNAE_* の既定。環境に無いときだけ置く。呼ぶたびに読むので開き直しが要らない。",
     "en": "Defaults for MAYNAE_* variables, used only when not in the environment. Read on each call, so no restart is needed."
    },
-   "reader": "plugins/maynae/hooks/dispatch.mts:53",
+   "reader": "adapters/claude-code/hooks/dispatch.mts:53",
    "parent": null
   },
   {
@@ -941,7 +941,7 @@
     "ja": "判定の記録を隠して写すときに、落とす欄と hash にする欄。",
     "en": "Which fields are dropped and which are hashed when the log is masked."
    },
-   "reader": "plugins/maynae/send/mask_log.ts:378",
+   "reader": "packages/send/mask_log.ts:378",
    "parent": null
   },
   {
@@ -957,7 +957,7 @@
     "ja": "Claude Code の自動圧縮の窓。token-advice が読み、勧める。",
     "en": "Claude Code's auto-compact window. token-advice reads it and gives advice."
    },
-   "reader": "plugins/maynae/hooks/token-advice.mts:126",
+   "reader": "packages/core/hooks/token-advice.mts:126",
    "parent": null
   },
   {
@@ -1246,109 +1246,109 @@
    "n": "env:MAYNAE_BELL_MAX",
    "w": "SendMessage の本文がこの字数以上なら、便の尾が無いと止める。",
    "s": "確か",
-   "e": "plugins/maynae/hooks/bell-guard.mts:95"
+   "e": "packages/core/hooks/bell-guard.mts:95"
   },
   "ST-005": {
    "n": "env:MAYNAE_CONFIG_NAMES",
    "w": "「この repo は maynae を使う」と宣言する file の名を足す（カンマ区切り）。幹の commit を止めるかどうかに効く。",
    "s": "確か",
-   "e": "plugins/maynae/hooks/branch-guard.mts:114"
+   "e": "packages/core/hooks/branch-guard.mts:114"
   },
   "ST-012": {
    "n": "env:MAYNAE_HEARSAY_STOP",
    "w": "\"1\" のとき、範囲の断りの 3 つの規則（一部の試験・切った出力・探した所の無い「無い」）も止める。",
    "s": "確か",
-   "e": "plugins/maynae/hooks/hearsay-guard.mts:575"
+   "e": "packages/core/hooks/hearsay-guard.mts:575"
   },
   "ST-014": {
    "n": "env:MAYNAE_HEAVY_MIN_FREE_GB",
    "w": "重い命令を止めるディスクの空きの下限。",
    "s": "確か",
-   "e": "plugins/maynae/hooks/heavy-guard.mts:203"
+   "e": "packages/core/hooks/heavy-guard.mts:203"
   },
   "ST-016": {
    "n": "env:MAYNAE_LIST",
    "w": "人が選ぶ一覧の file の道。置くと、一覧そのものへの書き込みと、一覧に無い語の書き足しを止める。",
    "s": "確か",
-   "e": "plugins/maynae/hooks/list-guard.mts:171"
+   "e": "packages/core/hooks/list-guard.mts:171"
   },
   "ST-018": {
    "n": "env:MAYNAE_OBSERVE",
    "w": "終わりの日付を置くと、その日まで、すべての門の止めを数えるだけにして通す。日付の無い値は 1 版だけ知らせる。",
    "s": "確か",
-   "e": "plugins/maynae/hooks/dispatch.mts:98"
+   "e": "adapters/claude-code/hooks/dispatch.mts:98"
   },
   "ST-019": {
    "n": "env:MAYNAE_OBSERVE_GATES",
    "w": "名指した門だけを、終わりの日付まで数えるだけにする。",
    "s": "確か",
-   "e": "plugins/maynae/hooks/dispatch.mts:118"
+   "e": "adapters/claude-code/hooks/dispatch.mts:118"
   },
   "ST-024": {
    "n": "env:MAYNAE_REPLY_LANG",
    "w": "\"ja\" のとき、返事と道具の合間の文と道具の説明が日本語かを見る。",
    "s": "確か",
-   "e": "plugins/maynae/hooks/lang-guard.mts:422"
+   "e": "packages/core/hooks/lang-guard.mts:422"
   },
   "ST-025": {
    "n": "env:MAYNAE_REPLY_LANG_OBSERVE",
    "w": "終わりの日付を置くと、その日まで言語の門は数えるだけにする。",
    "s": "確か",
-   "e": "plugins/maynae/hooks/lang-guard.mts:473"
+   "e": "packages/core/hooks/lang-guard.mts:473"
   },
   "ST-026": {
    "n": "env:MAYNAE_REVIEW_DEFAULT",
    "w": "repo の設定に review.required が無いときの、査読を求めるかの既定。",
    "s": "確か",
-   "e": "plugins/maynae/hooks/pr-guard.mts:429"
+   "e": "packages/core/hooks/pr-guard.mts:429"
   },
   "ST-028": {
    "n": "env:MAYNAE_REVIEW_REQUIRED",
    "w": "査読を求めるかを決める。repo の設定より勝つ。",
    "s": "確か",
-   "e": "plugins/maynae/hooks/pr-guard.mts:423"
+   "e": "packages/core/hooks/pr-guard.mts:423"
   },
   "ST-036": {
    "n": "env:MAYNAE_TASK_MAX_CHARS",
    "w": "変更の査読の課題文の字数の上限。",
    "s": "確か",
-   "e": "plugins/maynae/hooks/peer-guard.mts:205"
+   "e": "packages/core/hooks/peer-guard.mts:205"
   },
   "ST-038": {
    "n": "env:MAYNAE_WORDS_FILE",
    "w": "製品が全部の会話に渡す語の file。指したのに読めないと、伝聞と意図の門は判じずに止める。",
    "s": "確か",
-   "e": "plugins/maynae/hooks/lib/repo-words.mts:82"
+   "e": "packages/core/hooks/lib/repo-words.mts:82"
   },
   "ST-053": {
    "n": "file:maynae.json#ci",
    "w": "repo の根の maynae.json に \"ci\" の鍵が在ると、手元で CI と同じ検査を通した印が無い push を止める。",
    "s": "確か",
-   "e": "plugins/maynae/hooks/push-guard.mts:975"
+   "e": "packages/core/hooks/push-guard.mts:975"
   },
   "ST-054": {
    "n": "file:maynae.json",
    "w": "repo の根に在ると、main・master の上の commit を止める。",
    "s": "確か",
-   "e": "plugins/maynae/hooks/branch-guard.mts:373"
+   "e": "packages/core/hooks/branch-guard.mts:373"
   },
   "ST-055": {
    "n": "file:maynae.json#review.required",
    "w": "査読を求めるかを repo ごとに決める。",
    "s": "確か",
-   "e": "plugins/maynae/hooks/pr-guard.mts:422"
+   "e": "packages/core/hooks/pr-guard.mts:422"
   },
   "ST-056": {
    "n": "file:gate-words.json",
    "w": "repo が門に渡す語（intent_control・count_nouns）。読めないと伝聞と意図の門は止める。",
    "s": "確か",
-   "e": "plugins/maynae/hooks/lib/repo-words.mts:5"
+   "e": "packages/core/hooks/lib/repo-words.mts:5"
   },
   "ST-057": {
    "n": "file:<MAYNAE_LIST>#watch,items",
    "w": "見張る語の形（watch）と、書いてよい語の一覧（items）。人だけが直す。",
    "s": "確か",
-   "e": "plugins/maynae/hooks/list-guard.mts:71"
+   "e": "packages/core/hooks/list-guard.mts:71"
   }
  },
  "GATE": {
@@ -1429,7 +1429,7 @@
     "env:XDG_STATE_HOME"
    ],
    "order": "MAYNAE_GUARD_LOG が勝つ。無ければ MAYNAE_STATE_DIR/guard.jsonl、さらに無ければ XDG_STATE_HOME/maynae",
-   "how": "plugins/maynae/hooks/dispatch.mts:68-69; plugins/maynae/hooks/lib/gate.mts:137, 164"
+   "how": "adapters/claude-code/hooks/dispatch.mts:68-69; packages/core/hooks/lib/gate.mts:137, 164"
   },
   {
    "names": [
@@ -1439,7 +1439,7 @@
     "env:LANG"
    ],
    "order": "左から順に、最初に値の在るもの。どれも無ければ英語",
-   "how": "plugins/maynae/hooks/lib/gate.mts:72-78"
+   "how": "packages/core/hooks/lib/gate.mts:72-78"
   },
   {
    "names": [
@@ -1448,7 +1448,7 @@
     "env:MAYNAE_REVIEW_DEFAULT"
    ],
    "order": "左から順に勝つ。どれも無ければ求めない",
-   "how": "plugins/maynae/hooks/pr-guard.mts:422-433"
+   "how": "packages/core/hooks/pr-guard.mts:422-433"
   },
   {
    "names": [
@@ -1456,7 +1456,7 @@
     "file:data/env-defaults.json"
    ],
    "order": "環境が勝つ。file は環境に無い名だけを置く",
-   "how": "plugins/maynae/hooks/dispatch.mts:45-56"
+   "how": "adapters/claude-code/hooks/dispatch.mts:45-56"
   },
   {
    "names": [
@@ -1464,7 +1464,7 @@
     "file:settings.json#autoCompactWindow"
    ],
    "order": "環境が勝つ。file は project の local・project・利用者の順",
-   "how": "plugins/maynae/hooks/token-advice.mts:126-140"
+   "how": "packages/core/hooks/token-advice.mts:126-140"
   },
   {
    "names": [
@@ -1472,7 +1472,7 @@
     "env:MAYNAE_ROUNDS_CORE"
    ],
    "order": "project からの道を先に見て、次に MAYNAE_ROUNDS_CORE",
-   "how": "plugins/maynae/hooks/peer-guard.mts:466-470"
+   "how": "packages/core/hooks/peer-guard.mts:466-470"
   },
   {
    "names": [
@@ -1480,18 +1480,18 @@
     "env:XDG_CONFIG_HOME"
    ],
    "order": "MAYNAE_SEND_CONFIG が勝つ。無ければ XDG_CONFIG_HOME/maynae/send.json",
-   "how": "plugins/maynae/send/mask_log.ts:378"
+   "how": "packages/send/mask_log.ts:378"
   }
  ],
  "SP": [],
  "UR": [
   {
-   "at": "plugins/maynae/hooks/dispatch.mts:53",
+   "at": "adapters/claude-code/hooks/dispatch.mts:53",
    "what": "data/env-defaults.json は MAYNAE_ で始まる任意の名を置く。名は実行時の file で決まるので、行にしたのは file の 1 つだけ。"
   }
  ],
  "notes": [
-  "MAYNAE_* は本体（tests を除く plugins/maynae の hooks・send）が読む 38 名を行にした。試験だけが読む名（MAYNAE_A・MAYNAE_B・MAYNAE_D・MAYNAE_N・MAYNAE_BLIND_DIR・MAYNAE_HANDOFF_DIR）は除いた。",
+  "MAYNAE_* は本体（packages/core/hooks と packages/send）が読む 38 名を行にした。試験だけが読む名（MAYNAE_A・MAYNAE_B・MAYNAE_D・MAYNAE_N・MAYNAE_BLIND_DIR・MAYNAE_HANDOFF_DIR）は除いた。",
   "MAYNAE_STALL_TEST_THROW と MAYNAE_VM_FAKE は本体が読むが、試験のための摘みなので ④土台 に置いた。",
   "effect は ja と en の対にした（見本は日本語の文字列だけ）。",
   "①入口 の n は、その設定が開け閉めする判定の表（rules.json）の行の数。GATE は判定の表の行 → 設定の行。"

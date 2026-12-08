@@ -68,7 +68,7 @@ AI エージェントは、長い仕事の途中で、文で頼んだ作法を�
 `send/mask_log.ts` は、門の監査ログ（判定の記録）から機微な情報を取り除いて、転送できる形にします。名簿に載った欄だけを写した判定の記録を作ります。名簿に無い決まった語は `other` に、識別子は塩つきの hash に置き換え、自由な文は書かず、時刻は分までにします。`~/.config/maynae/send.json` に自分の決まり（`{"drop": [...], "hash": [...]}`）を置くと、写しをさらに減らせます。減らす向きにしか効かず、ほかの鍵があれば何も書かずに止まります。表示するのは数だけで、値は出しません。
 
 ```
-node plugins/maynae/send/mask_log.ts IN OUT [--day YYYY-MM-DD]
+node packages/send/mask_log.ts IN OUT [--day YYYY-MM-DD]
 ```
 
 ## 要るもの（Claude Code）
@@ -113,7 +113,7 @@ maynae を別の名前で組み込む製品のための設定が 2 つありま�
 ## 試験
 
 ```
-env -u NODE_TEST_CONTEXT node --test plugins/maynae/tests/*.ts
+env -u NODE_TEST_CONTEXT node --test tests/*.ts
 ```
 
 試験が何を確かめているかは [site/ja/tests.md](site/ja/tests.md) にあります。

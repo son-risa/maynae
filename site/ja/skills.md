@@ -2,7 +2,7 @@
 
 [English](../en/skills.md)
 
-作法は、Claude Code の skill です。AI が仕事の途中で読む手順書で、`plugins/maynae/skills/<名前>/SKILL.md` に置きます。門が止めたときの文は、どの作法を読めばよいかを名指しします。**作法が「どう直すか」を、門が「直したか」を受け持ちます。**
+作法は、Claude Code の skill です。AI が仕事の途中で読む手順書で、`packages/manners/skills/<名前>/SKILL.md` に置きます。門が止めたときの文は、どの作法を読めばよいかを名指しします。**作法が「どう直すか」を、門が「直したか」を受け持ちます。**
 
 ## 3 つの作法
 
@@ -14,12 +14,12 @@
 
 ## 分かりにくくなりやすい形の拾い出し
 
-`plugins/maynae/bin/plain-lint.mjs` は、`plain-writing` の点検表の型のうち、機械で拾える形を行番号つきで挙げます。方式は行ごとの正規表現と、文字数・語数を数えることです。LLM は使わず、ネットにもつなぎません。**分かりやすいかは判じません。** 拾った行を読んで直すかを決めるのは、読む人か AI です。
+`packages/manners/bin/plain-lint.mjs` は、`plain-writing` の点検表の型のうち、機械で拾える形を行番号つきで挙げます。方式は行ごとの正規表現と、文字数・語数を数えることです。LLM は使わず、ネットにもつなぎません。**分かりやすいかは判じません。** 拾った行を読んで直すかを決めるのは、読む人か AI です。
 
 拾う形は、定義の無い内部の名前や番号・略語・長い 1 文・書き手の経緯（「前回の版」など）・選択肢の無い問い・動詞を名詞にした言い回しなど。
 
 ```
-node plugins/maynae/bin/plain-lint.mjs [--json] [--medium mail|handwritten|word|slide|message] <文書.md>
+node packages/manners/bin/plain-lint.mjs [--json] [--medium mail|handwritten|word|slide|message] <文書.md>
 ```
 
 - 当たりは読んで決める候補で、判定ではありません。当たりの数によらず終了値は 0 です（引数が無いときだけ 2）。

@@ -1,0 +1,226 @@
+{
+  "_why": [
+    "Which hook script each event and tool calls. dispatch.mts reads this file. / どの行事・どの道具で、どの門を呼ぶか。dispatch.mts がこの file を読む。"
+  ],
+  "PreToolUse": [
+    {
+      "matcher": "Agent",
+      "script": "peer-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "*",
+      "script": "body-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Agent",
+      "script": "payload-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "cut-note.mts",
+      "role": "書き換える"
+    },
+    {
+      "matcher": "Write|Edit|NotebookEdit|Bash",
+      "script": "list-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "branch-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "rc-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "discard-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "npm-age-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash|Write|Edit|NotebookEdit",
+      "script": "transcript-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash|Read|Write|Edit|NotebookEdit|Glob|Grep",
+      "script": "secret-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Agent",
+      "script": "review-recorder.mts",
+      "role": "数える"
+    },
+    {
+      "matcher": "Skill",
+      "script": "review-recorder.mts",
+      "role": "数える"
+    },
+    {
+      "matcher": "Bash",
+      "script": "heavy-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "push-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "Bash",
+      "script": "pr-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "SendMessage",
+      "script": "bell-guard.mts",
+      "role": "判定"
+    },
+    {
+      "matcher": "*",
+      "script": "lang-guard.mts",
+      "role": "数える"
+    }
+  ],
+  "PostToolUse": [
+    {
+      "matcher": "Agent",
+      "script": "peer-guard.mts",
+      "role": "溜める"
+    },
+    {
+      "matcher": "Bash",
+      "script": "hearsay-guard.mts",
+      "role": "溜める"
+    },
+    {
+      "matcher": "Bash",
+      "script": "cut-note.mts",
+      "role": "添える",
+      "on_failure": true
+    },
+    {
+      "matcher": "Grep|Glob",
+      "script": "cut-note.mts",
+      "role": "添える",
+      "on_failure": true
+    },
+    {
+      "matcher": "*",
+      "script": "intent-guard.mts",
+      "role": "溜める"
+    },
+    {
+      "matcher": "Write|Edit",
+      "script": "plain-note.mts",
+      "role": "数える"
+    },
+    {
+      "matcher": "*",
+      "script": "lang-guard.mts",
+      "role": "数える"
+    }
+  ],
+  "Stop": [
+    {
+      "script": "peer-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "hearsay-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "rc-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "push-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "stall-watch.mts",
+      "role": "数える"
+    },
+    {
+      "script": "lang-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "intent-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "token-advice.mts",
+      "role": "数える"
+    },
+    {
+      "script": "progress-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "plain-note.mts",
+      "role": "数える"
+    }
+  ],
+  "SubagentStop": [
+    {
+      "script": "hearsay-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "intent-guard.mts",
+      "role": "判定"
+    },
+    {
+      "script": "peer-guard.mts",
+      "role": "溜める"
+    }
+  ],
+  "UserPromptSubmit": [
+    {
+      "script": "review-recorder.mts",
+      "role": "数える"
+    },
+    {
+      "script": "progress-note.mts",
+      "role": "数える"
+    },
+    {
+      "script": "plain-note.mts",
+      "role": "数える"
+    }
+  ],
+  "SessionStart": [
+    {
+      "script": "peer-guard.mts",
+      "role": "溜める"
+    },
+    {
+      "script": "compact-note.mts",
+      "role": "数える"
+    },
+    {
+      "script": "token-advice.mts",
+      "role": "数える"
+    }
+  ],
+  "PreCompact": [
+    {
+      "script": "compact-note.mts",
+      "role": "数える"
+    }
+  ]
+}

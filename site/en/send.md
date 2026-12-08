@@ -2,10 +2,10 @@
 
 [日本語](../ja/send.md)
 
-`plugins/maynae/send/mask_log.ts` filters sensitive information out of the gates' audit log (the decision log) for forwarding.
+`packages/send/mask_log.ts` filters sensitive information out of the gates' audit log (the decision log) for forwarding.
 
 ```
-node plugins/maynae/send/mask_log.ts IN OUT [--day YYYY-MM-DD] [--fields F] [--site S] [--salt S]
+node packages/send/mask_log.ts IN OUT [--day YYYY-MM-DD] [--fields F] [--site S] [--salt S]
 ```
 
 It runs on plain node with no dependencies. Copying only `mask_log.ts` and `fields.json` to another machine is enough.

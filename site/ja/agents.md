@@ -2,7 +2,7 @@
 
 [English](../en/agents.md)
 
-体は、Claude Code が起こす下位エージェント（subagent）の定義です。`plugins/maynae/agents/` に 1 体 1 file の Markdown で置き、頭の欄に名前・説明・使える道具を書きます。maynae の体は 5 つで、どれも **1 つの論点を何人かで査読する**ためのものです。
+体は、Claude Code が起こす下位エージェント（subagent）の定義です。`packages/bodies/agents/` に 1 体 1 file の Markdown で置き、頭の欄に名前・説明・使える道具を書きます。maynae の体は 5 つで、どれも **1 つの論点を何人かで査読する**ためのものです。
 
 ## 5 つの体
 

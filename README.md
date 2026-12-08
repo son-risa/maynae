@@ -68,7 +68,7 @@ What each gate decides, which hook events it runs at, and which properties of Cl
 `send/mask_log.ts` filters sensitive information out of the gates' audit log (the decision log) for forwarding. It writes a copy of the decision log with only the fields on a list. Fixed words outside the list become `other`, identifiers become salted hashes, free text is never written, and timestamps keep only the minute. Your own rules in `~/.config/maynae/send.json` (`{"drop": [...], "hash": [...]}`) can only make the copy smaller; any other key stops the run and writes nothing. It prints counts only, never values.
 
 ```
-node plugins/maynae/send/mask_log.ts IN OUT [--day YYYY-MM-DD]
+node packages/send/mask_log.ts IN OUT [--day YYYY-MM-DD]
 ```
 
 ## Requirements (Claude Code)
@@ -115,7 +115,7 @@ Gate messages come in Japanese and English. The language is taken from `MAYNAE_L
 ## Test
 
 ```
-env -u NODE_TEST_CONTEXT node --test plugins/maynae/tests/*.ts
+env -u NODE_TEST_CONTEXT node --test tests/*.ts
 ```
 
 What the tests check is in [site/en/tests.md](site/en/tests.md).

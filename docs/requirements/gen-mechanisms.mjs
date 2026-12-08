@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const PLUGIN = join(ROOT, "plugins", "maynae");
+const PLUGIN = join(ROOT, "dist", "claude-code");
 const OUT = join(ROOT, "docs", "requirements", "data", "mechanisms.json");
 
 export function build() {

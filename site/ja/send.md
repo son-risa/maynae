@@ -2,10 +2,10 @@
 
 [English](../en/send.md)
 
-`plugins/maynae/send/mask_log.ts` は、門の監査ログ（判定の記録）から機微な情報を取り除いて、転送できる形にします。
+`packages/send/mask_log.ts` は、門の監査ログ（判定の記録）から機微な情報を取り除いて、転送できる形にします。
 
 ```
-node plugins/maynae/send/mask_log.ts IN OUT [--day YYYY-MM-DD] [--fields F] [--site S] [--salt S]
+node packages/send/mask_log.ts IN OUT [--day YYYY-MM-DD] [--fields F] [--site S] [--salt S]
 ```
 
 素の node だけで動き、依存はありません。`mask_log.ts` と `fields.json` の 2 つだけを別の機械へ写しても動きます。

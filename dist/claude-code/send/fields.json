@@ -1,0 +1,484 @@
+{
+ "_why": [
+  "Fields the receiver accepts from the gates in this plugin. Anything not listed is not written.",
+  "受け取る欄の名簿（この plugin の門の分）。載っていない欄は書かない。",
+  "kind: time=分まで / A=決まった語（values に無い値は other）/ B=数 / C=塩つきの hash / D=書かない",
+  "D is listed only to say it was looked at and left out on purpose. / D は「見て、わざと外した」ことを示すために載せる",
+  "tool: MCP の道具の名は接続の種類が分かるので values に入れない（other になる）",
+  "version・prev: 門の版。値の幅が決まらないので C（同じ版は同じ仮名）",
+  "rule の values は、門の RULES と食い違わないことを tests/test_smoke.ts が確かめる"
+ ],
+ "fields": {
+  "at": {
+   "kind": "time"
+  },
+  "event": {
+   "kind": "A",
+   "values": [
+    "PreToolUse",
+    "PostToolUse",
+    "PostToolUseFailure",
+    "Stop",
+    "SubagentStop",
+    "UserPromptSubmit",
+    "SessionStart",
+    "SessionEnd",
+    "PreCompact",
+    "Notification"
+   ]
+  },
+  "native": {
+   "kind": "A",
+   "values": [
+    "PreToolUse",
+    "PostToolUse",
+    "PostToolUseFailure",
+    "Stop",
+    "SubagentStop",
+    "UserPromptSubmit",
+    "SessionStart",
+    "SessionEnd",
+    "PreCompact",
+    "Notification"
+   ]
+  },
+  "hook": {
+   "kind": "A",
+   "values": [
+    "dispatch",
+    "hearsay-guard",
+    "cut-note",
+    "list-guard",
+    "stall-watch"
+   ]
+  },
+  "decision": {
+   "kind": "A",
+   "values": [
+    "crash",
+    "deny",
+    "idle",
+    "note",
+    "pass",
+    "skip",
+    "decision_undeclared"
+   ]
+  },
+  "rule": {
+   "kind": "A",
+   "values": [
+    "base_missing",
+    "base_missing_pass",
+    "block",
+    "clear",
+    "crashed",
+    "decision_undeclared",
+    "env_defaults_bad",
+    "gate_version",
+    "guard_broken",
+    "hedged",
+    "hook_crashed",
+    "killed_stragglers",
+    "list_readonly",
+    "list_unreadable",
+    "missing_script",
+    "no_list",
+    "no_message",
+    "not_applicable",
+    "not_applied",
+    "not_bypass",
+    "not_cut",
+    "not_write",
+    "noted",
+    "observe_crashed",
+    "observe_expired",
+    "observe_gate_pass",
+    "observe_gates_bad",
+    "observe_gates_expired",
+    "observe_pass",
+    "observe_undated",
+    "ok",
+    "partial_test_claim",
+    "proxy_metric",
+    "rewrote",
+    "scope_unstated",
+    "searched",
+    "second_stop",
+    "spawn_failed",
+    "timeout",
+    "translated",
+    "truncated_claim",
+    "undeclared",
+    "unlisted",
+    "unverified_hearsay",
+    "web_lookups",
+    "would_stop",
+    "words_unreadable",
+    "ok_running",
+    "ok_waiting",
+    "no_rows",
+    "no_transcript"
+   ]
+  },
+  "tool": {
+   "kind": "A",
+   "values": [
+    "",
+    "Bash",
+    "Read",
+    "Write",
+    "Edit",
+    "MultiEdit",
+    "NotebookEdit",
+    "Glob",
+    "Grep",
+    "WebFetch",
+    "WebSearch",
+    "Agent",
+    "Task",
+    "TodoWrite",
+    "Skill"
+   ]
+  },
+  "mode": {
+   "kind": "A",
+   "values": [
+    "default",
+    "acceptEdits",
+    "bypassPermissions",
+    "plan",
+    "dontAsk",
+    "auto"
+   ]
+  },
+  "by": {
+   "kind": "A",
+   "values": [
+    "hearsay-guard.mts",
+    "cut-note.mts",
+    "list-guard.mts"
+   ]
+  },
+  "would_block": {
+   "kind": "A",
+   "values": [
+    "hearsay-guard.mts",
+    "cut-note.mts",
+    "list-guard.mts"
+   ]
+  },
+  "observe": {
+   "kind": "B"
+  },
+  "msg_len": {
+   "kind": "B"
+  },
+  "runs": {
+   "kind": "B"
+  },
+  "cut": {
+   "kind": "B"
+  },
+  "n": {
+   "kind": "B"
+  },
+  "total": {
+   "kind": "B"
+  },
+  "notes": {
+   "kind": "B"
+  },
+  "passthru": {
+   "kind": "B"
+  },
+  "rc": {
+   "kind": "B"
+  },
+  "hard": {
+   "kind": "B"
+  },
+  "session": {
+   "kind": "C"
+  },
+  "version": {
+   "kind": "C"
+  },
+  "prev": {
+   "kind": "C"
+  },
+  "cmd": {
+   "kind": "D"
+  },
+  "x_rule": {
+   "kind": "A",
+   "values": [
+    "old-0.24"
+   ]
+  },
+  "x_old": {
+   "kind": "D"
+  },
+  "x_scope": {
+   "kind": "D"
+  },
+  "x_scope_line": {
+   "kind": "D"
+  },
+  "x_word": {
+   "kind": "D"
+  },
+  "x_word_line": {
+   "kind": "D"
+  },
+  "tell_only": {
+   "kind": "D"
+  },
+  "why": {
+   "kind": "D"
+  },
+  "path": {
+   "kind": "D"
+  },
+  "script": {
+   "kind": "D"
+  },
+  "word": {
+   "kind": "D"
+  },
+  "line": {
+   "kind": "D"
+  },
+  "first": {
+   "kind": "D"
+  },
+  "ran": {
+   "kind": "D"
+  },
+  "undeclared": {
+   "kind": "D"
+  },
+  "undeclared_rule": {
+   "kind": "D"
+  },
+  "failed": {
+   "kind": "D"
+  },
+  "knob": {
+   "kind": "D"
+  },
+  "all": {
+   "kind": "D"
+  },
+  "branch": {
+   "kind": "D"
+  },
+  "dir": {
+   "kind": "D"
+  },
+  "file": {
+   "kind": "D"
+  },
+  "hit": {
+   "kind": "D"
+  },
+  "key": {
+   "kind": "C"
+  },
+  "keys": {
+   "kind": "D"
+  },
+  "kind": {
+   "kind": "A",
+   "values": [
+    "recorder_unreachable"
+   ]
+  },
+  "merges_seen": {
+   "kind": "B"
+  },
+  "n_flags": {
+   "kind": "B"
+  },
+  "out": {
+   "kind": "D"
+  },
+  "own": {
+   "kind": "B"
+  },
+  "owner": {
+   "kind": "D"
+  },
+  "prs": {
+   "kind": "D"
+  },
+  "reason": {
+   "kind": "D"
+  },
+  "repo": {
+   "kind": "D"
+  },
+  "rows": {
+   "kind": "D"
+  },
+  "running": {
+   "kind": "D"
+  },
+  "sha": {
+   "kind": "C"
+  },
+  "stamp_at": {
+   "kind": "time"
+  },
+  "stamp_key": {
+   "kind": "C"
+  },
+  "until": {
+   "kind": "D"
+  },
+  "where": {
+   "kind": "D"
+  },
+  "x_advice": {
+   "kind": "D"
+  },
+  "x_at": {
+   "kind": "time"
+  },
+  "x_by": {
+   "kind": "D"
+  },
+  "x_by_all": {
+   "kind": "D"
+  },
+  "x_dir": {
+   "kind": "D"
+  },
+  "x_findings": {
+   "kind": "D"
+  },
+  "x_gate": {
+   "kind": "A",
+   "values": [
+    "create",
+    "merge",
+    "ready"
+   ]
+  },
+  "x_head": {
+   "kind": "D"
+  },
+  "x_hit": {
+   "kind": "A",
+   "values": [
+    "key"
+   ]
+  },
+  "x_notes": {
+   "kind": "B"
+  },
+  "x_partial": {
+   "kind": "B"
+  },
+  "x_partial_all": {
+   "kind": "A",
+   "values": [
+    "0",
+    "1"
+   ]
+  },
+  "x_read_prior": {
+   "kind": "B"
+  },
+  "x_repo": {
+   "kind": "D"
+  },
+  "x_round": {
+   "kind": "B"
+  },
+  "x_round_error": {
+   "kind": "A",
+   "values": [
+    ""
+   ]
+  },
+  "x_same_session": {
+   "kind": "A",
+   "values": [
+    "other",
+    "same"
+   ]
+  },
+  "段": {
+   "kind": "B"
+  },
+  "配布": {
+   "kind": "C"
+  },
+  "配布_不明": {
+   "kind": "B"
+  },
+  "ahead": {
+   "kind": "D"
+  },
+  "hits": {
+   "kind": "D"
+  },
+  "would_stop": {
+   "kind": "B"
+  },
+  "open": {
+   "kind": "B"
+  },
+  "bg_running": {
+   "kind": "B"
+  },
+  "crons": {
+   "kind": "B"
+  },
+  "work_lines": {
+   "kind": "B"
+  },
+  "bad_lines": {
+   "kind": "B"
+  },
+  "tail_cut": {
+   "kind": "B"
+  },
+  "stop_active": {
+   "kind": "B"
+  },
+  "left": {
+   "kind": "D"
+  },
+  "probes": {
+   "kind": "D"
+  },
+  "agent_type": {
+   "kind": "D"
+  },
+  "agent_id": {
+   "kind": "D"
+  },
+  "subagent_type": {
+   "kind": "A",
+   "values": [
+    "",
+    "(start)",
+    "(stop)",
+    "Explore",
+    "Plan",
+    "claude-code-guide",
+    "fork",
+    "general-purpose",
+    "maynae:blind-reader",
+    "maynae:clusterer",
+    "maynae:gatekeeper",
+    "maynae:peer",
+    "maynae:replicator"
+   ]
+  },
+  "name": {
+   "kind": "D"
+  }
+ }
+}

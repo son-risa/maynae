@@ -2,12 +2,12 @@
 
 [English](../en/tests.md)
 
-試験は `plugins/maynae/tests/` に 29 本あります。node の試験の仕組みだけで動き、何も入れません。
+試験は `tests/` に 29 本あります。node の試験の仕組みだけで動き、何も入れません。
 
 ## 走らせる
 
 ```
-env -u NODE_TEST_CONTEXT node --test plugins/maynae/tests/*.ts
+env -u NODE_TEST_CONTEXT node --test tests/*.ts
 ```
 
 - `NODE_TEST_CONTEXT` を外すのは、試験の中で起こした `node --test` が外側に報告して、中の試験が落ちても終了値 0 になるのを防ぐためです。

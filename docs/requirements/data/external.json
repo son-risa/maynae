@@ -33,11 +33,11 @@
    "exits": [
     {
      "entry": "hooks.json の行事 → node dispatch.mts",
-     "at": "plugins/maynae/hooks/hooks.json:1"
+     "at": "adapters/claude-code/hooks/hooks.json:1"
     },
     {
      "entry": "registry.json の行事と道具の組",
-     "at": "plugins/maynae/hooks/registry.json:1"
+     "at": "adapters/claude-code/hooks/registry.json:1"
     }
    ],
    "outside": [],
@@ -76,19 +76,19 @@
    "exits": [
     {
      "entry": "gh（汎用の呼び口）",
-     "at": "plugins/maynae/hooks/push-guard.mts:478"
+     "at": "packages/core/hooks/push-guard.mts:478"
     },
     {
      "entry": "gh run list",
-     "at": "plugins/maynae/hooks/push-guard.mts:727"
+     "at": "packages/core/hooks/push-guard.mts:727"
     },
     {
      "entry": "gh pr list",
-     "at": "plugins/maynae/hooks/push-guard.mts:862"
+     "at": "packages/core/hooks/push-guard.mts:862"
     },
     {
      "entry": "gh pr view",
-     "at": "plugins/maynae/hooks/pr-guard.mts:210"
+     "at": "packages/core/hooks/pr-guard.mts:210"
     }
    ],
    "outside": [],
@@ -122,11 +122,11 @@
    "exits": [
     {
      "entry": "git -C <dir> …",
-     "at": "plugins/maynae/hooks/branch-guard.mts:309"
+     "at": "packages/core/hooks/branch-guard.mts:309"
     },
     {
      "entry": "git -C <dir> …",
-     "at": "plugins/maynae/hooks/discard-guard.mts:110"
+     "at": "packages/core/hooks/discard-guard.mts:110"
     }
    ],
    "outside": [],
@@ -162,15 +162,15 @@
    "exits": [
     {
      "entry": "ps -A -o pid=,ppid=",
-     "at": "plugins/maynae/hooks/dispatch.mts:239"
+     "at": "adapters/claude-code/hooks/dispatch.mts:239"
     },
     {
      "entry": "ps -Ao comm",
-     "at": "plugins/maynae/hooks/peer-guard.mts:833"
+     "at": "packages/core/hooks/peer-guard.mts:833"
     },
     {
      "entry": "pgrep",
-     "at": "plugins/maynae/hooks/heavy-guard.mts:196"
+     "at": "packages/core/hooks/heavy-guard.mts:196"
     }
    ],
    "outside": [],
@@ -206,7 +206,7 @@
    "exits": [
     {
      "entry": "statfsSync",
-     "at": "plugins/maynae/hooks/heavy-guard.mts:182"
+     "at": "packages/core/hooks/heavy-guard.mts:182"
     }
    ],
    "outside": [],
@@ -240,15 +240,15 @@
    "exits": [
     {
      "entry": "/bin/sh -c printf %s ~name",
-     "at": "plugins/maynae/hooks/body-guard.mts:219"
+     "at": "packages/core/hooks/body-guard.mts:219"
     },
     {
      "entry": "/bin/sh -c printf %s ~name",
-     "at": "plugins/maynae/hooks/branch-guard.mts:170"
+     "at": "packages/core/hooks/branch-guard.mts:170"
     },
     {
      "entry": "/bin/sh -c printf %s ~name",
-     "at": "plugins/maynae/hooks/push-guard.mts:290"
+     "at": "packages/core/hooks/push-guard.mts:290"
     }
    ],
    "outside": [],
@@ -285,11 +285,11 @@
    "exits": [
     {
      "entry": "node packages/core/bin/review-rounds.ts",
-     "at": "plugins/maynae/hooks/pr-guard.mts:339"
+     "at": "packages/core/hooks/pr-guard.mts:339"
     },
     {
      "entry": "node packages/core/bin/review-rounds.ts",
-     "at": "plugins/maynae/hooks/peer-guard.mts:481"
+     "at": "packages/core/hooks/peer-guard.mts:481"
     }
    ],
    "outside": [],
@@ -306,7 +306,7 @@
    "system_name": "Claude Code（行事の入力と会話の記録）",
    "object": "hook の入力（行事の JSON）",
    "verb": "取得",
-   "tool": "plugins/maynae/hooks/dispatch.mts（標準入力）",
+   "tool": "adapters/claude-code/hooks/dispatch.mts（標準入力）",
    "gate": "すべての行事",
    "external_gate": "なし（Claude Code が子の過程として起こす）",
    "destination": "入らない（その呼び出しの判定にだけ使う）",
@@ -324,7 +324,7 @@
    "system_name": "Claude Code（行事の入力と会話の記録）",
    "object": "会話の記録（.jsonl）",
    "verb": "取得",
-   "tool": "plugins/maynae/hooks/lib/turn.mts:23 ほか",
+   "tool": "packages/core/hooks/lib/turn.mts:23 ほか",
    "gate": "利用者の語を読む門・残った仕事を数える門・圧縮の書き置き",
    "external_gate": "OS の file の権限",
    "destination": "<state>/compact/ に一部を写す（機密らしい発言は写さない）",
@@ -343,7 +343,7 @@
    "system_name": "Claude Code（行事の入力と会話の記録）",
    "object": "道具の呼び出し",
    "verb": "止める・書き換える",
-   "tool": "plugins/maynae/hooks/lib/gate.mts:236（deny）",
+   "tool": "packages/core/hooks/lib/gate.mts:236（deny）",
    "gate": "PreToolUse の門",
    "external_gate": "なし",
    "destination": "入らない（判定の記録に 1 行）",
@@ -360,7 +360,7 @@
    "system_name": "GitHub（gh の命令）",
    "object": "開いた PR",
    "verb": "一覧",
-   "tool": "plugins/maynae/hooks/push-guard.mts:862",
+   "tool": "packages/core/hooks/push-guard.mts:862",
    "gate": "押さずに終えるとき",
    "external_gate": "本人の gh のログイン",
    "destination": "入らない",
@@ -376,7 +376,7 @@
    "system_name": "GitHub（gh の命令）",
    "object": "Actions の走行",
    "verb": "一覧",
-   "tool": "plugins/maynae/hooks/push-guard.mts:727",
+   "tool": "packages/core/hooks/push-guard.mts:727",
    "gate": "同じ枝に押すとき・走り直すとき",
    "external_gate": "本人の gh のログイン",
    "destination": "入らない",
@@ -393,7 +393,7 @@
    "system_name": "GitHub（gh の命令）",
    "object": "PR の HEAD",
    "verb": "取得",
-   "tool": "plugins/maynae/hooks/pr-guard.mts:210",
+   "tool": "packages/core/hooks/pr-guard.mts:210",
    "gate": "PR を着地させるとき",
    "external_gate": "本人の gh のログイン",
    "destination": "入らない",
@@ -410,7 +410,7 @@
    "system_name": "git（手元の repo）",
    "object": "枝・HEAD・未コミットの変更",
    "verb": "取得",
-   "tool": "plugins/maynae/hooks/discard-guard.mts:110",
+   "tool": "packages/core/hooks/discard-guard.mts:110",
    "gate": "捨てる命令・commit・push のとき",
    "external_gate": "なし",
    "destination": "入らない",
@@ -428,7 +428,7 @@
    "system_name": "git（手元の repo）",
    "object": "遠隔追跡の参照（origin/<枝>・origin/main）",
    "verb": "取得",
-   "tool": "plugins/maynae/hooks/branch-guard.mts:331",
+   "tool": "packages/core/hooks/branch-guard.mts:331",
    "gate": "push のとき",
    "external_gate": "なし",
    "destination": "入らない",
@@ -445,7 +445,7 @@
    "system_name": "OS のプロセス表（ps・pgrep）",
    "object": "走っている過程",
    "verb": "一覧",
-   "tool": "plugins/maynae/hooks/peer-guard.mts:833",
+   "tool": "packages/core/hooks/peer-guard.mts:833",
    "gate": "会話の始めと終わり・重い命令",
    "external_gate": "なし",
    "destination": "<state>/vm/ に基準を控える",
@@ -463,7 +463,7 @@
    "system_name": "OS のプロセス表（ps・pgrep）",
    "object": "受け口の子の残り",
    "verb": "削除",
-   "tool": "plugins/maynae/hooks/dispatch.mts:239",
+   "tool": "adapters/claude-code/hooks/dispatch.mts:239",
    "gate": "門の時間切れのあと",
    "external_gate": "なし",
    "destination": "入らない（判定の記録に killed_stragglers）",
@@ -479,7 +479,7 @@
    "system_name": "ディスクの空き（statfs）",
    "object": "ディスクの空き",
    "verb": "取得",
-   "tool": "plugins/maynae/hooks/heavy-guard.mts:182",
+   "tool": "packages/core/hooks/heavy-guard.mts:182",
    "gate": "重い命令のとき",
    "external_gate": "なし",
    "destination": "入らない",
@@ -495,7 +495,7 @@
    "system_name": "/bin/sh（~名前 の展開）",
    "object": "~名前 の家の folder",
    "verb": "取得",
-   "tool": "plugins/maynae/hooks/body-guard.mts:219",
+   "tool": "packages/core/hooks/body-guard.mts:219",
    "gate": "道を読むとき",
    "external_gate": "なし",
    "destination": "入らない",
@@ -513,7 +513,7 @@
    "system_name": "巡を数える道具（node の子）",
    "object": "前の巡の助言",
    "verb": "取得",
-   "tool": "plugins/maynae/hooks/peer-guard.mts:481",
+   "tool": "packages/core/hooks/peer-guard.mts:481",
    "gate": "査読の巡を続けるとき",
    "external_gate": "なし",
    "destination": "入らない",
@@ -527,34 +527,34 @@
  "XO": {
   "not_listed": [
    {
-    "at": "plugins/maynae/hooks/heavy-guard.mts:47",
+    "at": "packages/core/hooks/heavy-guard.mts:47",
     "entry": "cargo・npm・pnpm・yarn",
     "why": "命令の文を読んで重いかを判じるだけで、呼ばない。"
    },
    {
-    "at": "plugins/maynae/hooks/npm-age-guard.mts:37",
+    "at": "packages/core/hooks/npm-age-guard.mts:37",
     "entry": "npm",
     "why": "命令の文を読むだけで、呼ばない。"
    },
    {
-    "at": "plugins/maynae/hooks/peer-guard.mts:833",
+    "at": "packages/core/hooks/peer-guard.mts:833",
     "entry": "docker・VM の道具",
     "why": "ps の名を数えるだけで、呼ばない。"
    },
    {
-    "at": "plugins/maynae/bin/plain-lint.mjs",
+    "at": "packages/manners/bin/plain-lint.mjs",
     "entry": "運用の道具（CLI）",
     "why": "利用者が打つ道具。外部を呼ばない見込み（本文は読んでいない）。"
    }
   ],
   "dynamic": [
    {
-    "at": "plugins/maynae/hooks/bell-guard.mts:92",
+    "at": "packages/core/hooks/bell-guard.mts:92",
     "system": "X-01",
     "what": "便の置き場は HANDOFF_DIR で決まる（既定 ~/handoff）。"
    },
    {
-    "at": "plugins/maynae/hooks/list-guard.mts:171",
+    "at": "packages/core/hooks/list-guard.mts:171",
     "system": "X-01",
     "what": "一覧の file の道は MAYNAE_LIST で決まる。"
    }
