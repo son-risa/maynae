@@ -558,3 +558,38 @@ test("(v4) the gates keep their state only through state(): stateDir( outside li
   }
   assert.deepEqual(hits.sort(), ["compact-note.mts:1", "peer-guard.mts:2", "pr-guard.mts:1", "push-guard.mts:1"]);
 });
+
+//   **The gates know only the tools in lib/gate.mts TOOLS** (docs/design/harness-neutral.md, step 1, port 4). Another harness translates
+//   its tools into these names before it calls a gate, so a name outside the table would never be reached from there. Held here:
+//   every name in registry.json's matchers, and every Claude Code tool name written in a gate. stall-watch and compact-note are left out:
+//   the names they read are in Claude Code's transcript, which the record reader covers, not the payload
+//   **門が分かる道具は lib/gate.mts の TOOLS だけ**（設計の文書の段 1、口 4）。ほかのハーネスは門を呼ぶ前に自分の道具をこの名前に言い換えるので、
+//   表の外の名前はそこからは届かない。ここで縛るのは、registry.json の matcher の名前全部と、門に書かれた Claude Code の道具の名前全部。
+//   stall-watch と compact-note は外す: 読む名前は Claude Code の会話の記録の中のもので、payload でなく記録の読み口の側
+test("(v5) the tool names in registry.json and in the gates are all in TOOLS / registry と門の道具の名前は、すべて TOOLS にある", async () => {
+  const { TOOLS } = await import("../hooks/lib/gate.mts");
+  const known = new Set(Object.keys(TOOLS));
+  const reg = JSON.parse(readFileSync(join(HOOKS, "registry.json"), "utf8")) as Record<string, unknown>;
+  const fromRegistry = new Set<string>();
+  for (const list of Object.values(reg)) {
+    if (!Array.isArray(list)) continue;
+    for (const g of list as Array<{ matcher?: string }>) {
+      for (const n of String(g.matcher ?? "").split("|")) if (n && n !== "*") fromRegistry.add(n);
+    }
+  }
+  //   Claude Code's tool names as of 2026-12 (a name added later and written in a gate is caught when it is added here) /
+  //   2026-12 時点の Claude Code の道具の名前（後で増えた名前は、ここに足したときに捕まる）
+  const CC = ["Agent", "Task", "Bash", "BashOutput", "KillShell", "Read", "Write", "Edit", "MultiEdit", "NotebookEdit", "Grep", "Glob",
+    "WebFetch", "WebSearch", "Skill", "SendMessage", "TodoWrite", "TaskStop", "TaskOutput", "CronCreate", "CronDelete", "Monitor",
+    "ExitPlanMode", "EnterPlanMode", "AskUserQuestion", "ToolSearch"];
+  const fromGates = new Set<string>();
+  const files = [...readdirSync(HOOKS).filter((n) => n.endsWith(".mts") && n !== "stall-watch.mts" && n !== "compact-note.mts").map((n) => join(HOOKS, n)),
+    ...readdirSync(join(HOOKS, "lib")).filter((n) => n.endsWith(".mts") && n !== "gate.mts").map((n) => join(HOOKS, "lib", n))];
+  for (const p of files) {
+    const src = readFileSync(p, "utf8");
+    for (const n of CC) if (src.includes(`"${n}"`)) fromGates.add(n);
+  }
+  const outside = [...fromRegistry, ...fromGates].filter((n) => !known.has(n));
+  assert.deepEqual([...new Set(outside)].sort(), [], "a tool name outside TOOLS / TOOLS の外の道具の名前");
+  assert.ok(fromRegistry.size >= 8 && fromGates.size >= 8, `too few names found: registry ${fromRegistry.size}, gates ${fromGates.size} / 見つけた名前が少なすぎる`);
+});

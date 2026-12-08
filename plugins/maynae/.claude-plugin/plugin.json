@@ -1,6 +1,6 @@
 {
   "name": "maynae",
-  "version": "0.25.8",
+  "version": "0.25.9",
   "description": "Gates (hooks) that stop an AI agent when it breaks a working manner, the manners (skills) for writing, reporting and research, and subagents for review with several reviewers.",
   "license": "MIT"
 }
