@@ -1,5 +1,7 @@
 # maynae をハーネスに依らない形にする設計（2026-12-08）
 
+[English](harness-neutral.md)
+
 ## 1. 目的
 
 maynae の門・作法・体を、Claude Code だけでなく AMATE と、ほかのハーネス（pi・Codex CLI・OpenClaw・Hermes Agent・Gemini CLI／Antigravity CLI）でも動くようにする。順は Claude Code（いま）→ AMATE → ほか。
