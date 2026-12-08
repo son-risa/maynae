@@ -97,6 +97,22 @@ test('(c0) by default, cut output then "0件です" only tells: no block, a note
   assert.equal(last?.tell_only, true);
 }));
 
+//   2026-12-08: the gate counts a cut made by a reading tool (Read limit=, Grep head_limit=), but registry.json sent it Bash only, from
+//   the first version on, so that part never ran. Found while writing the table of tools (lib/gate.mts TOOLS) /
+//   門は読む道具で切ったこと（Read の limit=・Grep の head_limit=）も数えるが、registry.json は最初の版から Bash だけを送っていて、その部分は
+//   一度も動いていなかった。道具の表（lib/gate.mts の TOOLS）を作るときに見つけた
+test("(c3) through the entry, Read with limit= then \"0件です\" blocks; Read with no cut does not / 入口を通して、limit= で読んだ後の「0件です」は止める。切らずに読めば止めない", () => withDir((s) => {
+  run("PostToolUse", s, { tool_name: "Read", tool_input: { file_path: "/x/a.ts", limit: 40 }, tool_response: { type: "text" } });
+  const [rc, out] = stop(s, "確かめました。0件です");
+  assert.equal(rc, 0);
+  assert.ok(isBlock(out), out);
+  assert.equal(decisionLog(s, "hearsay-guard").at(-1)?.rule, "truncated_claim");
+  withDir((s2) => {
+    run("PostToolUse", s2, { tool_name: "Read", tool_input: { file_path: "/x/a.ts" }, tool_response: { type: "text" } });
+    assert.ok(!isBlock(stop(s2, "確かめました。0件です")[1]));
+  });
+}));
+
 test("(f1) hearsay asserted without checking blocks; the words are general (no internal name) / 確かめずに伝聞を断定すると止める（語は一般の語だけ）", () => withDir((s) => {
   const [rc, out] = stop(s, "別セッションからの指摘で、原因は設定だった");
   assert.equal(rc, 0);

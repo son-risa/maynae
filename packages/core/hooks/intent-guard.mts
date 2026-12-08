@@ -114,7 +114,7 @@ export function probeFor(extra: string[]): RegExp {
 const cwdOf = (d: Payload): string => (typeof d.cwd === "string" && d.cwd ? d.cwd : process.cwd());
 
 const SEARCHERS = ["Bash", "Grep", "Glob", "Read", "WebSearch", "WebFetch"];
-const KEYS = ["command", "pattern", "path", "file_path", "query", "glob"];
+const KEYS = ["command", "pattern", "path", "file_path", "query", "glob", "url"];   // url: WebFetch (2026-12-08; it was searched but not read / 探す道具に入っていたが読んでいなかった)
 
 /** Python's str() for the values a key can take (a list, an object or a float is written as JSON: a difference noted above) /
  *  鍵に来うる値の Python の str()（list・object・小数は JSON で書く。上の註の違い） */

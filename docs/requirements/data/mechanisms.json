@@ -112,7 +112,7 @@
           "role": "溜める"
         },
         {
-          "matcher": "Bash",
+          "matcher": "Bash|BashOutput|Read|Grep|Glob|WebSearch|WebFetch",
           "gate": "hearsay-guard",
           "role": "溜める"
         },
@@ -302,7 +302,7 @@
           "role": "溜める"
         },
         {
-          "matcher": "Bash",
+          "matcher": "Bash|BashOutput|Read|Grep|Glob|WebSearch|WebFetch",
           "gate": "hearsay-guard",
           "role": "溜める"
         },
