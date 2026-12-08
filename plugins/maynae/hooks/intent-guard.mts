@@ -55,7 +55,7 @@
 // 発見者: 別セッション —— そのセッションが線を引いた（2026-08-23）。3 回目はこちらが踏んだ
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { falsy, isEntry, PY_WS, pyDumps, recorder, run, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
+import { emit, falsy, isEntry, PY_WS, pyDumps, recorder, run, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
 import { productWords, reLiteral, WordsUnreadable } from "./lib/repo-words.mts";
 
 const HOOK = "intent-guard";
@@ -191,7 +191,7 @@ function main(d: Payload): void {
   try { productWords("intent_control"); } catch (e) {
     if (!(e instanceof WordsUnreadable)) throw e;
     record(d, "deny", "words_unreadable", { why: e.message.slice(0, 200) });
-    process.stdout.write(JSON.stringify({ decision: "block", reason: text("intent-guard.words_unreadable", { why: e.message }) }) + "\n");
+    emit({ block: text("intent-guard.words_unreadable", { why: e.message }) });
     return;
   }
   let probes: unknown = [];
@@ -218,7 +218,7 @@ function main(d: Payload): void {
 
   record(d, "deny", "unprobed", { word, probes: 0 });
   clear(tf);
-  process.stdout.write(JSON.stringify({ decision: "block", reason: text("intent-guard.unprobed", { word }) }) + "\n");
+  emit({ block: text("intent-guard.unprobed", { word }) });
 }
 
 //   Exported on its own line for a test that calls it in its own process. The contract test finds `function main(` at the start of a line

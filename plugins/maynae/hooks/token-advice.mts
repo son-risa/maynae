@@ -55,7 +55,7 @@
 import { closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { brand, falsy, isEntry, pyDumps, pyInt, recorder, run, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
+import { emit, brand, falsy, isEntry, pyDumps, pyInt, recorder, run, stateDir, text, UTF8, type Payload, type Verdict } from "./lib/gate.mts";
 
 const HOOK = "token-advice";
 
@@ -238,7 +238,7 @@ function main(d: Payload): void {
     }
     let value: number | null = null;
     let where: string | null = null;
-    let out = "";
+    let out: Verdict = {};
     try {
       [value, where] = setting(cwdOf());
       if (value !== null && value <= RECOMMENDED) {
@@ -246,14 +246,14 @@ function main(d: Payload): void {
         return;
       }
       const found = value === null ? text("token-advice.found_none") : text("token-advice.found_value", { value, where });
-      out = JSON.stringify({ systemMessage: text("token-advice.setting_user", { brand: brand(), found, rec: RECOMMENDED }),
-        hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: text("token-advice.setting_model", { brand: brand(), found, rec: RECOMMENDED }) } });
+      out = { tell: text("token-advice.setting_user", { brand: brand(), found, rec: RECOMMENDED }),
+        note: { event: "SessionStart", text: text("token-advice.setting_model", { brand: brand(), found, rec: RECOMMENDED }) } };
     } catch (e) {
       record(d, "crash", "setting_failed", { why: (e instanceof Error ? `${e.name}: ${e.message}` : String(e)).slice(0, 200) });
       return;
     }
     record(d, "note", "advised", { value, where });
-    process.stdout.write(out + "\n");
+    emit(out);
     return;
   }
 
@@ -303,7 +303,7 @@ function main(d: Payload): void {
     return;
   }
   record(d, "note", "context_noted", { tokens: n, stage: st, setting: value });
-  process.stdout.write(JSON.stringify({ systemMessage: msg }) + "\n");
+  emit({ tell: msg });
 }
 
 export { main };

@@ -48,7 +48,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { close, deny, falsy, isEntry, noteCrash, pyShlexSplit, PY_WS, recorder, run, segments, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
+import { emit, close, deny, falsy, isEntry, noteCrash, pyShlexSplit, PY_WS, recorder, run, segments, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
 import {
   commandHit, contentKey, findWords, isDict, originRepo, payloads, pyExists, pyExpanduser, pyGet, pyIsdir, pyIsfile, pyIter, pyJoin,
   pyError, pyJsonParse, pyRun, pyStr, pyStrip, pyType, repoConfig, splitRepo,
@@ -648,7 +648,7 @@ function gate(d: Payload, event: unknown): void {
     if (same === "same") {
       //   **Passed, but shown on the spot** (2026-08-30, after a reviewer's point): not stopped, visible now, counted later /
       //   **通すが、その場で見せる。** 止めない・その場で見える・判定の記録に残る
-      process.stdout.write(text("pr-guard.same_session_review", { hit: cut(hitKey || "", 12), by: byOf(r) }));
+      emit({ plain: text("pr-guard.same_session_review", { hit: cut(hitKey || "", 12), by: byOf(r) }) });
     }
     return;
   }
@@ -660,7 +660,7 @@ function gate(d: Payload, event: unknown): void {
     //   **Not required here: told, not stopped** (2026-12-02) / **ここでは求めていない: 止めずに知らせる**
     record(d, "note", "unreviewed_not_required", { sha: sha.slice(0, 12), key: (key || "").slice(0, 12), dir: reviewDir(),
       x_dir: top ? cut(top.slice(top.lastIndexOf("/") + 1), 40) : "", x_gate: g });
-    process.stdout.write(text("pr-guard.unreviewed_note", { gate: g, sha12: sha.slice(0, 12), review_dir: reviewDir() }));
+    emit({ plain: text("pr-guard.unreviewed_note", { gate: g, sha12: sha.slice(0, 12), review_dir: reviewDir() }) });
     return;
   }
   record(d, "deny", "unreviewed", { sha: sha.slice(0, 12), key: (key || "").slice(0, 12), dir: reviewDir(),

@@ -32,7 +32,7 @@
 // 発見者: 利用者 —— 2026-10-20 もう 1 台の機械の会話では、進み具合の表と残り分数が出なかった
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { brand, falsy, isEntry, PY_WS, pyDumps, recorder, run, text, turnMark, type Payload } from "./lib/gate.mts";
+import { emit, brand, falsy, isEntry, PY_WS, pyDumps, recorder, run, text, turnMark, type Payload, type Verdict } from "./lib/gate.mts";
 
 const HOOK = "progress-note";
 
@@ -95,7 +95,7 @@ function main(d: Payload): void {
   //   **It never stops.** The only output is additionalContext. When the inside fails, it prints nothing
   //   **決して止めない。** 出すのは additionalContext だけ。中の処理が落ちても何も出さない
   let word: string;
-  let out: string;
+  let out: Verdict;
   try {
     const m = WORDS.exec(typed(d.prompt));
     //   The turn mark. The Stop gate progress-guard reads "did the user ask how things are going this turn" (rewritten every turn)
@@ -110,14 +110,14 @@ function main(d: Payload): void {
       return;
     }
     word = m[0];
-    out = JSON.stringify({ hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: text("progress-note.reply", { brand: brand() }) } });
+    out = { note: { event: "UserPromptSubmit", text: text("progress-note.reply", { brand: brand() }) } };
   } catch (e) {
     const why = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
     record(d, "crash", "note_failed", { why: why.slice(0, 200) });
     return;
   }
   record(d, "note", "noted", { word });
-  process.stdout.write(out + "\n");
+  emit(out);
 }
 
 //   Exported on its own line for test_gate_progress.ts, which calls it in its own process. The contract test finds `function main(` at the

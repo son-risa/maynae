@@ -30,7 +30,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { falsy, isEntry, lang, pyDumps, PY_WS, recorder, run, stateDir, text, type Payload } from "./lib/gate.mts";
+import { emit, falsy, isEntry, lang, pyDumps, PY_WS, recorder, run, stateDir, text, type Payload } from "./lib/gate.mts";
 import { productWords, reLiteral, repoWords, WordsUnreadable } from "./lib/repo-words.mts";
 
 const HOOK = "hearsay-guard";
@@ -552,7 +552,7 @@ export function record(d: Payload, decision: string, rule: string, extra: Record
 }
 
 function block(reason: string): void {
-  process.stdout.write(pyDumps({ decision: "block", reason }) + "\n");
+  emit({ block: reason });
 }
 
 //   **Tell only, for now**. In one measurement, 4 of 30 sampled stops of these forms were real (13%, against a bar of 70%), so these three forms tell the user (systemMessage) and keep a `note` row with the same rule, until they are fixed and measured
@@ -743,7 +743,7 @@ function main(d: Payload): void {
   //   **Kept in the log only, not shown** (a scorecard counts from the log); MAYNAE_HEARSAY_TELL=1 shows it /
   //   **記録だけに残し、画面には出さない**（成績表は記録から数える）。MAYNAE_HEARSAY_TELL=1 なら画面に出す
   if (TELLS.length) {
-    if (process.env.MAYNAE_HEARSAY_TELL === "1") process.stdout.write(pyDumps({ systemMessage: TELLS.join("\n") }) + "\n");
+    if (process.env.MAYNAE_HEARSAY_TELL === "1") emit({ tell: TELLS.join("\n") });
     return;
   }
   record(d, "pass", "ok", { msg_len: cpLen(msg), runs: runs.length, cut: cut.length, ...shadow(cut.length > 0, searched, null) });

@@ -131,3 +131,19 @@ test("intent-guard: **試験を読んでいれば通る**（逃げ道が効く�
 test("intent-guard: **「原因を外部に置く断定」は、いまの語彙に入っていない**（**族 T-8 の4件目がここを通った**。足していないことを固定する）", () => {
   assert.ok(!intent("Google 側の変化により標的が用意できない。"), "止まった。**語彙が増えている。** docstring と `docs/11` T-8 を直すこと");
 });
+
+//   The one verdict no test saw (found 2026-12-08 by removing each of the 22 verdicts one at a time): a words file that cannot be read stops
+//   どの試験も見ていなかった判定（2026-12-08、22 か所の判定を 1 つずつ消して見つけた）: 読めない語の file は止める
+test("intent-guard: **語の file が読めなければ止め、読めない理由を判定の記録に残す**", () => {
+  const bad = join(wk, "words-missing.json");
+  process.env.MAYNAE_WORDS_FILE = bad;
+  try {
+    const out = ig(stop("ふつうの報告です。"));
+    const o = JSON.parse(out) as { decision?: string; reason?: string };
+    assert.equal(o.decision, "block", out);
+    assert.ok(String(o.reason).includes(bad), String(o.reason));
+    const rows = readFileSync(LOG, "utf8").trim().split("\n").map((l) => JSON.parse(l) as Record<string, unknown>);
+    assert.ok(rows.some((r) => r.rule === "words_unreadable" && r.decision === "deny"), "no words_unreadable row");
+  } finally { delete process.env.MAYNAE_WORDS_FILE; }
+  assert.ok(!blocked("ふつうの報告です。"), "the next call, with the file back, must pass / 戻した後は通す");
+});

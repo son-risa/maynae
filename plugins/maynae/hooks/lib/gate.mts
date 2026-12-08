@@ -233,8 +233,48 @@ const CRASHED: Record<string, string> = {
     + "\n\n{{tail}}\n\n**フックを直してから続けること。**",
 };
 
+/** **What a gate decides, in a form no harness owns.** Every gate says its verdict through `emit` and nothing else; only `toClaudeCode`
+ *  knows Claude Code's JSON. Another harness gets its own renderer and the gates stay as they are (docs/design/harness-neutral.md, step 1).
+ *  Fields, at most the ones a gate uses together today:
+ *    deny     stop the tool about to run, with the reason (before a tool)
+ *    block    send the agent back, with the reason (end of turn, the person's message, ...)
+ *    note     a note for the agent, under the event it answers
+ *    tell     a message for the person, not the agent
+ *    rewrite  the tool's input, replaced (before a tool)
+ *    plain    text printed as is, with no line end (a harness that reads plain text shows it)
+ *  **門が決めたことを、どのハーネスにも属さない形で表す。** 門は判定を `emit` だけで出す。Claude Code の JSON を知っているのは `toClaudeCode` だけ。
+ *  ほかのハーネスには別の書き出しを足せば、門はそのまま使える（docs/design/harness-neutral_ja.md の段 1）。
+ *    deny 走る前の道具を止める（理由つき）／ block エージェントを差し戻す（理由つき）／ note エージェントへの一言（答える行事の名前つき）／
+ *    tell 利用者への知らせ／ rewrite 道具への入力の差し替え／ plain そのまま出す文（行末なし） */
+export type Verdict = {
+  deny?: string;
+  block?: string;
+  note?: { event: string; text: string };
+  tell?: string;
+  rewrite?: { event: string; input: Record<string, unknown> };
+  plain?: string;
+};
+
+/** The verdict as Claude Code reads it: the same bytes the gates printed before the verdict existed (the key order too) /
+ *  Claude Code が読む形。判定の形を入れる前に門が出していたのと同じ文字列（鍵の順も） */
+export function toClaudeCode(v: Verdict): string {
+  if (v.plain !== undefined) return v.plain;
+  if (v.deny !== undefined) return JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: v.deny } });
+  if (v.block !== undefined) return JSON.stringify({ decision: "block", reason: v.block });
+  const o: Record<string, unknown> = {};
+  if (v.tell !== undefined) o.systemMessage = v.tell;
+  if (v.rewrite) o.hookSpecificOutput = { hookEventName: v.rewrite.event, updatedInput: v.rewrite.input };
+  else if (v.note) o.hookSpecificOutput = { hookEventName: v.note.event, additionalContext: v.note.text };
+  return JSON.stringify(o);
+}
+
+/** Say the verdict: the only place a gate writes to stdout / 判定を出す。門が標準出力に書くのはここだけ */
+export function emit(v: Verdict): void {
+  process.stdout.write(toClaudeCode(v) + (v.plain !== undefined ? "" : "\n"));
+}
+
 export function deny(reason: string): void {
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: reason } }) + "\n");
+  emit({ deny: reason });
 }
 
 /** Close in the form the event takes. Returns whether it printed anything /
@@ -250,11 +290,11 @@ export function close(event: string, why: string, hook: string, stopActive: bool
   if (own !== null) {
     const reason = fill(own, { hook, why });
     if (kind === "deny") deny(reason);
-    else process.stdout.write(JSON.stringify({ decision: "block", reason }) + "\n");
+    else emit({ block: reason });
     return true;
   }
   if (kind === "deny") deny(textOr(CRASHED["base.crashed_deny"], "base.crashed_deny", { tail }));
-  else process.stdout.write(JSON.stringify({ decision: "block", reason: textOr(CRASHED["base.crashed_block"], "base.crashed_block", { tail }) }) + "\n");
+  else emit({ block: textOr(CRASHED["base.crashed_block"], "base.crashed_block", { tail }) });
   return true;
 }
 

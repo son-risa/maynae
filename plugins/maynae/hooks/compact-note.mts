@@ -55,7 +55,7 @@ import { spawnSync } from "node:child_process";
 import { closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { falsy, isEntry, PY_WS, recorder, run, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
+import { emit, falsy, isEntry, PY_WS, recorder, run, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
 
 const HOOK = "compact-note";
 
@@ -414,7 +414,7 @@ async function main(d: Payload): Promise<void> {
   const room = INJECT_CHARS - cpLen(head);
   const t = head + (cpLen(body) <= room ? body : cp(body, Math.max(0, room - cpLen(more))).replace(RSTRIP, "") + more);
   record(d, "note", "injected", { chars: cpLen(t), cut: cpLen(body) > room });
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: t } }) + "\n");
+  emit({ note: { event: "SessionStart", text: t } });
 }
 export { main };
 
