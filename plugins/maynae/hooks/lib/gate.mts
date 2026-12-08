@@ -6,7 +6,7 @@
 //
 //   Placed in hooks/lib/, outside the list of gates (hooks/*.mts).
 //   門の一覧（hooks/*.mts）の外の hooks/lib/ に置く。
-import { appendFileSync, closeSync, mkdirSync, openSync, readFileSync, readSync, realpathSync, statSync } from "node:fs";
+import { appendFileSync, closeSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -157,8 +157,94 @@ export function turnMark(d: Payload, folder: string): string {
   const key = part(d.session_id) + "|" + part(d.transcript_path) + "|" + part(d.agent_id);
   //   u: one "_" per code point, as Python's re.sub (without it an emoji becomes "__" and the reader looks elsewhere)
   //   u: 符号位置ごとに "_" を 1 つ（Python の re.sub と同じ。無いと絵文字が "__" になり、読む門が別の道を探す）
-  return join(stateDir(), folder, key.replace(/[^A-Za-z0-9_-]/gu, "_") + ".json");
+  return join(stateDir(), folder, safeKey(key) + ".json");
 }
+
+/** The key of the per-turn mark in its folder (the name turnMark puts under <state>/<folder>/) / ターンの印の、置き場の中の鍵 */
+export function turnKey(d: Payload): string {
+  return turnMark(d, "_").slice(join(stateDir(), "_").length + 1);
+}
+
+/** A key with only letters, digits, - and _ (one "_" per code point) / 字を英数・`-`・`_` だけにした鍵 */
+export function safeKey(key: string): string {
+  return key.replace(/[^A-Za-z0-9_-]/gu, "_");
+}
+
+// ---- **Where the gates keep their state** (docs/design/harness-neutral.md, step 1, port 3). A gate reads and writes its marks and
+//   per-turn state only through state(). The default keeps them as files under stateDir(), in the same places and with the same
+//   contents as before. A harness whose instances share no files (AMATE runs as several) puts a store backed by its database with
+//   useState(); update() is the read-modify-write a database can do in one transaction.
+//   Outside the port, as files: the review records and the local CI stamp (tools outside the gates write them), Node's compile cache.
+//   **門の状態の置き場**（設計の文書の段 1、口 3）。門は印とターンごとの状態を state() を通してだけ読み書きする。既定は stateDir() の下の
+//   file で、置き場も中身も前と同じ。file を共有しない実体で動くハーネス（AMATE は複数で動く）は、データベースの置き場を useState() で置く。
+//   update() は読んで書き戻す 1 手で、データベースなら 1 つの取引にできる。
+//   口の外に file のまま残すもの: 査読の記録と手元 CI の印（門の外の道具が書く）、Node の compile cache
+export type StateStore = {
+  /** The text kept under folder/key, or null when there is none. Bytes that are not UTF-8 throw (a gate that read them strictly
+   *  treated them as a crash) / folder/key の中身。無ければ null。UTF-8 でない字は例外（厳しく読んでいた門は落ちたとして扱った） */
+  read(folder: string, key: string): string | null;
+  /** Replace it whole / 丸ごと書く */
+  write(folder: string, key: string, text: string): void;
+  /** Remove it; nothing to remove is not an error / 消す。無くても誤りにしない */
+  remove(folder: string, key: string): void;
+  /** Read, change and write back; fn returns null to remove / 読んで変えて書き戻す。fn が null なら消す */
+  update(folder: string, key: string, fn: (old: string | null) => string | null): void;
+  /** Add one line at the end / 末尾に 1 行足す */
+  append(folder: string, key: string, line: string): void;
+  /** Make it only if it is not there, in one step; true when this call made it, false when it was there. Any other failure throws /
+   *  無いときだけ 1 手で作る。この呼び出しで作れたら true、在れば false。ほかの失敗は例外 */
+  createOnce(folder: string, key: string, text: string): boolean;
+  /** The keys in the folder / folder の中の鍵 */
+  list(folder: string): string[];
+  /** Add one row to the decision log / 判定の記録に 1 行足す */
+  log(row: Record<string, unknown>): void;
+};
+
+/** The default store: files under stateDir(), the decision log at logPath() / 既定の置き場: stateDir() の下の file、判定の記録は logPath() */
+export const fileState: StateStore = {
+  read(folder, key) {
+    let raw: Buffer;
+    try { raw = readFileSync(join(stateDir(), folder, key)); } catch { return null; }
+    return new TextDecoder("utf-8", { fatal: true }).decode(raw);
+  },
+  write(folder, key, text) {
+    mkdirSync(join(stateDir(), folder), { recursive: true });
+    writeFileSync(join(stateDir(), folder, key), text);
+  },
+  remove(folder, key) {
+    rmSync(join(stateDir(), folder, key), { force: true });
+  },
+  update(folder, key, fn) {
+    const v = fn(this.read(folder, key));
+    if (v === null) this.remove(folder, key);
+    else this.write(folder, key, v);
+  },
+  append(folder, key, line) {
+    mkdirSync(join(stateDir(), folder), { recursive: true });
+    appendFileSync(join(stateDir(), folder, key), line + "\n");
+  },
+  createOnce(folder, key, text) {
+    mkdirSync(join(stateDir(), folder), { recursive: true });
+    try { closeSync(openSync(join(stateDir(), folder, key), "wx")); } catch (e) {
+      if ((e as { code?: unknown })?.code === "EEXIST") return false;
+      throw e;
+    }
+    if (text) writeFileSync(join(stateDir(), folder, key), text);
+    return true;
+  },
+  list(folder) {
+    try { return readdirSync(join(stateDir(), folder)).sort(); } catch { return []; }
+  },
+  log(row) {
+    const p = logPath();
+    mkdirSync(dirname(p), { recursive: true });
+    appendFileSync(p, pyDumps(row) + "\n");
+  },
+};
+let store: StateStore = fileState;
+export function state(): StateStore { return store; }
+/** Put a store in place; returns the one it replaced / 置き場を差し替える。前の置き場を返す */
+export function useState(s: StateStore): StateStore { const old = store; store = s; return old; }
 
 export function logPath(env: Env = process.env): string {
   return env.MAYNAE_GUARD_LOG || join(stateDir(env), "guard.jsonl");
@@ -203,7 +289,7 @@ export function recorder(hook: string, decisions: readonly string[], rules: read
     //   予約語は extra で上書きさせない（extra の "at" で行の時刻が狂う）。書き手が `x_` を付けて残す。捨てると値が誰にも気づかれずに消える
     const rest = Object.fromEntries(Object.entries(extra).map(([k, v]) => [RESERVED.includes(k) ? "x_" + k : k, v]));
     try {
-      appendJsonl(logPath(), { at: stamp(), event: d.hook_event_name ?? null, session: d.session_id ?? null, hook,
+      state().log({ at: stamp(), event: d.hook_event_name ?? null, session: d.session_id ?? null, hook,
         decision, rule, ...rest, observe: observingGate(hook) });
     } catch { /* never stop for the decision log / 判定の記録のために止めない */ }
   };
@@ -213,7 +299,7 @@ export function recorder(hook: string, decisions: readonly string[], rules: read
  *  落ちたことの行。門の書き手を通さない（書き手が落ちた原因でありうる） */
 export function noteCrash(hook: string, d: Payload, why: string): void {
   try {
-    appendJsonl(logPath(), { at: stamp(), event: d.hook_event_name ?? null, hook, session: d.session_id ?? null,
+    state().log({ at: stamp(), event: d.hook_event_name ?? null, hook, session: d.session_id ?? null,
       decision: "crash", rule: "hook_crashed", why, observe: observingGate(hook) });
   } catch { /* never stop for the decision log / 判定の記録のために止めない */ }
 }

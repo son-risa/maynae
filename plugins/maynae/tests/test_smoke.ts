@@ -540,3 +540,21 @@ test("(v3) the person's words are read only through humanWords: lastUserText is 
   //   two in turn.mts: its own declaration and the default reader / turn.mts の 2 つは、宣言と既定の読み方
   assert.deepEqual(hits.sort(), ["lib/turn.mts:2"]);
 });
+
+//   **The state is kept only through state()** (docs/design/harness-neutral.md, step 1, port 3). stateDir() is the default store's own
+//   place, so outside lib/gate.mts it may appear only where a gate shows a path (compact-note), where a gate is not moved yet (peer-guard,
+//   the next step) and where the state is written by tools outside the gates and stays a file (pr-guard's review records, push-guard's
+//   local CI stamp). A new gate that builds a state path itself turns this red
+//   **状態は state() を通してだけ持つ**（設計の文書の段 1、口 3）。stateDir() は既定の置き場の場所なので、lib/gate.mts の外で使えるのは、
+//   道を見せる所（compact-note）、まだ移していない門（peer-guard、次の段）、門の外の道具が書いて file のまま残す所（pr-guard の査読の記録・
+//   push-guard の手元 CI の印）だけ。状態の道を自分で組む新しい門はここで赤になる
+test("(v4) the gates keep their state only through state(): stateDir( outside lib/gate.mts only where listed / 状態は state() を通してだけ持つ", () => {
+  const files = [...readdirSync(HOOKS).filter((n) => n.endsWith(".mts")).map((n) => join(HOOKS, n)),
+    ...readdirSync(join(HOOKS, "lib")).filter((n) => n.endsWith(".mts") && n !== "gate.mts").map((n) => join(HOOKS, "lib", n))];
+  const hits: string[] = [];
+  for (const p of files) {
+    const n = readFileSync(p, "utf8").split(/\bstateDir\(/u).length - 1;
+    if (n) hits.push(`${p.slice(HOOKS.length + 1)}:${n}`);
+  }
+  assert.deepEqual(hits.sort(), ["compact-note.mts:1", "peer-guard.mts:2", "pr-guard.mts:1", "push-guard.mts:1"]);
+});

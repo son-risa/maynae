@@ -53,9 +53,7 @@
 //   こちらは書く）
 //
 // 発見者: 別セッション —— そのセッションが線を引いた（2026-08-23）。3 回目はこちらが踏んだ
-import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { emit, falsy, isEntry, PY_WS, pyDumps, recorder, run, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
+import { emit, falsy, isEntry, PY_WS, pyDumps, recorder, run, safeKey, state, text, type Payload } from "./lib/gate.mts";
 import { productWords, reLiteral, WordsUnreadable } from "./lib/repo-words.mts";
 
 const HOOK = "intent-guard";
@@ -141,16 +139,18 @@ function pyLen(v: unknown): number {
 /** **The body and its parent are kept apart**: the same session_id comes with a different agent_id (the form hearsay-guard measured on
  *  2026-08-21). A value that is not a string throws, as Python's "+" did /
  *  **体と親を分ける。** 同じ session_id でも agent_id が違う（hearsay-guard が 2026-08-21 に実測した形）。文字列でない値は落ちる（Python の + と同じ） */
-export function turnFile(d: Payload): string {
+export function turnKey(d: Payload): string {
   let key = str(d.session_id, "session_id") + "|" + str(d.transcript_path, "transcript_path");
   const agent = str(d.agent_id, "agent_id");
   if (agent) key += "|" + agent;
-  return join(stateDir(), "intent", key.replace(/[^A-Za-z0-9_-]/gu, "_") + ".json");
+  return safeKey(key) + ".json";
 }
+/** The turn file under the state folder (lib/gate.mts state(): files by default) / 状態の置き場のターンの file（既定は file） */
+const FOLDER = "intent";
 
 /** Remove the turn file; a failure is passed over, as Python's `except Exception` / ターンの file を消す。失敗は見送る */
-function clear(tf: string): void {
-  try { if (existsSync(tf)) unlinkSync(tf); } catch { /* as Python / Python と同じ */ }
+function clear(tk: string): void {
+  try { state().remove(FOLDER, tk); } catch { /* as Python / Python と同じ */ }
 }
 
 function main(d: Payload): void {
@@ -170,12 +170,12 @@ function main(d: Payload): void {
     try { probe = probeFor(productWords("intent_control")); } catch { /* the Stop side stops / Stop の側で止める */ }
     if (!probe.test(blob)) return;
     try {
-      mkdirSync(join(stateDir(), "intent"), { recursive: true });
-      const tf = turnFile(d);
-      const cur: unknown = existsSync(tf) ? JSON.parse(UTF8.decode(readFileSync(tf))) : [];
-      if (!Array.isArray(cur)) return;   // Python's .append fell inside its try / Python の .append は try の中で落ちていた
-      cur.push(Array.from(blob).slice(0, 200).join(""));
-      writeFileSync(tf, pyDumps(cur), "utf-8");
+      state().update(FOLDER, turnKey(d), (old) => {
+        const cur: unknown = old === null ? [] : JSON.parse(old);
+        if (!Array.isArray(cur)) return old;   // Python's .append fell inside its try / Python の .append は try の中で落ちていた
+        cur.push(Array.from(blob).slice(0, 200).join(""));
+        return pyDumps(cur);
+      });
     } catch { /* never stop for the gathering / 溜めるために止めない */ }
     return;
   }
@@ -183,7 +183,7 @@ function main(d: Payload): void {
   if ((event !== "Stop" && event !== "SubagentStop") || !falsy(d.stop_hook_active)) return;
 
   const msgv = falsy(d.last_assistant_message) ? "" : d.last_assistant_message;
-  const tf = turnFile(d);
+  const tk = turnKey(d);
   //   **A words file that cannot be read stops** rather than judging with fewer words than the repo asked for /
   //   **読めない語の file は止める。** repo が頼んだより少ない語で判定しない
   //   Only the product's file: a tree's control words are not used, so a broken one is not a reason to stop (2026-12-06 review) /
@@ -196,8 +196,9 @@ function main(d: Payload): void {
   }
   let probes: unknown = [];
   try {
-    if (existsSync(tf)) {
-      probes = JSON.parse(UTF8.decode(readFileSync(tf)));
+    const raw = state().read(FOLDER, tk);
+    if (raw !== null) {
+      probes = JSON.parse(raw);
       if (falsy(probes)) probes = [];
     }
   } catch { probes = []; }
@@ -206,18 +207,18 @@ function main(d: Payload): void {
   //   line: evals/outcome_of.py reads the TS gates by that spelling (a helper that wraps record is not seen)
   //   **通した段も残す。** そうしないと「0件」の分母が判定の記録に無くなる。枝ごとに record(d, …) を直に書く: evals/outcome_of.py は
   //   TS の門をこの綴りで読む（record を包む補助は見えない）
-  if (falsy(msgv)) { record(d, "skip", "no_message", { probes: pyLen(probes) }); clear(tf); return; }
+  if (falsy(msgv)) { record(d, "skip", "no_message", { probes: pyLen(probes) }); clear(tk); return; }
   const msg = str(msgv, "last_assistant_message");
   const hit = INTENT.exec(msg);
-  if (!hit) { record(d, "skip", "none", { probes: pyLen(probes) }); clear(tf); return; }
+  if (!hit) { record(d, "skip", "none", { probes: pyLen(probes) }); clear(tk); return; }
   const word = hit[0];
-  if (ALLOW.test(msg)) { record(d, "pass", "allow_intent", { probes: pyLen(probes), word }); clear(tf); return; }
+  if (ALLOW.test(msg)) { record(d, "pass", "allow_intent", { probes: pyLen(probes), word }); clear(tk); return; }
   const hedge = HEDGE.exec(msg);
-  if (hedge) { record(d, "pass", "hedged", { probes: pyLen(probes), word, hedge: hedge[0] }); clear(tf); return; }
-  if (!falsy(probes)) { record(d, "pass", "probed", { probes: pyLen(probes), word }); clear(tf); return; }
+  if (hedge) { record(d, "pass", "hedged", { probes: pyLen(probes), word, hedge: hedge[0] }); clear(tk); return; }
+  if (!falsy(probes)) { record(d, "pass", "probed", { probes: pyLen(probes), word }); clear(tk); return; }
 
   record(d, "deny", "unprobed", { word, probes: 0 });
-  clear(tf);
+  clear(tk);
   emit({ block: text("intent-guard.unprobed", { word }) });
 }
 

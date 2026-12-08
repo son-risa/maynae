@@ -52,10 +52,9 @@
 //   として開いた。こちらは context_failed で落ちる）、落ちた行の why の文面
 //
 // 発見者: 利用者 —— 2026-10-19 自動圧縮を 20 万で起こす設定を推奨にし、設定の無い会話と大きくなった文脈を知らせる
-import { closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, writeFileSync } from "node:fs";
+import { closeSync, fstatSync, openSync, readFileSync, readSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
-import { emit, brand, falsy, isEntry, pyDumps, pyInt, recorder, run, stateDir, text, UTF8, type Payload, type Verdict } from "./lib/gate.mts";
+import { emit, brand, falsy, isEntry, pyDumps, pyInt, recorder, run, state, text, UTF8, type Payload, type Verdict } from "./lib/gate.mts";
 
 const HOOK = "token-advice";
 
@@ -214,10 +213,12 @@ const pyStr = (v: unknown): string => typeof v === "boolean" ? (v ? "True" : "Fa
 
 /** The stage file. Only letters, digits, `-` and `_` of the session_id are kept (the path cannot leave the folder) /
  *  段の記録の道。session_id の字は英数・`-`・`_` だけ残す（道の外へ出さない） */
-export function seenPath(d: Payload): string {
+export function seenKey(d: Payload): string {
   const sid = (falsy(d.session_id) ? "" : pyStr(d.session_id)).replace(/[^A-Za-z0-9_-]/gu, "") || "unknown";
-  return join(stateDir(), "token-advice", sid + ".json");
+  return sid + ".json";
 }
+//   The stage file's folder in the state store (lib/gate.mts state(): files by default) / 段の記録の置き場（既定は file）
+const FOLDER = "token-advice";
 
 /** Python's round(): halves go to the even side / Python の round()。ちょうど半分は偶数の側へ */
 function pyRound(x: number): number {
@@ -279,10 +280,10 @@ function main(d: Payload): void {
       record(d, "pass", "context_small", { tokens: n });
       return;
     }
-    const p = seenPath(d);
+    const p = seenKey(d);
     let seen: unknown[];
     try {
-      const v: unknown = JSON.parse(UTF8.decode(readFileSync(p)));
+      const v: unknown = JSON.parse(state().read(FOLDER, p) ?? "");
       seen = Array.isArray(v) ? v : [];
     } catch { seen = []; }
     const at = st;
@@ -296,8 +297,7 @@ function main(d: Payload): void {
     //   設定が無いか推奨より大きければ一言添える。設定があれば何も足さない
     [value] = setting(cwdOf());
     if (value === null || value > RECOMMENDED) msg += text("token-advice.context_setting", { rec: RECOMMENDED });
-    mkdirSync(dirname(p), { recursive: true });
-    writeFileSync(p, pyDumps([...seen, st]));
+    state().write(FOLDER, p, pyDumps([...seen, st]));
   } catch (e) {
     record(d, "crash", "context_failed", { why: (e instanceof Error ? `${e.name}: ${e.message}` : String(e)).slice(0, 200) });
     return;

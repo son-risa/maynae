@@ -52,10 +52,10 @@
 // Found by: the user, who set automatic compaction at 200k on 2026-10-19 and wanted the details it drops kept in a letter and read again /
 // 発見者: 利用者 —— 2026-10-19 自動圧縮を 20 万で起こす設定を入れ、圧縮で落ちる細部を便に残して読み直させる
 import { spawnSync } from "node:child_process";
-import { closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, writeFileSync } from "node:fs";
+import { closeSync, fstatSync, openSync, readSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
-import { emit, falsy, isEntry, PY_WS, recorder, run, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
+import { join, resolve } from "node:path";
+import { emit, falsy, isEntry, PY_WS, recorder, run, state, stateDir, text, type Payload } from "./lib/gate.mts";
 
 const HOOK = "compact-note";
 
@@ -176,10 +176,15 @@ function reprError(e: unknown): string {
 
 /** The letter's path. Only letters, digits, "-" and "_" are kept from session_id (it never leaves the folder) /
  *  便の道。session_id の字は英数・`-`・`_` だけ残す（道の外へ出さない） */
-function notePath(d: Payload): string {
+function noteKey(d: Payload): string {
   const sid = pyStr(falsy(d.session_id) ? "" : d.session_id).replace(/[^A-Za-z0-9_-]/gu, "") || "unknown";
-  return join(stateDir(), "compact", sid + ".md");
+  return sid + ".md";
 }
+//   The letter lives in the state store (lib/gate.mts state(): files by default). The path shown to the agent is the file's place under
+//   the default store; a harness with another store shows its own way to read it again /
+//   便は状態の置き場に（既定は file）。体に見せる道は既定の置き場の file の場所。別の置き場のハーネスは、読み直す道を自分で見せる
+const FOLDER = "compact";
+const notePath = (d: Payload): string => join(stateDir(), FOLDER, noteKey(d));
 
 /** secret-guard's name check, or null when it cannot be loaded (then no words are copied) /
  *  secret-guard の名前の判定を借りる。読めなければ null（発言を写さない側へ倒す） */
@@ -381,9 +386,7 @@ async function main(d: Payload): Promise<void> {
     let body: string, counts: Record<string, number>;
     try {
       [body, counts] = await build(d);
-      const p = notePath(d);
-      mkdirSync(dirname(p), { recursive: true });
-      writeFileSync(p, body);
+      state().write(FOLDER, noteKey(d), body);
     } catch (e) {
       record(d, "crash", "write_failed", { why: cp(reprError(e), 200) });
       return;
@@ -400,15 +403,15 @@ async function main(d: Payload): Promise<void> {
     return;
   }
   const p = notePath(d);
-  let raw: Buffer;
-  try {
-    raw = readFileSync(p);
-  } catch {
+  //   Bytes that are not UTF-8 are a crash, as Python's strict text mode was (read() throws on them) /
+  //   UTF-8 でない字は落ちる（Python の厳しい text mode と同じ。read() が例外を出す）
+  const raw = state().read(FOLDER, noteKey(d));
+  if (raw === null) {
     record(d, "idle", "no_note");
     return;
   }
   //   Python's text mode: strict UTF-8 (a bad byte is a crash) and universal newlines / Python の text mode。厳しい UTF-8 と universal newlines
-  const body = UTF8.decode(raw).replace(/\r\n?/gu, "\n");
+  const body = raw.replace(/\r\n?/gu, "\n");
   const head = text("compact-note.inject_head", { path: p }) + "\n\n";
   const more = "\n\n" + text("compact-note.inject_more", { path: p });
   const room = INJECT_CHARS - cpLen(head);

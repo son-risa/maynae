@@ -214,3 +214,15 @@ test("**compact-note: 圧縮の後でなければ何も出さず、便が無け�
     && none.n === 0 && JSON.stringify(none.rules) === JSON.stringify(["no_note"]),
     `startup の出力行=${st.n} 判定の記録=${st.rules} ／ 便なしの出力行=${none.n} 判定の記録=${none.rules}`);
 });
+
+//   **A letter whose bytes are not UTF-8 is a crash** (as Python's strict text mode was), not a letter read with replacement characters.
+//   Since the state store (step 1, port 3) the strict reading lives in lib/gate.mts state().read(); the gate's run() closes on the throw
+//   **UTF-8 でない字の便は落ちる**（Python の厳しい text mode と同じ）。置き換えの字で読んだ便にしない。状態の置き場（段 1、口 3）からは、
+//   厳しく読むのは lib/gate.mts の state().read()。投げたものは門の run() が閉じる
+test("**compact-note: 圧縮の後の便が UTF-8 でなければ、置き換えの字で読まずに落ちる**", async () => {
+  const w = place();
+  const np = join(w, "st", "compact", "T-compact.md");
+  mkdirSync(dirname(np), { recursive: true });
+  writeFileSync(np, Buffer.from([0x23, 0x20, 0xe4, 0xbe, 0xbf, 0xff, 0xfe, 0x0a]));
+  await assert.rejects(call({ hook_event_name: "SessionStart", source: "compact", session_id: "T-compact", cwd: w }), TypeError);
+});

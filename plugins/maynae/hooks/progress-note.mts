@@ -30,9 +30,7 @@
 //   入力に対になっていない UTF-16 の半分があると、Python は判定の記録を書けず行が残らなかった。こちらは行を書く
 //
 // 発見者: 利用者 —— 2026-10-20 もう 1 台の機械の会話では、進み具合の表と残り分数が出なかった
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
-import { emit, brand, falsy, isEntry, PY_WS, pyDumps, recorder, run, text, turnMark, type Payload, type Verdict } from "./lib/gate.mts";
+import { emit, brand, falsy, isEntry, PY_WS, pyDumps, recorder, run, state, text, turnKey, type Payload, type Verdict } from "./lib/gate.mts";
 
 const HOOK = "progress-note";
 
@@ -83,9 +81,9 @@ export function typed(prompt: unknown): string {
   return t;
 }
 
-/** The path of the turn mark: the shared formula in lib/gate.mts, which progress-guard.mts reads with too /
- *  ターンの印の道。式は部品 lib/gate.mts の 1 つで、progress-guard.mts も同じ式で読む */
-export const turnPath = (d: Payload): string => turnMark(d, "progress-note");
+/** The turn mark's folder and key in the state store: the shared formula in lib/gate.mts, which progress-guard.mts reads with too /
+ *  状態の置き場のターンの印の置き場と鍵。式は部品 lib/gate.mts の 1 つで、progress-guard.mts も同じ式で読む */
+export const FOLDER = "progress-note";
 
 function main(d: Payload): void {
   if (d.hook_event_name !== "UserPromptSubmit") {
@@ -100,10 +98,8 @@ function main(d: Payload): void {
     const m = WORDS.exec(typed(d.prompt));
     //   The turn mark. The Stop gate progress-guard reads "did the user ask how things are going this turn" (rewritten every turn)
     //   ターンの印。Stop の門 progress-guard が「このターンに利用者が進み具合を聞いたか」を読む（毎ターン書き直す）
-    const tp = turnPath(d);
     try {
-      mkdirSync(dirname(tp), { recursive: true });
-      writeFileSync(tp, pyDumps({ asked: !!m, word: m ? m[0] : "" }));
+      state().write(FOLDER, turnKey(d), pyDumps({ asked: !!m, word: m ? m[0] : "" }));
     } catch { /* no mark is not a reason to stop / 印が書けなくても止めない */ }
     if (!m) {
       record(d, "pass", "no_words");
