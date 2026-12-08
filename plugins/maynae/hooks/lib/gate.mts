@@ -246,6 +246,33 @@ export function state(): StateStore { return store; }
 /** Put a store in place; returns the one it replaced / 置き場を差し替える。前の置き場を返す */
 export function useState(s: StateStore): StateStore { const old = store; store = s; return old; }
 
+// ---- **The tools the gates know** (docs/design/harness-neutral.md, step 1, port 4). The gates take Claude Code's payload shape:
+//   tool_name is one of these names, and they read only these fields of tool_input and tool_response. Another harness translates its
+//   own tool calls into these names and fields before it calls a gate (its adapter keeps the translation table); the core does not
+//   learn other names. registry.json's matchers and the names the gates compare are held to this table by a test (test_smoke v5).
+//   Gates that also read Claude Code's transcript file (lang-guard, stall-watch, compact-note, body-guard, lib/turn.mts) need the record
+//   reader too, not only this table.
+//   **門が分かる道具**（設計の文書の段 1、口 4）。門は Claude Code の payload の形を受け取る: tool_name はここの名前の 1 つで、tool_input と
+//   tool_response はここの欄だけを読む。ほかのハーネスは、門を呼ぶ前に自分の道具の呼び出しをこの名前と欄に言い換える（言い換えの表は
+//   そのハーネスの口が持つ）。芯はほかの名前を覚えない。registry.json の matcher と門が比べる名前は、試験（test_smoke の v5）でこの表に縛る。
+//   Claude Code の会話の記録の file も読む門（lang-guard・stall-watch・compact-note・body-guard・lib/turn.mts）は、この表のほかに記録の読み口も要る
+export const TOOLS: Readonly<Record<string, { input: readonly string[]; response: readonly string[] }>> = {
+  Bash: { input: ["command", "description", "run_in_background", "timeout"], response: ["stdout", "output"] },
+  BashOutput: { input: [], response: ["stdout", "output"] },
+  Read: { input: ["file_path", "limit", "offset"], response: [] },
+  Write: { input: ["file_path", "content"], response: [] },
+  Edit: { input: ["file_path", "old_string", "new_string", "replace_all"], response: [] },
+  NotebookEdit: { input: ["notebook_path", "file_path"], response: [] },
+  Grep: { input: ["pattern", "path", "glob", "type", "output_mode", "head_limit", "offset"],
+    response: ["totalFiles", "numFiles", "appliedLimit"] },
+  Glob: { input: ["pattern", "path"], response: ["totalMatches", "numFiles", "countIsComplete", "truncated"] },
+  WebFetch: { input: ["url"], response: [] },
+  WebSearch: { input: ["query"], response: [] },
+  Agent: { input: ["subagent_type", "prompt", "description", "name", "run_in_background"], response: ["content", "outputFile"] },
+  Skill: { input: ["skill", "args"], response: [] },
+  SendMessage: { input: ["to", "message"], response: [] },
+};
+
 export function logPath(env: Env = process.env): string {
   return env.MAYNAE_GUARD_LOG || join(stateDir(env), "guard.jsonl");
 }
