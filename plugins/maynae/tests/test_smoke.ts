@@ -528,3 +528,15 @@ test("(v2) no gate writes to stdout except through emit; only the entry (dispatc
   }
   assert.deepEqual(hits.sort(), ["dispatch.mts:1", "lib/gate.mts:1"]);
 });
+
+test("(v3) the person's words are read only through humanWords: lastUserText is called inside lib/turn.mts and nowhere else among the hooks / 人の言葉は読み口を通してだけ読む", () => {
+  const files = [...readdirSync(HOOKS).filter((n) => n.endsWith(".mts")).map((n) => join(HOOKS, n)),
+    ...readdirSync(join(HOOKS, "lib")).filter((n) => n.endsWith(".mts")).map((n) => join(HOOKS, "lib", n))];
+  const hits: string[] = [];
+  for (const p of files) {
+    const n = readFileSync(p, "utf8").split(/\blastUserText\(/u).length - 1;
+    if (n) hits.push(`${p.slice(HOOKS.length + 1)}:${n}`);
+  }
+  //   two in turn.mts: its own declaration and the default reader / turn.mts の 2 つは、宣言と既定の読み方
+  assert.deepEqual(hits.sort(), ["lib/turn.mts:2"]);
+});

@@ -33,7 +33,6 @@
 // 一覧に無い包む命令（watch・corepack）・走らせてから旗を組み立てる台本・変数（$FLAG）・alias・関数・ほかの道具（pnpm の minimumReleaseAge）は
 // 見えない。.npmrc そのものの書き換えは secret-guard が止める。
 
-import { lastUserText } from "./turn.mts";
 
 export const ALLOW_WORD = "allow NPM";
 //   The floor in days (a newer version for a security fix goes in only by the user's ALLOW_WORD)
@@ -217,7 +216,7 @@ export function bypasses(command: string, now: number = Date.now()): string[] {
 export interface Verdict { decision: "pass" | "deny" | "skip"; rule: "not_npm_age" | "allow_npm" | "npm_age_bypass"; hits?: string[] }
 
 /** The gate's verdict for one tool call / 道具の呼び出し 1 回への門の判定 */
-export function judge(tool: string, input: Record<string, unknown>, transcript: string[], now: number = Date.now()): Verdict {
+export function judge(tool: string, input: Record<string, unknown>, words: string, now: number = Date.now()): Verdict {
   if (tool !== "Bash" || typeof input.command !== "string") return { decision: "skip", rule: "not_npm_age" };
   let hits: string[];
   //   Nesting too deep to read (thousands of eval or heredoc levels) is stopped as a form, not as a crash / 読めないほど深い入れ子は、落ちたのでなく形として止める
@@ -226,6 +225,6 @@ export function judge(tool: string, input: Record<string, unknown>, transcript: 
     hits = [NESTED_TOO_DEEP];
   }
   if (!hits.length) return { decision: "skip", rule: "not_npm_age" };
-  if (lastUserText(transcript).includes(ALLOW_WORD)) return { decision: "pass", rule: "allow_npm", hits };
+  if (words.includes(ALLOW_WORD)) return { decision: "pass", rule: "allow_npm", hits };
   return { decision: "deny", rule: "npm_age_bypass", hits };
 }

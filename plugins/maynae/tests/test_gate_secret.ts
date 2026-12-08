@@ -878,3 +878,20 @@ test("secret-guard: **居場所の3値が別々に出る**（1つに寄ってい
   }
   assert.deepEqual(ctx, ["bare", "quoted", "heredoc"]);
 });
+
+//   **Another harness's reader** (docs/design/harness-neutral.md, step 1): a harness without a transcript file keeps the person's words and
+//   puts its own reader. The gate opens on those words, and reads no transcript while that reader is in place
+//   **ほかのハーネスの読み口**（設計の文書の段 1）: 会話の記録の file を持たないハーネスは、人の言葉を控えて自分の読み方を置く。門はその言葉で開き、
+//   その読み方が置かれている間は会話の記録を読まない
+test("secret-guard: **ハーネスが置いた読み口の人の言葉で開き、その間は会話の記録を読まない**", async () => {
+  const turn = await import(pathToFileURL(join(PLUGIN, "hooks", "lib", "turn.mts")).href) as typeof import("../hooks/lib/turn.mts");
+  const cmd = "cat ~/.aws/" + "credentials";
+  const old = turn.useHumanWords(() => `見てよい。${ALLOW_W}`);
+  try {
+    assert.ok(!bashSaid(cmd, join(wk, "no-such-transcript.jsonl")).includes("deny"), "the harness's words open it / ハーネスが渡した言葉で開く");
+    turn.useHumanWords(() => "見てください");
+    assert.ok(bashSaid(cmd, said(["human", ALLOW_W])).includes("deny"), "the transcript is not read / 会話の記録は読まない");
+  } finally { turn.useHumanWords(old); }
+  assert.equal(turn.humanWords({ transcript_path: said(["human", ALLOW_W]) }), ALLOW_W, "the default reader is back / 既定の読み方に戻る");
+  assert.ok(!bashSaid(cmd, said(["human", ALLOW_W])).includes("deny"), "and the gate opens on the transcript again / 門も記録の言葉で開く");
+});

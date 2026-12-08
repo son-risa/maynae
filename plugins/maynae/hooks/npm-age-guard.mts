@@ -12,7 +12,8 @@
 //   If the gate itself fails, it closes (denies), as every gate does (lib/gate.mts run): a failed gate looks the same as a gate that passed.
 //   判定は口の隣（lib/npm-age-gate.mts）にあり、plugin と一緒に配るので、いつも走る。
 //   門そのものが落ちたら閉じる（止める）。どの門も同じ（lib/gate.mts の run）。落ちた門は通した門と区別が付かないため。
-import { deny, isEntry, recorder, run, tailLines, textOr } from "./lib/gate.mts";
+import { deny, isEntry, recorder, run, textOr } from "./lib/gate.mts";
+import { humanWords } from "./lib/turn.mts";
 
 const HOOK = "npm-age-guard";
 
@@ -27,7 +28,7 @@ async function main(d: Record<string, unknown>): Promise<void> {
   const cmd = (d.tool_input as { command?: unknown } | undefined)?.command;
   if (typeof cmd !== "string" || !/npm|npx/i.test(cmd)) { record(d, "skip", "not_npm_age"); return; }
   const { judge } = await import("./lib/npm-age-gate.mts");
-  const v = judge(String(d.tool_name ?? ""), (d.tool_input ?? {}) as Record<string, unknown>, tailLines(d.transcript_path));
+  const v = judge(String(d.tool_name ?? ""), (d.tool_input ?? {}) as Record<string, unknown>, humanWords(d));
   if (v.decision !== "deny") { record(d, v.decision, v.rule, v.hits ? { hits: v.hits } : {}); return; }
   //   The stopping row is written as a literal, so a reader that lists where gates stop sees it. A stopping rule the judgement adds later
   //   must be added here too: until then, it closes as a crash instead of being written under this name
