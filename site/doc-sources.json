@@ -3,86 +3,86 @@
   "pages": {
     "index": {
       "sources": [
-        "plugins/maynae/.claude-plugin/plugin.json",
-        "plugins/maynae/hooks/registry.json",
-        "plugins/maynae/agents",
-        "plugins/maynae/skills",
-        "plugins/maynae/send",
-        "plugins/maynae/tests"
+        "adapters/claude-code/.claude-plugin/plugin.json",
+        "adapters/claude-code/hooks/registry.json",
+        "packages/bodies/agents",
+        "packages/manners/skills",
+        "packages/send",
+        "tests"
       ],
       "reviewed": null
     },
     "use-cases": {
       "sources": [
-        "plugins/maynae/hooks/registry.json",
-        "plugins/maynae/hooks/hearsay-guard.mts",
-        "plugins/maynae/hooks/intent-guard.mts",
-        "plugins/maynae/hooks/progress-guard.mts",
-        "plugins/maynae/hooks/progress-note.mts",
-        "plugins/maynae/hooks/secret-guard.mts",
-        "plugins/maynae/hooks/discard-guard.mts",
-        "plugins/maynae/hooks/push-guard.mts",
-        "plugins/maynae/hooks/branch-guard.mts",
-        "plugins/maynae/hooks/transcript-guard.mts",
-        "plugins/maynae/hooks/peer-guard.mts",
-        "plugins/maynae/hooks/payload-guard.mts",
-        "plugins/maynae/hooks/body-guard.mts",
-        "plugins/maynae/hooks/list-guard.mts",
-        "plugins/maynae/send/mask_log.ts"
+        "adapters/claude-code/hooks/registry.json",
+        "packages/core/hooks/hearsay-guard.mts",
+        "packages/core/hooks/intent-guard.mts",
+        "packages/core/hooks/progress-guard.mts",
+        "packages/core/hooks/progress-note.mts",
+        "packages/core/hooks/secret-guard.mts",
+        "packages/core/hooks/discard-guard.mts",
+        "packages/core/hooks/push-guard.mts",
+        "packages/core/hooks/branch-guard.mts",
+        "packages/core/hooks/transcript-guard.mts",
+        "packages/core/hooks/peer-guard.mts",
+        "packages/core/hooks/payload-guard.mts",
+        "packages/core/hooks/body-guard.mts",
+        "packages/core/hooks/list-guard.mts",
+        "packages/send/mask_log.ts"
       ],
       "reviewed": null
     },
     "get-started": {
       "sources": [
         ".claude-plugin/marketplace.json",
-        "plugins/maynae/hooks/lib/gate.mts",
-        "plugins/maynae/hooks/lang-guard.mts",
-        "plugins/maynae/hooks/branch-guard.mts",
-        "plugins/maynae/hooks/push-guard.mts",
-        "plugins/maynae/hooks/pr-guard.mts"
+        "packages/core/hooks/lib/gate.mts",
+        "packages/core/hooks/lang-guard.mts",
+        "packages/core/hooks/branch-guard.mts",
+        "packages/core/hooks/push-guard.mts",
+        "packages/core/hooks/pr-guard.mts"
       ],
       "reviewed": null
     },
     "gates": {
       "sources": [
-        "plugins/maynae/hooks/hooks.json",
-        "plugins/maynae/hooks/dispatch.mts",
-        "plugins/maynae/hooks/registry.json",
-        "plugins/maynae/hooks/lib/gate.mts",
-        "plugins/maynae/hooks/lib/turn.mts",
+        "adapters/claude-code/hooks/hooks.json",
+        "adapters/claude-code/hooks/dispatch.mts",
+        "adapters/claude-code/hooks/registry.json",
+        "packages/core/hooks/lib/gate.mts",
+        "packages/core/hooks/lib/turn.mts",
         "docs/requirements/data/rules.json"
       ],
       "reviewed": null
     },
     "agents": {
       "sources": [
-        "plugins/maynae/agents",
-        "plugins/maynae/hooks/body-guard.mts",
-        "plugins/maynae/hooks/peer-guard.mts",
-        "plugins/maynae/hooks/payload-guard.mts",
-        "plugins/maynae/hooks/review-recorder.mts",
-        "plugins/maynae/tests/test_agents.ts"
+        "packages/bodies/agents",
+        "packages/core/hooks/body-guard.mts",
+        "packages/core/hooks/peer-guard.mts",
+        "packages/core/hooks/payload-guard.mts",
+        "packages/core/hooks/review-recorder.mts",
+        "tests/test_agents.ts"
       ],
       "reviewed": null
     },
     "skills": {
       "sources": [
-        "plugins/maynae/skills",
-        "plugins/maynae/bin/plain-lint.mjs",
-        "plugins/maynae/hooks/plain-note.mts"
+        "packages/manners/skills",
+        "packages/manners/bin/plain-lint.mjs",
+        "packages/core/hooks/plain-note.mts"
       ],
       "reviewed": null
     },
     "send": {
       "sources": [
-        "plugins/maynae/send/mask_log.ts",
-        "plugins/maynae/send/fields.json"
+        "packages/send/mask_log.ts",
+        "packages/send/fields.json"
       ],
       "reviewed": null
     },
     "tests": {
       "sources": [
-        "plugins/maynae/tests",
+        "tests",
         ".github/workflows/test.yml",
         "site/doc-drift.mjs"
       ],
@@ -90,10 +90,10 @@
     },
     "extending": {
       "sources": [
-        "plugins/maynae/hooks/registry.json",
-        "plugins/maynae/hooks/lib/gate.mts",
-        "plugins/maynae/hooks/lib/repo-words.mts",
-        "plugins/maynae/data/gate_messages.json",
+        "adapters/claude-code/hooks/registry.json",
+        "packages/core/hooks/lib/gate.mts",
+        "packages/core/hooks/lib/repo-words.mts",
+        "packages/core/data/gate_messages.json",
         "docs/requirements/data/settings.json"
       ],
       "reviewed": null

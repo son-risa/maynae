@@ -5,7 +5,7 @@
    "gate": "rc-guard",
    "event": "PreToolUse Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:38"
+    "adapters/claude-code/hooks/registry.json:38"
    ],
    "group": {
     "ja": "命令の終了値（$?）× 読む",
@@ -24,7 +24,7 @@
      "en": "Passes once $? is saved first or the pipe is removed. There is no word that lets it through"
     }
    },
-   "at": "plugins/maynae/hooks/rc-guard.mts:168",
+   "at": "packages/core/hooks/rc-guard.mts:168",
    "why": "registry の Bash の行から rc-guard.mts の main を辿り、record の deny after_pipe の行を見た。文は gate_messages.json の rc-guard.after_pipe",
    "doubt": null
   },
@@ -33,7 +33,7 @@
    "gate": "rc-guard",
    "event": "PreToolUse Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:38"
+    "adapters/claude-code/hooks/registry.json:38"
    ],
    "group": {
     "ja": "命令の終了値（$?）× 読む",
@@ -52,7 +52,7 @@
      "en": "Passes once the missing flag is removed. There is no word that lets it through"
     }
    },
-   "at": "plugins/maynae/hooks/rc-guard.mts:158",
+   "at": "packages/core/hooks/rc-guard.mts:158",
    "why": "同じく record の deny missing_flag の行と rc-guard.missing_flag の文を見た",
    "doubt": null
   },
@@ -61,7 +61,7 @@
    "gate": "rc-guard",
    "event": "Stop",
    "reg": [
-    "plugins/maynae/hooks/registry.json:146"
+    "adapters/claude-code/hooks/registry.json:146"
    ],
    "group": {
     "ja": "命令の終了値（$?）× 読む",
@@ -77,7 +77,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/rc-guard.mts:142",
+   "at": "packages/core/hooks/rc-guard.mts:142",
    "why": "Stop の配線が在るので行にした。rc-guard.mts:142 で PreToolUse 以外は skip not_applicable",
    "doubt": {
     "ja": "Stop に配線する理由はコードからは読めなかった。",
@@ -89,7 +89,7 @@
    "gate": "branch-guard",
    "event": "PreToolUse Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:33"
+    "adapters/claude-code/hooks/registry.json:33"
    ],
    "group": {
     "ja": "遠隔の枝 × 送る（git push）",
@@ -108,7 +108,7 @@
      "en": "Passes when pushed from a new branch. There is no word that lets it through"
     }
    },
-   "at": "plugins/maynae/hooks/branch-guard.mts:337",
+   "at": "packages/core/hooks/branch-guard.mts:337",
    "why": "record の deny merged_branch と branch-guard.merged_branch の文を見た",
    "doubt": null
   },
@@ -117,7 +117,7 @@
    "gate": "push-guard",
    "event": "PreToolUse Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:78"
+    "adapters/claude-code/hooks/registry.json:78"
    ],
    "group": {
     "ja": "遠隔の枝 × 送る（git push）",
@@ -136,7 +136,7 @@
      "en": "Passes when pushed from a new branch. There is no word that lets it through"
     }
    },
-   "at": "plugins/maynae/hooks/push-guard.mts:1017",
+   "at": "packages/core/hooks/push-guard.mts:1017",
    "why": "record の deny merged_branch と push-guard.merged_branch の文を見た",
    "doubt": {
     "ja": "branch-guard と push-guard の 2 つの門が、同じ「取り込み済みの枝に押す」を別の見方で止める。両方が当たると止める文が 2 つ並ぶ見込み（束ね方は dispatch.mts:562-567）。",
@@ -148,7 +148,7 @@
    "gate": "push-guard",
    "event": "PreToolUse Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:78"
+    "adapters/claude-code/hooks/registry.json:78"
    ],
    "group": {
     "ja": "遠隔の枝 × 送る（git push）",
@@ -167,7 +167,7 @@
      "en": "Passes after the runs finish. There is no word that lets it through"
     }
    },
-   "at": "plugins/maynae/hooks/push-guard.mts:1042",
+   "at": "packages/core/hooks/push-guard.mts:1042",
    "why": "record の deny ci_running と push-guard.ci_running の文を見た。走行の数は gh run list で読む（push-guard.mts:478-493）",
    "doubt": null
   },
@@ -176,7 +176,7 @@
    "gate": "push-guard",
    "event": "PreToolUse Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:78"
+    "adapters/claude-code/hooks/registry.json:78"
    ],
    "group": {
     "ja": "遠隔の枝 × 送る（git push）",
@@ -195,7 +195,7 @@
      "en": "Passes once the local checks pass and write the mark. There is no word that lets it through"
     }
    },
-   "at": "plugins/maynae/hooks/push-guard.mts:987",
+   "at": "packages/core/hooks/push-guard.mts:987",
    "why": "push-guard.mts:975 で \"ci\" の鍵を見て、977 で印の道を決め、987 で deny unchecked を記録するのを読んだ",
    "doubt": {
     "ja": "印を書く道具は配布物に入っていない。\"ci\" を置いた repo では、利用者が自分で印を書く道具を用意しないと押せない。",
@@ -207,7 +207,7 @@
    "gate": "push-guard",
    "event": "PreToolUse Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:78"
+    "adapters/claude-code/hooks/registry.json:78"
    ],
    "group": {
     "ja": "遠隔の枝 × 送る（git push）",
@@ -223,7 +223,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/push-guard.mts:1009",
+   "at": "packages/core/hooks/push-guard.mts:1009",
    "why": "push-guard.mts:1004 key_unknown・1009 undecidable・1027 runs_unknown がどれも pass で記録するのを見た",
    "doubt": {
     "ja": "読めないときは通す（開いたまま）。gh のログインが切れていると、この門は止めない。",
@@ -235,7 +235,7 @@
    "gate": "branch-guard",
    "event": "PreToolUse Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:33"
+    "adapters/claude-code/hooks/registry.json:33"
    ],
    "group": {
     "ja": "幹の枝（main・master）× commit する",
@@ -254,7 +254,7 @@
      "en": "The same command text (tool_input.command). Claude writes it itself"
     }
    },
-   "at": "plugins/maynae/hooks/branch-guard.mts:378",
+   "at": "packages/core/hooks/branch-guard.mts:378",
    "why": "branch-guard.mts:369 で ALLOW_MAIN を命令の文に当て、当たらなければ commit ごとに枝を読み、378 で deny commit_on_trunk を記録するのを読んだ",
    "doubt": {
     "ja": "README_ja.md:27 は allow MAIN を人の一言のように書くが、コードは命令の文を読むので Claude が自分で書ける。",
@@ -266,7 +266,7 @@
    "gate": "push-guard",
    "event": "Stop",
    "reg": [
-    "plugins/maynae/hooks/registry.json:150"
+    "adapters/claude-code/hooks/registry.json:150"
    ],
    "group": {
     "ja": "押していない commit × 抱えたままターンを終える",
@@ -285,7 +285,7 @@
      "en": "Passes once the commits are pushed. There is no word that lets it through"
     }
    },
-   "at": "plugins/maynae/hooks/push-guard.mts:886",
+   "at": "packages/core/hooks/push-guard.mts:886",
    "why": "push-guard.mts:879 held_draft_only・883 held_no_pr が pass、886 が deny held なのを見た。PR は gh pr list で読む（push-guard.mts:862）",
    "doubt": {
     "ja": "SubagentStop には配線が無いので、子の体が押さずに終えても止めない。",
@@ -297,7 +297,7 @@
    "gate": "push-guard",
    "event": "PreToolUse Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:78"
+    "adapters/claude-code/hooks/registry.json:78"
    ],
    "group": {
     "ja": "Actions の走行 × 走り直す（gh run rerun）",
@@ -316,7 +316,7 @@
      "en": "Passes once a new commit is pushed to create a new run. There is no word that lets it through"
     }
    },
-   "at": "plugins/maynae/hooks/push-guard.mts:508",
+   "at": "packages/core/hooks/push-guard.mts:508",
    "why": "push-guard.mts:502-507 が読めないときと新しいときに pass、508 が deny rerun_stale なのを見た",
    "doubt": {
     "ja": "走行を読めないときは通す（push-guard.mts:502-506）。",
@@ -328,7 +328,7 @@
    "gate": "discard-guard",
    "event": "PreToolUse Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:43"
+    "adapters/claude-code/hooks/registry.json:43"
    ],
    "group": {
     "ja": "未コミットの作業 × 捨てる",
@@ -347,7 +347,7 @@
      "en": "The same command text (tool_input.command). Claude writes it itself"
     }
    },
-   "at": "plugins/maynae/hooks/discard-guard.mts:273",
+   "at": "packages/core/hooks/discard-guard.mts:273",
    "why": "discard-guard.mts:265 で ALLOW を命令の文に当て、271 で変更が無ければ pass、273 で deny uncommitted を記録するのを読んだ",
    "doubt": {
     "ja": "README_ja.md:23 は allow DISCARD を人の一言のように書くが、コードは命令の文を読むので Claude が自分で書ける。git stash は止めない（取り戻せるため、discard-guard.mts:21）。",
@@ -359,7 +359,7 @@
    "gate": "discard-guard",
    "event": "PreToolUse Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:43"
+    "adapters/claude-code/hooks/registry.json:43"
    ],
    "group": {
     "ja": "未コミットの作業 × 捨てる",
@@ -375,7 +375,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/discard-guard.mts:270",
+   "at": "packages/core/hooks/discard-guard.mts:270",
    "why": "discard-guard.mts:270 の pass unknown を見た",
    "doubt": {
     "ja": "判じられないときは通す（開いたまま）。",
@@ -387,7 +387,7 @@
    "gate": "npm-age-guard",
    "event": "PreToolUse Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:48"
+    "adapters/claude-code/hooks/registry.json:48"
    ],
    "group": {
     "ja": "npm の出てからの待ち × 外す・短くする",
@@ -406,7 +406,7 @@
      "en": "The user's own message in that turn (read from the transcript by lib/turn.mts)"
     }
    },
-   "at": "plugins/maynae/hooks/npm-age-guard.mts:37",
+   "at": "packages/core/hooks/npm-age-guard.mts:37",
    "why": "npm-age-guard.mts:31 で deny 以外を記録、37 で deny npm_age_bypass。lib/npm-age-gate.mts:229 で lastUserText に allow NPM を探すのを読んだ",
    "doubt": {
     "ja": "利用者の語を会話の記録から読むので、記録に書ける者は語を作れる。記録への書き込みは transcript-guard が止める（R の transcript-guard の行）。",
@@ -418,7 +418,7 @@
    "gate": "heavy-guard",
    "event": "PreToolUse Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:73"
+    "adapters/claude-code/hooks/registry.json:73"
    ],
    "group": {
     "ja": "重い build・試験 × 走らせる",
@@ -437,7 +437,7 @@
      "en": "Passes once space is freed. There is no word (a value of 0 turns the check off)"
     }
    },
-   "at": "plugins/maynae/hooks/heavy-guard.mts:249",
+   "at": "packages/core/hooks/heavy-guard.mts:249",
    "why": "heavy-guard.mts:16 の頭の註と 249 の deny low_disk を見た。空きは statfsSync で読む",
    "doubt": null
   },
@@ -446,7 +446,7 @@
    "gate": "heavy-guard",
    "event": "PreToolUse Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:73"
+    "adapters/claude-code/hooks/registry.json:73"
    ],
    "group": {
     "ja": "重い build・試験 × 走らせる",
@@ -465,7 +465,7 @@
      "en": "Passes once the running one finishes. There is no word that lets it through"
     }
    },
-   "at": "plugins/maynae/hooks/heavy-guard.mts:243",
+   "at": "packages/core/hooks/heavy-guard.mts:243",
    "why": "heavy-guard.mts:243 の deny cargo_running と pgrep の呼び口（heavy-guard.mts:196）を見た",
    "doubt": null
   },
@@ -474,7 +474,7 @@
    "gate": "pr-guard",
    "event": "PreToolUse Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:83"
+    "adapters/claude-code/hooks/registry.json:83"
    ],
    "group": {
     "ja": "PR × 着地させる（ready・merge・下書きでない create）",
@@ -493,7 +493,7 @@
      "en": "The command text outside quotes (Claude writes it itself). Inside quotes only, it does not pass"
     }
    },
-   "at": "plugins/maynae/hooks/pr-guard.mts:666",
+   "at": "packages/core/hooks/pr-guard.mts:666",
    "why": "pr-guard.mts:547 で引用を外した命令の文に ALLOW を当て、659-666 で査読を求めるときだけ deny unreviewed を記録するのを読んだ",
    "doubt": {
     "ja": "README_ja.md:31 は allow NOREVIEW を人の一言のように書くが、コードは命令の文を読むので Claude が自分で書ける。査読の記録を書くのも Claude（門の文の手順で <state>/review/ に書く）。",
@@ -505,7 +505,7 @@
    "gate": "pr-guard",
    "event": "PreToolUse Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:83"
+    "adapters/claude-code/hooks/registry.json:83"
    ],
    "group": {
     "ja": "PR × 着地させる（ready・merge・下書きでない create）",
@@ -521,7 +521,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/pr-guard.mts:661",
+   "at": "packages/core/hooks/pr-guard.mts:661",
    "why": "pr-guard.mts:661 の note unreviewed_not_required と pr-guard.unreviewed_note の文を見た",
    "doubt": null
   },
@@ -530,7 +530,7 @@
    "gate": "pr-guard",
    "event": "PreToolUse Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:83"
+    "adapters/claude-code/hooks/registry.json:83"
    ],
    "group": {
     "ja": "PR × 着地させる（ready・merge・下書きでない create）",
@@ -549,7 +549,7 @@
      "en": "The command text outside quotes (Claude writes it itself)"
     }
    },
-   "at": "plugins/maynae/hooks/pr-guard.mts:623",
+   "at": "packages/core/hooks/pr-guard.mts:623",
    "why": "pr-guard.mts:621 で ALLOW_REPAIR を引用の外の命令に当て、623 で deny repair_left を記録するのを読んだ",
    "doubt": null
   },
@@ -558,7 +558,7 @@
    "gate": "pr-guard",
    "event": "PreToolUse Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:83"
+    "adapters/claude-code/hooks/registry.json:83"
    ],
    "group": {
     "ja": "PR × 着地させる（ready・merge・下書きでない create）",
@@ -577,7 +577,7 @@
      "en": "Passes when run from inside a clone of that repository"
     }
    },
-   "at": "plugins/maynae/hooks/pr-guard.mts:566",
+   "at": "packages/core/hooks/pr-guard.mts:566",
    "why": "pr-guard.mts:564 same_repo が pass、566 が deny other_repo なのを見た",
    "doubt": null
   },
@@ -586,7 +586,7 @@
    "gate": "pr-guard",
    "event": "PreToolUse Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:83"
+    "adapters/claude-code/hooks/registry.json:83"
    ],
    "group": {
     "ja": "PR × 着地させる（ready・merge・下書きでない create）",
@@ -605,7 +605,7 @@
      "en": "Passes once the HEAD is fetched into the clone"
     }
    },
-   "at": "plugins/maynae/hooks/pr-guard.mts:586",
+   "at": "packages/core/hooks/pr-guard.mts:586",
    "why": "pr-guard.mts:586 の deny head_missing と pr-guard.pr_head_missing の文を見た",
    "doubt": null
   },
@@ -614,7 +614,7 @@
    "gate": "secret-guard",
    "event": "PreToolUse Bash|Read|Write|Edit|NotebookEdit|Glob|Grep",
    "reg": [
-    "plugins/maynae/hooks/registry.json:58"
+    "adapters/claude-code/hooks/registry.json:58"
    ],
    "group": {
     "ja": "秘密の file × 値を読む・出す・書く",
@@ -633,7 +633,7 @@
      "en": "The user's own message in that turn (read from the transcript by lib/turn.mts). Until 2026-12-08 it was the call's text, which Claude could write"
     }
    },
-   "at": "plugins/maynae/hooks/secret-guard.mts:1420",
+   "at": "packages/core/hooks/secret-guard.mts:1420",
    "why": "secret-guard.mts:1416 でそのターンの利用者の発言（lastUserText）に ALLOW を当て、1420 で deny secret を記録するのを読んだ。鍵の名だけを見る cut -s は通す（secret-guard.secret_cut_s の文）",
    "doubt": {
     "ja": "利用者の語を会話の記録から読むので、記録に書ける者は語を作れる。記録への書き込みは transcript-guard が止める。前に Claude が語を書けたころは、止めた後の約 4 割が語で通されていた（secret-guard.mts の頭の註）。",
@@ -645,7 +645,7 @@
    "gate": "transcript-guard",
    "event": "PreToolUse Bash|Write|Edit|NotebookEdit",
    "reg": [
-    "plugins/maynae/hooks/registry.json:53"
+    "adapters/claude-code/hooks/registry.json:53"
    ],
    "group": {
     "ja": "会話の記録 × 書く",
@@ -661,7 +661,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/transcript-guard.mts:245",
+   "at": "packages/core/hooks/transcript-guard.mts:245",
    "why": "transcript-guard.mts:244 not_transcript が skip、245 が deny transcript_write。文に「通す語はありません」と在る",
    "doubt": {
     "ja": "門の文（gate_messages.json の transcript-guard.transcript_write）は「門は利用者の一言（allow DISCARD など）を記録から読む」と書くが、allow DISCARD は記録でなく命令の文から読む（discard-guard.mts:265）。記録から読むのは allow NPM と allow ROUND。",
@@ -673,7 +673,7 @@
    "gate": "body-guard",
    "event": "PreToolUse *",
    "reg": [
-    "plugins/maynae/hooks/registry.json:13"
+    "adapters/claude-code/hooks/registry.json:13"
    ],
    "group": {
     "ja": "会話の記録 × 子の体が読む",
@@ -689,7 +689,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/body-guard.mts:436",
+   "at": "packages/core/hooks/body-guard.mts:436",
    "why": "body-guard.mts:12 の註で agent_id で子の体を見分けること、398 で主の会話は skip、436 で deny transcript を読んだ",
    "doubt": null
   },
@@ -698,7 +698,7 @@
    "gate": "body-guard",
    "event": "PreToolUse *",
    "reg": [
-    "plugins/maynae/hooks/registry.json:13"
+    "adapters/claude-code/hooks/registry.json:13"
    ],
    "group": {
     "ja": "子の体 × 道具を呼ぶ",
@@ -714,7 +714,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/body-guard.mts:428",
+   "at": "packages/core/hooks/body-guard.mts:428",
    "why": "body-guard.mts:428 の deny blind と body-guard.blind・body-guard.drafter の文を見た。文に「道具ゼロの体はプラットフォームが作らせないため」と在る",
    "doubt": null
   },
@@ -723,7 +723,7 @@
    "gate": "body-guard",
    "event": "PreToolUse *",
    "reg": [
-    "plugins/maynae/hooks/registry.json:13"
+    "adapters/claude-code/hooks/registry.json:13"
    ],
    "group": {
     "ja": "子の体 × 道具を呼ぶ",
@@ -742,7 +742,7 @@
      "en": "From the second call it does not stop (mark <state>/body-context/<agent_id>.done)"
     }
    },
-   "at": "plugins/maynae/hooks/body-guard.mts:379",
+   "at": "packages/core/hooks/body-guard.mts:379",
    "why": "body-guard.mts:357・376 の note context_unread、379 の deny context_full、364 で印の file を書くのを読んだ",
    "doubt": null
   },
@@ -751,7 +751,7 @@
    "gate": "list-guard",
    "event": "PreToolUse Write|Edit|NotebookEdit|Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:28"
+    "adapters/claude-code/hooks/registry.json:28"
    ],
    "group": {
     "ja": "人が選ぶ一覧 × 書く",
@@ -767,7 +767,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/list-guard.mts:180",
+   "at": "packages/core/hooks/list-guard.mts:180",
    "why": "list-guard.mts:176-183 を読んだ。文に「一覧は人が選ぶもので、AI は読むだけ。通す語は無い」と在る",
    "doubt": null
   },
@@ -776,7 +776,7 @@
    "gate": "list-guard",
    "event": "PreToolUse Write|Edit|NotebookEdit|Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:28"
+    "adapters/claude-code/hooks/registry.json:28"
    ],
    "group": {
     "ja": "人が選ぶ一覧 × 書く",
@@ -795,7 +795,7 @@
      "en": "Passes once a person adds it to the list. There is no word Claude can write"
     }
    },
-   "at": "plugins/maynae/hooks/list-guard.mts:201",
+   "at": "packages/core/hooks/list-guard.mts:201",
    "why": "list-guard.mts:198-201 で書いた後の文を作り、一覧に無いものを数えて deny unlisted を記録するのを読んだ",
    "doubt": {
     "ja": "Bash で file に書く道（台本の中・リダイレクト）は語を判じない（Write と Edit だけ、list-guard.mts:185）。",
@@ -807,7 +807,7 @@
    "gate": "list-guard",
    "event": "PreToolUse Write|Edit|NotebookEdit|Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:28"
+    "adapters/claude-code/hooks/registry.json:28"
    ],
    "group": {
     "ja": "人が選ぶ一覧 × 書く",
@@ -823,7 +823,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/list-guard.mts:186",
+   "at": "packages/core/hooks/list-guard.mts:186",
    "why": "list-guard.mts:186 no_list、192 list_unreadable が idle で、読めないときは additionalContext で知らせるのを読んだ",
    "doubt": {
     "ja": "一覧が読めないと止めずに通す（開いたまま）。",
@@ -835,7 +835,7 @@
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:8"
+    "adapters/claude-code/hooks/registry.json:8"
    ],
    "group": {
     "ja": "査読の体 × 起こす（Agent）",
@@ -851,7 +851,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:1127",
+   "at": "packages/core/hooks/peer-guard.mts:1127",
    "why": "peer-guard.mts:1127 の deny name と gate_messages.json の peer-guard.name の文を見た",
    "doubt": null
   },
@@ -860,7 +860,7 @@
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:8"
+    "adapters/claude-code/hooks/registry.json:8"
    ],
    "group": {
     "ja": "査読の体 × 起こす（Agent）",
@@ -876,7 +876,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:1109",
+   "at": "packages/core/hooks/peer-guard.mts:1109",
    "why": "peer-guard.mts:1109 の deny unreadable と gate_messages.json の peer-guard.unreadable の文を見た",
    "doubt": null
   },
@@ -885,7 +885,7 @@
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:8"
+    "adapters/claude-code/hooks/registry.json:8"
    ],
    "group": {
     "ja": "査読の体 × 起こす（Agent）",
@@ -901,7 +901,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:1293",
+   "at": "packages/core/hooks/peer-guard.mts:1293",
    "why": "peer-guard.mts:1293 の deny no_marker と gate_messages.json の peer-guard.no_marker の文を見た",
    "doubt": null
   },
@@ -910,7 +910,7 @@
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:8"
+    "adapters/claude-code/hooks/registry.json:8"
    ],
    "group": {
     "ja": "査読の体 × 起こす（Agent）",
@@ -926,7 +926,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:1304",
+   "at": "packages/core/hooks/peer-guard.mts:1304",
    "why": "peer-guard.mts:1304 の deny no_verdict と gate_messages.json の peer-guard.no_verdict の文を見た",
    "doubt": null
   },
@@ -935,7 +935,7 @@
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:8"
+    "adapters/claude-code/hooks/registry.json:8"
    ],
    "group": {
     "ja": "査読の体 × 起こす（Agent）",
@@ -951,7 +951,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:1311",
+   "at": "packages/core/hooks/peer-guard.mts:1311",
    "why": "peer-guard.mts:1311 の deny no_launch と gate_messages.json の peer-guard.no_launch の文を見た",
    "doubt": null
   },
@@ -960,7 +960,7 @@
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:8"
+    "adapters/claude-code/hooks/registry.json:8"
    ],
    "group": {
     "ja": "査読の体 × 起こす（Agent）",
@@ -976,7 +976,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:1326",
+   "at": "packages/core/hooks/peer-guard.mts:1326",
    "why": "peer-guard.mts:1326 の deny stale と gate_messages.json の peer-guard.stale の文を見た",
    "doubt": null
   },
@@ -985,7 +985,7 @@
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:8"
+    "adapters/claude-code/hooks/registry.json:8"
    ],
    "group": {
     "ja": "査読の体 × 起こす（Agent）",
@@ -1001,7 +1001,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:1340",
+   "at": "packages/core/hooks/peer-guard.mts:1340",
    "why": "peer-guard.mts:1340 の deny need_second と gate_messages.json の peer-guard.need_second の文を見た",
    "doubt": null
   },
@@ -1010,7 +1010,7 @@
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:8"
+    "adapters/claude-code/hooks/registry.json:8"
    ],
    "group": {
     "ja": "査読の体 × 起こす（Agent）",
@@ -1026,7 +1026,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:1353",
+   "at": "packages/core/hooks/peer-guard.mts:1353",
    "why": "peer-guard.mts:1353 の deny over_bodies と gate_messages.json の peer-guard.over_bodies の文を見た",
    "doubt": null
   },
@@ -1035,7 +1035,7 @@
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:8"
+    "adapters/claude-code/hooks/registry.json:8"
    ],
    "group": {
     "ja": "査読の体 × 起こす（Agent）",
@@ -1051,7 +1051,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:1151",
+   "at": "packages/core/hooks/peer-guard.mts:1151",
    "why": "peer-guard.mts:1151 の deny foreign_material と gate_messages.json の peer-guard.foreign_material の文を見た",
    "doubt": null
   },
@@ -1060,7 +1060,7 @@
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:8"
+    "adapters/claude-code/hooks/registry.json:8"
    ],
    "group": {
     "ja": "査読の体 × 起こす（Agent）",
@@ -1076,7 +1076,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:1142",
+   "at": "packages/core/hooks/peer-guard.mts:1142",
    "why": "peer-guard.mts:1142 の deny relay_truncated と gate_messages.json の peer-guard.relay_truncated の文を見た",
    "doubt": null
   },
@@ -1085,7 +1085,7 @@
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:8"
+    "adapters/claude-code/hooks/registry.json:8"
    ],
    "group": {
     "ja": "査読の体 × 起こす（Agent）",
@@ -1101,7 +1101,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:1166",
+   "at": "packages/core/hooks/peer-guard.mts:1166",
    "why": "peer-guard.mts:1166 の deny round_malformed と gate_messages.json の peer-guard.round_malformed の文を見た",
    "doubt": null
   },
@@ -1110,7 +1110,7 @@
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:8"
+    "adapters/claude-code/hooks/registry.json:8"
    ],
    "group": {
     "ja": "査読の体 × 起こす（Agent）",
@@ -1126,7 +1126,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:1175",
+   "at": "packages/core/hooks/peer-guard.mts:1175",
    "why": "peer-guard.mts:1175 の deny task_no_first と gate_messages.json の peer-guard.task_no_first の文を見た",
    "doubt": null
   },
@@ -1135,7 +1135,7 @@
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:8"
+    "adapters/claude-code/hooks/registry.json:8"
    ],
    "group": {
     "ja": "査読の体 × 起こす（Agent）",
@@ -1151,7 +1151,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:1181",
+   "at": "packages/core/hooks/peer-guard.mts:1181",
    "why": "peer-guard.mts:1181 の deny task_diff_pasted と gate_messages.json の peer-guard.task_diff_pasted の文を見た",
    "doubt": null
   },
@@ -1160,7 +1160,7 @@
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:8"
+    "adapters/claude-code/hooks/registry.json:8"
    ],
    "group": {
     "ja": "査読の体 × 起こす（Agent）",
@@ -1176,7 +1176,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:1186",
+   "at": "packages/core/hooks/peer-guard.mts:1186",
    "why": "peer-guard.mts:1186 の deny task_too_long と gate_messages.json の peer-guard.task_too_long の文を見た",
    "doubt": null
   },
@@ -1185,7 +1185,7 @@
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:8"
+    "adapters/claude-code/hooks/registry.json:8"
    ],
    "group": {
     "ja": "査読の体 × 起こす（Agent）",
@@ -1204,7 +1204,7 @@
      "en": "The user's own message (read from the transcript). ROUND off also lifts it. It works only for a stop by advice"
     }
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:1235",
+   "at": "packages/core/hooks/peer-guard.mts:1235",
    "why": "peer-guard.mts:1212 allow_round・1216 round_off が by: \"user\" で pass、1224-1251 が deny round_* なのを読んだ",
    "doubt": {
     "ja": "巡を数える道具（packages/core/bin/review-rounds.ts）は配布物に無い。無いと round_core_missing の知らせだけで止めない（peer-guard.mts:1209）。",
@@ -1216,7 +1216,7 @@
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:8"
+    "adapters/claude-code/hooks/registry.json:8"
    ],
    "group": {
     "ja": "査読の体 × 起こす（Agent）",
@@ -1232,7 +1232,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:1224",
+   "at": "packages/core/hooks/peer-guard.mts:1224",
    "why": "peer-guard.mts:1224 の deny round_cause_unverified と 1228 round_cause_ci の pass を見た",
    "doubt": null
   },
@@ -1241,7 +1241,7 @@
    "gate": "payload-guard",
    "event": "PreToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:18"
+    "adapters/claude-code/hooks/registry.json:18"
    ],
    "group": {
     "ja": "体に渡す課題文 × 渡す（Agent）",
@@ -1257,7 +1257,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/payload-guard.mts:381",
+   "at": "packages/core/hooks/payload-guard.mts:381",
    "why": "payload-guard.mts:381 の deny leading_task と gate_messages.json の payload-guard.leading_task の文を見た",
    "doubt": null
   },
@@ -1266,7 +1266,7 @@
    "gate": "payload-guard",
    "event": "PreToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:18"
+    "adapters/claude-code/hooks/registry.json:18"
    ],
    "group": {
     "ja": "体に渡す課題文 × 渡す（Agent）",
@@ -1282,7 +1282,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/payload-guard.mts:390",
+   "at": "packages/core/hooks/payload-guard.mts:390",
    "why": "payload-guard.mts:390 の deny missing_material と gate_messages.json の payload-guard.missing_material の文を見た",
    "doubt": null
   },
@@ -1291,7 +1291,7 @@
    "gate": "payload-guard",
    "event": "PreToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:18"
+    "adapters/claude-code/hooks/registry.json:18"
    ],
    "group": {
     "ja": "体に渡す課題文 × 渡す（Agent）",
@@ -1307,7 +1307,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/payload-guard.mts:399",
+   "at": "packages/core/hooks/payload-guard.mts:399",
    "why": "payload-guard.mts:399 の deny payload と gate_messages.json の payload-guard.payload の文を見た。415 も同じ payload の規則（突き合わせ役に体の名を渡す形）",
    "doubt": null
   },
@@ -1316,9 +1316,9 @@
    "gate": "review-recorder",
    "event": "PreToolUse Agent / PreToolUse Skill / UserPromptSubmit",
    "reg": [
-    "plugins/maynae/hooks/registry.json:63",
-    "plugins/maynae/hooks/registry.json:68",
-    "plugins/maynae/hooks/registry.json:194"
+    "adapters/claude-code/hooks/registry.json:63",
+    "adapters/claude-code/hooks/registry.json:68",
+    "adapters/claude-code/hooks/registry.json:194"
    ],
    "group": {
     "ja": "査読の起こしの記録 × 足す（数えるだけ）",
@@ -1334,7 +1334,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/review-recorder.mts:211",
+   "at": "packages/core/hooks/review-recorder.mts:211",
    "why": "review-recorder.mts:211 review_recorded・212 review_unnamed がどちらも note なのを見た",
    "doubt": {
     "ja": "数える層でも落ちたら止める（gate_messages.json の review-recorder.crashed）。記録だけの門が道具を止めうる。",
@@ -1346,7 +1346,7 @@
    "gate": "peer-guard",
    "event": "PostToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:100"
+    "adapters/claude-code/hooks/registry.json:100"
    ],
    "group": {
     "ja": "査読の山・門番の判定 × 足す",
@@ -1362,7 +1362,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:1085",
+   "at": "packages/core/hooks/peer-guard.mts:1085",
    "why": "peer-guard.mts:1080-1085 で gateStore して note gate_recorded を記録するのを読んだ",
    "doubt": null
   },
@@ -1371,7 +1371,7 @@
    "gate": "peer-guard",
    "event": "PostToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:100"
+    "adapters/claude-code/hooks/registry.json:100"
    ],
    "group": {
     "ja": "査読の山・門番の判定 × 足す",
@@ -1387,7 +1387,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:1065",
+   "at": "packages/core/hooks/peer-guard.mts:1065",
    "why": "peer-guard.mts:1057-1065 pending_bump、1068-1074 pending_cleared を読んだ",
    "doubt": null
   },
@@ -1396,7 +1396,7 @@
    "gate": "peer-guard",
    "event": "PostToolUse Agent",
    "reg": [
-    "plugins/maynae/hooks/registry.json:100"
+    "adapters/claude-code/hooks/registry.json:100"
    ],
    "group": {
     "ja": "査読の山・門番の判定 × 足す",
@@ -1412,7 +1412,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:1049",
+   "at": "packages/core/hooks/peer-guard.mts:1049",
    "why": "peer-guard.mts:1040-1053 で道具の数を判定の記録から数え、0 なら note report_unbacked を記録して控えるのを読んだ",
    "doubt": null
   },
@@ -1421,7 +1421,7 @@
    "gate": "peer-guard",
    "event": "SubagentStop",
    "reg": [
-    "plugins/maynae/hooks/registry.json:188"
+    "adapters/claude-code/hooks/registry.json:188"
    ],
    "group": {
     "ja": "査読の山・門番の判定 × 足す",
@@ -1437,7 +1437,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:943",
+   "at": "packages/core/hooks/peer-guard.mts:943",
    "why": "peer-guard.mts:936 gate_sub_ambiguous・943 gate_sub_noted が note なのを見た",
    "doubt": null
   },
@@ -1446,8 +1446,8 @@
    "gate": "hearsay-guard",
    "event": "Stop / SubagentStop",
    "reg": [
-    "plugins/maynae/hooks/registry.json:142",
-    "plugins/maynae/hooks/registry.json:180"
+    "adapters/claude-code/hooks/registry.json:142",
+    "adapters/claude-code/hooks/registry.json:180"
    ],
    "group": {
     "ja": "返事の断定 × ターンを終える",
@@ -1466,7 +1466,7 @@
      "en": "Passes once it is checked or the claim is rewritten. There is no word that lets it through"
     }
    },
-   "at": "plugins/maynae/hooks/hearsay-guard.mts:735",
+   "at": "packages/core/hooks/hearsay-guard.mts:735",
    "why": "hearsay-guard.mts:735 の deny unverified_hearsay を見た。stopOrTell（hearsay-guard.mts:573-582）は TELL_ONLY でない規則を止める",
    "doubt": null
   },
@@ -1475,8 +1475,8 @@
    "gate": "hearsay-guard",
    "event": "Stop / SubagentStop",
    "reg": [
-    "plugins/maynae/hooks/registry.json:142",
-    "plugins/maynae/hooks/registry.json:180"
+    "adapters/claude-code/hooks/registry.json:142",
+    "adapters/claude-code/hooks/registry.json:180"
    ],
    "group": {
     "ja": "返事の断定 × ターンを終える",
@@ -1495,7 +1495,7 @@
      "en": "Passes once it is checked or the claim is rewritten. There is no word that lets it through"
     }
    },
-   "at": "plugins/maynae/hooks/hearsay-guard.mts:706",
+   "at": "packages/core/hooks/hearsay-guard.mts:706",
    "why": "hearsay-guard.mts:706 の deny proxy_metric を見た。stopOrTell（hearsay-guard.mts:573-582）は TELL_ONLY でない規則を止める",
    "doubt": null
   },
@@ -1504,8 +1504,8 @@
    "gate": "hearsay-guard",
    "event": "Stop / SubagentStop",
    "reg": [
-    "plugins/maynae/hooks/registry.json:142",
-    "plugins/maynae/hooks/registry.json:180"
+    "adapters/claude-code/hooks/registry.json:142",
+    "adapters/claude-code/hooks/registry.json:180"
    ],
    "group": {
     "ja": "返事の断定 × ターンを終える",
@@ -1524,7 +1524,7 @@
      "en": "Passes once it is checked or the claim is rewritten. There is no word that lets it through"
     }
    },
-   "at": "plugins/maynae/hooks/hearsay-guard.mts:661",
+   "at": "packages/core/hooks/hearsay-guard.mts:661",
    "why": "hearsay-guard.mts:661 の deny words_unreadable を見た。stopOrTell（hearsay-guard.mts:573-582）は TELL_ONLY でない規則を止める",
    "doubt": null
   },
@@ -1533,8 +1533,8 @@
    "gate": "hearsay-guard",
    "event": "Stop / SubagentStop",
    "reg": [
-    "plugins/maynae/hooks/registry.json:142",
-    "plugins/maynae/hooks/registry.json:180"
+    "adapters/claude-code/hooks/registry.json:142",
+    "adapters/claude-code/hooks/registry.json:180"
    ],
    "group": {
     "ja": "返事の断定 × ターンを終える",
@@ -1550,7 +1550,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/hearsay-guard.mts:580",
+   "at": "packages/core/hooks/hearsay-guard.mts:580",
    "why": "hearsay-guard.mts:562 TELL_ONLY = partial_test_claim・truncated_claim・scope_unstated、580 で note tell_only を記録して知らせるのを読んだ",
    "doubt": {
     "ja": "MAYNAE_HEARSAY_STOP=1 のときは、この 3 つも止める（hearsay-guard.mts:575）。",
@@ -1562,8 +1562,8 @@
    "gate": "hearsay-guard",
    "event": "Stop / SubagentStop",
    "reg": [
-    "plugins/maynae/hooks/registry.json:142",
-    "plugins/maynae/hooks/registry.json:180"
+    "adapters/claude-code/hooks/registry.json:142",
+    "adapters/claude-code/hooks/registry.json:180"
    ],
    "group": {
     "ja": "返事の断定 × ターンを終える",
@@ -1579,7 +1579,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/hearsay-guard.mts:653",
+   "at": "packages/core/hooks/hearsay-guard.mts:653",
    "why": "hearsay-guard.mts:651-654 の skip second_stop を読んだ",
    "doubt": {
     "ja": "書き直した返事は判じない。2 度目の返事に同じ断定が残っても通る。",
@@ -1591,7 +1591,7 @@
    "gate": "hearsay-guard",
    "event": "PostToolUse Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:105"
+    "adapters/claude-code/hooks/registry.json:105"
    ],
    "group": {
     "ja": "確かめの跡 × 足す",
@@ -1607,7 +1607,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/hearsay-guard.mts:595",
+   "at": "packages/core/hooks/hearsay-guard.mts:595",
    "why": "hearsay-guard.mts:646 で PostToolUse は remember だけ、595 の remember が帳面に書くのを読んだ。帳面に書けなくても道具は止めない（641）",
    "doubt": null
   },
@@ -1616,8 +1616,8 @@
    "gate": "intent-guard",
    "event": "Stop / SubagentStop",
    "reg": [
-    "plugins/maynae/hooks/registry.json:162",
-    "plugins/maynae/hooks/registry.json:184"
+    "adapters/claude-code/hooks/registry.json:162",
+    "adapters/claude-code/hooks/registry.json:184"
    ],
    "group": {
     "ja": "返事の中の意図の断定 × ターンを終える",
@@ -1636,7 +1636,7 @@
      "en": "The last reply text (last_assistant_message). Claude writes it itself"
     }
    },
-   "at": "plugins/maynae/hooks/intent-guard.mts:219",
+   "at": "packages/core/hooks/intent-guard.mts:219",
    "why": "intent-guard.mts:214 で ALLOW を最後の返事の文に当て、216 hedged・217 probed が pass、219 が deny unprobed なのを読んだ",
    "doubt": {
     "ja": "語は返事の中に書くので Claude が自分で書ける。",
@@ -1648,8 +1648,8 @@
    "gate": "intent-guard",
    "event": "Stop / SubagentStop",
    "reg": [
-    "plugins/maynae/hooks/registry.json:162",
-    "plugins/maynae/hooks/registry.json:184"
+    "adapters/claude-code/hooks/registry.json:162",
+    "adapters/claude-code/hooks/registry.json:184"
    ],
    "group": {
     "ja": "返事の中の意図の断定 × ターンを終える",
@@ -1665,7 +1665,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/intent-guard.mts:193",
+   "at": "packages/core/hooks/intent-guard.mts:193",
    "why": "intent-guard.mts:193 の deny words_unreadable を見た",
    "doubt": null
   },
@@ -1674,7 +1674,7 @@
    "gate": "intent-guard",
    "event": "PostToolUse *",
    "reg": [
-    "plugins/maynae/hooks/registry.json:122"
+    "adapters/claude-code/hooks/registry.json:122"
    ],
    "group": {
     "ja": "探した跡 × 足す",
@@ -1690,7 +1690,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/intent-guard.mts:148",
+   "at": "packages/core/hooks/intent-guard.mts:148",
    "why": "intent-guard.mts:148 で <state>/intent/ の帳面の道を決め、200-203 で終わりに読むのを読んだ",
    "doubt": {
     "ja": "どの道具を「探した」と数えるかの細部は読んでいない。",
@@ -1702,7 +1702,7 @@
    "gate": "lang-guard",
    "event": "Stop",
    "reg": [
-    "plugins/maynae/hooks/registry.json:158"
+    "adapters/claude-code/hooks/registry.json:158"
    ],
    "group": {
     "ja": "返事の言語 × ターンを終える",
@@ -1721,7 +1721,7 @@
      "en": "Claude's text in that turn. Claude writes it itself"
     }
    },
-   "at": "plugins/maynae/hooks/lang-guard.mts:493",
+   "at": "packages/core/hooks/lang-guard.mts:493",
    "why": "lang-guard.mts:431 で設定が無ければ off、469 で allow LANG を文に当て、493 で deny english を記録するのを読んだ",
    "doubt": {
     "ja": "MAYNAE_REPLY_LANG_OBSERVE に日付を置くとその日まで数えるだけ（lang-guard.mts:489）。",
@@ -1733,7 +1733,7 @@
    "gate": "lang-guard",
    "event": "Stop",
    "reg": [
-    "plugins/maynae/hooks/registry.json:158"
+    "adapters/claude-code/hooks/registry.json:158"
    ],
    "group": {
     "ja": "返事の言語 × ターンを終える",
@@ -1752,7 +1752,7 @@
      "en": "Claude's text in that turn. Claude writes it itself"
     }
    },
-   "at": "plugins/maynae/hooks/lang-guard.mts:482",
+   "at": "packages/core/hooks/lang-guard.mts:482",
    "why": "lang-guard.mts:482 の deny chinese と 477 の note chinese_observed を見た",
    "doubt": null
   },
@@ -1761,7 +1761,7 @@
    "gate": "lang-guard",
    "event": "PreToolUse *",
    "reg": [
-    "plugins/maynae/hooks/registry.json:93"
+    "adapters/claude-code/hooks/registry.json:93"
    ],
    "group": {
     "ja": "道具の説明と途中の文の言語 × 知らせる・止める",
@@ -1780,7 +1780,7 @@
      "en": "It stops only once. Rewrite in Japanese and call the same tool again"
     }
    },
-   "at": "plugins/maynae/hooks/lang-guard.mts:361",
+   "at": "packages/core/hooks/lang-guard.mts:361",
    "why": "lang-guard.mts:361 の deny midturn_held と lang-guard.midturn_held の文を見た",
    "doubt": null
   },
@@ -1789,7 +1789,7 @@
    "gate": "lang-guard",
    "event": "PreToolUse *",
    "reg": [
-    "plugins/maynae/hooks/registry.json:93"
+    "adapters/claude-code/hooks/registry.json:93"
    ],
    "group": {
     "ja": "道具の説明と途中の文の言語 × 知らせる・止める",
@@ -1805,7 +1805,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/lang-guard.mts:370",
+   "at": "packages/core/hooks/lang-guard.mts:370",
    "why": "lang-guard.mts:370 の note english_description と lang-guard.description の文を見た",
    "doubt": null
   },
@@ -1814,7 +1814,7 @@
    "gate": "lang-guard",
    "event": "PostToolUse *",
    "reg": [
-    "plugins/maynae/hooks/registry.json:132"
+    "adapters/claude-code/hooks/registry.json:132"
    ],
    "group": {
     "ja": "道具の説明と途中の文の言語 × 知らせる・止める",
@@ -1830,7 +1830,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/lang-guard.mts:405",
+   "at": "packages/core/hooks/lang-guard.mts:405",
    "why": "lang-guard.mts:396 chinese_midturn・405 english_midturn が note なのを見た",
    "doubt": null
   },
@@ -1839,7 +1839,7 @@
    "gate": "progress-guard",
    "event": "Stop",
    "reg": [
-    "plugins/maynae/hooks/registry.json:170"
+    "adapters/claude-code/hooks/registry.json:170"
    ],
    "group": {
     "ja": "進み具合の返事 × ターンを終える",
@@ -1858,7 +1858,7 @@
      "en": "Passes once rewritten in the set form. The second end is not judged (progress-guard.mts:156)"
     }
    },
-   "at": "plugins/maynae/hooks/progress-guard.mts:197",
+   "at": "packages/core/hooks/progress-guard.mts:197",
    "why": "progress-guard.mts:176 not_asked、180 done_reply・185 form_ok が pass、197 が deny off_form なのを見た",
    "doubt": null
   },
@@ -1867,7 +1867,7 @@
    "gate": "peer-guard",
    "event": "SessionStart",
    "reg": [
-    "plugins/maynae/hooks/registry.json:208"
+    "adapters/claude-code/hooks/registry.json:208"
    ],
    "group": {
     "ja": "起こした重い実行系（VM・コンテナ）× 残したまま終える",
@@ -1883,7 +1883,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:966",
+   "at": "packages/core/hooks/peer-guard.mts:966",
    "why": "peer-guard.mts:966 の note vm_baseline を見た。数えるのは ps（peer-guard.mts:833）",
    "doubt": null
   },
@@ -1892,7 +1892,7 @@
    "gate": "peer-guard",
    "event": "Stop",
    "reg": [
-    "plugins/maynae/hooks/registry.json:138"
+    "adapters/claude-code/hooks/registry.json:138"
    ],
    "group": {
     "ja": "起こした重い実行系（VM・コンテナ）× 残したまま終える",
@@ -1911,7 +1911,7 @@
      "en": "The last reply text (last_assistant_message). Claude writes it itself"
     }
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:980",
+   "at": "packages/core/hooks/peer-guard.mts:980",
    "why": "peer-guard.mts:977 で ALLOW_VM を最後の返事に当て、978 allow_vm が pass、980 が deny vm_left なのを読んだ",
    "doubt": {
     "ja": "README_ja.md:41 は allow VM を利用者が書く語のように書くが、コードは最後の返事を読むので Claude が自分で書ける。数えられないとき（vm_undecidable）は通す。",
@@ -1923,7 +1923,7 @@
    "gate": "peer-guard",
    "event": "Stop",
    "reg": [
-    "plugins/maynae/hooks/registry.json:138"
+    "adapters/claude-code/hooks/registry.json:138"
    ],
    "group": {
     "ja": "裏づけの無い観測の申告 × ターンを終える",
@@ -1939,7 +1939,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:1003",
+   "at": "packages/core/hooks/peer-guard.mts:1003",
    "why": "peer-guard.mts:1003 の deny unbacked_report と peer-guard.unbacked_report の文を見た",
    "doubt": null
   },
@@ -1948,7 +1948,7 @@
    "gate": "peer-guard",
    "event": "Stop",
    "reg": [
-    "plugins/maynae/hooks/registry.json:138"
+    "adapters/claude-code/hooks/registry.json:138"
    ],
    "group": {
     "ja": "2 体以上の査読 × 突き合わせずに終える",
@@ -1964,7 +1964,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/peer-guard.mts:1031",
+   "at": "packages/core/hooks/peer-guard.mts:1031",
    "why": "peer-guard.mts:1012 no_pending_dir・1024 nothing_pending が skip、1031 が deny self_merged なのを見た",
    "doubt": null
   },
@@ -1973,7 +1973,7 @@
    "gate": "stall-watch",
    "event": "Stop",
    "reg": [
-    "plugins/maynae/hooks/registry.json:154"
+    "adapters/claude-code/hooks/registry.json:154"
    ],
    "group": {
     "ja": "残った仕事 × 数える",
@@ -1989,7 +1989,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/stall-watch.mts:166",
+   "at": "packages/core/hooks/stall-watch.mts:166",
    "why": "stall-watch.mts:165 の註「段 0: 1 行だけ書き、何も刷らない」と 166 の note を読んだ",
    "doubt": null
   },
@@ -1998,7 +1998,7 @@
    "gate": "token-advice",
    "event": "SessionStart",
    "reg": [
-    "plugins/maynae/hooks/registry.json:216"
+    "adapters/claude-code/hooks/registry.json:216"
    ],
    "group": {
     "ja": "文脈の大きさと自動圧縮の設定 × 知らせる",
@@ -2014,7 +2014,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/token-advice.mts:255",
+   "at": "packages/core/hooks/token-advice.mts:255",
    "why": "token-advice.mts:245 setting_ok が pass、255 が note advised なのを見た。設定は settings.json の autoCompactWindow と env を読む（token-advice.mts:126-140）",
    "doubt": null
   },
@@ -2023,7 +2023,7 @@
    "gate": "token-advice",
    "event": "Stop",
    "reg": [
-    "plugins/maynae/hooks/registry.json:166"
+    "adapters/claude-code/hooks/registry.json:166"
    ],
    "group": {
     "ja": "文脈の大きさと自動圧縮の設定 × 知らせる",
@@ -2039,7 +2039,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/token-advice.mts:305",
+   "at": "packages/core/hooks/token-advice.mts:305",
    "why": "token-advice.mts:279 context_small・291 context_seen が pass、305 が note context_noted なのを見た",
    "doubt": null
   },
@@ -2048,7 +2048,7 @@
    "gate": "compact-note",
    "event": "PreCompact",
    "reg": [
-    "plugins/maynae/hooks/registry.json:222"
+    "adapters/claude-code/hooks/registry.json:222"
    ],
    "group": {
     "ja": "仕事の状態の書き置き × 書く・読み直させる",
@@ -2064,7 +2064,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/compact-note.mts:391",
+   "at": "packages/core/hooks/compact-note.mts:391",
    "why": "compact-note.mts:181 で道を決め、388 write_failed・391 wrote を読んだ。見出しは gate_messages.json の compact-note.*",
    "doubt": null
   },
@@ -2073,7 +2073,7 @@
    "gate": "compact-note",
    "event": "SessionStart",
    "reg": [
-    "plugins/maynae/hooks/registry.json:212"
+    "adapters/claude-code/hooks/registry.json:212"
    ],
    "group": {
     "ja": "仕事の状態の書き置き × 書く・読み直させる",
@@ -2089,7 +2089,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/compact-note.mts:416",
+   "at": "packages/core/hooks/compact-note.mts:416",
    "why": "compact-note.mts:399 not_compact が skip、407 no_note が idle、416 が note injected なのを見た",
    "doubt": null
   },
@@ -2098,7 +2098,7 @@
    "gate": "progress-note",
    "event": "UserPromptSubmit",
    "reg": [
-    "plugins/maynae/hooks/registry.json:198"
+    "adapters/claude-code/hooks/registry.json:198"
    ],
    "group": {
     "ja": "進み具合の問い × 返し方を差し込む",
@@ -2114,7 +2114,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/progress-note.mts:119",
+   "at": "packages/core/hooks/progress-note.mts:119",
    "why": "progress-note.mts:109 no_words が pass、119 が note noted なのを見た",
    "doubt": null
   },
@@ -2123,7 +2123,7 @@
    "gate": "plain-note",
    "event": "UserPromptSubmit",
    "reg": [
-    "plugins/maynae/hooks/registry.json:202"
+    "adapters/claude-code/hooks/registry.json:202"
    ],
    "group": {
     "ja": "人に渡す文 × 書き方を促し確かめる",
@@ -2139,7 +2139,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/plain-note.mts:126",
+   "at": "packages/core/hooks/plain-note.mts:126",
    "why": "plain-note.mts:122 prompt_plain が skip、126 が note prompt_noted なのを見た",
    "doubt": null
   },
@@ -2148,8 +2148,8 @@
    "gate": "plain-note",
    "event": "PostToolUse Write|Edit / Stop",
    "reg": [
-    "plugins/maynae/hooks/registry.json:127",
-    "plugins/maynae/hooks/registry.json:174"
+    "adapters/claude-code/hooks/registry.json:127",
+    "adapters/claude-code/hooks/registry.json:174"
    ],
    "group": {
     "ja": "人に渡す文 × 書き方を促し確かめる",
@@ -2165,7 +2165,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/plain-note.mts:148",
+   "at": "packages/core/hooks/plain-note.mts:148",
    "why": "plain-note.mts:137 reply_found・148 file_found が note、102 で <state>/plain-note/findings.jsonl に書くのを見た",
    "doubt": null
   },
@@ -2174,9 +2174,9 @@
    "gate": "plain-note",
    "event": "UserPromptSubmit / PostToolUse Write|Edit / Stop",
    "reg": [
-    "plugins/maynae/hooks/registry.json:202",
-    "plugins/maynae/hooks/registry.json:127",
-    "plugins/maynae/hooks/registry.json:174"
+    "adapters/claude-code/hooks/registry.json:202",
+    "adapters/claude-code/hooks/registry.json:127",
+    "adapters/claude-code/hooks/registry.json:174"
    ],
    "group": {
     "ja": "人に渡す文 × 書き方を促し確かめる",
@@ -2192,7 +2192,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/plain-note.mts:114",
+   "at": "packages/core/hooks/plain-note.mts:114",
    "why": "plain-note.mts:114 の idle no_core を見た",
    "doubt": {
     "ja": "packages/core は配布物に無い見込みで、そのときこの門は 3 つの行事すべてで何もしない。",
@@ -2204,7 +2204,7 @@
    "gate": "bell-guard",
    "event": "PreToolUse SendMessage",
    "reg": [
-    "plugins/maynae/hooks/registry.json:88"
+    "adapters/claude-code/hooks/registry.json:88"
    ],
    "group": {
     "ja": "別のセッションへの長いメッセージ × 送る（SendMessage）",
@@ -2223,7 +2223,7 @@
      "en": "Write a letter and paste its tail into the message. The tail cannot be written without reading the letter"
     }
    },
-   "at": "plugins/maynae/hooks/bell-guard.mts:268",
+   "at": "packages/core/hooks/bell-guard.mts:268",
    "why": "bell-guard.mts:226 ok（短い）、253 tail、265 tail_loose が pass、268 が deny no_letter なのを読んだ。便の置き場は ~/handoff（bell-guard.mts:92）",
    "doubt": null
   },
@@ -2232,7 +2232,7 @@
    "gate": "bell-guard",
    "event": "PreToolUse SendMessage",
    "reg": [
-    "plugins/maynae/hooks/registry.json:88"
+    "adapters/claude-code/hooks/registry.json:88"
    ],
    "group": {
     "ja": "別のセッションへの長いメッセージ × 送る（SendMessage）",
@@ -2251,7 +2251,7 @@
      "en": "With agent_id and a recipient of team-lead or main, it passes even when long"
     }
    },
-   "at": "plugins/maynae/hooks/bell-guard.mts:235",
+   "at": "packages/core/hooks/bell-guard.mts:235",
    "why": "bell-guard.mts:233-236 で agent_id が在り宛先が親なら pass to_parent を読んだ",
    "doubt": null
   },
@@ -2260,7 +2260,7 @@
    "gate": "bell-guard",
    "event": "PreToolUse SendMessage",
    "reg": [
-    "plugins/maynae/hooks/registry.json:88"
+    "adapters/claude-code/hooks/registry.json:88"
    ],
    "group": {
     "ja": "別のセッションへの長いメッセージ × 送る（SendMessage）",
@@ -2276,7 +2276,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/bell-guard.mts:243",
+   "at": "packages/core/hooks/bell-guard.mts:243",
    "why": "bell-guard.mts:239-244 の skip no_letters と註「判定できないので通す」を読んだ",
    "doubt": {
     "ja": "便の置き場を作らなければ、長いメッセージは止まらない（開いたまま）。",
@@ -2288,7 +2288,7 @@
    "gate": "cut-note",
    "event": "PreToolUse Bash",
    "reg": [
-    "plugins/maynae/hooks/registry.json:23"
+    "adapters/claude-code/hooks/registry.json:23"
    ],
    "group": {
     "ja": "切る命令の出力 × 範囲を添える",
@@ -2304,7 +2304,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/cut-note.mts:419",
+   "at": "packages/core/hooks/cut-note.mts:419",
    "why": "cut-note.mts:6-12 の頭の註、406 で権限のモードを見る、419 で note rewrote を記録して updatedInput を返すのを読んだ",
    "doubt": {
     "ja": "止めずに書き換える。ほかの門は書き換える前の命令で判じる（同じ入力を全部の門に渡す）。",
@@ -2316,8 +2316,8 @@
    "gate": "cut-note",
    "event": "PostToolUse Bash / PostToolUse Grep|Glob / PostToolUseFailure",
    "reg": [
-    "plugins/maynae/hooks/registry.json:110",
-    "plugins/maynae/hooks/registry.json:116"
+    "adapters/claude-code/hooks/registry.json:110",
+    "adapters/claude-code/hooks/registry.json:116"
    ],
    "group": {
     "ja": "切る命令の出力 × 範囲を添える",
@@ -2333,7 +2333,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/cut-note.mts:430",
+   "at": "packages/core/hooks/cut-note.mts:430",
    "why": "cut-note.mts:430 noted・431 searched が note。registry.json:112 と 118 の on_failure、dispatch.mts:315 と 481-488 で失敗の行事を訳して配るのを読んだ",
    "doubt": null
   },
@@ -2356,7 +2356,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/dispatch.mts:286",
+   "at": "adapters/claude-code/hooks/dispatch.mts:286",
    "why": "dispatch.mts:279-294 の落ちたときの閉じ方と gate_messages.json の dispatch.crashed を読んだ",
    "doubt": null
   },
@@ -2379,7 +2379,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/dispatch.mts:344",
+   "at": "adapters/claude-code/hooks/dispatch.mts:344",
    "why": "dispatch.mts:57 の時間切れ、325 missing_script・333 spawn_failed・344 timeout・360 guard_broken を crash として記録するのを読んだ。lib/gate.mts:223-259 で落ちた門は止める（PreToolUse は拒否、Stop は差し戻す）",
    "doubt": {
     "ja": "Stop の 2 度目（stop_hook_active）は、落ちても差し戻さない見込み（lib/gate.mts:242 の close が stopActive を受ける）。",
@@ -2405,7 +2405,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/dispatch.mts:507",
+   "at": "adapters/claude-code/hooks/dispatch.mts:507",
    "why": "dispatch.mts:502-511 の base_missing_pass と base_missing を読んだ",
    "doubt": null
   },
@@ -2428,7 +2428,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/dispatch.mts:563",
+   "at": "adapters/claude-code/hooks/dispatch.mts:563",
    "why": "dispatch.mts:562-567 の deny block を読んだ",
    "doubt": null
   },
@@ -2454,7 +2454,7 @@
      "en": "An environment variable set by the user"
     }
    },
-   "at": "plugins/maynae/hooks/dispatch.mts:543",
+   "at": "adapters/claude-code/hooks/dispatch.mts:543",
    "why": "dispatch.mts:98-131 で摘みを読み、528-545 で observe_gate_pass・observe_pass を記録するのを読んだ",
    "doubt": {
     "ja": "環境変数は Claude が Bash の中で置いても、門を呼ぶのは Claude Code の過程なので効かない見込み。確かめていない。",
@@ -2480,7 +2480,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/lib/gate.mts:194",
+   "at": "packages/core/hooks/lib/gate.mts:194",
    "why": "lib/gate.mts:164 で道を決め、194-210 の recorder、dispatch.mts:174-186 を読んだ",
    "doubt": null
   },
@@ -2503,7 +2503,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "plugins/maynae/hooks/dispatch.mts:413",
+   "at": "adapters/claude-code/hooks/dispatch.mts:413",
    "why": "dispatch.mts:405-417 を読んだ",
    "doubt": null
   }

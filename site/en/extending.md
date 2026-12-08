@@ -4,7 +4,7 @@
 
 ## Add a gate
 
-1. Put the gate script (`.mts`) in `plugins/maynae/hooks/`. It reads the hook JSON on stdin and writes its answer and its audit-log line with the shared parts (`hooks/lib/gate.mts`).
+1. Put the gate script (`.mts`) in `packages/core/hooks/`. It reads the hook JSON on stdin and writes its answer and its audit-log line with the shared parts (`hooks/lib/gate.mts`).
 2. Add one line under the event in `hooks/registry.json`.
 
    ```json
@@ -12,7 +12,7 @@
    ```
 
    For the tool events, give the tool name as `"matcher": "Bash"` (several with `|`). `role` is one of 判定 (decide), 書き換える (rewrite), 溜める (store), 添える (note), 数える (count).
-3. Add the stop message to `plugins/maynae/data/gate_messages.json` as a Japanese/English pair.
+3. Add the stop message to `packages/core/data/gate_messages.json` as a Japanese/English pair.
 4. Add a stopping test and a passing test of the same shape (a negative control) in `tests/test_gate_<gate>.ts`.
 5. Add one row per condition to the rules table of the [requirements tables](requirements.md) (`docs/requirements/data/rules.json`). `test_requirements_data.ts` turns red for a wired gate without a rule row.
 6. Write the gate's page in `docs/gates/<gate>.md` and `<gate>_ja.md`.

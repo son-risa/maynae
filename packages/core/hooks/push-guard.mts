@@ -1,0 +1,1060 @@
+// push-guard — **do not push to a branch already merged; do not push before the local CI; do not end a turn holding commits.**
+// push-guard —— **マージ済みの枝へ押さない。手元の CI の前に押さない。押していない commit を持ったままターンを終えない。**
+//
+//   Why it is needed: on 2026-08-22 two fixes found by review were pushed to branches already merged (one 10 minutes after the
+//   merge), and their contents never reached main. Of 100 merged PRs, 10 had pushes after the merge and 3 of those lost contents.
+//   Judged by the branch name in main's merge subjects (`Merge pull request #N from <owner>/<branch>`), not by ancestry (ancestry missed
+//   the very case, and the second parents of old merges stopped unmerged branches); up to 200 merges are read and the count is kept.
+//   When it cannot judge it passes, but never silently. The same gate also stops a push while CI is still running on the branch, a push
+//   whose contents have not passed the local CI (a separate tool writes the stamp; only in repos whose maynae.json has a "ci" key), and, on Stop, a turn that ends holding
+//   commits while a non-draft PR is open (3 times a held commit missed the merge).
+//   なぜ要るか: 2026-08-22、査読が見つけた欠陥の修正を 2 回、マージ済みの枝へ押した（1 回はマージの 10 分後）。中身は main に入らなかった。
+//   マージ済み 100 本のうち、マージ後に押したものが 10 本、そのうち中身が main に無いものが 3 本。祖先ではなく、main のマージの表題
+//   （`Merge pull request #N from <所有者>/<枝>`）の枝の名前で照合する（祖先では当のケースを取り逃がし、過去のマージの第 2 親では未マージの枝まで
+//   止めた）。見るのは 200 件まで、見た数を残す。判定できないときは通す。ただし黙って通さない。同じ門が、その枝で CI がまだ走っている押し・
+//   手元の CI（印を書く道具は別）を通していない中身の押し（maynae.json に "ci" を持つ repo だけ）、そして Stop で、下書きでない PR が開いたまま押していない commit を持ってターンを終えること（溜めた分がマージに 3 回落ちた）も止める。
+//
+//   Moved from push-guard.py to TS on 2026-11-02 (the twenty-third gate of the move). The behavior did not change. Python was matched:
+//   every decision and rule and the decision log rows with their fields (branch, ahead, prs, merges_seen, running, why, key, stamp_key, stamp_at,
+//   段, 配布, 配布_不明), the deny JSON (the PreToolUse form also on Stop, as Python printed it; dispatch
+//   turns it into the Stop form) and its text from data/gate_messages.json; the git and gh calls with the same arguments, working folders
+//   and timeouts (git 20 s, `git remote get-url` 5 s, `gh pr list` 15 s, `gh run list` 25 s, `git ls-files` 30 s),
+//   their output read as Python's text mode reads it (strict UTF-8 with Python's words for a broken byte, \r\n and \r read as
+//   \n) and the errors each call let through or swallowed (a crash where Python crashed: a decode error from git or `gh run list`, `gh run
+//   list` JSON of the wrong shape, a ci-local.json that is not an object, a file name in `git ls-files -z` that is not UTF-8, a cwd that is
+//   not a str or holds NUL, a tool_input or a command of the wrong type); _base.command_hit, find_words and payloads (with segments and
+//   mask_heredoc of lib/gate.mts), split_repo and origin_repo (GH_HOST read when the gate starts); the regexes with Python's `\s`, `\S`,
+//   `\b`, `^`, `$` and `.`; os.path.join, isdir, isfile, exists, expanduser (HOME first, `~user` through the shell) and own_repo's 12 steps
+//   up; the content key of _content_key (sha256 of each path and of each file's sha256, "?" for a file that cannot be read); the stamp
+//   <state>/ci-local.json; str() and repr() of JSON values; str.isdigit and str.strip.
+//   Differences left on purpose: the stamp folder comes from lib/gate.mts stateDir (the formula in one place), whose
+//   node join folds `..` after a symlink in MAYNAE_STATE_DIR or XDG_STATE_HOME by the letters where Python's os.path.join kept it; an invalid MAYNAE_PUSH_LOOKBACK made Python fail at import, before its crash hook, with rc 1, no crash
+//   row and no output (fail-open); TS reads it where it checks whether the pushed branch is already merged and crashes and closes as every gate does (also for non-ASCII digits such
+//   as "８", which Python's int() read; lib/gate.mts pyInt does not); none of the rest is reachable from what Claude Code sends: an input that is not a JSON object or not JSON at
+//   all, stdin that is not UTF-8, a lone surrogate, MAYNAE_GUARD_LOG set to "", a symlink followed by `..` in the state path, and the crash
+//   row's why cut at 300 characters (shared by every gate on lib/gate.mts); numbers in JSON files and gh output read as one kind (Python's
+//   str() of 1.0 is "1.0", TS's "1"; a decision log value 1.0 is written as 1; NaN and Infinity in gh output make it unreadable for TS (the JSON files read them as Python does); integers past 2^53
+//   lose digits); the crash wording of errors not listed above; the gate's own folder for own_repo is the real path (node resolves symlinks of the
+//   entry), where Python kept the path it was started with; `\b` for characters Python counts as letters or digits that Unicode's L and N
+//   do not cover; lower() of characters whose JS lowercase differs (final sigma), none of which can spell git or push.
+//   2026-11-02 に push-guard.py から TS に移した（門の移し替えの 23 本目）。ふるまいは変えていない。Python に合わせた: 決定と枝のすべてと判定の記録の行と
+//   その欄（branch・ahead・prs・merges_seen・running・why・key・stamp_key・stamp_at・段・配布・配布_不明）、止める
+//   JSON（Stop でも PreToolUse の形。Python がそう出していた。dispatch が Stop の形に直す）と data/gate_messages.json の文、git と gh の呼び出し
+//   （同じ引数・作業の置き場・時間切れ: git 20 秒・`git remote get-url` 5 秒・`gh pr list` 15 秒・`gh run list` 25 秒・`git ls-files` 30 秒）、
+//   その出力は Python の文字の読み方（厳密な UTF-8 で壊れた byte は Python の文・\r\n と \r は \n）、呼び出しごとに
+//   通した・飲み込んだ例外（Python が落ちた所では落ちる: git や `gh run list` の出力の decode の失敗・形の違う `gh run list` の JSON・object で
+//   ない ci-local.json・`git ls-files -z` の UTF-8 でない file 名・str でない cwd や NUL を含む cwd・型の違う tool_input や command）、
+//   _base.command_hit・find_words・payloads（lib/gate.mts の segments・mask_heredoc と）、split_repo・origin_repo（GH_HOST は門の起動時に読む）、
+//   Python の `\s`・`\S`・`\b`・`^`・`$`・`.` の正規表現、os.path.join・isdir・isfile・exists・expanduser（HOME が先、`~名前` は殻で引く）と
+//   own_repo の 12 段、_content_key の中身の印（道と、各 file の sha256 の sha256。読めない file は "?"）、印 <状態>/ci-local.json、
+//   JSON の値の str() と repr()、str.isdigit・str.strip。
+//   わざと残した違い: 印の置き場は lib/gate.mts の stateDir から取る（式は 1 か所に）。MAYNAE_STATE_DIR・XDG_STATE_HOME の symlink の後ろの
+//   `..` は node の join が字面で畳む（Python の os.path.join は畳まなかった）。MAYNAE_PUSH_LOOKBACK が不正だと Python は import の時点で、落ちたときの仕掛けより前に落ち、rc 1・落ちた行なし・出力なしで
+//   終わった（落ちても通る）。TS は押した branch が合流済みかを見る所で読み、ほかの門と同じく落ちて閉じる（Python の int() が読んだ「８」のような ASCII でない数字も。lib/gate.mts の pyInt は読まない）。
+//   残りはどれも Claude Code が送る入力からは届かない:
+//   JSON の object でない入力・JSON でない入力・UTF-8 でない標準入力・対になっていないサロゲート・空の MAYNAE_GUARD_LOG・状態の道の symlink の後ろの
+//   `..`・落ちた行の why を 300 字で切る（lib/gate.mts を使う門すべてに共通）、JSON の file と gh の出力の数は 1 種類で読む（Python の str() は 1.0 を
+//   "1.0"、TS は "1"。判定の記録の 1.0 は 1 と書く。gh の出力の NaN・Infinity は TS では読めない（JSON の file は Python と同じく読む）。2^53 を超える整数は桁を失う）、
+//   上に挙げていない落ち方の文、own_repo の門の置き場は実の道
+//   （node は入口の symlink を解く。Python は起動された道のまま）、`\b` で Python が字・数字と数えるが Unicode の L・N に入らない字、JS の小文字が
+//   違う字の lower()（語末のシグマ。どれも git や push を綴れない）。
+//
+// Found by: this side — stepped on twice (once 10 minutes after the merge), confirmed by counting 100 merged PRs /
+// 発見者: こちら —— 2回踏んだ（1回はマージの10分後）。マージ済み100本を数えて確認
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { readFileSync, statSync } from "node:fs";
+import { homedir, userInfo } from "node:os";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { deny, falsy, HEREDOC, heredocHead, isEntry, maskHeredoc, PIPED_SH, pyInt, PY_WS, recorder, run, segments, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
+
+const HOOK = "push-guard";
+
+export const DECISIONS = [
+  "crash",   // the mechanism could not do its work / 機構が仕事をできなかった
+  "deny",    // stopped / 止めた
+  "idle",    // the premise does not hold / 前提が立たない
+  "note",    // counted only (not judged) / 数えただけ（判定していない）
+  "pass",    // judged and passed / 判定して通した
+  "skip",    // out of scope (not judged) / 管轄外（判定しなかった）
+] as const;
+
+//   The branches of this gate (the `rule` field) / この門の枝（`rule` 欄）
+export const RULES = [
+  "checked",
+  "ci_running",
+  "fast_stamp",
+  "held",
+  "held_draft_only",
+  "held_no_pr",
+  "key_unknown",
+  "merged_branch",
+  "no_ci_mirror",
+  "no_repo",
+  "not_applicable",
+  "not_merged",
+  "not_push",
+  "nothing_held",
+  "ok_after_runs",
+  "on_trunk",
+  "pr_unknown",
+  "rerun_not_pr",          // `gh run rerun` of a run that is not pull_request / pull_request でない走行の走り直し
+  "rerun_ok",              // a pull_request run, main not moved since / pull_request の走行で、その後 main は動いていない
+  "rerun_stale",           // a pull_request run after main moved: the rerun would reuse the old merge / main が進んだ後: 古い merge を使い回す
+  "rerun_unknown",         // no id, or gh could not answer: passed / 番号が無い・gh が答えない: 通す
+  "runs_unknown",
+  "unchecked",
+  "undecidable",
+  "undeclared",            // a spelling outside the declaration / 宣言に無い綴りが来たとき
+  "decision_undeclared",   // every gate declares the cross-cutting branches / 横断する枝は、どの門も宣言する
+  "hook_crashed",
+] as const;
+
+export const record = recorder(HOOK, DECISIONS, RULES);   // exported for the contract test / 契約試験が払い出すため
+
+const S = `[${PY_WS}]`;                  // Python's \s / Python の \s
+const NS = `[^${PY_WS}]`;                // Python's \S / Python の \S
+const NB = "(?<![\\p{L}\\p{N}_])";       // Python's \b before a word character / 語の字の前の \b
+const NA = "(?![\\p{L}\\p{N}_])";        // Python's \b after a word character / 語の字の後の \b
+
+//   **Only `git push`.** Not only at the line start: after a separator too (`\n` included). Kept from Python, not used there either /
+//   **`git push` だけを見る。** 行頭でなく、区切りの後も見る（`\n` を含める）。Python から写した。Python でも使っていない
+export const PUSH = new RegExp(`(?:^|[\\n;&|]${S}*)git${S}+(?:-C${S}+${NS}+${S}+)?push${NA}`, "u");
+//   **When it cannot be read, any place counts** (2026-09-04, the same reason as pr-guard.PR_LOOSE): an open quote stops shlex /
+//   **読めないときの落とし先は、区切りを問わない。**（2026-09-04。pr-guard.PR_LOOSE と同じ理由）引用が閉じていないと shlex が読めない
+export const PUSH_LOOSE = new RegExp(`${NB}git${S}+(?:-C${S}+${NS}+${S}+)?push${NA}`, "u");
+export const CD = new RegExp(`(?:^|[\\n;&|]${S}*)cd${S}+([^${PY_WS};&|]+)`, "gu");
+export const GIT_C_PUSH = new RegExp(`${NB}git${S}+-C${S}+([^${PY_WS};&|]+)${S}+push${NA}`, "gu");
+//   Making a branch and pushing in one command: judged by the made branch (2026-10-01) / 同じ命令で枝を作って押す形は、作った枝で判じる
+export const NEW_BRANCH = new RegExp(`${NB}git${S}+(?:checkout${S}+-[bB]|switch${S}+-[cC])${S}+([A-Za-z0-9._/-]+)`, "gu");
+//   A switch to an existing branch, cd, pushd or git -C between them: the made branch is not the one pushed / 間に切り替え・cd・pushd・git -C
+export const MOVES = new RegExp(`${NB}git${S}+(?:checkout|switch)${NA}|(?:^|[${PY_WS};&|(])(?:cd|pushd)${S}|${NB}git${S}+-C${NA}`, "u");
+
+export const NL = "\n";
+
+//   _base.SHELLS / MAX_DEPTH
+const SHELLS = new Set(["bash", "sh", "dash", "zsh", "ksh", "fish"]);
+const MAX_DEPTH = 8;
+
+const STRIP = new RegExp(`^${S}+|${S}+$`, "gu");
+export const pyStrip = (s: string): string => s.replace(STRIP, "");
+//   Python's str.isdigit() (the same table as the other gates) / Python の str.isdigit()（ほかの門と同じ表）
+const DIGITS = new RegExp("^[\\p{Nd}\\u{b2}-\\u{b3}\\u{b9}\\u{1369}-\\u{1371}\\u{19da}\\u{2070}\\u{2074}-\\u{2079}\\u{2080}-\\u{2089}"
+  + "\\u{2460}-\\u{2468}\\u{2474}-\\u{247c}\\u{2488}-\\u{2490}\\u{24ea}\\u{24f5}-\\u{24fd}\\u{24ff}\\u{2776}-\\u{277e}\\u{2780}-\\u{2788}"
+  + "\\u{278a}-\\u{2792}\\u{10a40}-\\u{10a43}\\u{10e60}-\\u{10e68}\\u{11052}-\\u{1105a}\\u{1f100}-\\u{1f10a}]+$", "u");
+
+// ---- Python's values and errors / Python の値と例外 ----
+
+export const pyType = (v: unknown): string => Array.isArray(v) ? "list" : typeof v === "string" ? "str" : typeof v === "boolean" ? "bool"
+  : typeof v === "number" ? (Number.isInteger(v) ? "int" : "float") : v === null || v === undefined ? "NoneType" : "dict";
+export const isDict = (v: unknown): v is Payload => typeof v === "object" && v !== null && !Array.isArray(v);
+
+export type PyErr = Error & { kind?: "os" | "sub" | "other"; repr?: string };
+/** An error that reads as Python's ("<name>: <message>" in the crash text); kind says which `except` takes it /
+ *  Python と同じに読める例外。kind はどの except が受けるか */
+export function pyError(name: string, message: string, kind: "os" | "sub" | "other" = "other", repr?: string): PyErr {
+  const e: PyErr = new TypeError(message);
+  e.name = name;
+  e.kind = kind;
+  e.repr = repr ?? `${name}(${reprStr(message)})`;
+  return e;
+}
+
+/** Python's repr() of a str / Python の str の repr() */
+export function reprStr(s: string): string {
+  const q = s.includes("'") && !s.includes("\"") ? "\"" : "'";
+  let out = q;
+  for (const c of s) {
+    if (c === "\\" || c === q) out += "\\" + c;
+    else if (c === "\n") out += "\\n";
+    else if (c === "\r") out += "\\r";
+    else if (c === "\t") out += "\\t";
+    else if (c !== " " && /[\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Cn}\p{Zl}\p{Zp}\p{Zs}]/u.test(c)) {
+      const n = c.codePointAt(0)!;
+      out += n < 0x100 ? "\\x" + n.toString(16).padStart(2, "0") : n < 0x10000 ? "\\u" + n.toString(16).padStart(4, "0")
+        : "\\U" + n.toString(16).padStart(8, "0");
+    } else out += c;
+  }
+  return out + q;
+}
+/** Python's repr() of a JSON value / JSON の値の Python の repr() */
+function pyRepr(v: unknown): string {
+  if (v === null || v === undefined) return "None";
+  if (typeof v === "boolean") return v ? "True" : "False";
+  if (typeof v === "number") return String(v);
+  if (typeof v === "string") return reprStr(v);
+  if (Array.isArray(v)) return "[" + v.map(pyRepr).join(", ") + "]";
+  return "{" + Object.entries(v as Payload).map(([k, x]) => reprStr(k) + ": " + pyRepr(x)).join(", ") + "}";
+}
+/** Python's str() of a JSON value / JSON の値の Python の str() */
+export const pyStr = (v: unknown): string => typeof v === "string" ? v : pyRepr(v);
+
+/** `c.get(key)` (None when absent) / `c.get(key)` */
+export function pyGet(c: unknown, key: string): unknown {
+  if (!isDict(c)) throw pyError("AttributeError", `'${pyType(c)}' object has no attribute 'get'`);
+  return Object.hasOwn(c, key) ? c[key] : null;
+}
+/** `for x in c` / `for x in c` */
+export function pyIter(c: unknown): unknown[] {
+  if (Array.isArray(c)) return c;
+  if (typeof c === "string") return [...c];
+  if (isDict(c)) return Object.keys(c);
+  throw pyError("TypeError", `'${pyType(c)}' object is not iterable`);
+}
+/** Python's `==` of a JSON value and a str / JSON の値と str の `==` */
+const eqStr = (v: unknown, s: string): boolean => typeof v === "string" && v === s;
+
+/** round(x, 1) as a str of "%.1f": the exact value, ties to even / "%.1f"（正確な値で、ちょうど半分は偶数へ） */
+export function pyFixed1(x: number): string {
+  if (Number.isInteger(x * 4) && !Number.isInteger(x * 2)) {   // x*10 ends in .5 exactly / x*10 がちょうど .5
+    const f = Math.floor(x * 10);
+    const n = f % 2 === 0 ? f : f + 1;
+    return (n / 10).toFixed(1);
+  }
+  return x.toFixed(1);
+}
+export const pyRound1 = (x: number): number => Number(pyFixed1(x));
+
+/** Strict UTF-8 with Python's words for the first broken byte / 厳密な UTF-8。最初の壊れた byte を Python と同じ文で言う */
+function utf8Check(b: Uint8Array): void {
+  const fail = (s: number, e: number, why: string): never => {
+    const one = e - s === 1;
+    const msg = one ? `'utf-8' codec can't decode byte 0x${b[s].toString(16).padStart(2, "0")} in position ${s}: ${why}`
+      : `'utf-8' codec can't decode bytes in position ${s}-${e - 1}: ${why}`;
+    throw pyError("UnicodeDecodeError", msg);
+  };
+  const cont = (x: number) => x >= 0x80 && x <= 0xbf;
+  for (let i = 0; i < b.length;) {
+    const c = b[i];
+    if (c < 0x80) { i++; continue; }
+    let n: number;
+    let lo = 0x80;
+    let hi = 0xbf;
+    if (c >= 0xc2 && c <= 0xdf) n = 1;
+    else if (c >= 0xe0 && c <= 0xef) { n = 2; if (c === 0xe0) lo = 0xa0; if (c === 0xed) hi = 0x9f; }
+    else if (c >= 0xf0 && c <= 0xf4) { n = 3; if (c === 0xf0) lo = 0x90; if (c === 0xf4) hi = 0x8f; }
+    else return fail(i, i + 1, "invalid start byte");
+    for (let k = 1; k <= n; k++) {
+      if (i + k >= b.length) fail(i, b.length, "unexpected end of data");
+      const x = b[i + k];
+      if (k === 1 ? !(x >= lo && x <= hi) : !cont(x)) fail(i, i + k, "invalid continuation byte");
+    }
+    i += n + 1;
+  }
+}
+/** Bytes read as Python's text mode reads them (strict UTF-8, a BOM kept, \r\n and \r as \n) / Python の文字の読み方で */
+function pyText(b: Uint8Array): string {
+  utf8Check(b);
+  return UTF8.decode(b).replace(/\r\n?/gu, "\n");
+}
+
+// ---- Python's posixpath / Python の posixpath ----
+
+/** os.path.join (a part that is not a str fails as in Python) / os.path.join */
+export function pyJoin(a: unknown, ...rest: string[]): string {
+  if (typeof a !== "string") throw pyError("TypeError", `expected str, bytes or os.PathLike object, not ${pyType(a)}`);
+  let s = a;
+  for (const b of rest) s = b.startsWith("/") ? b : !s || s.endsWith("/") ? s + b : s + "/" + b;
+  return s;
+}
+function pyDirname(p: string): string {
+  const i = p.lastIndexOf("/") + 1;
+  let head = p.slice(0, i);
+  if (head && head !== "/".repeat(head.length)) head = head.replace(/\/+$/u, "");
+  return head;
+}
+/** os.path.exists / isdir / isfile: any error is false / どんな失敗も偽 */
+export function pyExists(p: string): boolean {
+  try { statSync(p); return true; } catch { return false; }
+}
+export function pyIsdir(p: string): boolean {
+  try { return statSync(p).isDirectory(); } catch { return false; }
+}
+export function pyIsfile(p: string): boolean {
+  try { return statSync(p).isFile(); } catch { return false; }
+}
+/** os.path.expanduser (the same as the other gates) / os.path.expanduser（ほかの門と同じ） */
+export function pyExpanduser(p: string): string {
+  if (!p.startsWith("~")) return p;
+  let i = p.indexOf("/", 1);
+  if (i < 0) i = p.length;
+  let home: string;
+  if (i === 1) {
+    home = "HOME" in process.env ? process.env.HOME! : homedir();
+  } else {
+    const name = p.slice(1, i);
+    if (name === userInfo().username) home = userInfo().homedir;
+    else {
+      if (!/^[A-Za-z0-9._-]+$/u.test(name) || /^-?[0-9]*$/u.test(name)) return p;
+      const r = spawnSync("/bin/sh", ["-c", `printf %s ~${name}`], { encoding: "utf8", timeout: 5000 });
+      if (r.status !== 0 || !r.stdout || r.stdout.startsWith("~")) return p;
+      home = r.stdout;
+    }
+  }
+  home = home.replace(/\/+$/u, "");
+  return (home + p.slice(i)) || "/";
+}
+
+
+// ---- subprocess / subprocess ----
+
+export type Ran = { status: number | null; stdout: string; raw: Buffer };
+/** subprocess.run(argv, cwd=…, capture_output=True, timeout=…). Errors as Python raises them: an argument that is not a str or holds
+ *  NUL (TypeError / ValueError, before starting), a program or folder that cannot be started (OSError), a timeout (TimeoutExpired, a
+ *  SubprocessError), output that is not UTF-8 when text is on (UnicodeDecodeError) /
+ *  subprocess.run。例外は Python と同じ: str でない・NUL を含む引数（起動の前）、起動できない（OSError）、時間切れ（TimeoutExpired）、
+ *  text のとき UTF-8 でない出力（UnicodeDecodeError） */
+export function pyRun(argv: unknown[], cwd: string | undefined, timeoutSec: number | null, textMode = true): Ran {
+  for (const a of argv) {
+    if (typeof a !== "string") throw pyError("TypeError", `expected str, bytes or os.PathLike object, not ${pyType(a)}`);
+    if (a.includes("\0")) throw pyError("ValueError", "embedded null byte");
+  }
+  const r = spawnSync(argv[0] as string, argv.slice(1) as string[], {
+    cwd, stdio: ["inherit", "pipe", "pipe"], maxBuffer: 1 << 30, killSignal: "SIGKILL",
+    ...(timeoutSec === null ? {} : { timeout: timeoutSec * 1000 }),
+  });
+  if (r.error) {
+    const code = (r.error as { code?: string }).code;
+    if (code === "ETIMEDOUT") throw pyError("TimeoutExpired", `Command '${argv.join(" ")}' timed out after ${timeoutSec} seconds`, "sub");
+    if (code === "ENOENT") {
+      throw pyError("FileNotFoundError", `[Errno 2] No such file or directory: ${reprStr(String(argv[0]))}`, "os",
+        "FileNotFoundError(2, 'No such file or directory')");
+    }
+    throw pyError("OSError", String(r.error.message), "os");
+  }
+  const out = r.stdout ?? Buffer.alloc(0);
+  if (!textMode) return { status: r.status, stdout: "", raw: out };
+  const s = pyText(out);
+  pyText(r.stderr ?? Buffer.alloc(0));
+  return { status: r.status, stdout: s, raw: out };
+}
+
+/** `git -C cwd …`: the stripped output, or null when git fails, cannot start or times out (20 s). Other errors go through, as in Python /
+ *  `git -C cwd …` の出力（strip 済み）。失敗・起動できない・時間切れ（20 秒）は null。ほかの例外は Python と同じく通す */
+export function git(cwd: unknown, ...a: string[]): string | null {
+  let r: Ran;
+  try {
+    r = pyRun(["git", "-C", cwd, ...a], undefined, 20);
+  } catch (e) {
+    if ((e as PyErr).kind === "os" || (e as PyErr).kind === "sub") return null;
+    throw e;
+  }
+  return r.status === 0 ? pyStrip(r.stdout) : null;
+}
+
+// ---- _base.split_repo / origin_repo ----
+
+//   **No host in the flag: gh's default host** (GH_HOST when set), read when the gate starts as _base did / 旗にホストが無ければ gh の既定のホスト
+const DEFAULT_HOST = (process.env.GH_HOST || "github.com").toLowerCase();
+
+/** `[host, owner/name]` (the same as _base.split_repo) / `(ホスト, owner/name)` に割る（_base.split_repo と同じ） */
+export function splitRepo(x0: unknown): [string, string] {
+  let x = pyStrip(typeof x0 === "string" ? x0 : "").replace(/^['"]+|['"]+$/gu, "").replace(/\/+$/u, "");
+  if (x.endsWith(".git")) x = x.slice(0, -4);
+  const m = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\/([^/]+)\/([^\n]+)(?=\n?$)/u.exec(x);
+  let host: string;
+  let rest: string;
+  if (m) {
+    host = m[1];
+    rest = m[2];
+  } else if (x.includes("@") && x.includes(":")) {
+    const after = x.slice(x.indexOf("@") + 1);
+    host = after.includes(":") ? after.slice(0, after.indexOf(":")) : after;
+    rest = x.slice(x.indexOf(":") + 1);
+  } else {
+    const parts = x.split("/");
+    [host, rest] = parts.length < 3 ? ["", x] : [parts[0], parts.slice(1).join("/")];
+  }
+  host = (host.split("@").pop() || DEFAULT_HOST).toLowerCase();
+  const seg = rest.split("/").filter((q) => q);
+  return seg.length >= 2 ? [host, seg.slice(-2).join("/").toLowerCase()] : [host, ""];
+}
+
+/** What cwd's `origin` points at (`git remote get-url origin`, 5 s; any failure is "") / cwd の origin が指す先 */
+export function originRepo(cwd: unknown): [string, string] {
+  let u = "";
+  try {
+    const r = pyRun(["git", "-C", cwd, "remote", "get-url", "origin"], undefined, 5);
+    u = r.status === 0 ? pyStrip(r.stdout) : "";
+  } catch { u = ""; }
+  return splitRepo(u);
+}
+
+// ---- _base.command_hit / find_words / payloads ----
+
+/** Where `words` stand as a command in the step, or -1 (the same as _base.find_words) / 段の中で words が命令として並ぶ位置 */
+export function findWords(seg: string[], words: string[]): number {
+  const n = words.length;
+  for (let i = 0; i < seg.length - n + 1; i++) {
+    const head = (seg[i].split("/").pop() || seg[i]).toLowerCase();
+    const next = seg.slice(i + 1, i + n).map((x) => x.toLowerCase());
+    if (next.length !== n - 1 || next.some((x, k) => x !== words[k + 1])) continue;
+    if (head === words[0] || (n > 1 && seg[i].startsWith("$"))) return i;
+  }
+  return -1;
+}
+
+/** The command a step carries inside (`bash -c "…"`, `eval …`) (the same as _base.payloads) / 段が中に持つ命令 */
+export function payloads(seg: string[]): string[] {
+  if (!seg.length) return [];
+  const head = (seg[0].split("/").pop() || seg[0]).toLowerCase();
+  const args = seg.slice(1);
+  if (SHELLS.has(head)) {
+    for (let k = 0; k < args.length; k++) {
+      const a = args[k];
+      if (a === "--" || !a.startsWith("-")) return [];
+      if (/^-[^-]*c/u.test(a)) return k + 1 < args.length ? [args[k + 1]] : [];
+    }
+    return [];
+  }
+  if (head === "eval") return args.length ? [args.join(" ")] : [];
+  return [];
+}
+
+/** Whether a step holds `words` as a command; null when it cannot be read (the same as _base.command_hit) /
+ *  words を命令として含む段が在るか。読めなければ null（_base.command_hit と同じ） */
+export function commandHit(cmd: unknown, words: string[], depth = 0): boolean | null {
+  if (depth > MAX_DEPTH) return null;
+  if (typeof cmd !== "string") throw pyError("TypeError", `expected string or bytes-like object, got '${pyType(cmd)}'`);
+  const segs = segments(cmd);
+  if (segs === null) return null;
+  for (const seg of segs) {
+    if (findWords(seg, words) >= 0) return true;
+    for (const inner of payloads(seg)) {
+      const got = commandHit(inner, words, depth + 1);
+      if (got !== false) return got;
+    }
+  }
+  return false;
+}
+
+// ---- **`gh run rerun` of a pull_request run after main moved** (2026-12-04) ----
+//   A pull_request run checks out the merge commit fixed when the event fired (`refs/pull/N/merge` at that time), and a rerun reuses
+//   it. On 2026-12-04 (another repository's PR) a rerun meant to pick up a fix that had just landed on main ran on the main from
+//   before the fix ("Merge c67ec23 into 20439fcb2") and failed the same way. Stopped only when the run is a pull_request run **and the
+//   default branch has commits newer than the run**: with main unmoved, a rerun is the right way to retry a flaky step. The push
+//   judgement below is not touched: this part returns before it only when it stops /
+//   ---- **main が進んだ後の、pull_request の走行の `gh run rerun`**（2026-12-04）----
+//   pull_request の走行は、出来事が起きたときの merge の版（その時点の `refs/pull/N/merge`）を取り出し、走り直しはそれを使い回す。2026-12-04
+//   （別の repo の PR）に、main に入ったばかりの直しを拾うつもりの走り直しが直す前の main の上で走り（"Merge c67ec23 into 20439fcb2"）、
+//   同じ所で落ちた。止めるのは **pull_request の走行で、かつ、既定の枝にその走行より新しい commit があるとき**だけ。main が動いていなければ、
+//   走り直しはたまたま落ちた段をもう一度試す正しい手。下の push の判定には触れない（止めるときだけ、その前で返る）
+
+/** The run id and `-R` repo of the first `gh run rerun` in a command; null when there is none or it cannot be read; id null when
+ *  no id is named (gh asks which run) / 命令の中の最初の `gh run rerun` の走行の番号と `-R` の repo。無い・読めないなら null */
+export function rerunTarget(cmd: string): { id: string | null; repo: string | null } | null {
+  const segs = segments(cmd);
+  if (segs === null) return null;
+  for (const seg of segs) {
+    const at = findWords(seg, ["gh", "run", "rerun"]);
+    if (at < 0) continue;
+    let id: string | null = null, repo: string | null = null;
+    const rest = seg.slice(at + 3);
+    for (let k = 0; k < rest.length; k++) {
+      const a = rest[k];
+      if (a === "-R" || a === "--repo" || a === "-j" || a === "--job") {
+        if (a === "-R" || a === "--repo") repo = rest[k + 1] ?? null;
+        k++;
+        continue;
+      }
+      if (a.startsWith("--repo=")) { repo = a.slice(7); continue; }
+      if (a.startsWith("-")) continue;
+      if (id === null && /^[0-9]+$/u.test(a)) id = a;
+    }
+    return { id, repo };
+  }
+  return null;
+}
+
+/** What the gate needs about a run: its event, branch, start, and how many commits the default branch has after the start (null:
+ *  unknown). null when gh cannot answer / 走行の出来事・枝・始まり、既定の枝に始まりより新しい commit が何本あるか */
+export function rerunFacts(cwd: string, id: string, repo: string | null):
+  { event: string; branch: string; created: string; moved: number | null; repo: string } | null {
+  const rp = repo || originRepo(cwd).join("/");
+  if (!rp || rp === "/" || rp.startsWith("/") || rp.endsWith("/")) return null;
+  const gh = (...a: string[]): string | null => {
+    try {
+      const r = pyRun(["gh", ...a], cwd, 8);
+      return r.status === 0 ? (r.stdout || "").trim() : null;
+    } catch (e) {
+      if ((e as PyErr).kind === "os" || (e as PyErr).kind === "sub") return null;
+      throw e;
+    }
+  };
+  const v = gh("run", "view", id, "--repo", rp, "--json", "event,headBranch,createdAt");
+  if (v === null) return null;
+  let o: unknown;
+  try { o = JSON.parse(v); } catch { return null; }
+  const event = String(pyGet(o, "event") ?? ""), branch = String(pyGet(o, "headBranch") ?? ""), created = String(pyGet(o, "createdAt") ?? "");
+  if (event !== "pull_request" || !created) return { event, branch, created, moved: null, repo: rp };
+  const def = gh("api", `repos/${rp}`, "--jq", ".default_branch");
+  if (!def) return { event, branch, created, moved: null, repo: rp };
+  const n = gh("api", `repos/${rp}/commits?sha=${encodeURIComponent(def)}&since=${encodeURIComponent(created)}&per_page=5`, "--jq", "length");
+  const moved = n !== null && /^[0-9]+$/u.test(n) ? Number(n) : null;
+  return { event, branch, created, moved, repo: rp };
+}
+
+/** Judge a `gh run rerun`; true when it stopped (the caller returns) / `gh run rerun` を判じる。止めたら true */
+function rerunGate(d: Payload, cmd: string, cwd: string): boolean {
+  const t = rerunTarget(cmd);
+  if (t === null) return false;
+  if (t.id === null) { record(d, "pass", "rerun_unknown", { why: "no_id" }); return false; }
+  const f = rerunFacts(cwd, t.id, t.repo);
+  if (f === null) { record(d, "pass", "rerun_unknown", { run: t.id }); return false; }   // **cannot judge: pass** / 判定できないときは通す
+  if (f.event !== "pull_request") { record(d, "pass", "rerun_not_pr", { run: t.id, run_event: f.event }); return false; }
+  if (f.moved === null) { record(d, "pass", "rerun_unknown", { run: t.id, why: "main_unknown" }); return false; }
+  if (f.moved === 0) { record(d, "pass", "rerun_ok", { run: t.id }); return false; }
+  record(d, "deny", "rerun_stale", { run: t.id, branch: f.branch, moved: f.moved });
+  deny(text("push-guard.rerun_stale", { run: t.id, branch: f.branch, moved: f.moved >= 5 ? "5+" : String(f.moved), repo: f.repo }));
+  return true;
+}
+
+// ---- **What a push writes: the repo and the branches** (2026-11-21, a second judge's reading: 18 of 30 stops were false) ----
+//   The gate judged the branch checked out in the session's cwd. A push names its own: `git push origin "$M:refs/heads/release/v1"`
+//   writes release/v1, `git -C "$S/wt" push` pushes the repo at $S/wt, `git push origin --delete <branch>` only removes. Words set
+//   earlier in the same command (`S=/path; …`) are put in. What cannot be read is judged as before: the branch checked out in the dir
+//   the old reading found, so a reading that fails can only stop as much as before /
+//   ---- **push が書くもの: repo と枝**（2026-11-21、2 人目の判じ: 30 件のうち 18 件が空振り）----
+//   門はセッションの cwd で今いる枝を判じていた。push は自分で宛先を名指す: `git push origin "$M:refs/heads/release/v1"` は release/v1 に書き、
+//   `git -C "$S/wt" push` は $S/wt の repo を押し、`git push origin --delete <枝>` は消すだけ。同じ命令の中で先に入れた値（`S=/path; …`）は
+//   置き換える。読めない所は前と同じく、前の読み方で見つけた dir の今の枝で判じる。読み損ねても、前より止めなくなることはない
+
+/** One `git … push` in a command: the dir it runs in, the branches it writes (null: the branch checked out there) and the branches it
+ *  only deletes / 命令の中の `git … push` 1 つ: 走る dir、書く枝（null は、そこで今いる枝）、消すだけの枝 */
+export interface PushStep { dir: string; branches: (string | null)[]; deletes: string[] }
+
+const ASSIGN = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/su;
+/** `$X`, `${X}` and a leading `~` put in from the values set so far (and HOME); null when anything is left unknown /
+ *  `$X`・`${X}`・頭の `~` を、それまでに入れた値（と HOME）で置き換える。何か分からないまま残れば null */
+export function expandWord(w: string, vars: Map<string, string | null>): string | null {
+  let bad = false;
+  const s = pyExpanduser(w).replace(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)/gu, (_m, a: string | undefined, b: string | undefined) => {
+    const k = (a ?? b) as string;
+    const v = vars.has(k) ? vars.get(k)! : k === "HOME" ? homedir() : null;
+    if (v === null) bad = true;
+    return v ?? "";
+  });
+  return bad || s.includes("$") || s.includes("`") ? null : s;
+}
+
+//   git's options before the subcommand that take the next word / サブコマンドの前で次の語を取る git の旗
+const GIT_VALUE = new Set(["-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--super-prefix"]);
+//   push's options that take the next word / 次の語を取る push の旗
+const PUSH_VALUE = new Set(["--repo", "-o", "--push-option", "--receive-pack", "--exec"]);
+//   Push every branch, or tags: not one branch named / 全部の枝や札を押す。枝を 1 つに名指さない
+const PUSH_ALL = new Set(["--all", "--branches", "--mirror", "--tags"]);
+
+/** The push after `git` (args: the words after it), or null when it is not a push / `git` の後の語が push なら、その中身 */
+function gitPush(args: string[], dir: string, vars: Map<string, string | null>): PushStep | null {
+  let d = dir, j = 0;
+  for (; j < args.length; j++) {
+    const a = args[j];
+    if (a === "-C") {
+      const p = expandWord(args[j + 1] ?? "", vars);
+      if (p) {
+        const q = p.startsWith("/") ? p : pyJoin(d, p);
+        if (pyIsdir(q)) d = q;   // not a dir yet (made in the same command): as before / まだ無い dir（同じ命令で作る）は前と同じ
+      }
+      j++;
+      continue;
+    }
+    if (GIT_VALUE.has(a)) { j++; continue; }
+    if (!a.startsWith("-")) break;
+  }
+  if ((args[j] ?? "").toLowerCase() !== "push") return null;
+  let del = false, all = false;
+  const pos: string[] = [];
+  for (let k = j + 1; k < args.length; k++) {
+    const a = args[k];
+    //   A redirect (`2>&1`, `> file`, `<<'EOF'`): the mark, the word after it, and a number stuck before it are not push's words /
+    //   向け先（`2>&1`・`> file`・`<<'EOF'`）: 記号と次の語、記号の前に付いた数は push の語でない
+    if (/^[<>&]+$/u.test(a) && a !== "&") { k++; continue; }
+    if (/^\d+$/u.test(a) && /^[<>&]+$/u.test(args[k + 1] ?? "")) continue;
+    if (a === "--") { pos.push(...args.slice(k + 1)); break; }
+    if (a === "--delete") { del = true; continue; }
+    if (PUSH_ALL.has(a)) { all = true; continue; }
+    if (PUSH_VALUE.has(a)) { k++; continue; }
+    if (a.startsWith("--")) continue;
+    if (a.startsWith("-") && a.length > 1) {
+      const o = a.indexOf("o", 1);
+      if (a.slice(1, o < 0 ? undefined : o).includes("d")) del = true;
+      if (o >= 0 && o === a.length - 1) k++;   // -o takes the rest of its cluster, or the next word / -o は塊の残りか次の語を取る
+      continue;
+    }
+    pos.push(a);
+  }
+  const refs = pos.slice(1);
+  if (all || !refs.length) return { dir: d, branches: [null], deletes: [] };
+  const branches: (string | null)[] = [], deletes: string[] = [];
+  for (const r0 of refs) {
+    const r = r0.startsWith("+") ? r0.slice(1) : r0;
+    const at = r.replace(/\$\{[^}]*\}/gu, (m) => "x".repeat(m.length)).indexOf(":");
+    const dst0 = at < 0 ? r : r.slice(at + 1);
+    const dst1 = expandWord(dst0, vars);
+    //   A name that cannot be read, HEAD, or anything but a branch: the branch checked out, as before /
+    //   読めない名・HEAD・枝でない参照は、前と同じく今いる枝で判じる
+    const dst = dst1 === null ? null : dst1.startsWith("refs/heads/") ? dst1.slice("refs/heads/".length) : dst1;
+    //   `@` is HEAD, and `head` is HEAD on a file system that ignores case; `{}` and the like are no branch name (xargs's slot) /
+    //   `@` は HEAD、大文字小文字を区別しない file system では `head` も HEAD。`{}` などは枝の名でない（xargs の差し込み口）
+    const named = dst !== null && dst !== "" && dst.toLowerCase() !== "head" && dst !== "@" && !dst.startsWith("refs/")
+      && !/[\s~^:?*[\\{}]|@\{|\.\.|^-/u.test(dst) ? dst : null;
+    if (named !== null && (del || (at === 0))) deletes.push(named);
+    else if (at === 0 || del) branches.push(null);   // deleting something not read: as before / 読めない物を消す形は前と同じ
+    else branches.push(named);
+  }
+  return { dir: d, branches, deletes };
+}
+
+/** Every `git … push` in the command, with the dir it runs in; null when the command cannot be read /
+ *  命令の中の `git … push` を、走る dir と一緒にすべて。読めなければ null */
+export function pushSteps(cmd: string, cwd: string, depth = 0, vars: Map<string, string | null> = new Map()): PushStep[] | null {
+  if (depth > MAX_DEPTH) return null;
+  const masked = maskHeredoc(cmd);
+  //   A cd inside parentheses does not last after them (`(cd X)`, `$(cd X && pwd)`), but the steps would carry it on: not read /
+  //   括弧の中の cd は括弧の後に残らないが、段の読みは引き継ぐ。読まない
+  if (/\([ \t]*(?:cd|pushd)(?![\p{L}\p{N}_-])/u.test(masked)) return null;
+  const segs = segments(cmd, { newline: true });
+  if (segs === null) return null;
+  let dir = cwd;
+  const out: PushStep[] = [];
+  for (const seg of segs) {
+    let i = seg[0] === "export" ? 1 : 0;
+    const sets: [string, string][] = [];
+    for (let m: RegExpExecArray | null; i < seg.length && (m = ASSIGN.exec(seg[i])); i++) sets.push([m[1], m[2]]);
+    //   Only a step of nothing but values sets them (`X=1 cmd` sets X for cmd alone) / 値だけの段だけが値を入れる
+    if (i === seg.length || seg[0] === "export") for (const [k, v] of sets) vars.set(k, expandWord(v, vars));
+    const head = (seg[i] ?? "").split("/").pop()!.toLowerCase();
+    if (head === "cd" || head === "pushd") {
+      const t = seg[i + 1];
+      const p = t === undefined || [";", "&&", "||", "|", "&"].includes(t) ? homedir() : expandWord(t, vars);
+      if (p) {
+        const q = p.startsWith("/") ? p : pyJoin(dir, p);
+        if (pyIsdir(q)) dir = q;
+      }
+    }
+    for (const inner of payloads(seg.slice(i))) {
+      const got = pushSteps(inner, dir, depth + 1, new Map(vars));
+      if (got === null) return null;
+      out.push(...got);
+    }
+    //   Anywhere in the step, as findWords looks; `$GIT push` is a push of the branch checked out /
+    //   findWords と同じく段のどこでも。`$GIT push` は今いる枝の push
+    for (let k = i; k < seg.length; k++) {
+      const w = seg[k];
+      if (w.startsWith("$") && (seg[k + 1] ?? "").toLowerCase() === "push") { out.push({ dir, branches: [null], deletes: [] }); break; }
+      if ((w.split("/").pop() || w).toLowerCase() !== "git") continue;
+      const st = gitPush(seg.slice(k + 1), dir, vars);
+      if (st) { out.push(st); break; }
+    }
+  }
+  //   `$(…)` or a backquote in the push's step: the steps split it into words, which are no branch names. As before /
+  //   push の段の `$(…)` や逆引用符: 段は中を語に割るが、それは枝の名でない。前と同じに読む
+  //   Looked for from each push word up to the end of its step / それぞれの push の語から段の終わりまでで探す
+  const inStep = [...masked.matchAll(/(?<![\p{L}\p{N}_-])push(?![\p{L}\p{N}_-])[^;&|\n]*/gu)].some((m) => /\$\(|`/u.test(m[0]));
+  if (depth === 0 && inStep) return out.map((x) => ({ dir: x.dir, branches: [null], deletes: [] }));
+  return out;
+}
+
+//   `git … push` by its spelling, outside the bodies of heredocs that are not run by a shell. A command where fewer pushes are read
+//   than spelled (`bash <<EOF` with a push in its body, `timeout 9 bash -c '… push'`) is judged as before (2026-11-21, the review) /
+//   shell に渡さない heredoc の本文の外の `git … push` の綴り。綴りより読めた push が少ない命令は、前と同じに判じる（2026-11-21、査読）
+export const PUSH_ANY = new RegExp(`${NB}git${NA}[^;&|\\n]*?${S}push${NA}`, "gu");
+/** The command with **only git's** heredoc bodies masked (`git commit -F - <<EOF`: a message, never run). Any other body may be run
+ *  (`bash`, `env bash`, `sudo sh`, `python3 -` with a subprocess, a file written and then run), so its spelling counts (2026-11-21, the
+ *  second safety review; the same line as secret-guard's heredoc bodies, the maintainer's choice) /
+ *  **git の** heredoc の本文だけを伏せた命令（`git commit -F - <<EOF` はコミットの文で、走らない）。ほかの本文は走りうる（`bash`・`env bash`・
+ *  `sudo sh`・subprocess を呼ぶ `python3 -`・書いてから走らせる file）ので、綴りを数える（2026-11-21、安全の向きの再査読。secret-guard の
+ *  heredoc の本文と同じ線。持ち主の選択） */
+export function maskDataBodies(cmd: string): string {
+  let out = "";
+  let last = 0;
+  for (const h of cmd.matchAll(HEREDOC)) {
+    if (PIPED_SH.test(h[2]) || heredocHead(cmd, h.index!) !== "git") continue;
+    const [a, b] = h.indices![3]!;
+    out += cmd.slice(last, a) + cmd.slice(a, b).replace(/[^\n]/gu, " ");
+    last = b;
+  }
+  return out + cmd.slice(last);
+}
+
+//   The words gh takes in these forms: the repo, the fields read, the exit status, and where the output goes /
+//   これらの形で gh が取る語: repo・読む欄・終わりの状態・出力の向け先
+const GH_OPT = String.raw`(?:[ \t]+(?:--repo[ =]\S+|-R[ \t]+\S+|--json[ \t]+\S+|--jq[ \t]+\S+|-q[ \t]+\S+|--exit-status|(?:-i|--interval)[ \t]+\d+|[12]?>(?:&[12]|[ \t]*/dev/null)))*`;
+const GH_CANCEL = String.raw`gh[ \t]+run[ \t]+cancel[ \t]+(\d+)` + GH_OPT;
+const GH_WATCH = String.raw`gh[ \t]+run[ \t]+watch[ \t]+(\d+)` + GH_OPT;
+const GH_UNTIL = String.raw`until[ \t]+\[[ \t]+"\$\(gh[ \t]+run[ \t]+view[ \t]+(\d+)` + GH_OPT + String.raw`\)"[ \t]+=[ \t]+completed[ \t]+\];[ \t]*do[ \t]+sleep[ \t]+\d+;[ \t]*done`;
+
+/** The CI runs the command really cancels or waits for before anything else: only **three forms at the head of the command**,
+ *  `gh run cancel N … &&`, `gh run watch N … &&`, and `until [ "$(gh run view N …)" = completed ]; do sleep K; done` (a
+ *  `gh run cancel N;` may come before it). A wait that gives up, runs in the background, under a condition or in a function does not
+ *  count (2026-11-21, a second judge's reading and the two safety reviews) /
+ *  命令が本当に先に取り消すか待つ CI の番号: **命令の頭の 3 つの形だけ**。`gh run cancel N … &&`・`gh run watch N … &&`・
+ *  `until [ "$(gh run view N …)" = completed ]; do sleep K; done`（前に `gh run cancel N;` があってもよい）。諦める待ち・後ろで走らせる形・
+ *  条件や関数の中は数えない（2026-11-21、2 人目の判じと安全の向きの査読 2 回） */
+export function settledRuns(c: string): Set<string> {
+  const lead = c.replace(/^\s+/u, "");
+  const ids = new Set<string>();
+  const cancelled = new RegExp(`^${GH_CANCEL}[ \\t]*&&`, "u").exec(lead);
+  const watched = new RegExp(`^${GH_WATCH}[ \\t]*&&`, "u").exec(lead);
+  const waited = new RegExp(`^(?:${GH_CANCEL}[ \\t]*(?:&&|;|\\n)[ \\t]*)?${GH_UNTIL}[ \\t]*(?:;|&&|\\n)`, "u").exec(lead);
+  for (const m of [cancelled, watched]) if (m) ids.add(m[1]);
+  if (waited) ids.add(waited[2]);
+  return ids;
+}
+
+// ---- the gate's own pieces / 門の部品 ----
+
+/** MAYNAE_PUSH_LOOKBACK (Python's int(); default 200) / 見るマージの数 */
+export function lookback(): number {
+  return pyInt(process.env.MAYNAE_PUSH_LOOKBACK || "200");
+}
+
+/** The CI runs **still running** on the branch, or null when it cannot judge (no origin, gh missing, failed, slow) /
+ *  その枝でまだ走っている CI の数。判定できなければ null */
+export function runningRuns(cwd: string, branch: unknown): number | null {
+  const ids = runningRunIds(cwd, branch);
+  return ids === null ? null : ids.length;
+}
+
+/** The ids of those runs (an id missing from gh's answer is "?", which nothing settles) / その走行の番号 */
+export function runningRunIds(cwd: string, branch: unknown): string[] | null {
+  if (falsy(branch) || ["main", "master", "HEAD"].includes(branch as string)) return null;
+  const og = originRepo(cwd);
+  if (!og[1]) return null;
+  let r: Ran;
+  try {
+    r = pyRun(["gh", "run", "list", "--branch", branch, "--repo", og.join("/"), "--json", "status,databaseId"], cwd, 25);
+  } catch (e) {
+    if ((e as PyErr).kind === "os" || (e as PyErr).kind === "sub") return null;
+    throw e;
+  }
+  if (r.status !== 0) return null;
+  let rows: unknown;
+  try { rows = JSON.parse(r.stdout || "[]"); } catch { return null; }
+  const ids: string[] = [];
+  for (const x of pyIter(rows)) {
+    if (eqStr(pyGet(x, "status"), "completed")) continue;
+    const id = pyGet(x, "databaseId");
+    ids.push(typeof id === "number" || typeof id === "string" ? String(id) : "?");
+  }
+  return ids;
+}
+
+/** Whether the branch was ever merged into main: [result or null, merges seen] / 一度でも main にマージされたか: [結果か null, 見た数] */
+export function mergedAlready(cwd: string, branch: unknown, look: number): [boolean | null, number] {
+  if (falsy(branch) || ["main", "master", "HEAD"].includes(branch as string)) return [null, 0];
+  const b = branch as string;
+  if (git(cwd, "rev-parse", "--verify", "--quiet", `refs/remotes/origin/${b}`) === null) return [null, 0];
+  if (git(cwd, "rev-parse", "--verify", "--quiet", "refs/remotes/origin/main") === null) return [null, 0];
+  const out = git(cwd, "log", "--merges", `--max-count=${look}`, "--format=%s", "origin/main");
+  if (out === null) return [null, 0];
+  const subjects = out.split("\n").filter((x) => pyStrip(x));
+  //   **By the branch name**, ending exactly at it (`-2` and the like are not taken for it) / 枝の名前ちょうどで終わる
+  const esc = b.replace(/[\\^$.*+?()[\]{}|/]/gu, "\\$&");
+  const pat = new RegExp(`from${S}+${NS}+?/${esc}${S}*$`, "u");
+  for (const sub of subjects) if (pat.test(sub)) return [true, subjects.length];
+  return [false, subjects.length];
+}
+
+/** The **contents** as one key, the same count as the local CI tool that writes the stamp: sha256 of each tracked path and of its file's sha256 /
+ *  いまの中身を 1 つの印にする（印を書く手元の CI の道具と同じ数え方） */
+export function contentKey(root: string): string | null {
+  let out: Buffer;
+  try {
+    out = pyRun(["git", "ls-files", "-z"], root, 30, false).raw;
+  } catch { return null; }
+  if (!out.length) return null;
+  const h = createHash("sha256");
+  let start = 0;
+  for (let i = 0; i <= out.length; i++) {
+    if (i < out.length && out[i] !== 0) continue;
+    const name = out.subarray(start, i);
+    start = i + 1;
+    if (!name.length) continue;
+    h.update(name);
+    utf8Check(name);                                   // name.decode(): not caught, as in Python / Python と同じく受けない
+    let body: Buffer | null = null;
+    try { body = readFileSync(pyJoin(root, UTF8.decode(name))); } catch { body = null; }
+    h.update(body === null ? Buffer.from("?") : createHash("sha256").update(body).digest());
+  }
+  return h.digest("hex");
+}
+
+/** **The repository this gate lives in**: up from the gate's folder, at most 12 steps / この機構が住むリポジトリ（12 段まで） */
+export function ownRepo(): string | null {
+  let r = dirname(fileURLToPath(import.meta.url));
+  for (let k = 0; k < 12; k++) {
+    if (pyExists(pyJoin(r, ".git"))) return r;
+    const up = pyDirname(r);
+    if (up === r) return null;
+    r = up;
+  }
+  return null;
+}
+
+/** JSON.parse that also takes NaN, Infinity and -Infinity outside strings, as Python's json.loads does /
+ *  Python の json.loads と同じく、文字列の外の NaN・Infinity・-Infinity も読む */
+export function pyJsonParse(t: string): unknown {
+  const tag = `\u0000py${Math.random().toString(36).slice(2)}:`;
+  const marked = t.replace(/"(?:[^"\\]|\\.)*"|-?Infinity|NaN/gu, (m) => (m[0] === '"' ? m : JSON.stringify(tag + m)));
+  return JSON.parse(marked, (_k, v) => (typeof v === "string" && v.startsWith(tag) ? Number(v.slice(tag.length)) : v));
+}
+// ---- the repo's settings file / repo の設定 file ----
+
+//   The settings file at a tree's root: the first of these names that is a file. MAYNAE_CONFIG_NAMES adds names (comma-separated) next
+//   to maynae.json, read on each call; a name with "/" or ".." is dropped (a name at the root, not a path). The same reading as
+//   branch-guard (2026-12-04: a product that kept its old settings name could not give push-guard its "ci" key) /
+//   木の根の設定 file。先に在る名前を読む。MAYNAE_CONFIG_NAMES は maynae.json の隣に名前を足す（カンマ区切り。呼ぶたびに読む）。「/」「..」を
+//   含む名前は捨てる（根の名前で、道ではない）。branch-guard と同じ読み方（2026-12-04: 古い設定の名前のままの製品が、push-guard に
+//   "ci" の鍵を渡せなかった）
+const configNames = (): string[] => ["maynae.json", ...(process.env.MAYNAE_CONFIG_NAMES ?? "").split(",").map((s) => s.trim())
+  .filter((s) => s && !s.includes("/") && !s.includes(".."))];
+/** The repo's settings at `top`: {} when there is no file, or it is not a JSON object / 根の設定。file が無い・object でなければ {} */
+export function repoConfig(top: string): Payload {
+  if (!top) return {};
+  for (const n of configNames()) {
+    const p = pyJoin(top, n);
+    if (!pyIsfile(p)) continue;
+    let j: unknown;
+    try { j = pyJsonParse(UTF8.decode(readFileSync(p))); } catch { return {}; }
+    return isDict(j) ? j : {};
+  }
+  return {};
+}
+
+function main(d: Payload): void {
+  const event = falsy(d.hook_event_name) ? "" : d.hook_event_name;
+  const stopActive = !falsy(d.stop_hook_active);
+
+  // ---- The end of a turn: **commits not pushed miss the merge** (2026-08-24) / 終了点 —— 押していない commit が、マージに間に合わない ----
+  if (event === "Stop" || event === "SubagentStop") {
+    if (stopActive) return;
+    const cwd0 = falsy(d.cwd) ? process.cwd() : d.cwd;
+    let root: unknown = null;
+    for (const c of [cwd0, ownRepo()]) {
+      if (!falsy(c) && git(c, "rev-parse", "--show-toplevel")) {
+        root = c;
+        break;
+      }
+    }
+    if (falsy(root)) {
+      record(d, "skip", "no_repo");
+      return;
+    }
+    const br = pyStrip(git(root, "rev-parse", "--abbrev-ref", "HEAD") || "");
+    if (!br || ["HEAD", "main", "master"].includes(br)) {
+      record(d, "skip", "on_trunk", { branch: br });
+      return;
+    }
+    const ahead = pyStrip(git(root, "rev-list", "--count", `origin/${br}..HEAD`) || "");
+    if (!DIGITS.test(ahead) || pyInt(ahead) === 0) {
+      record(d, "pass", "nothing_held", { branch: br, ahead });   // **the passing step is kept too** / 通した段も残す
+      return;
+    }
+    //   **`--repo`** (2026-09-03): without it gh reads the default repository, the upstream in a fork / 渡さないと fork では上流を見る
+    const og = originRepo(root);
+    const rf = og[1] ? ["--repo", og.join("/")] : [];
+    //   **Draft PRs are not counted** (2026-10-14, the maintainer's choice) / 下書きの PR は数えない
+    let prs: string[] | null;
+    let drafts: string[] = [];
+    try {
+      const r = pyRun(["gh", "pr", "list", "--head", br, "--state", "open", "--json", "number,isDraft", ...rf], root as string, 15);
+      const all: unknown = r.status === 0 ? JSON.parse(r.stdout) : null;
+      if (all === null) prs = null;
+      else {
+        const items = pyIter(all);
+        prs = [];
+        for (const p of items) if (falsy(pyGet(p, "isDraft"))) prs.push(pyStr(itemNumber(p)));
+        for (const p of items) if (!falsy(pyGet(p, "isDraft"))) drafts.push(pyStr(itemNumber(p)));
+      }
+    } catch {
+      prs = null;
+    }
+    if (prs === null) {
+      record(d, "pass", "pr_unknown", { branch: br, ahead });   // **cannot judge: pass** / 判定できないときは通す
+      return;
+    }
+    if (!prs.length && drafts.length) {
+      record(d, "pass", "held_draft_only", { branch: br, ahead, prs: drafts });
+      return;
+    }
+    if (!prs.length) {
+      record(d, "pass", "held_no_pr", { branch: br, ahead });
+      return;
+    }
+    record(d, "deny", "held", { branch: br, ahead, prs });
+    deny(text("push-guard.held", { ahead, pr: prs[0], branch: br }));
+    return;
+  }
+
+  if (event !== "PreToolUse" || d.tool_name !== "Bash") {
+    record(d, "skip", "not_applicable");
+    return;
+  }
+
+  const ti = falsy(d.tool_input) ? {} : d.tool_input;
+  const cmd0 = pyGet(ti, "command");
+  const cmd = falsy(cmd0) ? "" : cmd0;
+  //   `gh run rerun` first; it returns only when it stops (2026-12-04) / 先に `gh run rerun`。止めたときだけ返る
+  if (typeof cmd === "string" && rerunGate(d, cmd, typeof d.cwd === "string" && d.cwd ? d.cwd : process.cwd())) return;
+  const t = pushTargets(cmd, falsy(d.cwd) ? process.cwd() : d.cwd);
+  if (t.targets === null) {
+    if (t.deleting === undefined) record(d, "skip", "not_push");
+    else record(d, "skip", "not_push", { deleting: t.deleting });   // only deletes: nothing is written / 消すだけ。何も書かない
+    return;
+  }
+  for (const [w, b] of t.targets) if (judgePush(d, w, b, cmd as string)) return;
+}
+
+/** **Where a command pushes**: the [dir, branch] pairs it writes, in order, or targets null when it is not a push (deleting: the
+ *  branches it only deletes). Exported so that a product's own gate can judge the same pushes without reading the command again
+ *  (2026-12-04: a product gate that checks deferred tests before a push) /
+ *  **命令がどこへ押すか**: 書き込む [dir, 枝] の組を順に。push でなければ targets は null（deleting: 消すだけの枝）。製品が自分の門で、
+ *  命令を読み直さずに同じ押しを判じられるように外へ出す（2026-12-04: 押す前に持ち越しの試験を見る製品の門） */
+export function pushTargets(cmd: unknown, cwd0: unknown): { targets: [string, string | null][] | null; deleting?: string[] } {
+  //   **Unwrapped before matching** (2026-09-04; the same reason as pr-guard) / ほどいてから当てる
+  let hit = commandHit(cmd, ["git", "push"]);
+  const c = cmd as string;
+  let cwd: unknown = cwd0;
+  let steps = hit === null || typeof cwd !== "string" ? null : pushSteps(c, cwd);
+  if (steps !== null && steps.length < [...maskDataBodies(c).matchAll(PUSH_ANY)].length) steps = null;
+  //   `git -C X push` (2026-10-20): the words do not stand side by side, so commandHit misses it. Read by the steps; the spelling is
+  //   matched only when the command cannot be read, so the words of a heredoc's body are not a push (2026-11-21) /
+  //   語が並ばないので commandHit では当たらない。段で読む。綴りで当てるのは命令が読めないときだけ（heredoc の本文の語は push でない、2026-11-21）
+  if (hit === null) hit = PUSH_LOOSE.test(c) || new RegExp(GIT_C_PUSH.source, "u").test(c);
+  else if (steps === null) hit = hit || new RegExp(GIT_C_PUSH.source, "u").test(maskDataBodies(c));
+  else hit = hit || steps.length > 0;
+  if (!hit) return { targets: null };
+  if (steps !== null && steps.length) {
+    const deletes = steps.flatMap((s) => s.deletes);
+    const seen = new Set<string>();
+    const targets = steps.flatMap((s) => s.branches.map((b) => [s.dir, b] as [string, string | null]))
+      .filter(([w, b]) => !seen.has(w + "\u0000" + b) && !!seen.add(w + "\u0000" + b));
+    if (!targets.length) return { targets: null, deleting: deletes };
+    return { targets: targets.map(([w, b]) => [w, b ?? currentBranch(w, c)] as [string, string | null]) };
+  }
+
+  //   `cd X && git push`: X first; a relative path from the session's cwd (2026-10-20) / X を優先。相対の道はセッションの cwd から
+  for (const m of c.matchAll(CD)) {
+    const p0 = pyExpanduser(m[1].replace(/^['"]+|['"]+$/gu, ""));
+    const p = p0.startsWith("/") ? p0 : pyJoin(cwd, p0);
+    if (pyIsdir(p)) cwd = p;
+  }
+  //   **`git -C X push` pushes X's repo** (2026-10-20) / X の repo を押す
+  for (const m of c.matchAll(GIT_C_PUSH)) {
+    const p0 = pyExpanduser(m[1].replace(/^['"]+|['"]+$/gu, ""));
+    const p = p0.startsWith("/") ? p0 : pyJoin(cwd, p0);
+    if (pyIsdir(p)) cwd = p;
+  }
+  return { targets: [[cwd as string, currentBranch(cwd, c)]] };   // a str here: git() failed on anything else / git() が型を確かめた
+}
+
+/** The branch checked out in the dir, or **a branch made in the same command before the push** (2026-10-01), unless the branch moves
+ *  between them / dir で今いる枝。**同じ命令の中で押す前に作った枝**があればそれ。間で押す枝が変わる形なら使わない */
+function currentBranch(cwd: unknown, c: string): string | null {
+  let branch: string | null = git(cwd, "rev-parse", "--abbrev-ref", "HEAD");
+  const pre = maskHeredoc(c);
+  const atPush = pre.indexOf("git push");
+  const made = [...pre.matchAll(NEW_BRANCH)].filter((m) => atPush < 0 || m.index! < atPush);
+  if (made.length) {
+    const last = made[made.length - 1];
+    if (!MOVES.test(pre.slice(last.index! + last[0].length, atPush >= 0 ? atPush : pre.length))) branch = last[1];
+  }
+  return branch;
+}
+
+/** Judge one branch pushed from one dir: true when it stopped / 1 つの dir から押す 1 つの枝を判じる。止めたら true */
+function judgePush(d: Payload, where: string, branch: string | null, c: string): boolean {
+  // ---- **Pass the same as CI locally before pushing** (2026-08-24); only repos whose settings file has `"ci"` (2026-12-02: a settings
+  //   file alone no longer turns it on, so a repo without a local CI runner is not stopped on every push) /
+  //   手元で CI と同じものを通してから押す。設定 file に `"ci"` が在る repo だけ（2026-12-02: file が在るだけでは効かせない。
+  //   手元 CI の走らせ役が無い repo で、押しが全部止まらないように）
+  const top = pyStrip(git(where, "rev-parse", "--show-toplevel") || "");
+  const cfg = repoConfig(top);
+  const hasCi = Object.hasOwn(cfg, "ci");
+
+  const stampPath = pyJoin(stateDir(), "ci-local.json");
+  const key = hasCi ? contentKey(where) : null;
+  if (key !== null) {
+    let st: unknown = null;
+    try {
+      if (pyExists(stampPath)) st = pyJsonParse(UTF8.decode(readFileSync(stampPath)));
+    } catch { st = null; }
+    if (st === null || !eqStr(pyGet(st, "key"), key) || falsy(pyGet(st, "ok"))) {
+      const why = st === null ? "走らせていない" : !eqStr(pyGet(st, "key"), key) ? "この中身では走らせていない"
+        : `落ちたまま（${pyStr(pyGet(st, "落ちた"))}段）`;
+      record(d, "deny", "unchecked", { branch, why, key, stamp_key: st === null ? null : pyGet(st, "key") });
+      deny(text("push-guard.unchecked", { why: st === null ? text("push-guard.why_not_run")
+        : !eqStr(pyGet(st, "key"), key) ? text("push-guard.why_other_content")
+        : text("push-guard.why_failed", { n: pyStr(pyGet(st, "落ちた")) }) }));
+      return true;
+    }
+    //   **A stamp from a narrowed run is not a full run** (2026-08-26): counted, not stopped. Python wrote this row before the check
+    //   above; the row comes only when the check passes, so the rows and their order are the same /
+    //   絞って走らせた印は、数えるだけ。Python は上の照合より前に書いた。照合が通るときだけの行なので、行と順は同じ
+    if (!falsy(pyGet(st, "fast"))) {
+      record(d, "pass", "fast_stamp", { branch, "段": pyGet(st, "段"), "配布": pyGet(st, "配布"), "配布_不明": pyGet(st, "配布_不明"),
+        stamp_at: pyGet(st, "at") });
+    }
+    //   **The key that was matched is kept** (2026-08-29) / 見た鍵を残す
+    record(d, "pass", "checked", { branch, stamp_at: pyGet(st, "at"), "配布": pyGet(st, "配布"), "配布_不明": pyGet(st, "配布_不明"), key });
+  } else {
+    if (!hasCi) record(d, "skip", "no_ci_mirror", { branch });
+    record(d, "pass", "key_unknown", { branch });
+  }
+
+  const [state, seen] = mergedAlready(where, branch, lookback());
+  if (state === null) {
+    record(d, "pass", "undecidable", { branch, merges_seen: seen });   // **cannot judge** / 判定できない
+    return false;
+  }
+  if (!state) {
+    record(d, "pass", "not_merged", { branch, merges_seen: seen });   // **with the denominator** / 分母つき
+    return runsGate(d, where, branch, c);
+  }
+
+  record(d, "deny", "merged_branch", { branch, merges_seen: seen });
+  deny(text("push-guard.merged_branch", { branch, branch_ref: pyStr(branch) }));
+  return true;
+}
+
+/** **CI still running on the branch: hold and push once** (2026-08-22). Comes after `pass not_merged` /
+ *  **まだ走っている CI が在れば、溜めてから押す**（2026-08-22）。`pass not_merged` の後 */
+function runsGate(d: Payload, where: string, branch: string | null, c: string): boolean {
+  const ids = runningRunIds(where, branch);
+  if (ids === null) {
+    record(d, "pass", "runs_unknown", { branch });
+    record(d, "pass", "ok_after_runs", { branch, running: null });
+    return false;
+  }
+  const live = ids.length;
+  //   **Every running run cancelled or waited for first in the same command** (2026-11-21, a second judge's reading): the count was read
+  //   before the command runs. Matched by the run's number, so cancelling another run does not pass /
+  //   **走っている run を、同じ命令の中で先にすべて取り消すか待つ形は通す**（2026-11-21、2 人目の判じ）。数は命令の前に読んだもの。
+  //   run の番号で照らすので、別の run を取り消しても通らない
+  const settled = settledRuns(c);
+  if (live > 0 && ids.every((i) => settled.has(i))) {
+    record(d, "pass", "ok_after_runs", { branch, running: live, settled: ids });
+    return false;
+  }
+  if (live > 0) {
+    record(d, "deny", "ci_running", { branch, running: live });
+    deny(text("push-guard.ci_running", { branch, live }));
+    return true;
+  }
+  record(d, "pass", "ok_after_runs", { branch, running: live });
+  return false;
+}
+
+/** `p["number"]` of a gh item (KeyError when absent; the caller's `except` takes it) / gh の項の `p["number"]` */
+function itemNumber(p: unknown): unknown {
+  if (!isDict(p) || !Object.hasOwn(p, "number")) throw pyError("KeyError", "'number'");
+  return p.number;
+}
+
+export { main };
+
+//   Run only as the entry (lib/gate.mts compares the real paths). A crash closes (lib/gate.mts run)
+//   入口のときだけ走る（実の道で比べるのは lib/gate.mts）。落ちたら閉じる（lib/gate.mts の run）
+if (isEntry(import.meta.url)) await run(HOOK, main);

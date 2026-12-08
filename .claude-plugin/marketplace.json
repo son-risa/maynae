@@ -10,7 +10,7 @@
       "name": "maynae",
       "description": "Writing and reporting manners for Claude Code, with a small hook framework and an example gate that stops unscoped \"none\" or \"all\" claims.",
       "category": "workflow",
-      "source": "./plugins/maynae"
+      "source": "./dist/claude-code"
     }
   ]
 }

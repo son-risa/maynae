@@ -14,7 +14,7 @@
       "en": "Before (PreToolUse) and after (PostToolUse) a tool call, the hook input carries the tool's name (tool_name) and its arguments (tool_input): the command text for Bash, the path and the text for Write and Edit, the agent type and the task text for Agent, the recipient and the body for SendMessage.",
       "basis": [
         "docs: hooks, PreToolUse input (summary)",
-        "code: plugins/maynae/hooks/dispatch.mts:476 (tool_name), tool_input is read by 20 gates"
+        "code: adapters/claude-code/hooks/dispatch.mts:476 (tool_name), tool_input is read by 20 gates"
       ],
       "relies": [
         "dispatch",
@@ -50,8 +50,8 @@
       "ja": "組み込みの道具の名前は Bash・Read・Write・Edit・NotebookEdit・Glob・Grep・Agent・Skill・SendMessage で、registry.json はこの名前で門を選ぶ（照合は全体一致の正規表現、「*」は全部）。",
       "en": "The built-in tools are named Bash, Read, Write, Edit, NotebookEdit, Glob, Grep, Agent, Skill and SendMessage, and registry.json picks gates by these names (a whole-name regular expression; '*' takes all).",
       "basis": [
-        "code: plugins/maynae/hooks/registry.json",
-        "code: plugins/maynae/hooks/dispatch.mts:297 (matches)",
+        "code: adapters/claude-code/hooks/registry.json",
+        "code: adapters/claude-code/hooks/dispatch.mts:297 (matches)",
         "test: test_smoke.ts '(a) every script in registry.json exists'",
         "docs: hooks, Matcher patterns (word for word)"
       ],
@@ -87,7 +87,7 @@
       "en": "Every hook input carries the path of the conversation transcript (transcript_path), and the gates can read that file.",
       "basis": [
         "docs: hooks, Common input fields (summary)",
-        "code: transcript_path is read by 10 gates and plugins/maynae/hooks/lib/gate.mts:150"
+        "code: transcript_path is read by 10 gates and packages/core/hooks/lib/gate.mts:150"
       ],
       "relies": [
         "body-guard",
@@ -112,7 +112,7 @@
       "ja": "会話の記録は 1 行 1 つの JSON で、行に type・origin（kind が human なら人が書いた）・isSidechain（体の行）・isMeta・isCompactSummary・toolUseResult・ターンの途中の発言の queued_command・assistant の行の usage が載る。この形は公式文書には書かれておらず、観察で知った。",
       "en": "The transcript has one JSON object per line, with type, origin (kind 'human' when a person wrote it), isSidechain (an agent's line), isMeta, isCompactSummary, toolUseResult, queued_command for a message sent mid-turn, and usage on assistant lines. This shape is not in the official docs; it was learned by observation.",
       "basis": [
-        "code: plugins/maynae/hooks/lib/turn.mts:22 (lastUserText)",
+        "code: packages/core/hooks/lib/turn.mts:22 (lastUserText)",
         "test: test_gate_npm_age.ts (queued_command)",
         "test: test_gate_stall.ts (isSidechain, queued_command)",
         "test: test_gate_token-advice.ts 'over 250000 ... usage'"
@@ -137,7 +137,7 @@
       "en": "At the end of a turn (Stop) and of an agent (SubagentStop), the input carries the text of the last reply (last_assistant_message).",
       "basis": [
         "docs: hooks, Stop input (summary)",
-        "code: plugins/maynae/hooks/hearsay-guard.mts:538 (lastMessage)",
+        "code: packages/core/hooks/hearsay-guard.mts:538 (lastMessage)",
         "test: test_smoke.ts '(f1) hearsay asserted without checking blocks'"
       ],
       "relies": [
@@ -193,7 +193,7 @@
       "en": "agent_id is present only when the hook fires inside a subagent. agent_type is present inside a subagent and also on the main thread of a session started with `claude --agent`, so gates tell a subagent by agent_id.",
       "basis": [
         "docs: hooks, Common input fields (summary)",
-        "code: plugins/maynae/hooks/body-guard.mts:12",
+        "code: packages/core/hooks/body-guard.mts:12",
         "test: test_gate_bell.ts '子の体から親への長い報告は通す' and '親のスレッド（agent_id 無し）から team-lead への長い中身は止める'"
       ],
       "relies": [
@@ -215,8 +215,8 @@
       "ja": "体を起こす Agent の呼び出しの tool_input に体の種類（subagent_type）と頼む文（prompt）が載り、体の中の道具の呼び出しには agent_type が載る。",
       "en": "An Agent call carries the agent type (subagent_type) and the task text (prompt) in tool_input, and tool calls inside an agent carry agent_type.",
       "basis": [
-        "code: plugins/maynae/hooks/payload-guard.mts, peer-guard.mts, review-recorder.mts (subagent_type)",
-        "code: plugins/maynae/hooks/body-guard.mts:11 (observed: PreToolUse fires inside a subagent with agent_type)",
+        "code: packages/core/hooks/payload-guard.mts, peer-guard.mts, review-recorder.mts (subagent_type)",
+        "code: packages/core/hooks/body-guard.mts:11 (observed: PreToolUse fires inside a subagent with agent_type)",
         "test: test_gate_body.ts",
         "test: test_gate_payload.ts"
       ],
@@ -237,7 +237,7 @@
       "ja": "道具の後（PostToolUse）の入力に、道具の結果（tool_response。Bash なら標準出力・標準エラー・中断の印）が載る。失敗したときは PostToolUseFailure になり、error と is_interrupt が載る。",
       "en": "After a tool (PostToolUse) the input carries its result (tool_response; for Bash, stdout, stderr and an interrupted flag). On failure the event is PostToolUseFailure, carrying error and is_interrupt.",
       "basis": [
-        "code: plugins/maynae/hooks/dispatch.mts:479 (translation of PostToolUseFailure)",
+        "code: adapters/claude-code/hooks/dispatch.mts:479 (translation of PostToolUseFailure)",
         "code: cut-note.mts, hearsay-guard.mts, peer-guard.mts (tool_response)",
         "test: test_smoke.ts '(i) PostToolUse on cd x && grep y | head -n 8 adds a note'"
       ],
@@ -258,9 +258,9 @@
       "ja": "入力に session_id が載る。体の中でも親と同じ session_id で、違うのは agent_id だけ。門はこの 3 つ（session_id・transcript_path・agent_id）でターンごとの印を分ける。",
       "en": "The input carries session_id. Inside an agent it is the same as the parent's; only agent_id differs. Gates key per-turn marks on session_id, transcript_path and agent_id.",
       "basis": [
-        "code: plugins/maynae/hooks/lib/gate.mts:150 (turnMark)",
-        "code: plugins/maynae/hooks/intent-guard.mts:141 (observed 2026-08-21)",
-        "code: plugins/maynae/hooks/lang-guard.mts:379"
+        "code: packages/core/hooks/lib/gate.mts:150 (turnMark)",
+        "code: packages/core/hooks/intent-guard.mts:141 (observed 2026-08-21)",
+        "code: packages/core/hooks/lang-guard.mts:379"
       ],
       "relies": [
         "body-guard",
@@ -286,7 +286,7 @@
       "basis": [
         "docs: hooks, UserPromptSubmit (summary)",
         "test: test_gate_progress-note.ts 'progress-note: 決して止めない'",
-        "code: plugins/maynae/hooks/progress-note.mts, plain-note.mts, review-recorder.mts"
+        "code: packages/core/hooks/progress-note.mts, plain-note.mts, review-recorder.mts"
       ],
       "relies": [
         "progress-note",
@@ -324,7 +324,7 @@
       "ja": "入力に権限のモード（permission_mode）が載る。権限の確認を省くモード（bypassPermissions）でないとき、書き換えた命令 `{ … ; }` は Claude Code の命令の検査が読めず、許可を求める扱いになる。",
       "en": "The input carries the permission mode (permission_mode). Outside bypassPermissions, Claude Code's command check cannot read a rewritten `{ ... ; }` command and asks for permission.",
       "basis": [
-        "code: plugins/maynae/hooks/cut-note.mts:400",
+        "code: packages/core/hooks/cut-note.mts:400",
         "test: test_smoke.ts '(g) outside bypassPermissions the command is not rewritten'"
       ],
       "relies": [
@@ -341,8 +341,8 @@
       "ja": "門が動く機械に node・git・gh・ps・df があり、git と gh が repo の状態（枝・合流・開いた PR・未コミットの作業）を答える。",
       "en": "The machine that runs the gates has node, git, gh, ps and df, and git and gh report the repository state (branches, merges, open PRs, uncommitted work).",
       "basis": [
-        "code: plugins/maynae/hooks/dispatch.mts:239 (ps)",
-        "code: plugins/maynae/hooks/push-guard.mts:862 (gh pr list)",
+        "code: adapters/claude-code/hooks/dispatch.mts:239 (ps)",
+        "code: packages/core/hooks/push-guard.mts:862 (gh pr list)",
         "test: test_gate_push.ts '印が無い／古い／落ちているなら、押させない'",
         "test: test_gate_pr.ts '巡を数える道具が落ちても着地は止めず'"
       ],
@@ -366,7 +366,7 @@
       "en": "Returning hookSpecificOutput.permissionDecision 'deny' with exit 0 before a tool (PreToolUse) stops the call, and the reason (permissionDecisionReason) reaches the model. It holds in bypassPermissions mode too.",
       "basis": [
         "docs: hooks, PreToolUse decision control (summary)",
-        "code: plugins/maynae/hooks/dispatch.mts:269 (blockJson)",
+        "code: adapters/claude-code/hooks/dispatch.mts:269 (blockJson)",
         "test: test_gate_peer.ts 'fail-closed: peer-guard.mts が落ちたら拒否する'",
         "unverified: that deny holds in bypassPermissions is not in the part of the docs that was read"
       ],
@@ -400,7 +400,7 @@
       "en": "Returning decision 'block' with a reason at Stop or SubagentStop keeps the turn going, and the reason reaches the model.",
       "basis": [
         "docs: hooks, Stop decision control (summary)",
-        "code: plugins/maynae/hooks/dispatch.mts:272",
+        "code: adapters/claude-code/hooks/dispatch.mts:272",
         "test: test_smoke.ts '(c) cut output, then 0件です blocks'",
         "test: test_gate_peer.ts 'fail-closed: Stop で落ちたら差し戻す'"
       ],
@@ -426,7 +426,7 @@
       "en": "Text in hookSpecificOutput.additionalContext reaches the model without stopping anything (before and after a tool, on a user message, at session start). Plain text printed by a gate is wrapped into this form by the entry.",
       "basis": [
         "docs: hooks, additionalContext (summary)",
-        "code: plugins/maynae/hooks/dispatch.mts:431 (wrapPlain), :452 (mergeContexts)",
+        "code: adapters/claude-code/hooks/dispatch.mts:431 (wrapPlain), :452 (mergeContexts)",
         "test: test_smoke.ts 'dispatch: plain text on PreToolUse/PostToolUse is wrapped as additionalContext'",
         "test: test_smoke.ts 'dispatch: pr-guard's no record, not stopped reaches the model as a note'"
       ],
@@ -452,8 +452,8 @@
       "ja": "systemMessage に書いた文は、モデルでなく利用者の画面に出る。",
       "en": "Text in systemMessage is shown on the user's screen, not to the model.",
       "basis": [
-        "code: plugins/maynae/hooks/token-advice.mts:249",
-        "code: plugins/maynae/hooks/hearsay-guard.mts:746",
+        "code: packages/core/hooks/token-advice.mts:249",
+        "code: packages/core/hooks/hearsay-guard.mts:746",
         "unverified: not found in the part of the docs that was read"
       ],
       "relies": [
@@ -473,8 +473,8 @@
       "en": "Returning updatedInput before a tool replaces the tool's arguments. cut-note rewrites a Bash command and peer-guard rewrites the task text of an Agent call.",
       "basis": [
         "docs: hooks, PreToolUse updatedInput (summary)",
-        "code: plugins/maynae/hooks/cut-note.mts:420",
-        "code: plugins/maynae/hooks/peer-guard.mts:1284",
+        "code: packages/core/hooks/cut-note.mts:420",
+        "code: packages/core/hooks/peer-guard.mts:1284",
         "test: test_smoke.ts '(f) grep -rn x . | head -5 is rewritten'"
       ],
       "relies": [
@@ -492,7 +492,7 @@
       "ja": "道具が失敗した後の行事（PostToolUseFailure）は止める形を持たない、と受け口は読んでいる。止める理由は注記（additionalContext）に変えて渡す。",
       "en": "The entry assumes the event after a failed tool (PostToolUseFailure) has no form that stops; any stop reason is passed on as a note (additionalContext).",
       "basis": [
-        "code: plugins/maynae/hooks/dispatch.mts:547 (comment cites the official docs)",
+        "code: adapters/claude-code/hooks/dispatch.mts:547 (comment cites the official docs)",
         "docs: hooks, events table (summary) says PostToolUseFailure can use a top-level decision, which does not match the code's reading; not settled"
       ],
       "relies": [
@@ -511,8 +511,8 @@
       "en": "Events come at fixed points: before a tool (PreToolUse), after a successful tool (PostToolUse), after a failed tool (PostToolUseFailure), at the end of a main-thread turn (Stop), at the end of an agent (SubagentStop), on a user message (UserPromptSubmit), at session start (SessionStart), and before compaction (PreCompact).",
       "basis": [
         "docs: hooks, Hook events (summary)",
-        "code: plugins/maynae/hooks/hooks.json",
-        "code: plugins/maynae/hooks/registry.json"
+        "code: adapters/claude-code/hooks/hooks.json",
+        "code: adapters/claude-code/hooks/registry.json"
       ],
       "relies": [
         "dispatch",
@@ -543,7 +543,7 @@
       "en": "After a stop at turn end, the next Stop input carries stop_hook_active true. Gates do not stop this second one (stopping it again would never end).",
       "basis": [
         "docs: hooks, Stop input (stop_hook_active not found in the part that was read)",
-        "code: plugins/maynae/hooks/lib/gate.mts:245",
+        "code: packages/core/hooks/lib/gate.mts:245",
         "test: test_gate_peer.ts '条3: stop_hook_active なら通す（無限ループにしない）'",
         "test: test_gate_progress.ts '同じターンの 2 回目では止めない'",
         "test: test_smoke.ts '(f) ... the rewrite's Stop is recorded as second_stop'",
@@ -571,9 +571,9 @@
       "ja": "道具が失敗すると PostToolUse は来ず、PostToolUseFailure が来る。受け口はこれを道具の後の形に訳し、on_failure の印の付いた門（cut-note）だけに配る。",
       "en": "When a tool fails, PostToolUse does not come; PostToolUseFailure does. The entry translates it into the after-tool form and hands it only to gates marked on_failure (cut-note).",
       "basis": [
-        "code: plugins/maynae/hooks/dispatch.mts:477",
-        "code: plugins/maynae/hooks/registry.json (on_failure)",
-        "no test in plugins/maynae/tests names PostToolUseFailure"
+        "code: adapters/claude-code/hooks/dispatch.mts:477",
+        "code: adapters/claude-code/hooks/registry.json (on_failure)",
+        "no test in tests names PostToolUseFailure"
       ],
       "relies": [
         "dispatch",
@@ -591,7 +591,7 @@
       "en": "PreCompact comes before compaction and SessionStart with source 'compact' after it. An automatic compaction mid-turn writes its summary with that turn's turnOrigin.",
       "basis": [
         "docs: hooks, matcher table (word for word for the values)",
-        "code: plugins/maynae/hooks/lib/turn.mts:48 (isCompactSummary)",
+        "code: packages/core/hooks/lib/turn.mts:48 (isCompactSummary)",
         "test: test_gate_compact-note.ts"
       ],
       "relies": [
@@ -611,7 +611,7 @@
       "ja": "hooks.json は起動のときだけ読まれる、と maynae は読んでいる。そのため hooks.json は全部の行事を受け口 1 本に配線し、どの門を呼ぶかは registry.json を呼ぶたびに読む。",
       "en": "maynae assumes hooks.json is read only at start-up. So hooks.json wires every event to one entry, and registry.json is read on every call to choose the gates.",
       "basis": [
-        "code: plugins/maynae/hooks/dispatch.mts:7",
+        "code: adapters/claude-code/hooks/dispatch.mts:7",
         "unverified: the part of the docs that was read does not say; its summary mentions that settings-file hooks may be picked up by a file watcher"
       ],
       "relies": [
@@ -629,7 +629,7 @@
       "en": "Hooks matching one event run in parallel. Inside maynae there is one entry, so it decides the order and merging (it runs all gates and joins every stop reason). How Claude Code combines conflicting decisions with hooks from other plugins or settings is not in the part of the docs that was read.",
       "basis": [
         "docs: hooks, Hook handler fields (word for word: matching hooks run in parallel)",
-        "code: plugins/maynae/hooks/dispatch.mts:513"
+        "code: adapters/claude-code/hooks/dispatch.mts:513"
       ],
       "relies": [
         "dispatch"
@@ -645,7 +645,7 @@
       "ja": "ターンの途中に利用者が送った文は、利用者の行でなく添え物（queued_command）として記録に書かれる。自動の知らせも同じ形で来るが、origin の kind が違う。",
       "en": "A message the user sends mid-turn is written to the transcript as an attachment (queued_command), not as a user line. Automatic notices come in the same shape with a different origin kind.",
       "basis": [
-        "code: plugins/maynae/hooks/lib/turn.mts:23",
+        "code: packages/core/hooks/lib/turn.mts:23",
         "test: test_gate_npm_age.ts (queued_command)",
         "test: test_gate_stall.ts (queued_command)"
       ],
@@ -665,7 +665,7 @@
       "en": "Plugin hooks also fire for tool calls made inside a subagent.",
       "basis": [
         "docs: hooks, configuration section (word for word: hooks from settings files, managed policy settings, and plugins also run inside subagents)",
-        "code: plugins/maynae/hooks/body-guard.mts:11 (observed)",
+        "code: packages/core/hooks/body-guard.mts:11 (observed)",
         "test: test_gate_body.ts"
       ],
       "relies": [
@@ -687,8 +687,8 @@
       "ja": "体は親と同じ session_id と transcript_path を持ち、agent_id だけが違う。体の返事の行は親の記録に isSidechain として入る。",
       "en": "An agent shares session_id and transcript_path with its parent; only agent_id differs. An agent's lines go into the parent's transcript marked isSidechain.",
       "basis": [
-        "code: plugins/maynae/hooks/intent-guard.mts:141 (observed 2026-08-21)",
-        "code: plugins/maynae/hooks/lang-guard.mts:379",
+        "code: packages/core/hooks/intent-guard.mts:141 (observed 2026-08-21)",
+        "code: packages/core/hooks/lang-guard.mts:379",
         "test: test_gate_stall.ts (isSidechain)"
       ],
       "relies": [
@@ -709,7 +709,7 @@
       "ja": "体の最後の文は、道具の結果として親に届く。だから体から親への長い報告は会話に埋もれない。",
       "en": "An agent's final text reaches the parent as the tool result, so a long report from an agent to its parent is not lost in the conversation.",
       "basis": [
-        "code: plugins/maynae/hooks/bell-guard.mts:229",
+        "code: packages/core/hooks/bell-guard.mts:229",
         "test: test_gate_bell.ts '子の体から親（team-lead・main）への長い報告は通す'"
       ],
       "relies": [
@@ -726,8 +726,8 @@
       "ja": "体の定義の `tools:` は「どの道具を持つか」しか決められず、何に向けて使うかは決められない。`tools:` を空にすると全部を持つ。組み込みの体（Explore など）には定義の file が無い。",
       "en": "An agent definition's `tools:` only decides which tools it has, not what it may use them on. An empty `tools:` gives all tools. Built-in agents (such as Explore) have no definition file.",
       "basis": [
-        "code: plugins/maynae/hooks/body-guard.mts:9 (observed)",
-        "code: plugins/maynae/hooks/peer-guard.mts:365"
+        "code: packages/core/hooks/body-guard.mts:9 (observed)",
+        "code: packages/core/hooks/peer-guard.mts:365"
       ],
       "relies": [
         "body-guard",
@@ -744,8 +744,8 @@
       "ja": "会話の記録を書くのは Claude Code だけで、人の一言は記録の中の人の行としてだけ入る。ほかのセッションの便・自動の知らせ・system-reminder も利用者の役で記録に載るが、形で見分けられる。",
       "en": "Only Claude Code writes the transcript, and a user's word enters it only as a human line. Messages from other sessions, automatic notices and system reminders also appear in the user role, but can be told apart by their shape.",
       "basis": [
-        "code: plugins/maynae/hooks/transcript-guard.mts:4",
-        "code: plugins/maynae/hooks/lib/turn.mts:11 (NOT_USER)",
+        "code: packages/core/hooks/transcript-guard.mts:4",
+        "code: packages/core/hooks/lib/turn.mts:11 (NOT_USER)",
         "test: test_gate_transcript.ts '記録の .jsonl に書く Bash を止める'"
       ],
       "relies": [
@@ -787,10 +787,10 @@
       "ja": "Bash の門が読むのは、走る前の命令の文字だけ。変数（$X）・命令置換（$(…)）・alias・関数・走らせてから組み立てる引数は、殻が展開した後の形を門は知らない。",
       "en": "Bash gates read only the command text before it runs. They do not know what the shell makes of variables ($X), command substitution ($(...)), aliases, functions, or arguments built at run time.",
       "basis": [
-        "code: plugins/maynae/hooks/discard-guard.mts:22 (passes what it cannot read)",
-        "code: plugins/maynae/hooks/secret-guard.mts:707 (falls back to matching the whole command)",
-        "code: plugins/maynae/hooks/lib/npm-age-gate.mts:33",
-        "code: plugins/maynae/hooks/transcript-guard.mts:28 (a path held in a variable other than $HOME)"
+        "code: packages/core/hooks/discard-guard.mts:22 (passes what it cannot read)",
+        "code: packages/core/hooks/secret-guard.mts:707 (falls back to matching the whole command)",
+        "code: packages/core/hooks/lib/npm-age-gate.mts:33",
+        "code: packages/core/hooks/transcript-guard.mts:28 (a path held in a variable other than $HOME)"
       ],
       "relies": [
         "discard-guard",
@@ -818,9 +818,9 @@
       "ja": "台本の file（python3 x.py・bash x.sh・node x.mjs）や、ほかの言語から起こす命令（node -e の execSync・python3 -c の os.system）の中で何をするかは、門に見えない。門が見るのは起こす命令の 1 行だけ。",
       "en": "What a script file does (python3 x.py, bash x.sh, node x.mjs), and commands started from another language (execSync in node -e, os.system in python3 -c), are not visible to the gates. They see only the line that starts it.",
       "basis": [
-        "code: plugins/maynae/hooks/transcript-guard.mts:28",
-        "code: plugins/maynae/hooks/lib/npm-age-gate.mts:32",
-        "code: plugins/maynae/hooks/secret-guard.mts:711"
+        "code: packages/core/hooks/transcript-guard.mts:28",
+        "code: packages/core/hooks/lib/npm-age-gate.mts:32",
+        "code: packages/core/hooks/secret-guard.mts:711"
       ],
       "relies": [
         "transcript-guard",
@@ -845,7 +845,7 @@
       "ja": "Bash がほかの file に書く中身は、書く前には分からない。NotebookEdit の cell も読まない。一覧に無い物を書かせない門は、Write と Edit の中身だけを数える。",
       "en": "What a Bash command writes into a file cannot be known before it is written, and NotebookEdit cells are not read. The gate that allows only listed items counts only Write and Edit contents.",
       "basis": [
-        "code: plugins/maynae/hooks/list-guard.mts:27",
+        "code: packages/core/hooks/list-guard.mts:27",
         "test: test_smoke.ts '(L1) a negative control: an item on the list passes'"
       ],
       "relies": [
@@ -867,7 +867,7 @@
       "en": "MCP tools (mcp__<server>__<tool>) do come through tool events, but registry.json picks gates by built-in tool names, so gates limited by name do not see MCP tools. Only the '*' gates (body-guard, lang-guard, intent-guard) see them.",
       "basis": [
         "docs: hooks, Match MCP tools (word for word)",
-        "code: plugins/maynae/hooks/registry.json"
+        "code: adapters/claude-code/hooks/registry.json"
       ],
       "relies": [
         "secret-guard",
@@ -928,8 +928,8 @@
       "ja": "ほかの AI の道具（Claude Code でない端末の AI・IDE の AI）と、ほかの道具の設定（pnpm の minimumReleaseAge など）は配線していない。",
       "en": "Other AI tools (terminal or IDE assistants other than Claude Code) and other tools' settings (such as pnpm's minimumReleaseAge) are not wired.",
       "basis": [
-        "code: plugins/maynae/hooks/lib/npm-age-gate.mts:33",
-        "code: plugins/maynae/hooks/hooks.json (Claude Code only)"
+        "code: packages/core/hooks/lib/npm-age-gate.mts:33",
+        "code: adapters/claude-code/hooks/hooks.json (Claude Code only)"
       ],
       "relies": [
         "npm-age-guard"
@@ -949,8 +949,8 @@
       "ja": "門が見るのは道具の入力（何を探したか）で、読んだ中身ではない。`head` を使わずに範囲を狭めた探し方（特定の folder への grep -r）は、狭めたことが機械では見えない。",
       "en": "Gates see a tool's input (what was searched), not what was read. A search narrowed without `head` (grep -r on one folder) is not visible to the machine as narrowed.",
       "basis": [
-        "code: plugins/maynae/hooks/intent-guard.mts:32",
-        "code: plugins/maynae/hooks/hearsay-guard.mts:15"
+        "code: packages/core/hooks/intent-guard.mts:32",
+        "code: packages/core/hooks/hearsay-guard.mts:15"
       ],
       "relies": [
         "intent-guard",
@@ -971,7 +971,7 @@
       "ja": "門の file そのものは守らない。plugin を変えられる人は門も変えられる。",
       "en": "The gates' own files are not guarded: whoever can change the plugin can change the gates.",
       "basis": [
-        "code: plugins/maynae/hooks/list-guard.mts:28"
+        "code: packages/core/hooks/list-guard.mts:28"
       ],
       "relies": [
         "list-guard"
@@ -991,7 +991,7 @@
       "ja": "hooks.json は hook 1 回に 30 秒の上限を置く。上限を越えると Claude Code は hook を打ち切って出力を捨て、道具はそのまま走る。",
       "en": "hooks.json gives each hook call a 30-second limit. Past it, Claude Code cancels the hook and discards its output, and the tool runs.",
       "basis": [
-        "code: plugins/maynae/hooks/hooks.json (timeout 30)",
+        "code: adapters/claude-code/hooks/hooks.json (timeout 30)",
         "docs: hooks, Common fields (word for word: the default for command hooks is 600 seconds)",
         "docs: what happens on timeout (summary: canceled, output discarded, the call proceeds unless onFailure is block)"
       ],
@@ -1009,10 +1009,10 @@
       "ja": "受け口は門を 1 本ずつ別の worker で並べて走らせ、10 秒を越えた門は打ち切る。打ち切った門は出力なしとして扱い（通す）、判定の記録に crash / timeout を書く。ほかの門の判定はそのまま使う。出る前に、打ち切った門が待たせている子（git・gh）を殺す。",
       "en": "The entry runs each gate in its own worker, side by side, and cuts a gate off after 10 seconds. A cut-off gate is treated as giving no output (it passes), and crash / timeout is written to the decision log. Other gates' verdicts are kept. Before leaving, the entry kills children (git, gh) left by the cut-off gates.",
       "basis": [
-        "code: plugins/maynae/hooks/dispatch.mts:57 (10 seconds)",
-        "code: plugins/maynae/hooks/dispatch.mts:341",
-        "code: plugins/maynae/hooks/dispatch.mts:237 (killStragglers)",
-        "no test in plugins/maynae/tests checks the entry's timeout"
+        "code: adapters/claude-code/hooks/dispatch.mts:57 (10 seconds)",
+        "code: adapters/claude-code/hooks/dispatch.mts:341",
+        "code: adapters/claude-code/hooks/dispatch.mts:237 (killStragglers)",
+        "no test in tests checks the entry's timeout"
       ],
       "relies": [
         "dispatch"
@@ -1028,10 +1028,10 @@
       "ja": "受け口が動き出した後に落ちたとき（registry.json の形の崩れを含む）は、道具の前・ターンの終わり・体の終わり・利用者の文を受けたときは止める。ただしターンの終わりの 2 回目では止めない。道具の後などほかの行事では通す。観測の摘みが入っていれば止めずに記録だけ。",
       "en": "If the entry fails after it has started (including a malformed registry.json), it stops on PreToolUse, Stop, SubagentStop and UserPromptSubmit, except on the second Stop of a turn. On other events (such as PostToolUse) it passes. With the observe knob on, it only logs.",
       "basis": [
-        "code: plugins/maynae/hooks/dispatch.mts:190 (CLOSE_EVENTS)",
-        "code: plugins/maynae/hooks/dispatch.mts:280 (failClosed)",
-        "code: plugins/maynae/hooks/dispatch.mts:304 (registry shape)",
-        "no test in plugins/maynae/tests checks the entry's crash"
+        "code: adapters/claude-code/hooks/dispatch.mts:190 (CLOSE_EVENTS)",
+        "code: adapters/claude-code/hooks/dispatch.mts:280 (failClosed)",
+        "code: adapters/claude-code/hooks/dispatch.mts:304 (registry shape)",
+        "no test in tests checks the entry's crash"
       ],
       "relies": [
         "dispatch"
@@ -1048,8 +1048,8 @@
       "en": "If node does not start or dispatch.mts itself cannot load (a syntax error, for example), the entry's crash handling never runs. The process exits with a code other than 0 or 2, Claude Code treats that as a non-blocking error, and the tool runs.",
       "basis": [
         "docs: hooks, exit codes (summary: other non-zero codes are non-blocking errors and the action proceeds unless onFailure is block)",
-        "code: plugins/maynae/hooks/dispatch.mts:579 (failClosed is attached only after loading)",
-        "code: plugins/maynae/hooks/hooks.json (no onFailure set)"
+        "code: adapters/claude-code/hooks/dispatch.mts:579 (failClosed is attached only after loading)",
+        "code: adapters/claude-code/hooks/hooks.json (no onFailure set)"
       ],
       "relies": [
         "dispatch"
@@ -1065,7 +1065,7 @@
       "ja": "門が走っている間に落ちたときは、共有の部品（lib/gate.mts の run）が行事に合った形で閉じる。道具の前は拒否、ターンの終わり・体の終わり・利用者の文は差し戻す（ターンの終わりの 2 回目は通す）。止めない門（plain-note・progress-note・token-advice・stall-watch）は自分で捕まえて何も出さない。",
       "en": "If a gate fails while running, the shared part (run in lib/gate.mts) closes in the event's form: deny before a tool; block at Stop, SubagentStop and UserPromptSubmit (the second Stop passes). Gates that never stop (plain-note, progress-note, token-advice, stall-watch) catch it themselves and print nothing.",
       "basis": [
-        "code: plugins/maynae/hooks/lib/gate.mts:223 (CLOSE_ON)",
+        "code: packages/core/hooks/lib/gate.mts:223 (CLOSE_ON)",
         "test: test_gate_peer.ts 'fail-closed: peer-guard.mts が落ちたら拒否する'",
         "test: test_gate_peer.ts 'fail-closed: Stop の再入では通す'",
         "test: test_gate_peer.ts 'fail-closed: PostToolUse では通す'",
@@ -1105,9 +1105,9 @@
       "ja": "門の file が読み込みの段で落ちたとき（import の失敗・構文の誤り）は、run が走らない。受け口は判定の記録に guard_broken と書くが、止めない（その門は通す）。file が無いときも missing_script と書いて通す。",
       "en": "If a gate file fails while loading (a failed import, a syntax error), run never starts. The entry writes guard_broken to the decision log but does not stop (that gate passes). A missing file is written as missing_script and also passes.",
       "basis": [
-        "code: plugins/maynae/hooks/dispatch.mts:349",
-        "code: plugins/maynae/hooks/dispatch.mts:325 (missing_script)",
-        "no test in plugins/maynae/tests names guard_broken"
+        "code: adapters/claude-code/hooks/dispatch.mts:349",
+        "code: adapters/claude-code/hooks/dispatch.mts:325 (missing_script)",
+        "no test in tests names guard_broken"
       ],
       "relies": [
         "dispatch"
@@ -1123,8 +1123,8 @@
       "ja": "共有の部品 lib/gate.mts が無いときは、門を呼ばずに、道具の前・ターンの終わり・体の終わり・利用者の文を受けたときは止める。ほかの行事は通して skip と書く。",
       "en": "If the shared part lib/gate.mts is missing, the entry calls no gate and stops on PreToolUse, Stop, SubagentStop and UserPromptSubmit; on other events it passes and writes skip.",
       "basis": [
-        "code: plugins/maynae/hooks/dispatch.mts:502",
-        "no test in plugins/maynae/tests names base_missing"
+        "code: adapters/claude-code/hooks/dispatch.mts:502",
+        "no test in tests names base_missing"
       ],
       "relies": [
         "dispatch"

@@ -4,7 +4,7 @@
 
 ## 門を足す
 
-1. `plugins/maynae/hooks/` に門の script（`.mts`）を置きます。標準入力でフックの JSON を受け取り、共通の部品（`hooks/lib/gate.mts`）で答えと監査ログの行を書きます。
+1. `packages/core/hooks/` に門の script（`.mts`）を置きます。標準入力でフックの JSON を受け取り、共通の部品（`hooks/lib/gate.mts`）で答えと監査ログの行を書きます。
 2. `hooks/registry.json` の行事の下に 1 行足します。
 
    ```json
@@ -12,7 +12,7 @@
    ```
 
    道具の前後の行事では `"matcher": "Bash"` のように道具の名前（`|` で複数）を書きます。`role` は 判定・書き換える・溜める・添える・数える のどれかです。
-3. 止めたときの文を `plugins/maynae/data/gate_messages.json` に日本語と英語の組で足します。
+3. 止めたときの文を `packages/core/data/gate_messages.json` に日本語と英語の組で足します。
 4. `tests/test_gate_<門>.ts` に、止める試験と、同じ形で通る試験（陰性対照）を足します。
 5. [要件の表](requirements.md)の判定の表（`docs/requirements/data/rules.json`）に、門の条件を 1 行ずつ足します。`test_requirements_data.ts` は、配線に在って判定の行の無い門を赤にします。
 6. 門の頁を `docs/gates/<門>.md` と `<門>_ja.md` に書きます。

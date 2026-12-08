@@ -1,0 +1,281 @@
+// discard-guard — **stop git from throwing away work that is not committed.**
+// discard-guard —— **未コミットの作業を、git で消すのを止める。**
+//
+//   Why. We stepped on the same form twice, and both times we threw the work away ourselves: 2026-08-22 `git reset --hard` (work in
+//   progress and one check were lost and had to be made again), 2026-08-23 `git checkout -q docs/notes.md` (meant
+//   to undo a trial change, it also undid the uncommitted edits in the same file). Both times we meant "put it back", and did not look at the
+//   uncommitted work sitting in the same place. `git checkout -- <path>`, `git restore` and `git reset --hard` throw it away without asking
+//   and print nothing, so downstream, "thrown away" cannot be told from "never there".
+//   なぜ。同じ形で 2 回踏んだ。どちらもこちらが自分で消した: 2026-08-22 `git reset --hard`（直しかけの作業と検査 1 件が消え、作り直した）、
+//   2026-08-23 `git checkout -q docs/notes.md`（試しに入れた変更を戻すつもりで、同じ file の未コミットの編集も戻した）。2 回とも
+//   「元に戻す」つもりで、同じ場所に未コミットの本編が乗っていることを見ていない。`git checkout -- <path>`・`git restore`・`git reset --hard`
+//   は確認を出さずに黙って消すので、下流から見て、消したことと最初から無かったことは区別が付かない。
+//
+//   What it looks at. Before a destructive git command, count with `git status --porcelain` whether it really throws something away:
+//   something there → stop and show every name; nothing → pass (do not stop work for nothing). A command scoped to paths looks only at
+//   those paths. The way out: write `allow DISCARD` in the same command; it passes, and the decision log keeps that it was written.
+//   Limits: `git stash` is not stopped (it keeps the work, so it can be taken back). A command built by shell expansion (`$(...)`,
+//   variables) cannot be read and is passed (no stopping on a guess). `rm` is not looked at: only git.
+//   何を見るか。破壊的な git を出そうとしたとき、その操作が実際に何かを捨てるかを `git status --porcelain` で先に数える。捨てるものが在る
+//   → 止めて、名前を全部見せる。何も無い → 通す（空振りで作業を止めない）。範囲を絞ったコマンドは、その範囲だけを見る。逃げ道: 同じコマンドに
+//   `allow DISCARD` を書く。書けば通り、書いた事実は判定の記録に残る。限界: `git stash` は止めない（退避なので取り戻せる）。殻の展開（`$(...)`・
+//   変数）で組み立てたコマンドは読めないので通す（推測で止めない）。`rm` は見ない（git の操作だけが対象）。
+//
+//   Moved from discard-guard.py to TS on 2026-10-31 . The judging did not change. Python's re on str was
+//   matched: \s and str.split() are Python's whitespace (PY_WS), \w and \b use Unicode letters and digits. subprocess's text mode was
+//   matched too: git's output is read as strict UTF-8 (undecodable output is "git could not be read") and "\r\n" and "\r" become "\n".
+//   os.path.realpath was brought over as it is in Python: a path that does not exist (a deleted file being restored) is still resolved as
+//   far as it goes, where node's realpathSync throws.
+//   Differences left on purpose, none reachable from what Claude Code sends: a payload that is not an object (Python fell with a traceback
+//   before its crash hook, rc 1; here it is an empty input), JSON with NaN or Infinity (shared by every gate on lib/gate.mts), the type
+//   name in the crash text, and characters that are letters or digits only in a newer Unicode than the Python's. Two more, from the review:
+//   the realpath walk is the one of Python 3.12 and before, and after a symlink loop it stops resolving where Python 3.13 and later goes
+//   on (git itself refuses such a path as "beyond a symbolic link"); and git's stderr is not read, where Python fell to "unknown" when
+//   stderr was not UTF-8 (macOS's file system does not make such names).
+//   2026-10-31 に discard-guard.py から TS に移した。判定は変えていない。Python の str に対する re に合わせた: \s と
+//   str.split() は Python の空白（PY_WS）、\w と \b は Unicode の字と数字。subprocess の text の読み方にも合わせた: git の出力は厳密な
+//   UTF-8 で読み（読めなければ「git が読めない」）、「\r\n」と「\r」は「\n」にする。os.path.realpath は Python のまま移した: 無い道（戻そうと
+//   している消した file）も、在る所まで解いて返す（node の realpathSync は例外を投げる）。わざと残した違い（どれも Claude Code が送る入力からは
+//   届かない）: object でない入力（Python は落ちる仕掛けの前に traceback で落ちて rc 1、こちらは空の入力）、NaN・Infinity を含む JSON
+//   （lib/gate.mts を使う門すべてに共通）、落ちたときの文の型の名、Python より新しい Unicode でだけ字・数字になる字。査読で見つかった 2 つも
+//   残す: realpath の歩き方は Python 3.12 までのもので、symlink の輪の後ろを Python 3.13 以降は解き続けるが、ここはそこで止める（git 自身が
+//   そうした道を「beyond a symbolic link」で拒む）。git の stderr は読まない（Python は stderr が UTF-8 でなければ unknown に倒れた。macOS の
+//   file system はそうした名前を作らせない）
+//
+// 発見者: こちら —— 2 回とも自分で消した（2026-08-22 reset --hard ／ 2026-08-23 checkout --）
+import { execFileSync } from "node:child_process";
+import { lstatSync, readlinkSync } from "node:fs";
+import { deny, falsy, isEntry, PY_WS, recorder, run, text, UTF8, type Payload } from "./lib/gate.mts";
+
+const HOOK = "discard-guard";
+
+export const DECISIONS = [
+  "crash",   // the mechanism could not do its work / 機構が仕事をできなかった
+  "deny",    // stopped / 止めた
+  "idle",    // the premise does not hold / 前提が立たない
+  "note",    // counted only (not judged) / 数えただけ（判定していない）
+  "pass",    // judged and passed / 判定して通した
+  "skip",    // out of scope (not judged) / 管轄外（判定しなかった）
+] as const;
+
+//   The branches of this gate (the `rule` field) / この門の枝（`rule` 欄）
+export const RULES = [
+  "allow_discard",
+  "not_applicable",
+  "not_bash",
+  "not_destructive",
+  "nothing",
+  "uncommitted",
+  "unknown",
+  "undeclared",            // a spelling outside the declaration / 宣言に無い綴りが来たとき
+  "decision_undeclared",   // every gate declares the cross-cutting branches / 横断する枝は、どの門も宣言する
+  "hook_crashed",
+] as const;
+export const record = recorder(HOOK, DECISIONS, RULES);   // exported for the contract test / 契約試験が払い出すため
+
+const S = `[${PY_WS}]`;
+const NS = `[^${PY_WS}]`;
+const NW = "(?![\\p{L}\\p{N}_])";    // Python's \b after a word character / 字の後ろの Python の \b
+//   A newline also separates (branch-guard stepped on it, 2026-08-21: `^` is the start of the text, not of a line) /
+//   改行も区切りに数える（branch-guard が 2026-08-21 に踏んだ形。`^` は文字列の先頭であって行頭ではない）
+const SEP = `(?:^|[\\n;&|]${S}*)`;
+const GIT = `git${S}+(?:-C${S}+${NS}+${S}+)?`;
+//   The three forms that throw away. `git stash` is not one (it keeps the work) / 捨てる 3 形。`git stash` は入れない（退避であって破棄ではない）
+const RESET_HARD = new RegExp(`${SEP}${GIT}reset${NW}[^\\n;&|]*--hard${NW}`, "u");
+const CHECKOUT_P = new RegExp(`${SEP}${GIT}(?:checkout|restore)${NW}`, "u");
+const CLEAN_F = new RegExp(`${SEP}${GIT}clean${NW}[^\\n;&|]*-[a-zA-Z]*f`, "u");
+
+const ALLOW = new RegExp(`(?<![\\p{L}\\p{N}_])allow${S}+DISCARD${NW}`, "u");
+const SHELL_BREAK = /[|&;<>()\n]/u;
+const SPLIT_WS = new RegExp(`${S}+`, "u");
+const STRIP = new RegExp(`^${S}+|${S}+$`, "gu");
+
+const words = (s: string): string[] => s.split(SPLIT_WS).filter(Boolean);   // Python's str.split() / Python の str.split()
+
+/** Python's type name of a JSON value, for the crash text / JSON の値の Python の型の名（落ちたときの文に） */
+const pyType = (v: unknown): string => Array.isArray(v) ? "list" : typeof v === "string" ? "str" : typeof v === "boolean" ? "bool"
+  : typeof v === "number" ? (Number.isInteger(v) ? "int" : "float") : v === null ? "NoneType" : "dict";
+/** An error that reads as Python's in the crash text ("<name>: <message>") / 落ちたときの文で Python と同じに読める例外 */
+function pyError(name: string, message: string): Error {
+  const e = new TypeError(message);
+  e.name = name;
+  return e;
+}
+
+/** git's stdout when it ends with 0, else null; any failure is null (the same as the Python gate's git()) /
+ *  git の標準出力（rc 0 のとき）。どんな失敗も null（Python の門の git() と同じ） */
+export function git(cwd: unknown, ...args: string[]): string | null {
+  if (typeof cwd !== "string") return null;   // Python's subprocess fails on it and the gate reads None / Python は subprocess で落ちて None
+  try {
+    const out = execFileSync("git", ["-C", cwd, ...args], { stdio: ["ignore", "pipe", "pipe"], timeout: 5000, maxBuffer: 1 << 30 });
+    return UTF8.decode(out).replace(/\r\n?/gu, "\n");   // text=True: strict UTF-8 and universal newlines / text=True と同じ
+  } catch { return null; }
+}
+
+/** The range of `git checkout -- a b` / `git restore a`. Words are read after cutting at the shell's separators (the `git push 2>&1 | tail`
+ *  read as a branch on 2026-08-21 is not repeated). Making or switching a branch is not a range: null /
+ *  `git checkout -- a b` / `git restore a` の範囲を読む。殻の区切りで切ってから読む（`git push 2>&1 | tail` を枝と読んだ 2026-08-21 の形を
+ *  繰り返さない）。枝の切り替え（`-b` / 枝名だけ）は範囲ではないので null */
+export function pathsOf(cmd: string, verb: string, cwd: unknown): string[] | null {
+  for (const seg of cmd.split(SHELL_BREAK)) {
+    const w = words(seg);
+    for (let i = 0; i < w.length; i++) {
+      if (w[i] !== verb) continue;
+      if (!(i && (w[i - 1] === "git" || (i >= 3 && w[i - 3] === "git" && w[i - 2] === "-C")))) continue;
+      const rest = w.slice(i + 1);
+      //   Making or switching a branch is not a range: reading `newbranch` as a path stopped it wrongly when a file of the same name was
+      //   dirty / 枝を作る・切り替えるものは範囲ではない（`newbranch` を経路として読み、同名の file が汚れていたら誤って止めた）
+      if (rest.some((o) => ["-b", "-B", "--orphan", "--detach"].includes(o))) return null;
+      if (rest.includes("--")) return rest.slice(rest.indexOf("--") + 1).filter((y) => !y.startsWith("-"));
+      const bare = rest.filter((y) => !y.startsWith("-"));
+      if (verb === "restore") return bare.length ? bare : null;
+      if (bare.length === 1 && git(cwd, "rev-parse", "--verify", "-q", bare[0]) !== null) return null;   // a branch or commit / 枝・コミット
+      return bare.length ? bare : null;
+    }
+  }
+  return null;
+}
+
+//   Python's posixpath, for os.path.realpath (strict=False) / os.path.realpath（strict=False）のための Python の posixpath
+function pyJoin(a: string, b: string): string {
+  if (b.startsWith("/")) return b;
+  return a === "" || a.endsWith("/") ? a + b : a + "/" + b;
+}
+function pySplit(p: string): [string, string] {
+  const i = p.lastIndexOf("/") + 1;
+  let head = p.slice(0, i);
+  if (head && head !== "/".repeat(head.length)) head = head.replace(/\/+$/u, "");
+  return [head, p.slice(i)];
+}
+function pyNormpath(p: string): string {
+  if (!p) return ".";
+  let initial = p.startsWith("/") ? 1 : 0;
+  if (initial && p.startsWith("//") && !p.startsWith("///")) initial = 2;
+  const out: string[] = [];
+  for (const c of p.split("/")) {
+    if (c === "" || c === ".") continue;
+    if (c !== ".." || (!initial && !out.length) || (out.length && out[out.length - 1] === "..")) out.push(c);
+    else if (out.length) out.pop();
+  }
+  return ("/".repeat(initial) + out.join("/")) || ".";
+}
+function isLink(p: string): boolean {
+  //   Python's os.lstat raises ValueError (not OSError) on a NUL, and the gate falls / NUL では Python は ValueError で落ちる
+  if (p.includes("\0")) throw pyError("ValueError", "lstat: embedded null character in path");
+  try { return lstatSync(p).isSymbolicLink(); } catch { return false; }
+}
+function joinReal(path: string, rest: string, seen: Map<string, string | null>): [string, boolean] {
+  if (rest.startsWith("/")) { rest = rest.slice(1); path = "/"; }
+  while (rest) {
+    const k = rest.indexOf("/");
+    const name = k < 0 ? rest : rest.slice(0, k);
+    rest = k < 0 ? "" : rest.slice(k + 1);
+    if (!name || name === ".") continue;
+    if (name === "..") {
+      if (path) {
+        const [h, t] = pySplit(path);
+        path = t === ".." ? pyJoin(pyJoin(h, ".."), "..") : h;
+      } else path = "..";
+      continue;
+    }
+    const next = pyJoin(path, name);
+    if (!isLink(next)) { path = next; continue; }
+    if (seen.has(next)) {
+      const got = seen.get(next)!;
+      if (got !== null) { path = got; continue; }
+      return [pyJoin(next, rest), false];   // a loop / 輪
+    }
+    //   A link that cannot be read is read as not a link, as Python 3.14 does (it can only happen in a race with a delete; review, light 2)
+    //   読めない link は link でないとして続ける（Python 3.14 と同じ。消すのと同時に起きる競合だけ。査読の軽 2）
+    let target: string;
+    try { target = readlinkSync(next, "utf8"); } catch { path = next; continue; }
+    seen.set(next, null);
+    let ok: boolean;
+    [path, ok] = joinReal(path, target, seen);
+    if (!ok) return [pyJoin(path, rest), false];
+    seen.set(next, path);
+  }
+  return [path, true];
+}
+/** Python's os.path.realpath(p) with strict=False: a part that does not exist is kept as it is / 無い所はそのまま残す */
+export function pyRealpath(p: string): string {
+  const [path] = joinReal("", p, new Map());
+  return pyNormpath(path.startsWith("/") ? path : pyJoin(process.cwd(), path));
+}
+
+/** Count what would be thrown away; every name, not cut. null when git cannot be read /
+ *  捨てられるものを数える。名前を全部返す（切らない）。git が読めなければ null */
+export function dirty(cwd: string, scope: string[] | null): [string, string][] | null {
+  const out = git(cwd, "status", "--porcelain");
+  if (out === null) return null;   // cannot judge / 判定できない
+  let rows: [string, string][] = [];
+  for (const line of out.split("\n")) {
+    if (!line.replace(STRIP, "")) continue;
+    const cps = Array.from(line);
+    const st = cps.slice(0, 2).join("");
+    const name = cps.slice(3).join("");
+    let kind: string;
+    if (st === "??") kind = "追跡外";
+    else if (/[MADR]/u.test(st)) kind = "変更";
+    else continue;
+    rows.push([kind, name.replace(STRIP, "")]);
+  }
+  if (scope && scope.length) {
+    //   Put both on the same base: porcelain names are from the repository's root, the command's paths from where it runs. Compared
+    //   without it, nothing matched and it fell to passing (2026-08-23: `git checkout -- registry.json` went through) /
+    //   基準を揃える。porcelain の名前はリポジトリの根から、コマンドの経路はいま居る場所からの相対。揃えずに比べると当たらずに通す側へ倒れた
+    //   （2026-08-23 の探りで実測。`git checkout -- registry.json` が素通り）
+    const top = (git(cwd, "rev-parse", "--show-toplevel") ?? "").replace(STRIP, "") || cwd;
+    const want = scope.map((s) => pyRealpath(pyJoin(cwd, s)));
+    rows = rows.filter(([, n]) => {
+      const full = pyRealpath(pyJoin(top, n));
+      return want.some((w) => full === w || full.startsWith(w + "/"));
+    });
+  }
+  return rows;
+}
+
+function main(d: Payload): void {
+  if (d.hook_event_name !== "PreToolUse") { record(d, "skip", "not_applicable"); return; }
+  if (d.tool_name !== "Bash") { record(d, "skip", "not_bash"); return; }
+  //   Python's `(d.get("tool_input") or {}).get("command") or ""`: a value that is not an object, or a command that is not a string,
+  //   fails there and closes / Python の式と同じ。object でない tool_input・文字列でない command はそこで落ちて閉じる
+  const ti = falsy(d.tool_input) ? {} : d.tool_input;
+  if (typeof ti !== "object" || ti === null || Array.isArray(ti)) throw pyError("AttributeError", `'${pyType(ti)}' object has no attribute 'get'`);
+  const c = (ti as Payload).command;
+  if (!falsy(c) && typeof c !== "string") throw pyError("TypeError", `expected string or bytes-like object, got '${pyType(c)}'`);
+  const cmd = falsy(c) ? "" : (c as string);
+  const cwd = falsy(d.cwd) ? process.cwd() : d.cwd;
+
+  const kinds: string[] = [];
+  let scope: string[] | null = null;
+  if (RESET_HARD.test(cmd)) kinds.push("git reset --hard");
+  if (CHECKOUT_P.test(cmd)) {
+    const a = pathsOf(cmd, "checkout", cwd);
+    const p = a && a.length ? a : pathsOf(cmd, "restore", cwd);
+    if (p && p.length) { kinds.push("git checkout/restore <path>"); scope = p; }
+  }
+  if (CLEAN_F.test(cmd)) kinds.push("git clean -f");
+  if (!kinds.length) {
+    //   Passing is recorded too (2026-08-23): Bash ran 39 times in a trial run and this gate left no row /
+    //   通した段も残す（2026-08-23）。ある試しの走行で Bash が 39 回走ったのに、この門は 1 行も残していなかった
+    record(d, "skip", "not_destructive");
+    return;
+  }
+  if (ALLOW.test(cmd)) { record(d, "pass", "allow_discard", { kinds, scope }); return; }
+
+  //   A cwd that is not a string: git cannot be read, so it passes as unknown (Python's subprocess failed the same way) /
+  //   文字列でない cwd は git が読めないので unknown で通す（Python の subprocess も同じく落ちて None）
+  const rows = typeof cwd === "string" ? dirty(cwd, scope) : null;
+  if (rows === null) { record(d, "pass", "unknown", { kinds }); return; }   // cannot judge: pass / 判定できない → 通す
+  if (!rows.length) { record(d, "pass", "nothing", { kinds, scope }); return; }
+
+  record(d, "deny", "uncommitted", { kinds, scope, count: rows.length, files: rows.map(([, n]) => n) });
+  const listing = rows.map(([k, n]) => `  ${k}  ${n}`).join("\n");
+  deny(text("discard-guard.uncommitted", { count: rows.length, kinds: kinds.join(" / "), listing }));
+}
+export { main };
+
+//   Run only as the entry (lib/gate.mts compares the real paths). A crash closes (lib/gate.mts run)
+//   入口のときだけ走る（実の道で比べるのは lib/gate.mts）。落ちたら閉じる（lib/gate.mts の run）
+if (isEntry(import.meta.url)) await run(HOOK, main);

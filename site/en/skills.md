@@ -2,7 +2,7 @@
 
 [日本語](../ja/skills.md)
 
-A manner is a Claude Code skill: a procedure the AI reads in the middle of its work, kept in `plugins/maynae/skills/<name>/SKILL.md`. A gate's stop message names the manner to read. **The manner says how to fix it; the gate checks that it was fixed.**
+A manner is a Claude Code skill: a procedure the AI reads in the middle of its work, kept in `packages/manners/skills/<name>/SKILL.md`. A gate's stop message names the manner to read. **The manner says how to fix it; the gate checks that it was fixed.**
 
 ## The three manners
 
@@ -14,12 +14,12 @@ A manner is a Claude Code skill: a procedure the AI reads in the middle of its w
 
 ## Picking out forms that tend to be unclear
 
-`plugins/maynae/bin/plain-lint.mjs` lists, with line numbers, the forms on the `plain-writing` checklist that a machine can find. It works line by line with regular expressions and by counting characters and words. It uses no LLM and no network. **It does not judge whether the text is clear.** The reader or the AI reads the lines it found and decides.
+`packages/manners/bin/plain-lint.mjs` lists, with line numbers, the forms on the `plain-writing` checklist that a machine can find. It works line by line with regular expressions and by counting characters and words. It uses no LLM and no network. **It does not judge whether the text is clear.** The reader or the AI reads the lines it found and decides.
 
 The forms it picks out: internal names or numbers without a definition, abbreviations, long sentences, the writer's history, questions without options, and some Japanese phrasings.
 
 ```
-node plugins/maynae/bin/plain-lint.mjs [--json] [--medium mail|handwritten|word|slide|message] <document.md>
+node packages/manners/bin/plain-lint.mjs [--json] [--medium mail|handwritten|word|slide|message] <document.md>
 ```
 
 - Hits are candidates to read and decide on, not verdicts. The exit code is 0 whatever it finds (2 only when no file is given).

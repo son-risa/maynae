@@ -62,7 +62,7 @@ packages/bodies/        体の中立の定義
 packages/send/          送る道具
 adapters/claude-code/   芯を読み込み、Claude Code の JSON に直す口
 adapters/amate/         芯を関数として呼ぶ口（次に作る）
-dist/claude-code/       組み立ての結果（今の plugins/maynae に当たる。repo にも置く）
+dist/claude-code/       組み立ての結果（前の plugins/maynae に当たる。repo にも置く）
 docs/ site/ tests/
 ```
 

@@ -62,7 +62,7 @@ packages/bodies/        harness-neutral body definitions
 packages/send/          the send tool
 adapters/claude-code/   loads the core and speaks Claude Code's JSON
 adapters/amate/         calls the core as a function (next)
-dist/claude-code/       the build output (today's plugins/maynae; also kept in the repo)
+dist/claude-code/       the build output (formerly plugins/maynae; also kept in the repo)
 docs/ site/ tests/
 ```
 

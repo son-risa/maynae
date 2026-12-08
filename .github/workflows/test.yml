@@ -29,4 +29,4 @@ jobs:
         with:
           node-version: 24.11.1
       - name: node --test
-        run: env -u NODE_TEST_CONTEXT node --test plugins/maynae/tests/*.ts
+        run: env -u NODE_TEST_CONTEXT node --test tests/*.ts
