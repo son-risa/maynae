@@ -120,6 +120,21 @@ test("(f1) hearsay asserted without checking blocks; the words are general (no i
   assert.equal(decisionLog(s, "hearsay-guard").at(-1)?.rule, "unverified_hearsay");
 }));
 
+//   2026-12-08: 0.26.1 sent this gate the reading and fetching tools, and 形1 counted their rows as checks, so "WebFetch, then 'X said so'"
+//   passed. Only a command counts as a check / 0.26.1 で読む道具・外を引く道具の知らせが届き、形1 がその行を確かめに数えたので、「WebFetch
+//   の後に『〜の指摘』」が通っていた。確かめに数えるのは命令だけ
+test("(f1b) through the entry, hearsay after WebFetch or a cut Read still blocks; after a command it passes / 入口を通して、WebFetch や切った Read の後の伝聞の断定は止める。命令の後は通す", () => {
+  const msg = "別セッションからの指摘で、原因は設定だった";
+  const after = (tool: string, input: Row): boolean => withDir((s) => {
+    run("PostToolUse", s, { tool_name: tool, tool_input: input, tool_response: { stdout: "x\n" } });
+    return isBlock(stop(s, msg)[1]);
+  });
+  assert.equal(after("WebFetch", { url: "https://example.com/a", prompt: "p" }), true, "WebFetch");
+  assert.equal(after("WebSearch", { query: "q" }), true, "WebSearch");
+  assert.equal(after("Read", { file_path: "/x/a.ts", limit: 40 }), true, "Read limit=");
+  assert.equal(after("Bash", { command: "cat notes.md" }), false, "a command / 命令");
+});
+
 test("(f2) MAYNAE_HEARSAY_SOURCES adds a source name, matched as plain text / 出どころの名前を足せる（型でなく文字のまま）", () => withDir((s) => {
   const msg = "peer.a からの指摘で、原因は設定だった";
   assert.ok(!isBlock(stop(s, msg)[1]), "no name added: passes / 足さなければ通る");

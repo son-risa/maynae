@@ -160,7 +160,9 @@ const ACTION_CMD = new RegExp(
 const CUT_LIMIT = new RegExp(`${NB}(?:head|tail)${S}+-n?${S}*(\\p{Nd}+)|${S}-m${S}*(\\p{Nd}+)|--max-count[= ](\\p{Nd}+)`, "u");
 
 const PICK_ONE = new RegExp(`[A-Za-z_][A-Za-z0-9_]*=\\$\\([^()]*\\|${S}*(?:head|tail)${S}+-n?${S}*1${S}*\\)`, "gu");
-type Run = { c?: unknown; w?: unknown; n?: unknown };
+//   r: the reading tool that made the row (Read limit= …). Only 形2 reads such a row; 形1 counts commands only (2026-12-08) /
+//   r: その行を作った読む道具（Read limit= など）。その行を読むのは形2 だけ。形1 は命令だけを数える（2026-12-08）
+type Run = { c?: unknown; w?: unknown; n?: unknown; r?: unknown };
 const cOf = (x: Run): string => {
   if (falsy(x.c)) return "";
   if (typeof x.c !== "string") throw new TypeError("a run's command is not a string");
@@ -609,7 +611,7 @@ function remember(d: Payload): void {
     const t = ti as Record<string, unknown>;
     const cut = CUT_ARGS.filter((k) => k in t);
     if (cut.length === 0) return;
-    entry = { c: `${tool} ` + cut.map((k) => `${k}=${pyStr(t[k])}`).join(" ") };   // under "c": 形2 reads it as it is / "c" に入れる
+    entry = { c: `${tool} ` + cut.map((k) => `${k}=${pyStr(t[k])}`).join(" "), r: tool };   // under "c": 形2 reads it as it is / "c" に入れる
   } else {
     if (typeof ti !== "object" || Array.isArray(ti) || ti === null) throw new TypeError("tool_input is not an object");
     const t = ti as Record<string, unknown>;
@@ -736,7 +738,12 @@ function main(d: Payload): void {
   }
 
   // ---- 形1 —— hearsay asserted without checking / 伝聞を、確かめずに断定する ----
-  if (HEARSAY.test(msg) && ASSERT.test(msg) && runs.length === 0 && !attributed(msg)) {
+  //   "Checked" means a command ran this turn. An outside lookup ("w") or a cut read ("r") is not a check: since 0.26.1 the registry
+  //   sends this gate those tools too, and counting them let "WebFetch, then 'X said so'" through (2026-12-08) /
+  //   「確かめた」はこのターンで命令を走らせたこと。外を引いた記録（"w"）と切って読んだ記録（"r"）は確かめに数えない。0.26.1 から
+  //   登録表がその道具の知らせも送るので、数えると「WebFetch の後に『〜の指摘のとおり』」が通っていた（2026-12-08）
+  const commands = runs.filter((x) => falsy(x.w) && falsy(x.r));
+  if (HEARSAY.test(msg) && ASSERT.test(msg) && commands.length === 0 && !attributed(msg)) {
     record(d, "deny", "unverified_hearsay", { runs: 0 });
     block(text("hearsay-guard.unverified_hearsay"));
     return;
