@@ -51,6 +51,8 @@ Each gate states which properties it relies on, and these are matched against th
 - No way to add a note: the gate only records, or sends the agent back once at the end of the turn.
 - The person's words cannot be received: gates that open on the person's word are turned off (they fall to the closed side).
 
+Some gates are for one harness only. **peer-guard is for Claude Code only.** Its rules read the Agent tool's input and the body files' `tools:` and `name` fields. Another harness has its own way of starting subagents. If such a harness needs the same rules, they are written again in its adapter. peer-guard keeps its state in files, and the core's state port does not cover it.
+
 The result of the matching goes into a table in the docs automatically. The premises column "does it hold on other harnesses?" in the requirements tables is filled from these declarations.
 
 ## 5. Folders and the build
@@ -80,7 +82,7 @@ docs/ site/ tests/
 
 1. Split today's gates into the core and the Claude Code adapter (no change in behaviour; every current test stays green). Add the build and the "building again gives the same files" test.
 2. Build the AMATE adapter: add the gates to AMATE's tool wrapper, and supply the state store and the record reader from the database (a change to AMATE's core, done together with AMATE). If step 1 already has the core take the state store and the record reader from the adapter, the core does not change here.
-3. Pick the third harness (Codex CLI: its hooks are closest to Claude Code's).
+3. Pick the third harness (Codex CLI: its hooks are closest to Claude Code's). The next candidate is Gemini CLI / Antigravity CLI. Its hooks have the same shape (section 2), and it costs less to run.
 
 ## 8. Decisions (2026-12-08)
 
