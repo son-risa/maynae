@@ -147,3 +147,16 @@ test("intent-guard: **語の file が読めなければ止め、読めない理�
   } finally { delete process.env.MAYNAE_WORDS_FILE; }
   assert.ok(!blocked("ふつうの報告です。"), "the next call, with the file back, must pass / 戻した後は通す");
 });
+
+//   2026-12-08: WebFetch was among the searching tools but its `url` was not read, so a spec read on the web left no trace. Found while
+//   writing the table of tools (lib/gate.mts TOOLS) / WebFetch は探す道具に入っていたが `url` を読んでいなかったので、web で仕様を読んでも
+//   跡が残らなかった。道具の表（lib/gate.mts の TOOLS）を作るときに見つけた
+test("intent-guard: **WebFetch で仕様の頁を読めば、探した跡になる**（`url` を読む）", () => {
+  const base = { session_id: "T-ig-url", transcript_path: "/x" };
+  ig({ ...base, hook_event_name: "PostToolUse", tool_name: "WebFetch", tool_input: { url: "https://example.com/docs/spec/hooks", prompt: "what is the timeout" } });
+  assert.ok(!ig({ ...base, hook_event_name: "Stop", last_assistant_message: "これは上流のバグです。" }).includes("block"));
+  //   A page that is not a test, spec or control leaves no trace / 試験・仕様・対照でない頁は跡にならない
+  const other = { session_id: "T-ig-url2", transcript_path: "/x" };
+  ig({ ...other, hook_event_name: "PostToolUse", tool_name: "WebFetch", tool_input: { url: "https://example.com/blog/news", prompt: "x" } });
+  assert.ok(ig({ ...other, hook_event_name: "Stop", last_assistant_message: "これは上流のバグです。" }).includes("block"));
+});

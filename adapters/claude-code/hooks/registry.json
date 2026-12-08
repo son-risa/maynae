@@ -101,7 +101,7 @@
       "role": "溜める"
     },
     {
-      "matcher": "Bash",
+      "matcher": "Bash|BashOutput|Read|Grep|Glob|WebSearch|WebFetch",
       "script": "hearsay-guard.mts",
       "role": "溜める"
     },
