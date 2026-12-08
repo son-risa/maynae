@@ -72,8 +72,8 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
-import { deny, falsy, heredocHead, HEREDOC, isEntry, maskHeredoc, PIPED_SH, PY_WS, pyShlexSplit, recorder, run, segments, tailLines, text, type Payload } from "./lib/gate.mts";
-import { lastUserText } from "./lib/turn.mts";
+import { deny, falsy, heredocHead, HEREDOC, isEntry, maskHeredoc, PIPED_SH, PY_WS, pyShlexSplit, recorder, run, segments, text, type Payload } from "./lib/gate.mts";
+import { humanWords } from "./lib/turn.mts";
 
 const HOOK = "secret-guard";
 
@@ -1413,7 +1413,7 @@ function main(d: Payload): void {
   const [v, w] = hit;
   //   Only the user's own words in this turn open it: not the command, not Claude's text, not a relayed message or a notice (lib/turn.mts)
   //   開けるのは、そのターンの利用者自身の言葉だけ。命令の中・Claude の文・ほかのセッションの便・自動の知らせは数えない（lib/turn.mts）
-  if (ALLOW.test(lastUserText(tailLines(d.transcript_path)))) {
+  if (ALLOW.test(humanWords(d))) {
     record(d, "pass", "allow_secret", { tool, hit: cp(w, 0, 40) });
     return;
   }

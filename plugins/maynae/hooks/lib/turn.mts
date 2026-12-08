@@ -5,6 +5,14 @@
 //   relayed from another session, not an automatic notice, and not a word from an earlier turn. This part is that reading, shared by the gates.
 //   人の一言（`allow …`）で通す門は、そのターンに人が書いた言葉だけを読む。Claude の文・ほかのセッションの便・自動の知らせ・前のターンの語は数えない。
 //   その読み方を門の間で共有する部品。
+//
+//   **Where the words come from is the harness's business** (docs/design/harness-neutral.md, step 1). A gate asks humanWords(payload); by
+//   default that reads Claude Code's transcript with lastUserText. Another harness keeps the person's words when they arrive and puts its
+//   own reader with useHumanWords, so the same gates open on the same words without a transcript file.
+//   **言葉をどこから取るかはハーネスの側の仕事**（設計の文書の段 1）。門は humanWords(入力) に聞く。既定は Claude Code の会話の記録を
+//   lastUserText で読む。ほかのハーネスは、発言を受けたときに人の言葉を控え、useHumanWords で自分の読み方を置く。会話の記録の file が
+//   無くても、同じ門が同じ言葉で開く。
+import { tailLines, type Payload } from "./gate.mts";
 
 //   Shapes of a user-role line that a person did not write (lines of an older transcript that carry no origin)
 //   利用者の役の行のうち、人が書いていない形（origin の無い古い形の記録の行）
@@ -60,3 +68,20 @@ export function lastUserText(lines: string[]): string {
   }
   return withQueued("");
 }
+
+/** How the person's words of the current turn are read: from the hook's input, the text the person wrote in this turn, or "" /
+ *  そのターンの人の言葉の読み方。門の入力から、人がそのターンに書いた文を返す。無ければ "" */
+export type HumanWords = (d: Payload) => string;
+
+/** The default: Claude Code's transcript, read with lastUserText / 既定: Claude Code の会話の記録を lastUserText で読む */
+export const fromTranscript: HumanWords = (d) => lastUserText(tailLines(d.transcript_path));
+
+let reader: HumanWords = fromTranscript;
+
+/** The person's words of the current turn, as the harness gives them. **The only way a gate reads them** /
+ *  そのターンの人の言葉を、ハーネスが渡す形で。**門が人の言葉を読むのはここだけ** */
+export function humanWords(d: Payload): string { return reader(d); }
+
+/** Put the harness's reader; returns the one it replaced (a caller that puts one for a while puts the old one back) /
+ *  ハーネスの読み方を置く。置き換えた前の読み方を返す（しばらく置くだけの呼び手は、前のものを戻す） */
+export function useHumanWords(r: HumanWords): HumanWords { const old = reader; reader = r; return old; }
