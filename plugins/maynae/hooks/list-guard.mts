@@ -33,7 +33,7 @@
 import { lstatSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
-import { deny, isEntry, recorder, run, text, type Payload } from "./lib/gate.mts";
+import { emit, deny, isEntry, recorder, run, text, type Payload } from "./lib/gate.mts";
 
 const HOOK = "list-guard";
 
@@ -190,7 +190,7 @@ function main(d: Payload): void {
     list = parseList(readFileSync(listPath, "utf8"));
   } catch (e) {
     record(d, "idle", "list_unreadable", { tool, why: (e instanceof Error ? e.message : String(e)).slice(0, 200) });
-    process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: text("list-guard.list_unreadable") } }) + "\n");
+    emit({ note: { event: "PreToolUse", text: text("list-guard.list_unreadable") } });
     return;
   }
   const before = target ? readOrNull(target) : null;

@@ -43,7 +43,7 @@
 //
 // 発見者: 利用者 —— 2026-10-20 もう 1 台の機械の会話では、進み具合の表と残り分数が出なかった
 import { readFileSync, rmSync } from "node:fs";
-import { falsy, isEntry, PY_WS, recorder, run, text, turnMark, type Payload } from "./lib/gate.mts";
+import { emit, falsy, isEntry, PY_WS, recorder, run, text, turnMark, type Payload } from "./lib/gate.mts";
 
 const HOOK = "progress-guard";
 
@@ -195,7 +195,7 @@ function main(d: Payload): void {
     return;
   }
   record(d, "deny", "off_form", { word, missing: miss });
-  process.stdout.write(JSON.stringify({ decision: "block", reason }) + "\n");
+  emit({ block: reason });
 }
 
 //   Exported on its own line for test_gate_progress.ts, which calls it in its own process. The contract test finds `function main(` at the

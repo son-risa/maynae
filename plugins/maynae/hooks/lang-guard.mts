@@ -76,7 +76,7 @@
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { deny, falsy, isEntry, pyInt, PY_WS, recorder, run, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
+import { emit, deny, falsy, isEntry, pyInt, PY_WS, recorder, run, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
 
 const HOOK = "lang-guard";
 
@@ -342,7 +342,7 @@ export function english(msg: string): [boolean, number, number] {
 
 /** Add a note for the model without stopping (PreToolUse and PostToolUse) / 止めずに、次の文の前に知らせを差し込む（PreToolUse と PostToolUse） */
 function note(event: string, context: string): void {
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: context } }) + "\n");
+  emit({ note: { event, text: context } });
 }
 
 /** (b) Before a tool: its description (shown to the user) in English is noted, not stopped. Nothing is recorded when it is Japanese, short
@@ -476,24 +476,22 @@ function main(d: Payload): void {
     if (mode === "on" || mode === "undated") {
       record(d, "note", "chinese_observed", { texts: texts.length, chinese: cn.length, heads: cn, knob });
       //   the undated "1" is told as for English (review of ac864779) / 日付の無い「1」は英語と同じく知らせる（ac864779 の査読）
-      if (mode === "undated") process.stdout.write(JSON.stringify({ systemMessage: text("lang-guard.undated_chinese", { chinese: cn.length }) }) + "\n");
+      if (mode === "undated") emit({ tell: text("lang-guard.undated_chinese", { chinese: cn.length }) });
       return;
     }
     record(d, "deny", "chinese", { texts: texts.length, chinese: cn.length, english: bad.length, heads: cn, ...(mode === "expired" ? { knob } : {}) });
-    process.stdout.write(JSON.stringify({ decision: "block",
-      reason: text("lang-guard.chinese", { chinese: cn.length })
-        + (mode === "expired" ? text("lang-guard.expired", { knob: knob ?? "" }) : "") }) + "\n");
+    emit({ block: text("lang-guard.chinese", { chinese: cn.length })
+      + (mode === "expired" ? text("lang-guard.expired", { knob: knob ?? "" }) : "") });
     return;
   }
   if (mode === "on" || mode === "undated") {
     record(d, "note", "english_observed", { texts: texts.length, judged: long.length, english: bad.length, heads, knob });
-    if (mode === "undated") process.stdout.write(JSON.stringify({ systemMessage: text("lang-guard.undated", { english: bad.length }) }) + "\n");
+    if (mode === "undated") emit({ tell: text("lang-guard.undated", { english: bad.length }) });
     return;
   }
   record(d, "deny", "english", { texts: texts.length, judged: long.length, english: bad.length, heads, ...(mode === "expired" ? { knob } : {}) });
-  process.stdout.write(JSON.stringify({ decision: "block",
-    reason: text("lang-guard.english", { english: bad.length, judged: long.length, ja, latin })
-      + (mode === "expired" ? text("lang-guard.expired", { knob: knob ?? "" }) : "") }) + "\n");
+  emit({ block: text("lang-guard.english", { english: bad.length, judged: long.length, ja, latin })
+    + (mode === "expired" ? text("lang-guard.expired", { knob: knob ?? "" }) : "") });
 }
 
 //   Exported on its own line for test_gate_lang.ts, which calls it in its own process. The contract test finds `function main(` at the

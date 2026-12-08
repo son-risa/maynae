@@ -39,7 +39,7 @@
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { appendJsonl, brand, isEntry, recorder, run, stamp, stateDir, text, type Payload } from "./lib/gate.mts";
+import { emit, appendJsonl, brand, isEntry, recorder, run, stamp, stateDir, text, type Payload, type Verdict } from "./lib/gate.mts";
 
 const HOOK = "plain-note";
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -120,11 +120,11 @@ async function main(d: Payload): Promise<void> {
     const t = pc.loadTable();
     if (event === "UserPromptSubmit") {
       if (!pc.asksForText(String(d.prompt ?? ""), t)) { record(d, "skip", "prompt_plain"); return; }
-      const out = { hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: text("plain-note.ask", { brand: brand() }) } };
+      const out = { note: { event: "UserPromptSubmit", text: text("plain-note.ask", { brand: brand() }) } };
       //   **The decision log keeps none of the message's text** (rule ids, uses, starting point and time only. Review, 2026-10-20)
       //   **発言の文は判定の記録に残さない**（規則 id・使い道・起点・時刻だけ。査読、2026-10-20）
       record(d, "note", "prompt_noted");
-      process.stdout.write(JSON.stringify(out) + "\n");
+      emit(out);
       return;
     }
     if (event === "Stop") {

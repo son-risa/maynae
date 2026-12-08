@@ -29,7 +29,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { falsy, isEntry, maskHeredoc, PY_WS, recorder, run, text, type Payload } from "./lib/gate.mts";
+import { emit, falsy, isEntry, maskHeredoc, PY_WS, recorder, run, text, type Payload } from "./lib/gate.mts";
 
 const HOOK = "cut-note";
 
@@ -365,7 +365,7 @@ function bashSearchNote(cmd: string): string | null {
 //   for / 知らせの終わりに、hearsay-guard と対のスキルを名指しする。どの知らせも名指さないスキルは、判じる前にほとんど読まれない
 const write = (event: string, context: string): void => {
   const named = context + " " + say("cut-note.skill");
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: named } }) + "\n");
+  emit({ note: { event, text: named } });
 };
 
 function main(input: Payload): void {
@@ -417,7 +417,7 @@ function main(input: Payload): void {
       return;
     }
     record(d, "note", "rewrote", { cmd: cp(cmd, 200) });
-    process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", updatedInput: { ...ti, command: neu } } }) + "\n");
+    emit({ rewrite: { event: "PreToolUse", input: { ...ti, command: neu } } });
     return;
   }
   const tr = d.tool_response;

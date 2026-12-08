@@ -14,6 +14,8 @@ import * as cutNoteMod from "../hooks/cut-note.mts";
 import * as hearsayMod from "../hooks/hearsay-guard.mts";
 import * as listGuardMod from "../hooks/list-guard.mts";
 import * as stallMod from "../hooks/stall-watch.mts";
+import * as gateLib from "../hooks/lib/gate.mts";
+import { readdirSync } from "node:fs";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const HOOKS = join(ROOT, "hooks");
@@ -499,4 +501,30 @@ test("dispatch: pr-guard's 'no record, not stopped' reaches the model as a note 
     const c = context(out);
     assert.ok(c !== null && c.includes("止めていません"), `the note must be JSON additionalContext, not plain text / ${out.slice(0, 200)}`);
   });
+});
+
+//   **The verdict and its one renderer** (docs/design/harness-neutral.md, step 1). The expected strings are the ones the gates printed by
+//   hand before the verdict existed, written out here, not built with the renderer
+//   **判定の形と、その書き出し 1 つ**（設計の文書の段 1）。期待の文字列は、判定の形を入れる前に門が手で出していたものを書き写した（書き出しで作らない）
+test("(v1) each verdict is rendered as the JSON Claude Code read before the verdict existed / 判定は、前と同じ Claude Code の JSON になる", () => {
+  const r = gateLib.toClaudeCode;
+  assert.equal(r({ deny: "x" }), '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"x"}}');
+  assert.equal(r({ block: "y" }), '{"decision":"block","reason":"y"}');
+  assert.equal(r({ note: { event: "SessionStart", text: "n" } }), '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"n"}}');
+  assert.equal(r({ tell: "t" }), '{"systemMessage":"t"}');
+  assert.equal(r({ tell: "u", note: { event: "SessionStart", text: "m" } }),
+    '{"systemMessage":"u","hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"m"}}');
+  assert.equal(r({ rewrite: { event: "PreToolUse", input: { command: "ls" } } }), '{"hookSpecificOutput":{"hookEventName":"PreToolUse","updatedInput":{"command":"ls"}}}');
+  assert.equal(r({ plain: "p" }), "p");
+});
+
+test("(v2) no gate writes to stdout except through emit; only the entry (dispatch) and emit itself do / 門は emit を通してだけ出す。直に書くのは受け口と emit だけ", () => {
+  const files = [...readdirSync(HOOKS).filter((n) => n.endsWith(".mts")).map((n) => join(HOOKS, n)),
+    ...readdirSync(join(HOOKS, "lib")).filter((n) => n.endsWith(".mts")).map((n) => join(HOOKS, "lib", n))];
+  const hits: string[] = [];
+  for (const p of files) {
+    const n = readFileSync(p, "utf8").split(/process\.stdout\.write|console\.log\(/u).length - 1;
+    if (n) hits.push(`${p.slice(HOOKS.length + 1)}:${n}`);
+  }
+  assert.deepEqual(hits.sort(), ["dispatch.mts:1", "lib/gate.mts:1"]);
 });

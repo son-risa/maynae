@@ -40,7 +40,7 @@ import { createHash } from "node:crypto";
 import { closeSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, statSync, unlinkSync, writeFileSync, appendFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { close, deny, falsy, isEntry, noteCrash, observing, pyDumps, pyInt, PY_WS, recorder, run, stamp, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
+import { emit, close, deny, falsy, isEntry, noteCrash, observing, pyDumps, pyInt, PY_WS, recorder, run, stamp, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
 import { isDict, pyError, pyExists, pyExpanduser, pyGet, pyIsdir, pyIsfile, pyIter, pyJoin, pyJsonParse, pyRound1, pyFixed1, pyStr, pyStrip, pyType } from "./push-guard.mts";
 
 const HOOK = "peer-guard";
@@ -792,7 +792,7 @@ export function record(d: Payload, decision: string, rule: string, extra: Record
 
 /** The Stop and SubagentStop form of stopping / Stop の止め方 */
 function block(reason: string): void {
-  process.stdout.write(JSON.stringify({ decision: "block", reason }) + "\n");
+  emit({ block: reason });
 }
 
 /** This session's key, **the key that splits the piles by session** (2026-08-21, an outside review: another session's pile stopped this one and was
@@ -1281,8 +1281,8 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
   if (cost !== null && cost < C.GATE_COST_KT) {
     record(d, "pass", "cheap", { cost_kt: cost, task_hash: taskH, material: found.length }, ti, st);
     if (ps && ps[0] === "added") {
-      process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", updatedInput: {
-        ...ti, prompt: ptext.replace(/\n+$/u, "") + "\n\n" + (ps[1] as Payload).block + "\n" } } }) + "\n");
+      emit({ rewrite: { event: "PreToolUse", input: {
+        ...ti, prompt: ptext.replace(/\n+$/u, "") + "\n\n" + (ps[1] as Payload).block + "\n" } } });
     }
     return;
   }
