@@ -57,10 +57,9 @@
 // Found by: this side — a probe body without the warning text, checked by hand (tool_uses: 0 was no check at all) /
 // 発見者: こちら —— 注意書きを持たない探り体を立てて自分で確認（tool_uses: 0 では検証にならなかった）
 import { spawnSync } from "node:child_process";
-import { closeSync, fstatSync, mkdirSync, openSync, readSync, statSync } from "node:fs";
+import { closeSync, fstatSync, openSync, readSync, statSync } from "node:fs";
 import { homedir, userInfo } from "node:os";
-import { dirname, join } from "node:path";
-import { deny, falsy, isEntry, pyInt, recorder, run, stateDir, text, type Payload } from "./lib/gate.mts";
+import { deny, falsy, isEntry, pyInt, recorder, run, state, text, type Payload } from "./lib/gate.mts";
 
 const HOOK = "body-guard";
 
@@ -361,15 +360,14 @@ function contextFull(d: Payload, at: string): boolean {
   //   The mark's name is made from the checked agent_id (with ctx there, aid matched [\w-]+; checked again here; review, optional 5)
   //   印の名は確かめた agent_id から作る（ctx が在れば aid は [\w-]+ に合っている。ここでも当て直す。査読の任意 5）
   const aid = falsy(d.agent_id) ? "" : d.agent_id;
-  const mark = typeof aid === "string" && isWord(aid) ? join(stateDir(), "body-context", `${aid}.done`) : null;
+  const mark = typeof aid === "string" && isWord(aid) ? `${aid}.done` : null;
   let first = false;
   try {
     if (mark === null) throw pyError("OSError", "bad agent_id");
-    mkdirSync(dirname(mark), { recursive: true });
-    //   Checking and creating are one operation (calls side by side stop no more than one; review, must-fix 2)
-    //   確かめと作成を 1 回の操作にする（並んだ呼び出しで 2 つ以上止めない。査読の必ず直す 2）
-    closeSync(openSync(mark, "wx"));
-    first = true;
+    //   Checking and creating are one operation (calls side by side stop no more than one; review, must-fix 2). The mark lives in the
+    //   state store (lib/gate.mts state(): files by default) /
+    //   確かめと作成を 1 回の操作にする（並んだ呼び出しで 2 つ以上止めない。査読の必ず直す 2）。印は状態の置き場に（既定は file）
+    first = state().createOnce("body-context", mark, "");
   } catch (e) {
     //   From the second call it passes; a mark that cannot be written would stop the second call too, so it does not stop
     //   2 回目からは通す。印を書けないと 2 回目も止めてしまうので、止めない

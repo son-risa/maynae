@@ -27,10 +27,10 @@
 //
 //   **No markdown emphasis inside a regex**: `**とは限ら` crashes the gate with "nothing to repeat".
 //   **正規表現にマークダウンの強調を入れない**: `**とは限ら` は "nothing to repeat" で門を落とす。
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { emit, falsy, isEntry, lang, pyDumps, PY_WS, recorder, run, stateDir, text, type Payload } from "./lib/gate.mts";
+import { emit, falsy, isEntry, lang, pyDumps, PY_WS, recorder, run, safeKey, state, text, type Payload } from "./lib/gate.mts";
 import { productWords, reLiteral, repoWords, WordsUnreadable } from "./lib/repo-words.mts";
 
 const HOOK = "hearsay-guard";
@@ -117,7 +117,8 @@ export function gateMsg(key: string, event: string, extra = ""): string {
   }
 }
 
-const TURNS = (): string => join(stateDir(), "hearsay");
+//   The turn notebook's folder in the state store (lib/gate.mts state(): files by default) / ターンの帳面の置き場（既定は file）
+const FOLDER = "hearsay";
 const RUNNERS = ["Bash", "BashOutput"];
 //   Reading tools cut too: `Read(limit=)` and `Grep(head_limit=)` / 読む道具でも切れる: `Read(limit=)`・`Grep(head_limit=)`
 const READERS = ["Read", "Grep", "Glob"];
@@ -495,7 +496,7 @@ function shadow(cut: boolean, searched: boolean, now: string | null): Record<str
  *  agent_id (without this, a cut the subagent ran would stop the parent) /
  *  そのターンの帳面。**サブエージェントは親と分ける**: サブエージェントと親は session_id も transcript_path も同じで、サブエージェントだけが
  *  agent_id を持つ（分けないと、サブエージェントが走らせた切り取りで親が止められる） */
-export function turnFile(d: Payload): string {
+export function turnKey(d: Payload): string {
   const part = (v: unknown): string => {
     if (falsy(v)) return "";
     if (typeof v !== "string") throw new TypeError("a turn key part is not a string");
@@ -504,7 +505,7 @@ export function turnFile(d: Payload): string {
   let key = part(d.session_id) + "|" + part(d.transcript_path);
   const agent = part(d.agent_id);
   if (agent) key += "|" + agent;
-  return join(TURNS(), key.replace(/[^A-Za-z0-9_-]/gu, "_") + ".json");
+  return safeKey(key) + ".json";
 }
 
 // The decisions this gate can write: six words, the same for every gate / この機構が出しうる決定名（6 語。全部の門に共通）
@@ -633,11 +634,11 @@ function remember(d: Payload): void {
     }
   }
   try {
-    mkdirSync(TURNS(), { recursive: true });
-    const tf = turnFile(d);
-    const cur = existsSync(tf) ? JSON.parse(readFileSync(tf, "utf8")) : [];
-    cur.push(entry);
-    writeFileSync(tf, pyDumps(cur));
+    state().update(FOLDER, turnKey(d), (old) => {
+      const cur = old === null ? [] : JSON.parse(old);
+      cur.push(entry);
+      return pyDumps(cur);
+    });
   } catch { /* the notebook never stops a tool / 帳面のために道具を止めない */ }
 }
 
@@ -671,11 +672,15 @@ function main(d: Payload): void {
 
   //   What ran this turn, read once per turn / そのターンで走らせたもの。1 ターンにつき 1 回だけ見る
   let runs: Run[] = [];
-  const tf = turnFile(d);
-  if (existsSync(tf)) {
+  const tk = turnKey(d);
+  //   Bytes that cannot be read still count as a notebook that is there (read as an empty one, then removed) /
+  //   読めない字の帳面も「在る」として扱う（空として読み、消す）
+  let raw: string | null;
+  try { raw = state().read(FOLDER, tk); } catch { raw = ""; }
+  if (raw !== null) {
     let v: unknown = [];
-    try { v = JSON.parse(readFileSync(tf, "utf8")); } catch { v = []; }
-    try { unlinkSync(tf); } catch { /* gone already / もう無い */ }
+    try { v = JSON.parse(raw); } catch { v = []; }
+    try { state().remove(FOLDER, tk); } catch { /* gone already / もう無い */ }
     //   Removed before it is read: a notebook that is not a list of runs then crashes once, not every turn /
     //   読む前に消す。走った記録の並びでない帳面は 1 回だけ落ち、毎ターンは落ちない
     if (!Array.isArray(v) || v.some((x) => x === null || typeof x !== "object" || Array.isArray(x))) throw new TypeError("the turn notebook is not a list of runs");

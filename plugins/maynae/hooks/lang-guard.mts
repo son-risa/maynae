@@ -73,10 +73,10 @@
 //   読む間に伸びた会話の記録（Python はその時の末尾まで読んだ。こちらは最初に測った大きさまで）、落ちたときの文の型の名
 //
 // 発見者: 利用者 —— 「このコメントが直ぐ英語になってしまうのはなぜですか？根本原因を突き止めてなおせませんか？」（2026-09-30）
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, openSync, readFileSync, readSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { emit, deny, falsy, isEntry, pyInt, PY_WS, recorder, run, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
+import { emit, deny, falsy, isEntry, pyInt, PY_WS, recorder, run, safeKey, state, text, type Payload } from "./lib/gate.mts";
 
 const HOOK = "lang-guard";
 
@@ -206,15 +206,16 @@ function content(e: Payload): unknown {
   return falsy(m) ? undefined : obj(m, "message").content;
 }
 
-function posFile(d: Payload, kind = ""): string {
-  const key = (str(d.session_id, "session_id") + "|" + str(d.transcript_path, "transcript_path")).replace(/[^A-Za-z0-9_-]/gu, "_");
-  return join(stateDir(), "lang-guard", key + kind + ".json");
+//   The positions and the mark live in the state store (lib/gate.mts state(): files by default) / 位置と印は状態の置き場に（既定は file）
+const FOLDER = "lang-guard";
+function posKey(d: Payload, kind = ""): string {
+  return safeKey(str(d.session_id, "session_id") + "|" + str(d.transcript_path, "transcript_path")) + kind + ".json";
 }
 
 /** The position (bytes) read up to at the last Stop; null when there is none / 前の Stop で読み終えた位置（バイト）。無ければ null */
 export function loadPos(d: Payload, kind = ""): number | null {
   try {
-    const v = obj(JSON.parse(UTF8.decode(readFileSync(posFile(d, kind)))), "pos").offset;
+    const v = obj(JSON.parse(state().read(FOLDER, posKey(d, kind)) ?? ""), "pos").offset;
     if (typeof v === "boolean") return v ? 1 : 0;   // Python's int(True) / Python の int(True)
     if (typeof v === "number") return Math.trunc(v);
     if (typeof v === "string") return pyInt(v);
@@ -228,9 +229,7 @@ export function savePos(d: Payload, kind = ""): void {
     const tp = d.transcript_path;
     if (typeof tp !== "string") throw new TypeError("transcript_path");
     const size = statSync(tp).size;
-    const f = posFile(d, kind);
-    mkdirSync(join(stateDir(), "lang-guard"), { recursive: true });
-    writeFileSync(f, `{"offset": ${size}}`, "utf-8");
+    state().write(FOLDER, posKey(d, kind), `{"offset": ${size}}`);
   } catch { /* as Python / Python と同じ */ }
 }
 
@@ -355,9 +354,9 @@ function beforeTool(d: Payload): void {
   //   **道具の後の知らせだけでは足りなかった**（2026-12-06、利用者「ちょくちょく英語になる」）: 知らせの次の文がまた英語だった。そこで、
   //   合間の英語・中国語の文の次の道具を **1 回だけ**止める。印は止めたときに消えるので、同じ呼び出しをもう一度すれば通る。子の体の道具では見ない
   let held = false;
-  try { held = falsy(d.agent_id) && existsSync(oweFile(d)); } catch { /* no session or transcript: no mark / 印も無い */ }
+  try { held = falsy(d.agent_id) && state().read(FOLDER, oweKey(d)) !== null; } catch { /* no session or transcript: no mark / 印も無い */ }
   if (held) {
-    rmSync(oweFile(d), { force: true });
+    state().remove(FOLDER, oweKey(d));
     record(d, "deny", "midturn_held", { tool: d.tool_name ?? null });
     deny(text("lang-guard.midturn_held"));
     return;
@@ -409,11 +408,10 @@ function afterTool(d: Payload): void {
 
 /** The mark that the next tool is to be stopped once (beforeTool reads it). **A failure does not stop** /
  *  次の道具を 1 回止める印（beforeTool が読む）。**書けなくても止めない** */
-const oweFile = (d: Payload): string => posFile(d, ".owe");
+const oweKey = (d: Payload): string => posKey(d, ".owe");
 function owe(d: Payload): void {
   try {
-    mkdirSync(join(stateDir(), "lang-guard"), { recursive: true });
-    writeFileSync(oweFile(d), "{}", "utf-8");
+    state().write(FOLDER, oweKey(d), "{}");
   } catch { /* no mark, no stop / 印が無ければ止めない */ }
 }
 
@@ -426,7 +424,7 @@ function main(d: Payload): void {
   if (event !== "Stop" || !falsy(d.stop_hook_active)) return;
   //   The turn's end reads the whole turn, so the mark for the next tool is not carried into the next turn /
   //   ターンの終わりはターン全体を読むので、次の道具を止める印は次のターンへ持ち越さない
-  try { rmSync(oweFile(d), { force: true }); } catch { /* no session or transcript: no mark / 会話の名前か記録が無ければ印も無い */ }
+  try { state().remove(FOLDER, oweKey(d)); } catch { /* no session or transcript: no mark / 会話の名前か記録が無ければ印も無い */ }
   if ((process.env.MAYNAE_REPLY_LANG ?? "") !== "ja") {
     record(d, "skip", "off");
     return;

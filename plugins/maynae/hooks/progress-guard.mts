@@ -42,8 +42,7 @@
 //   2^53 を超える整数（こちらは丸める）
 //
 // 発見者: 利用者 —— 2026-10-20 もう 1 台の機械の会話では、進み具合の表と残り分数が出なかった
-import { readFileSync, rmSync } from "node:fs";
-import { emit, falsy, isEntry, PY_WS, recorder, run, text, turnMark, type Payload } from "./lib/gate.mts";
+import { emit, falsy, isEntry, PY_WS, recorder, run, state, text, turnKey, type Payload } from "./lib/gate.mts";
 
 const HOOK = "progress-guard";
 
@@ -122,10 +121,10 @@ export function finished(msg: string): boolean {
 
 /** Remove the turn mark, so an old mark does not stop the next Stop (a Stop with no new words has no mark and passes) /
  *  ターンの印を消す。判定の後に古い印で次の Stop を止めないため（新しい発言の無い Stop は印が無いので通す） */
-const turnPath = (d: Payload): string => turnMark(d, "progress-note");   // the folder progress-note writes in / progress-note が書く置き場
+const FOLDER = "progress-note";   // the folder progress-note writes in / progress-note が書く置き場
 
 function forget(d: Payload): void {
-  try { rmSync(turnPath(d)); } catch { /* no mark to remove / 消す印が無い */ }
+  try { state().remove(FOLDER, turnKey(d)); } catch { /* no mark to remove / 消す印が無い */ }
 }
 
 /** Python's len(): a string counts code points; a number or a boolean throws, as len(5) did / Python の len()。数・真偽は落ちる */
@@ -160,10 +159,9 @@ function main(d: Payload): void {
   let miss: string[];
   let reason: string;
   try {
-    const tp = turnPath(d);
     let turn: unknown = null;
     try {
-      turn = JSON.parse(readFileSync(tp, "utf-8"));
+      turn = JSON.parse(state().read(FOLDER, turnKey(d)) ?? "");
     } catch { /* no mark, or it cannot be read / 印が無い・読めない */ }
     if (!turn || typeof turn !== "object" || Array.isArray(turn)) {
       record(d, "idle", "no_turn");

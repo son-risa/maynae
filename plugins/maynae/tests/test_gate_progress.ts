@@ -10,7 +10,7 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -133,4 +133,41 @@ test("progress-guard: 外から起こしても（標準入力・標準出力の�
   //   The reason carries the sample line: a crash also blocks on Stop, so "block" alone would not tell the gate from the crash closing
   //   理由に見本の 1 行が入る: 落ちても Stop では block を出すので、block だけでは門の判定と落ちたときの閉じ方を見分けられない
   assert.ok(reason(r.stdout).includes("| 仕事 | 状態 | 残り | 根拠 |"), `stdout=${r.stdout.slice(0, 100)}`);
+});
+
+//   **Another harness's state store** (docs/design/harness-neutral.md, step 1, port 3): a harness whose instances share no files puts a
+//   store of its own. The mark progress-note writes goes there, progress-guard reads it from there and stops, and removes it; no file is
+//   written, neither the mark nor the decision log
+//   **ほかのハーネスの状態の置き場**（設計の文書の段 1、口 3）: file を共有しない実体で動くハーネスは、自分の置き場を置く。progress-note が書く印は
+//   そこへ行き、progress-guard はそこから読んで止め、消す。印も判定の記録も、file は 1 つも書かない
+test("progress: **ハーネスが置いた状態の置き場で印を書いて読み、止めて消す。file は 1 つも書かない**", async () => {
+  const lib = await import(join(HOOKS, "lib", "gate.mts")) as typeof import("../hooks/lib/gate.mts");
+  const kept = new Map<string, string>();
+  const rows: Record<string, unknown>[] = [];
+  const at = (f: string, k: string) => f + "/" + k;
+  const mem: import("../hooks/lib/gate.mts").StateStore = {
+    read: (f, k) => kept.get(at(f, k)) ?? null,
+    write: (f, k, t) => { kept.set(at(f, k), t); },
+    remove: (f, k) => { kept.delete(at(f, k)); },
+    update(f, k, fn) { const v = fn(this.read(f, k)); if (v === null) this.remove(f, k); else this.write(f, k, v); },
+    append: (f, k, l) => { kept.set(at(f, k), (kept.get(at(f, k)) ?? "") + l + "\n"); },
+    createOnce: (f, k, t) => { if (kept.has(at(f, k))) return false; kept.set(at(f, k), t); return true; },
+    list: (f) => [...kept.keys()].filter((x) => x.startsWith(f + "/")).map((x) => x.slice(f.length + 1)).sort(),
+    log: (r) => { rows.push(r); },
+  };
+  const sid = "T-pgmem";
+  const base = { session_id: sid, transcript_path: join(wk, sid + ".jsonl"), cwd: wk };
+  const logBefore = existsSync(LOG) ? readFileSync(LOG, "utf-8") : "";
+  const old = lib.useState(mem);
+  try {
+    call(note, { ...base, hook_event_name: "UserPromptSubmit", prompt: "進捗は？" });
+    assert.deepEqual([...kept.keys()].map((k) => k.split("/")[0]), ["progress-note"], "the mark is in the harness's store / 印はハーネスの置き場に");
+    const r = call(guard, { ...base, hook_event_name: "Stop", last_assistant_message: "承知しました。" });
+    assert.ok(reason(r.out), "progress-guard stops on the mark it read there / そこから読んだ印で止める");
+    assert.equal(kept.size, 0, "and removes the mark there / 印をそこで消す");
+    assert.ok(rows.some((x) => x.hook === "progress-guard" && x.decision === "deny"), "the decision goes to the harness's log / 判定はハーネスの記録へ");
+  } finally { lib.useState(old); }
+  const dir = join(wk, "st", "progress-note");
+  assert.ok(!existsSync(dir) || !readdirSync(dir).some((n) => n.includes(sid)), "no mark file / 印の file は無い");
+  assert.equal(existsSync(LOG) ? readFileSync(LOG, "utf-8") : "", logBefore, "no row in the decision log file / 判定の記録の file に行は無い");
 });

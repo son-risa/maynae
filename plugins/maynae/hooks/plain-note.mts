@@ -39,7 +39,7 @@
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { emit, appendJsonl, brand, isEntry, recorder, run, stamp, stateDir, text, type Payload, type Verdict } from "./lib/gate.mts";
+import { emit, brand, isEntry, pyDumps, recorder, run, stamp, state, text, type Payload, type Verdict } from "./lib/gate.mts";
 
 const HOOK = "plain-note";
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -99,8 +99,8 @@ function summary(fs: Finding[]): { rules: string[]; media: string[] } {
 
 /** Keep the hits as one line in findings.jsonl (to count later; never stops) / 当たりを置き場の findings.jsonl に 1 行で残す（後で数えるため。止めない） */
 function keep(d: Payload, kind: string, findings: unknown[], extra: Record<string, unknown> = {}): void {
-  appendJsonl(join(stateDir(), "plain-note", "findings.jsonl"),
-    { at: stamp(), session: d.session_id ?? null, kind, n: findings.length, findings: findings.slice(0, 50), ...extra });
+  state().append("plain-note", "findings.jsonl",
+    pyDumps({ at: stamp(), session: d.session_id ?? null, kind, n: findings.length, findings: findings.slice(0, 50), ...extra }));
 }
 
 async function main(d: Payload): Promise<void> {
