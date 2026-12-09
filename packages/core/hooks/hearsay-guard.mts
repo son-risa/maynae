@@ -267,7 +267,7 @@ export function repoTests(start: string): Set<string> {
 
 // 形3: where it searched. Plain words count too: the gate's own example sentences must pass /
 // 形3: どこを探したかが書かれている印。ふつうの言い方も読む（門の文が勧める例文は通る）
-export const SCOPE = /\/[\p{L}\p{N}_.\/*-]{3,}|~\/|配下|ディレクトリ|探した範囲|この範囲|見た範囲|探した場所|[A-Za-z0-9_.-]+\/[A-Za-z0-9_.*-]+/u;
+export const SCOPE = /\/[\p{L}\p{N}_.\/*-]{3,}|~\/|配下|ディレクトリ|探した範囲|この範囲|見た範囲|探した場所|[A-Za-z0-9_.-]+\/[A-Za-z0-9_.*-]+|[A-Za-z0-9_.-]+\/(?=\s|$)/u;
 //   "見ていない" counts only in the same sentence as a place word: a stock closing line "…在否も見ていません。" alone must not let a claim
 //   through / 「見ていない」は場所の言葉と同じ文に在るときだけ範囲と読む（決まり文句だけで門を通らないように）
 const NOT_LOOKED = new RegExp(`見ていな|見ていませ|`
