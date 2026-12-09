@@ -72,6 +72,8 @@ export const reviewDir = (): string => process.env.MAYNAE_REVIEW_DIR ?? join(sta
 //   pattern that needs a separator before `gh` misses it after `'` (it passed, measured with a record) — so the word alone stops /
 //   **読めないときは区切りを問わない。** 引用が閉じていないと shlex が読めず、区切り付きの綴りでは `'` の直後の `gh` に当たらない
 export const PR_LOOSE = new RegExp(`${NB}gh${S}+pr${S}+create${NA}`, "u");
+//   Where the first landing step starts (create, ready or merge), so a `cd` after it is not read / 最初の着地の段の位置（その後の cd は読まない）
+const LAND_ANY = new RegExp(`${NB}gh${S}+pr${S}+(?:create|ready|merge)${NA}`, "u");
 export const ALLOW = new RegExp(`${NB}allow${S}+NOREVIEW${NA}`, "u");
 //   Branch 3 of the review loop: landing while the tree's record still has a repair, knowingly. **Looked at after the record is
 //   read** (NOREVIEW is looked at before, so the decision log could not tell "no record, escaped" from "landed knowing the repair") /
@@ -89,6 +91,7 @@ const SEP_IN_Q = /[\n;&|]/gu;
 //   **`cd X && gh pr create`: X first** (2026-08-30, independent review; the same form as push-guard): otherwise the judged contents and
 //   the PR's contents differ / **`cd X &&` の X を優先する**（判定した中身と PR の中身が別物になる）
 export const CD = new RegExp(`(?:^|[\\n;&|]${S}*)cd${S}+([^${PY_WS};&|]+)`, "u");
+const CD_ALL = new RegExp(CD.source, "gu");
 //   **`-R owner/repo` cannot be judged with this tree's contents**: the fallback when the shell cannot be read, stopping side /
 //   **`-R owner/repo` はこちらの中身では判定できない**（殻が読めないときの落とし先。止める側）
 export const REPO_FLAG = new RegExp(`(?:^|${S})(?:-R|--repo)(?:[=${PY_WS}]+)(${NS}+)`, "gu");
@@ -110,6 +113,7 @@ export const RULES = [
   "allow_noreview",
   "draft",        // a draft is not a landing; passes without a record (2026-09-04) / 下書きは着地ではない
   "no_repo",
+  "cd_unreadable",   // a cd before the landing goes to a folder not there yet: the tree cannot be read (2026-12-10) / まだ無い folder への cd
   "not_applicable",
   "not_bash",
   "not_create",
@@ -366,28 +370,30 @@ export const VALUE_FLAGS = new Set(["--title", "-t", "--body", "-b", "--body-fil
 //   **The shape of a repository**: `[HOST/]OWNER/REPO` or a URL / リポジトリの形
 export const REPO_SHAPE = new RegExp(`^(?:[a-zA-Z][a-zA-Z0-9+.-]*://|[${W}.@-]+[:/])?[${W}.-]+/[${W}.-]+(?:\\.git)?(?=\\n?$)`, "u");
 
-/** Every `-R`/`--repo` value of the `gh pr create` steps, or null when the shell cannot be read (the caller falls back to REPO_FLAG on
+/** Every `-R`/`--repo` value of the `gh pr create` steps (with `land`: of the `gh pr ready`/`gh pr merge` steps, 2026-12-10), or null when the shell cannot be read (the caller falls back to REPO_FLAG on
  *  the raw command, the stopping side). **Read after unwrapping** (2026-09-03): gh's flags are last-wins and prose `-R` is not a flag.
  *  A step that carries a command (`bash -c '…'`) is read inside too (2026-09-04, pass-through ⑦), and `gh` need not be first
  *  (`timeout 60 gh pr create …`) /
  *  `gh pr create` の段の `-R`／`--repo` の値を全部返す。読めなければ null。**ほどいてから読む。** 中に命令を持つ段は中身も読む */
-export function repoFlags(cmd: string): string[] | null {
+export function repoFlags(cmd: string, land = false): string[] | null {
   const segs = segments(cmd);
   if (segs === null) return null;
   const out: string[] = [];
   for (const seg of segs) {
     for (const inner of payloads(seg)) {
-      const got = repoFlags(inner);
+      const got = repoFlags(inner, land);
       if (got === null) return null;
       out.push(...got);
     }
-    const at = findWords(seg, ["gh", "pr", "create"]);
+    const at = land ? Math.max(findWords(seg, ["gh", "pr", "ready"]), findWords(seg, ["gh", "pr", "merge"]))
+      : findWords(seg, ["gh", "pr", "create"]);
+    const flags = land ? VAL_FLAGS_LAND : VALUE_FLAGS;
     if (at < 0) continue;
     let i = at + 3;
     while (i < seg.length) {
       const t = seg[i];
       //   **The word after a value flag is its value** (2026-09-03): `--body "-R"` read `-R` as a flag / 値を取る旗の次の語は値
-      if (VALUE_FLAGS.has(seg[i - 1])) { i++; continue; }
+      if (flags.has(seg[i - 1])) { i++; continue; }
       if ((t === "-R" || t === "--repo") && i + 1 < seg.length) {
         out.push(seg[i + 1]);
         i += 2;
@@ -520,13 +526,22 @@ function gate(d: Payload, event: unknown): void {
   const g = hit ? "create" : landingGate(cmd);   // create / ready / merge / null
   if (!g) { record(d, "skip", "not_create"); return; }
 
-  //   **`cd X &&`: X first** (2026-08-30) / `cd X &&` の X を先に見る
+  //   **`cd X &&`: X first** (2026-08-30). **Every `cd` before the landing, in order** (2026-12-10): only the first was read, so
+  //   `cd <scratch> && git clone … aa && cd aa && gh pr ready` judged the scratch folder. A `cd` to a folder that is not there yet (made by
+  //   the same command) cannot be judged: remembered, and stopped below instead of passing as out of scope /
+  //   `cd X &&` の X を先に見る。**着地より前の cd を順に全部読む**（最初の 1 つだけ読んでいた）。まだ無い folder への cd は判定できないので覚えておき、
+  //   管轄外として通さず下で止める
   let cwd: unknown = falsy(d.cwd) ? process.cwd() : d.cwd;
-  const cdm = CD.exec(shell);
-  if (cdm) {
+  const landAt = shell.search(LAND_ANY);
+  let cdMissing = "";
+  for (const cdm of shell.matchAll(CD_ALL)) {
+    if (landAt >= 0 && cdm.index! > landAt) break;
     let t = pyExpanduser(cdm[1].replace(/^['"]+|['"]+$/gu, ""));
-    if (!t.startsWith("/")) t = pyJoin(cwd, t);
-    if (pyIsdir(t)) cwd = t;
+    //   after a missing folder a relative cd has no known start: not followed, only an absolute one can recover /
+    //   まだ無い folder の後の相対の cd は起点が分からないので辿らない（絶対の道だけ戻れる）
+    if (!t.startsWith("/")) { if (cdMissing) continue; t = pyJoin(cwd, t); }
+    if (pyIsdir(t)) { cwd = t; cdMissing = ""; }
+    else if (!cdMissing) cdMissing = t;
   }
 
   //   **`-R owner/repo`: this tree's contents cannot judge it**; read every value after unwrapping (gh is last-wins) /
@@ -535,7 +550,21 @@ function gate(d: Payload, event: unknown): void {
   if (rfs === null) rfs = [...cmd.matchAll(REPO_FLAG)].map((m) => m[1]);   // unreadable: the raw spelling / 読めなければ生の綴り
 
   let sha = git(cwd, "rev-parse", "HEAD") || "";
+  //   **ready and merge from outside a tree with `-R`** (2026-12-10): only create's `-R` was read, so `cd <not a tree> && … ; gh pr ready
+  //   59 -R other` was out of scope (no_repo) and landed without a record. Read only here: inside a tree the record is looked up by the PR's
+  //   HEAD (head / head_missing), so `-R` there is not another repo's problem /
+  //   木の外から `-R` 付きの ready・merge（create の `-R` だけ読んでいたので、木の外からの ready が管轄外で通った）。木の中では PR の HEAD で引くので、ここだけで読む
+  if (!sha && !rfs.length && g !== "create") {
+    const lf = repoFlags(cmd, true);
+    rfs = lf === null ? [...cmd.matchAll(REPO_FLAG)].map((m) => m[1]) : lf;
+  }
   if (!sha && !rfs.length) {
+    //   **A `cd` to a folder not there yet: the tree cannot be read, so stopped** (2026-12-10) / まだ無い folder への cd: 木が読めないので止める
+    if (cdMissing) {
+      record(d, "deny", "cd_unreadable", { x_gate: g, x_dir: cut(cdMissing.split("/").pop() || cdMissing, 60) });
+      deny(text("pr-guard.cd_unreadable", { gate: g, dir: cdMissing }));
+      return;
+    }
     //   **Not a git tree: out of scope** — unless `-R` is given (2026-09-04, pass-through ⑥: `cd /tmp && gh pr create -R other`) /
     //   git ツリーでなければ管轄外。ただし `-R` が在れば管轄
     record(d, "skip", "no_repo");

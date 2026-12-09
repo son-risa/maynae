@@ -15,7 +15,8 @@ A PR should not land before someone has read its current contents. This gate sto
 - **No review record** (rule `unreviewed`). The record is `<state>/review/<content key>.json`. The content key is a fingerprint of every tracked file. An older record named by the commit sha is also found. The stop message shows how to write the record. A record that cannot be read counts as none.
   - It stops only where review is required. Otherwise it tells and does not stop (rule `unreviewed_not_required`).
 - **A repair left in the record** (rule `repair_left`). When the record lists findings with `kind: repair`, the landing stops until they are fixed.
-- **Another repository** (rule `other_repo`). `gh pr create -R <owner/repo>` for a repo other than this tree's `origin` is stopped, because this tree's contents cannot be judged for it.
+- **Another repository** (rule `other_repo`). `gh pr create -R <owner/repo>` (and `ready` or `merge` with `-R`) for a repo other than this tree's `origin` is stopped, because this tree's contents cannot be judged for it.
+- **A `cd` to a folder that is not there yet** (rule `cd_unreadable`). Every `cd` before the landing is read in order. If one goes to a folder the same command makes (a clone, for example) and no tree is left to judge, the landing is stopped instead of passing as outside a tree. Do the clone and the `cd` in a separate command first.
 - **PR head not in this clone** (rule `head_missing`). For `merge` and `ready`, it looks up the record by the PR's own head commit. If that commit is not in the clone, it asks for a `git fetch`.
 - When the record was written by the same session, it passes but prints a note.
 - It follows `cd <dir>` before the command. Outside a git tree (and without `-R`) it does not judge.
@@ -58,5 +59,5 @@ The order is: `MAYNAE_REVIEW_REQUIRED`, then `"review": {"required": true|false}
 - Whether the record reflects a real reading: it is not judged.
 
 ## Where it records
-- The decision log `<state>/guard.jsonl`. Stopping rules: `unreviewed`, `repair_left`, `other_repo`, `head_missing`. Others: `reviewed`, `draft`, `allow_noreview`, `allow_repair`, `allow_in_quotes`, `same_repo`, `head`, `unreviewed_not_required`, `no_repo`, `not_create`.
+- The decision log `<state>/guard.jsonl`. Stopping rules: `unreviewed`, `repair_left`, `other_repo`, `head_missing`, `cd_unreadable`. Others: `reviewed`, `draft`, `allow_noreview`, `allow_repair`, `allow_in_quotes`, `same_repo`, `head`, `unreviewed_not_required`, `no_repo`, `not_create`.
 - It reads review records in `<state>/review/` (or `MAYNAE_REVIEW_DIR`). It does not write them.
