@@ -15,6 +15,7 @@ The value of a secret should not enter the conversation. A write to a file can b
 - **Files that pass:** public keys and templates: `.pub`, `.example`, `.sample`, `.template`, `.dist`.
 - **File tools** (Read, Write, Edit, NotebookEdit): it stops when the path is a secret file. **Grep**: it stops when the path or the glob picks a secret file, unless only names or counts come out. The search word is not a value and passes. **Glob** only lists names and passes.
 - **Bash:** it stops when a secret file is an argument, an input (`<`) or a target (`>`). It passes forms known not to put the value out (for example `ls`, `stat`, `wc`, `test`; `echo` and `printf` only look at the target). It also stops a script given to an interpreter (`-c`, `-e`) that names a secret file.
+- **A search through a whole folder** (`grep -r` / `-R`, or `rg` with `--hidden` / `-uu`): it stops when a secret file sits below the folder searched and is not left out by `--exclude` / `--include` (or `rg -g`), and either the file is `.env` or `.env.<name>`, or the search word looks for a secret (password, token, key, credential, auth, `DB_` …). Only names or counts (`-l`, `-c`) pass. The message says how to narrow the search.
 - **Keychain:** it stops any command that names Claude Code's own sign-in item in the macOS keychain, and `git credential fill` / a helper's `get`, which print a stored password.
 - A command it cannot read for sure is matched as a whole.
 - Mentioning a name, listing a file, or using the name as a search word passes.
@@ -47,6 +48,7 @@ None of its own. It reads curl's config files (`.curlrc`) to decide whether a `c
 
 ## Where it cannot see
 - A secret kept under an ordinary name (a key inside `notes.txt`): only names are known.
+- A folder search for an ordinary word through a folder whose only secret file is not `.env` (such as `.npmrc`): passed, to keep false stops few. Files more than 8 levels down, or past the first 20,000 entries, are not looked for.
 - A bare name after a space in some forms (`cat credentials`, `vim secrets.json`): the patterns look for path-like forms.
 - Environment variables (`echo $TOKEN`) and secrets in the output of other commands.
 - Files read inside a script or by a program the command starts, MCP tools, and a person's own actions.
