@@ -6,16 +6,20 @@
 //   evaluate("hearsay-guard", payload, { state, timeoutMs }) → { verdicts, crashed, timedOut }
 //   - payload is in the core's shape (today Claude Code's hook payload: hook_event_name, tool_name, tool_input, …). The adapter translates.
 //   - state: where the gate keeps its marks and writes its decision log (StateStore). Left out: the default files, as today.
+//   - humanWords: the words the person wrote in this turn (lib/turn.mts). A harness without a transcript file keeps them when they arrive
+//     and gives them here, so a gate that opens on a person's word (`allow …`) reads them. Left out: Claude Code's transcript, as today.
 //   - verdicts: what the gate said (Verdict, in no harness's form). Empty: the gate passed without a word.
 //   - crashed: the gate threw. The verdicts then hold the closing verdict the core chose for the event (stop before a tool, send back at
 //     the end of a turn, nothing for other events), as run() does for Claude Code.
-//   payload は芯の形（今は Claude Code の hook の入力）。訳すのは口。state は門の印と判定の記録の置き場。verdicts は門が言ったこと。
+//   payload は芯の形（今は Claude Code の hook の入力）。訳すのは口。state は門の印と判定の記録の置き場。humanWords はそのターンに人が書いた
+//   言葉（記録の file の無いハーネスは、発言を受けたときに控えてここで渡す。人の一言で通す門がそれを読む）。verdicts は門が言ったこと。
 //   crashed は門が落ちたこと。そのときの verdicts は、芯がイベントごとに決めた閉じ方（run() と同じ）。
 //
 //   **Calls run one at a time.** The sink and the store are set for the whole process while a gate runs, so two gates at once would mix
 //   their verdicts. Calls that arrive together wait in a queue /
 //   **呼び出しは 1 つずつ走る。**門が走る間、受け口と置き場は process 全体に置かれるので、同時に 2 本走ると判定が混ざる。同時に来た呼び出しは列で待つ
 import { runOn, stamp, state, useOutput, useState, type Payload, type StateStore, type Verdict } from "./gate.mts";
+import { useHumanWords, type HumanWords } from "./turn.mts";
 
 //   **No answer in time: pass** (decided 2026-12-09: when maynae does not answer, the harness acts on its own
 //   rules only, e.g. AMATE's approval gate). A gate that throws still closes (crashed). The wait counts from the call, the queue included,
@@ -25,7 +29,7 @@ import { runOn, stamp, state, useOutput, useState, type Payload, type StateStore
 //   門が投げたときは今までどおり閉じる（crashed）。待ちは呼んだ時から数え、列で待つ間も含む。戻らない門があると後の呼び出しも時間切れになり、どれも通る。
 //   切れるのは待っている門だけ。待たずに回り続ける門は process ごと止める（どのハーネスでも同じ）
 export const TIMEOUT_MS = 10_000;
-export type Ports = { state?: StateStore; timeoutMs?: number };
+export type Ports = { state?: StateStore; timeoutMs?: number; humanWords?: HumanWords };
 export type Result = { verdicts: Verdict[]; crashed: boolean; timedOut: boolean };
 export type Main = (d: Payload) => void | Promise<void>;
 
@@ -98,9 +102,11 @@ async function once(gate: string, main: Main, payload: Payload, ports: Ports): P
     log(row) { if (row.decision === "crash" && row.hook === gate) crashed = true; store.log(row); },
   };
   useState(watching);
+  const oldWords = ports.humanWords ? useHumanWords(ports.humanWords) : null;
   try {
     await runOn(gate, main, payload);
   } finally {
+    if (oldWords) useHumanWords(oldWords);
     useState(oldStore ?? store);
     useOutput(oldSink);
   }
