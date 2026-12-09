@@ -42,4 +42,6 @@ async function main(d: Record<string, unknown>): Promise<void> {
 
 //   Run only as the entry (lib/gate.mts compares the real paths). A crash closes (lib/gate.mts run)
 //   入口のときだけ走る（実の道で比べるのは lib/gate.mts）。落ちたら閉じる（lib/gate.mts の run）
+export { main };   // evaluate.mts calls it / evaluate.mts が呼ぶ
+
 if (isEntry(import.meta.url)) await run(HOOK, main);
