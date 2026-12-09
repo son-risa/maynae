@@ -15,7 +15,8 @@ PR は、誰かが今の中身を読んでから着地させるべきです。�
 - **読んだ記録が無い**（規則 `unreviewed`）。記録は `<state>/review/<中身の鍵>.json` です。中身の鍵は、追跡している全部の file から作った指紋です。commit の sha で名付けた古い記録も探します。止めたときの文に、記録の書き方を示します。読めない記録は「無い」と同じに扱います。
   - 止めるのは、査読を求めた所だけです。ほかでは止めずに知らせます（規則 `unreviewed_not_required`）。
 - **記録に repair が残っている**（規則 `repair_left`）。記録に `kind: repair` の指摘があれば、直すまで着地を止めます。
-- **別の repo**（規則 `other_repo`）。この木の `origin` と違う repo への `gh pr create -R <持ち主/repo>` を止めます。この木の中身では、その PR を判じられないからです。
+- **別の repo**（規則 `other_repo`）。この木の `origin` と違う repo への `gh pr create -R <持ち主/repo>`（`-R` を付けた `ready`・`merge` も）を止めます。この木の中身では、その PR を判じられないからです。
+- **まだ無い folder への `cd`**（規則 `cd_unreadable`）。着地より前の `cd` を順に全部読みます。同じ命令の中で作る folder（clone の先など）へ `cd` して、判じる木が残らなければ、木の外として通さずに止めます。clone と `cd` は、先に別の命令で済ませてください。
 - **PR の HEAD がこの clone に無い**（規則 `head_missing`）。`merge` と `ready` では、PR 自身の HEAD の中身で記録を引きます。その commit が clone に無ければ、`git fetch` を求めます。
 - 記録を書いたのが同じセッションなら、通しますが、知らせを出します。
 - 命令の前の `cd <folder>` をたどります。git の木の外では（`-R` が無ければ）判じません。
@@ -58,5 +59,5 @@ PR は、誰かが今の中身を読んでから着地させるべきです。�
 - 記録が本当に読んだ結果か。判じない。
 
 ## 記録の置き場
-- 判定の記録 `<state>/guard.jsonl`。止める規則は `unreviewed`・`repair_left`・`other_repo`・`head_missing`。ほかに `reviewed`・`draft`・`allow_noreview`・`allow_repair`・`allow_in_quotes`・`same_repo`・`head`・`unreviewed_not_required`・`no_repo`・`not_create`。
+- 判定の記録 `<state>/guard.jsonl`。止める規則は `unreviewed`・`repair_left`・`other_repo`・`head_missing`・`cd_unreadable`。ほかに `reviewed`・`draft`・`allow_noreview`・`allow_repair`・`allow_in_quotes`・`same_repo`・`head`・`unreviewed_not_required`・`no_repo`・`not_create`。
 - 読んだ記録は `<state>/review/`（または `MAYNAE_REVIEW_DIR`）から読みます。門は記録を書きません。

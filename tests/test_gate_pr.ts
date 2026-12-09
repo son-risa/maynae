@@ -482,6 +482,47 @@ test("pr-guard: **`cd 木の外 && gh pr create -R 他所` も止める**（素�
   const o = pg(`cd ${NOTREPO} && ${G} -R other/evil`, PGO).stdout;
   assert.ok(o.includes("deny") && o.includes("別のリポジトリ"), o.slice(-160));
 });
+//   **ready and merge from outside a tree, and every cd before the landing** (2026-12-10: `cd <scratch> && git clone … aa59 && cd aa59 &&
+//   gh pr checkout 59 || … ; gh pr ready 59 -R other` landed without a record as no_repo: -R was read only on create, and only the first cd) /
+//   木の外からの ready・merge と、着地より前の cd を全部読む（12-10 に記録なしの ready が no_repo で通った）
+const RDY = "gh" + " pr " + "ready", MRG = "gh" + " pr " + "merge";
+test("pr-guard: **木の外から `gh pr ready`・`gh pr merge` に `-R 他所` を付けた形も止める**（-R を create の段でしか読んでいなかった）", () => {
+  for (const c of [`${RDY} 59 -R other/evil`, `${MRG} 59 --squash -R other/evil`, `${RDY} 59 --repo other/evil 2>&1 | head -2`]) {
+    const o = pg(`cd ${NOTREPO} && git log --oneline -1; ${c}`, NOTREPO);
+    assert.ok(o.stdout.includes("deny") && o.stdout.includes("別のリポジトリ") && lastRow(o) === "deny/other_repo", `${c}: ${lastRow(o)} ${o.stdout.slice(-120)}`);
+  }
+});
+test("pr-guard: **まだ無い folder へ cd してから着地する形は、管轄外で通さず止める**（12-10 の 1 行の形。clone の先は判定のときに無い）", () => {
+  const miss = join(NOTREPO, "aa59");
+  const one = `cd ${NOTREPO} && rm -rf aa59 && git clone -q https://example.invalid/x aa59 && cd aa59 && ${RDY.replace("ready", "checkout")} 59 -q 2>/dev/null || git fetch -q origin pull/59/head:pr59 && git checkout -q pr59; ${RDY} 59`;
+  const o = pg(one, NOTREPO);
+  assert.ok(o.stdout.includes("deny") && o.stdout.includes("まだありません") && o.stdout.includes(miss) && lastRow(o) === "deny/cd_unreadable",
+    `${lastRow(o)} ${o.stdout.slice(-200)}`);
+  //   the same with create, and with merge / create と merge でも
+  for (const g of [`${G} --title x`, `${MRG} 59`]) assert.equal(lastRow(pg(`cd aa59 && ${g}`, NOTREPO)), "deny/cd_unreadable", g);
+});
+test("pr-guard: **着地より前の cd は順に全部読み、最後に在る木で判じる**（最初の cd だけ読むと木の外と取り違える）。着地の後ろの cd は読まない", () => {
+  //   outside, then the tree: judged in the tree (no record there: unreviewed) / 外から木へ: 木で判じる（記録が無いので unreviewed）
+  const T = tmp("pgcd-");
+  git(T, "init", "-q", "-b", "main");
+  writeFileSync(join(T, "a.txt"), "cd\n");
+  git(T, "add", "-A");
+  commit(T, "-m", "cd");
+  assert.equal(lastRow(pg(`cd ${NOTREPO} && cd ${T} && ${RDY} 59`, NOTREPO)), "deny/unreviewed");
+  //   a missing folder after the landing is not read: out of scope as before / 着地の後ろのまだ無い folder は読まない（いままでどおり管轄外）
+  assert.equal(lastRow(pg(`cd ${NOTREPO} && ${RDY} 59; cd later-made`, NOTREPO)), "skip/no_repo");
+  //   a tree reached after a missing folder: judged in the tree, not stopped as unreadable / まだ無い folder の後に在る木へ: 木で判じる
+  assert.equal(lastRow(pg(`cd nowhere-yet; cd ${T} && ${RDY} 59`, NOTREPO)), "deny/unreviewed");
+  //   a relative cd after a missing folder is not followed from the old place (here NOTREPO/sub is a real tree) /
+  //   まだ無い folder の後の相対の cd は、元の場所から辿らない（ここでは NOTREPO/sub が本物の木）
+  const sub = join(NOTREPO, "sub");
+  mkdirSync(sub, { recursive: true });
+  git(sub, "init", "-q", "-b", "main");
+  writeFileSync(join(sub, "a.txt"), "s\n");
+  git(sub, "add", "-A");
+  commit(sub, "-m", "s");
+  assert.equal(lastRow(pg(`cd aa59 && cd sub && ${RDY} 59`, NOTREPO)), "deny/cd_unreadable");
+});
 //   **Substitutions, subshells and redirections before `-R` are read in the same segment** (2026-09-04; splitting at every separator
 //   dropped `-R` into another segment and the record let it through; 12 regressions in b20e0a4). The same shapes with our own repo pass.
 //   **A deny is read to its text**: a crash also denies / **`-R` の手前に置換・副殻・リダイレクトが在っても、同じ段で読む**。
