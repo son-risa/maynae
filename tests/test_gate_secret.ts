@@ -687,22 +687,22 @@ writeFileSync(join(RD, "pkg", NPMRC), "");
 writeFileSync(join(RD, "pkg", "src", "b.ts"), "");
 const REC: [string, boolean, string][] = [
   [`grep -rn "PASSWORD|DB_" .`, true, "**`grep -r` で秘密の file を含む dir を探せば止める**"],
-  [`grep -rn formatDate .`, true, "**`.env` の仲間を含む dir なら、探す語が何でも止める**"],
-  [`grep -R TODO`, true, "**探す先を書かない `grep -R` は今の dir を探すので止める**"],
-  [`cd /tmp && grep -rn TODO ${RD}`, true, "**絶対の道で名指した dir も探す**"],
-  [`grep -rn TODO src`, false, "**秘密の file の無い dir（`src/`）だけを探すなら止めない**"],
-  [`grep -rn TODO --exclude=${E} .`, false, "**`--exclude` で秘密の file を外していれば止めない**"],
-  [`grep -rn TODO --include=*.ts .`, false, "**`--include` で秘密の file が外れていれば止めない**"],
+  [`grep -rn formatDate .`, false, "**`.env` の仲間を含む dir でも、秘密を探さない語なら止めない**（0.29.1: 0.29.0 はここで止め、デモの気をつけた探しが止まった）"],
+  [`grep -R secret`, true, "**探す先を書かない `grep -R` は今の dir を探すので止める**"],
+  [`cd /tmp && grep -rn DB_PASSWORD ${RD}`, true, "**絶対の道で名指した dir も探す**"],
+  [`grep -rn password src`, false, "**秘密の file の無い dir（`src/`）だけを探すなら止めない**"],
+  [`grep -rn password --exclude=${E} --exclude-dir=pkg .`, false, "**`--exclude` で秘密の file を外していれば止めない**"],
+  [`grep -rn password --include=*.ts .`, false, "**`--include` で秘密の file が外れていれば止めない**"],
   [`grep -rln PASSWORD .`, false, "**名前だけを出す `-l` は中身が出ないので止めない**"],
-  [`grep -n TODO .`, false, "**`-r` の無い grep は dir を探さないので止めない**"],
+  [`grep -n password .`, false, "**`-r` の無い grep は dir を探さないので止めない**"],
   [`rg -n PASSWORD .`, false, "**`rg` は隠し file を飛ばすので止めない**"],
   [`rg -n --hidden PASSWORD .`, true, "**`rg --hidden` は隠し file も読むので止める**"],
-  [`rg -uu -n TODO .`, true, "**`rg -uu` も隠し file を読むので止める**"],
-  [`rg --hidden -n TODO -g '!${E}' .`, false, "**`rg -g '!…'` で秘密の file を外していれば止めない**"],
-  [`grep -rn TODO pkg`, false, "**`.env` の仲間でない秘密の file だけなら、探す語が秘密を探さない限り止めない**（空振りを数えて決めた）"],
+  [`rg -uu -n token .`, true, "**`rg -uu` も隠し file を読むので止める**"],
+  [`rg --hidden -n token -g '!${E}' -g '!pkg' .`, false, "**`rg -g '!…'` で秘密の file を外していれば止めない**"],
+  [`grep -rn TODO pkg`, false, "**探す語が秘密を探さない限り止めない**（空振りを数えて決めた）"],
   [`grep -rn token pkg`, true, "**`.env` の仲間でない秘密の file でも、秘密を探す語なら止める**"],
   [`grep -rn -e api_key pkg`, true, "**`-e` で渡した探す語も見る**"],
-  [`grep -rn TODO --exclude-dir=pkg . --exclude=${E}`, false, "**`--exclude-dir` で外した dir の下は探さない**"],
+  [`grep -rn token --exclude-dir=pkg . --exclude=${E}`, false, "**`--exclude-dir` で外した dir の下は探さない**"],
 ];
 for (const [cmd, want, why] of REC) {
   test(`secret-guard: ${why}`, () => {
