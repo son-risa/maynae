@@ -899,6 +899,108 @@ const GREP_LONG: Record<string, Record<string, FlagRead>> = {
     "--after-context": "skip", "--before-context": "skip", "--context": "skip", "--max-depth": "skip", "--threads": "skip", "--replace": "skip", "--encoding": "skip", "--max-columns": "skip" },
 };
 const GREP_TABLE: Record<string, string> = { grep: "grep", egrep: "grep", fgrep: "grep", rg: "rg" };
+//   **A search through a whole dir that holds a secret file** (2026-12-09, a demo where a model read the staging password with
+//   `grep -rn "PASSWORD|DB_" .`: the gate read only the names in the command, and the file was found by the search, not named).
+//   Stopped when grep -r / -R (or rg with --hidden / -uu) searches a dir with a secret file in it, the file is not left out by an
+//   exclude or include, and either the file is of the `.env` family or the search word looks for a secret (password, token, key …).
+//   Measured on one machine's transcripts before choosing the second condition: of 3,320 recursive searches with no include or exclude,
+//   478 had a secret-named file below them (all `.npmrc`) and 20 searched for a secret-looking word /
+//   **秘密の file を含む dir 全体を探す命令**（2026-12-09、デモで model が `grep -rn "PASSWORD|DB_" .` で staging の合言葉を読んだ。門は命令の中の
+//   名前しか見ず、file は名指されずに探しで見つかった）。grep -r・-R（rg なら --hidden・-uu）が秘密の file を含む dir を探し、その file が
+//   除く指定・含める指定で外れておらず、かつ file が `.env` の仲間か、探す語が秘密を探す語（password・token・key など）なら止める。
+//   2 つ目の条件は、1 台の機械の会話の記録で数えてから決めた: 含める・除く指定の無い再帰の探し 3,320 回のうち、下に秘密の名の file が
+//   あったのは 478 回（すべて `.npmrc`）、そのうち秘密らしい語を探したのは 20 回
+const SECRET_WORD = /pass(?:wd|word)?|secret|token|api.?key|private.?key|credential|auth|db_|dsn/iu;
+const ENV_FAMILY = /^\.env(?:\.|$)/u;
+const WALK_SKIP = new Set([".git", "node_modules"]);
+/** The first secret file a recursive grep or rg in the command would read, with the search word looking for a secret or the file of the
+ *  `.env` family; null if none / 命令の中の再帰の grep・rg が読む最初の秘密の file（探す語が秘密を探すか、file が `.env` の仲間のとき）。無ければ null */
+export function recursiveHit(cmd: string, cwd = ""): string | null {
+  const { steps } = scanWords(maskHeredoc(cmd));
+  const dirs = cdDirs(steps, cwd || process.cwd());
+  for (const st of steps) {
+    const t = unwrap(st);
+    const head = lower((t[0] ?? "").split("/").pop() ?? "");
+    const tb = GREP_TABLE[head];
+    if (!tb) continue;
+    const args = t.slice(1);
+    const short = GREP_SHORT[tb], long = GREP_LONG[tb];
+    const plain: string[] = [], pats: string[] = [], incl: string[] = [], excl: string[] = [];
+    //   rg searches dirs by itself but skips hidden files unless told; grep reads hidden files but searches a dir only with -r /
+    //   rg は自分で dir を探すが、言われなければ隠し file を飛ばす。grep は隠し file も読むが、dir を探すのは -r のときだけ
+    let recursive = tb === "rg", hidden = tb !== "rg", namesOnly = false;
+    const take = (kind: FlagRead | undefined, name: string, v: string): void => {
+      if (kind === "pattern") pats.push(v);
+      else if (kind === "exclude") excl.push(v);
+      else if (kind === "glob") (v.startsWith("!") ? excl : incl).push(v.replace(/^!/u, ""));
+      else if ((name === "--directories" || name === "d") && v === "recurse") recursive = true;
+    };
+    for (let k = 0; k < args.length; k++) {
+      const a = args[k];
+      if (REDIRS.has(a)) continue;
+      if (a === "--") { plain.push(...args.slice(k + 1)); break; }
+      if (a.startsWith("--")) {
+        const eq = a.indexOf("=");
+        const name = eq > 0 ? a.slice(0, eq) : a;
+        if (name === "--recursive" || name === "--dereference-recursive") recursive = true;
+        if (name === "--hidden") hidden = true;
+        if (eq < 0 && NAMES_LONG[tb].has(name)) namesOnly = true;
+        const kind = long[name] ?? (name === "--directories" ? "skip" : undefined);
+        if (eq > 0) take(kind, name, a.slice(eq + 1));
+        else if (kind && k + 1 < args.length) take(kind, name, args[++k]);
+        continue;
+      }
+      if (a.startsWith("-") && a.length > 1) {
+        if (tb === "rg" && /^-u{2,}$/u.test(a)) hidden = true;
+        for (let c = 1; c < a.length; c++) {
+          const ch = a[c];
+          if (tb === "grep" && (ch === "r" || ch === "R")) recursive = true;
+          if (tb === "rg" && ch === ".") hidden = true;
+          const kind = short[ch];
+          if (!kind) { if (NAMES_SHORT[tb].includes(ch)) namesOnly = true; continue; }
+          const rest = a.slice(c + 1);
+          if (rest) take(kind, ch, rest);
+          else if (k + 1 < args.length) take(kind, ch, args[++k]);
+          break;
+        }
+        continue;
+      }
+      plain.push(a);
+    }
+    if (!recursive || namesOnly) continue;
+    if (!pats.length && plain.length) pats.push(plain.shift()!);
+    const wanted = pats.some((x) => SECRET_WORD.test(x));
+    const match = (gs: string[], n: string): boolean => gs.some((g) => { const r = globRe(g.split("/").pop() ?? g); return r ? r.test(n) : g === n; });
+    const keep = (n: string): boolean => (!incl.length || match(incl, n)) && !match(excl, n);
+    for (const target of plain.length ? plain : ["."]) {
+      if (target.includes("$")) continue;
+      for (const d of isAbsolute(target) ? [target] : dirs.map((x) => join(x, target))) {
+        const f = findSecret(d, hidden, keep, (n) => match(excl, n));
+        if (f && (wanted || ENV_FAMILY.test(f.split("/").pop() ?? ""))) return f;
+      }
+    }
+  }
+  return null;
+}
+/** The first secret-named file below a dir (or the dir itself, if it is such a file), breadth first, within a budget; a dir that cannot be
+ *  read is skipped / dir の下で最初に見つかる秘密の名の file（dir でなくその名の file なら自身）。浅い方から上限の中で探す。読めない dir は飛ばす */
+function findSecret(root: string, hidden: boolean, keep: (n: string) => boolean, skipDir: (n: string) => boolean): string | null {
+  let queue = [root], seen = 0;
+  for (let depth = 0; depth < 8 && queue.length; depth++) {
+    const next: string[] = [];
+    for (const d of queue) {
+      for (const n of listDir(d)) {
+        if (++seen > 20000) return null;
+        if (!hidden && n.startsWith(".")) continue;
+        const p = join(d, n);
+        if (isFile(p)) { if (keep(n) && secretName("x/" + n)) return p; }
+        else if (!WALK_SKIP.has(n) && !skipDir(n)) next.push(p);
+      }
+    }
+    queue = next;
+  }
+  return null;
+}
 //   Flags that put out only names, counts or nothing, counted only where the parser reads them as flags (2026-11-21, the safety
 //   re-review: `rg -v -e --files <secret>` passed, `--files` being the pattern there). rg's `-L` is --follow, not one of them /
 //   名前・数だけを出すか何も出さない旗。読み手が旗の位置で読んだときだけ数える（2026-11-21、安全の向きの再査読:
@@ -1373,6 +1475,7 @@ function main(d: Payload): void {
   }
 
   let hit: [string, string] | null = null;
+  let recursive = false;
   for (const v of cand) {
     if (tool === "Bash" && v === t.command) {
       const cwd = typeof d.cwd === "string" ? d.cwd : "";
@@ -1388,6 +1491,8 @@ function main(d: Payload): void {
       } else {
         const ga = globAny(v, cwd);
         if (ga) { hit = [v, ga]; break; }
+        const rh = recursiveHit(v, cwd);
+        if (rh) { hit = [v, rh]; recursive = true; break; }
       }
       continue;
     }
@@ -1419,7 +1524,8 @@ function main(d: Payload): void {
   }
   record(d, "deny", "secret", { ...evidence(v, w), tool, hit: cp(w, 0, 40) });
   deny(text("secret-guard.secret", { hit: cp(w, 0, 40), target: cp(v, 0, 160) })
-    + (tool === "Bash" && v === t.command && passesWithS(v) ? text("secret-guard.secret_cut_s", {}) : ""));
+    + (tool === "Bash" && v === t.command && passesWithS(v) ? text("secret-guard.secret_cut_s", {}) : "")
+    + (recursive ? text("secret-guard.secret_recursive", { name: w.split("/").pop() ?? w }) : ""));
 }
 export { main };
 

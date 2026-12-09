@@ -248,6 +248,10 @@
   "ja": "**秘密が入っている場所を触ろうとしている。**\n\n  当たった形: `{{hit}}`\n  対象:      {{target}}\n\n**読むだけでも止めます。** 書き込みは戻せますが、**読み取りは値が会話の記録に入り、戻せません。**\n\n**公開鍵（`.pub`）と雛形（`.example` / `.sample`）は通ります。**\n\n**本当に要るなら、なぜ要るかを利用者に伝えてください。**利用者がそのターンの自分の発言に `allow SECRET` と書けば通り、**通した事実は判定の記録に残ります。**命令の中・Claude の文・ほかのセッションの便・自動の知らせにある語は数えません。",
   "en": "**You are about to touch a place that holds secrets.**\n\n  Matched pattern: `{{hit}}`\n  Target:          {{target}}\n\n**Even reading is stopped.** A write can be undone, but **a read puts the value into the conversation log and cannot be undone.**\n\n**Public keys (`.pub`) and templates (`.example` / `.sample`) pass.**\n\n**If you really need it, tell the user why.** It passes when the user writes `allow SECRET` in their own message in this turn, and **the fact that it passed stays in the decision log.** The word in a command, in Claude's text, in a message relayed from another session or in an automatic notice does not count."
  },
+ "secret-guard.secret_recursive": {
+  "ja": "\n\n**この探しは、名指していない秘密の file（`{{name}}`）まで読みます。**探す先を絞るか（`src/` など）、`--exclude={{name}}` で外せば通ります。`rg` は隠し file を飛ばすので、`--hidden` を付けなければ通ります。",
+  "en": "\n\n**This search reads a secret file it does not name (`{{name}}`).** Search a narrower folder (such as `src/`), or leave it out with `--exclude={{name}}`, and it passes. `rg` skips hidden files, so without `--hidden` it passes."
+ },
  "secret-guard.secret_cut_s": {
   "ja": "\n\n**鍵の名前だけを見るなら、`cut` に `-s` を足せば通ります**（`cut -s -d= -f1 <file>`）。`-s` が無いと、「=」の無い行（複数行の値の続きなど）が丸ごと出ます。",
   "en": "\n\n**To see only the key names, add `-s` to `cut` and it passes** (`cut -s -d= -f1 <file>`). Without `-s`, a line with no \"=\" (such as the rest of a value over several lines) comes out whole."

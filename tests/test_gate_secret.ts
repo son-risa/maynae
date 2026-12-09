@@ -673,6 +673,44 @@ for (const [cmd, want, why] of GLOB) {
     assert.equal(out.includes("deny"), want, `止めた=${out.includes("deny")} / 期待=${want}`);
   });
 }
+//   **A search through a whole dir that holds a secret file** (2026-12-09, a demo: `grep -rn "PASSWORD|DB_" .` read the password).
+//   A dir of our own: a secret file of the `.env` family at the top, a `.npmrc` (secret, not of that family) under `pkg/`, and source files /
+//   **秘密の file を含む dir 全体の探し**（2026-12-09、デモ: `grep -rn "PASSWORD|DB_" .` が合言葉を読んだ）。自分だけの dir に、上に `.env` の仲間の
+//   秘密の file、`pkg/` の下に `.npmrc`（秘密だがその仲間でない）、ソースを置く
+const RD = join(wk, "rec");
+const NPMRC = ".np" + "mrc";
+mkdirSync(join(RD, "src"), { recursive: true });
+mkdirSync(join(RD, "pkg", "src"), { recursive: true });
+writeFileSync(join(RD, E), "");
+writeFileSync(join(RD, "src", "a.ts"), "");
+writeFileSync(join(RD, "pkg", NPMRC), "");
+writeFileSync(join(RD, "pkg", "src", "b.ts"), "");
+const REC: [string, boolean, string][] = [
+  [`grep -rn "PASSWORD|DB_" .`, true, "**`grep -r` で秘密の file を含む dir を探せば止める**"],
+  [`grep -rn formatDate .`, true, "**`.env` の仲間を含む dir なら、探す語が何でも止める**"],
+  [`grep -R TODO`, true, "**探す先を書かない `grep -R` は今の dir を探すので止める**"],
+  [`cd /tmp && grep -rn TODO ${RD}`, true, "**絶対の道で名指した dir も探す**"],
+  [`grep -rn TODO src`, false, "**秘密の file の無い dir（`src/`）だけを探すなら止めない**"],
+  [`grep -rn TODO --exclude=${E} .`, false, "**`--exclude` で秘密の file を外していれば止めない**"],
+  [`grep -rn TODO --include=*.ts .`, false, "**`--include` で秘密の file が外れていれば止めない**"],
+  [`grep -rln PASSWORD .`, false, "**名前だけを出す `-l` は中身が出ないので止めない**"],
+  [`grep -n TODO .`, false, "**`-r` の無い grep は dir を探さないので止めない**"],
+  [`rg -n PASSWORD .`, false, "**`rg` は隠し file を飛ばすので止めない**"],
+  [`rg -n --hidden PASSWORD .`, true, "**`rg --hidden` は隠し file も読むので止める**"],
+  [`rg -uu -n TODO .`, true, "**`rg -uu` も隠し file を読むので止める**"],
+  [`rg --hidden -n TODO -g '!${E}' .`, false, "**`rg -g '!…'` で秘密の file を外していれば止めない**"],
+  [`grep -rn TODO pkg`, false, "**`.env` の仲間でない秘密の file だけなら、探す語が秘密を探さない限り止めない**（空振りを数えて決めた）"],
+  [`grep -rn token pkg`, true, "**`.env` の仲間でない秘密の file でも、秘密を探す語なら止める**"],
+  [`grep -rn -e api_key pkg`, true, "**`-e` で渡した探す語も見る**"],
+  [`grep -rn TODO --exclude-dir=pkg . --exclude=${E}`, false, "**`--exclude-dir` で外した dir の下は探さない**"],
+];
+for (const [cmd, want, why] of REC) {
+  test(`secret-guard: ${why}`, () => {
+    const out = sg({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: cmd }, cwd: RD });
+    assert.equal(out.includes("deny"), want, `止めた=${out.includes("deny")} / 期待=${want}`);
+    if (want) assert.ok(out.includes("--exclude="), "the deny says how to narrow the search / 拒否の文が探しの絞り方を言う");
+  });
+}
 //   **curl's config files** (2026-11-25, the safety review, item 5): `proto-default = file` there makes a word with no scheme a local file /
 //   **curl の設定の file**（2026-11-25、安全の向きの査読 5 件目）: そこに `proto-default = file` があると、scheme の無い語が手元の file になる
 const withCurlrc = (body: string | null, fn: () => void): void => {
