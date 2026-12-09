@@ -1,0 +1,16 @@
+{
+  "name": "maynae-amate",
+  "version": "0.28.0",
+  "description": "maynae gates as functions, for a harness that runs them in its own process",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

@@ -1,0 +1,687 @@
+// gate — **the parts every gate shares**: the decision log row, the message table, closing on a crash, the entry check, reading a shell command.
+// gate —— **門がみな使う部品**: 判定の記録の行・門の文の表・落ちたら閉じる仕掛け・入口の見分け・殻の命令の読み方。
+//
+//   Kept in one place so that a fix reaches every gate; a copy fixed in one gate only is how gates drift apart.
+//   1 か所に置くのは、直しが全部の門に届くようにするため。門ごとに写すと、1 本だけ直した写しが残る。
+//
+//   Placed in hooks/lib/, outside the list of gates (hooks/*.mts).
+//   門の一覧（hooks/*.mts）の外の hooks/lib/ に置く。
+import { appendFileSync, closeSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { isMainThread, workerData } from "node:worker_threads";
+
+//   **Started in a worker by dispatch.mts**: the entry passes the gate's path and the raw payload in workerData, so the gate reads
+//   neither argv nor stdin. Outside a worker (tests, a gate started by hand) nothing changes
+//   **dispatch.mts が worker で起こした門**。入口は門の道と生の入力を workerData で渡すので、門は argv も標準入力も読まない。
+//   worker の外（試験・手で起こした門）では何も変わらない
+//   **A gate must read its payload through this file, not from stdin itself**: a worker's stdin is empty, so a gate reading fd 0 directly
+//   would judge an empty payload and stop nothing / **門は入力をこの file から読む。標準入力を自分で読まない**: worker の標準入力は空なので、
+//   fd 0 を直に読む門は空の入力で判定し、何も止めない
+const W                                       =
+  !isMainThread && workerData && typeof workerData === "object" && typeof (workerData                      ).gate === "string"
+    ? { gate: (workerData                    ).gate, raw: String((workerData                     ).raw ?? "") } : null;
+
+//   **The observe flag's value is an end date**; "1" (no date) is honoured for one minor version only (UNDATED_LAST), then read as expired.
+//   The entry (dispatch.mts) reads the flag the same way
+//   **観測の旗の値は終わりの日付**。日付の無い「1」は 1 つの版（UNDATED_LAST）の間だけ効き、その後は期限切れと読む。入口（dispatch.mts）も同じ読み方
+export const UNDATED_LAST = "0.65";
+export function observeMode(v                     = process.env.MAYNAE_OBSERVE, day         , ver                     = "")                                       {
+  if (!v) return "off";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+    const n = new Date();
+    const today = day ?? `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+    return today <= v ? "on" : "expired";
+  }
+  if (v === "1") {
+    if (ver === "") {
+      try {
+        const x = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".claude-plugin", "plugin.json"), "utf8")).version;
+        ver = typeof x === "string" ? x : null;
+      } catch { ver = null; }
+    }
+    return typeof ver === "string" && ver.startsWith(UNDATED_LAST + ".") ? "undated" : "expired";
+  }
+  return "off";
+}
+export const observing = ()          => { const m = observeMode(); return m === "on" || m === "undated"; };
+
+/** The observe flag for named gates (MAYNAE_OBSERVE_GATES=END:gate,gate); the same reading as dispatch.mts observeGates. A named
+ *  gate's rows carry observe: true until END, so its stops are not counted as stops / 名指しの門だけの観測の旗。dispatch.mts の observeGates と同じ読み方。
+ *  名指しの門の行は日付まで observe: true になり、止めとして数えない */
+export function observeGates(v                     = process.env.MAYNAE_OBSERVE_GATES, day         )                                                                 {
+  if (!v) return { mode: "off", gates: new Set() };
+  const m = /^([0-9]{4}-[0-9]{2}-[0-9]{2}):([a-z0-9-]+(?:,[a-z0-9-]+)*)$/u.exec(v);
+  const n = new Date();
+  const today = day ?? `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+  //   A real date no more than 31 days ahead (the same as dispatch.mts gatesDateOk) / 暦に在り 31 日より先でない日付（dispatch.mts の gatesDateOk と同じ）
+  const t = m ? Date.parse(m[1] + "T00:00:00Z") : NaN, d = Date.parse(today + "T00:00:00Z");
+  if (!m || Number.isNaN(t) || Number.isNaN(d) || new Date(t).toISOString().slice(0, 10) !== m[1] || t - d > 31 * 864e5) return { mode: "bad", gates: new Set() };
+  return today <= m[1] ? { mode: "on", gates: new Set(m[2].split(",")) } : { mode: "expired", gates: new Set() };
+}
+const observingGate = (hook        )          => observing() || observeGates().gates.has(hook);
+
+                                              
+                                              
+
+const TABLE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "data", "gate_messages.json");
+const TAIL = 4 * 1024 * 1024;
+
+/** MAYNAE_LANG → LC_ALL・LC_MESSAGES・LANG → English / 門の文の言語 */
+export function lang(env      = process.env)              {
+  for (const k of ["MAYNAE_LANG", "LC_ALL", "LC_MESSAGES", "LANG"]) {
+    const v = (env[k] ?? "").trim().toLowerCase();
+    if (v) return v.startsWith("ja") ? "ja" : "en";
+  }
+  return "en";
+}
+
+function fill(s        , vals                         )         {
+  for (const [k, v] of Object.entries(vals)) s = s.split("{{" + k + "}}").join(String(v));
+  return s;
+}
+
+function entry(key        )                {
+  try {
+    const m = JSON.parse(readFileSync(TABLE, "utf8"))[key];
+    const v = m?.[lang()] || m?.ja;
+    return typeof v === "string" ? v : null;
+  } catch { return null; }
+}
+
+/** The message for key. When the table cannot be read, say so, so the run is not mistaken for a normal one /
+ *  表の文。表が読めなければ、そう書く（ふつうの回と見分けが付くように） */
+export function text(key        , vals                          = {})         {
+  const s = entry(key);
+  if (s !== null) return fill(s, vals);
+  const broken = lang() === "en"
+    ? "**Stopped.** (Could not read the message table data/gate_messages.json: {{_key}})"
+    : "**止めました。**（止める文の表 data/gate_messages.json が読めませんでした: {{_key}}）";
+  return fill(broken, { ...vals, _key: key });
+}
+
+/** The message for key, or the gate's own wording when the table cannot be read / 表が読めなければ門の元の文 */
+export function textOr(fallback        , key        , vals                          = {})         {
+  return fill(entry(key) ?? fallback, vals);
+}
+
+/** Python's whitespace, the characters str.strip() and str.split() take: JS's \s lacks \x1c-\x1f and \x85 and has ﻿.
+ *  For a character class (`[${PY_WS}]`) / Python の空白（str.strip・str.split の字）。JS の \s は \x1c〜\x1f・\x85 を持たず、﻿ を持つ。字の組に入れて使う */
+export const PY_WS = "\\t\\n\\x0b\\x0c\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
+
+/** Python's int() of a str: spaces around, a sign, "_" between digits. Anything else throws, with Python's words. Non-ASCII digits
+ *  (Python's int() reads "８００") throw here, and integers past 2^53 lose digits /
+ *  Python の int()。前後の空白・符号・数字の間の "_"。ほかは Python と同じ文で落ちる。ASCII でない数字（Python は「８００」を読む）は
+ *  ここでは落ち、2^53 を超える整数は桁を失う */
+export function pyInt(s        )         {
+  const t = s.replace(new RegExp(`^[${PY_WS}]+|[${PY_WS}]+$`, "gu"), "");
+  if (!/^[+-]?\d+(?:_\d+)*$/u.test(t)) throw new Error(`invalid literal for int() with base 10: ${JSON.stringify(s)}`);
+  return Number(t.replace(/_/gu, ""));
+}
+
+/** Strict UTF-8 that keeps a BOM, as Python's open(..., encoding="utf-8") reads / 厳密で BOM も残す（Python の encoding="utf-8" と同じ） */
+export const UTF8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+
+/** Python's truth: None, "", 0, False and empty lists and objects are false (`x or ""` and `bool(x)`) /
+ *  Python の真偽: None・""・0・False・空の配列と object は偽（`x or ""` と `bool(x)`） */
+export function falsy(v         )          {
+  if (v === null || v === undefined || v === "" || v === 0 || v === false) return true;
+  if (Array.isArray(v)) return v.length === 0;
+  return typeof v === "object" && Object.keys(v          ).length === 0;
+}
+
+/** Where the gates keep their decision log and marks: MAYNAE_STATE_DIR, else $XDG_STATE_HOME/maynae (~/.local/state/maynae) /
+ *  門の判定の記録と印の置き場: MAYNAE_STATE_DIR、無ければ $XDG_STATE_HOME/maynae（~/.local/state/maynae） */
+export function stateDir(env      = process.env)         {
+  return env.MAYNAE_STATE_DIR || join(env.XDG_STATE_HOME || join(homedir(), ".local", "state"), "maynae");
+}
+
+/** The name at the head of a notice ("maynae token-advice: …"): MAYNAE_BRAND, else "maynae". A product that takes the gates in shows
+ *  its own name / 知らせの頭の名前（「maynae token-advice: …」）: MAYNAE_BRAND、無ければ "maynae"。門を取り込む製品は自分の名前を出す */
+export function brand(env      = process.env)         {
+  return env.MAYNAE_BRAND || "maynae";
+}
+
+/** The path of a per-turn mark under <state>/<folder>/ (session_id, transcript_path, agent_id; only letters, digits, - and _).
+ *  A gate that writes a mark and a gate that reads it both take the path from here /
+ *  ターンごとの印の道（<状態の置き場>/<folder>/。session_id・transcript_path・agent_id。字は英数・`-`・`_` だけ）。
+ *  印を書く門と読む門が、どちらもここから道を取る */
+export function turnMark(d         , folder        )         {
+  //   A value that is not a string throws, as Python's "+" does (the caller records the failure) / 文字列でない値は落ちる（Python の + と同じ。呼び手が記録する）
+  const part = (v         )         => {
+    if (falsy(v)) return "";
+    if (typeof v !== "string") throw new TypeError(`${typeof v} in the turn key, not a string`);
+    return v;
+  };
+  const key = part(d.session_id) + "|" + part(d.transcript_path) + "|" + part(d.agent_id);
+  //   u: one "_" per code point, as Python's re.sub (without it an emoji becomes "__" and the reader looks elsewhere)
+  //   u: 符号位置ごとに "_" を 1 つ（Python の re.sub と同じ。無いと絵文字が "__" になり、読む門が別の道を探す）
+  return join(stateDir(), folder, safeKey(key) + ".json");
+}
+
+/** The key of the per-turn mark in its folder (the name turnMark puts under <state>/<folder>/) / ターンの印の、置き場の中の鍵 */
+export function turnKey(d         )         {
+  return turnMark(d, "_").slice(join(stateDir(), "_").length + 1);
+}
+
+/** A key with only letters, digits, - and _ (one "_" per code point) / 字を英数・`-`・`_` だけにした鍵 */
+export function safeKey(key        )         {
+  return key.replace(/[^A-Za-z0-9_-]/gu, "_");
+}
+
+// ---- **Where the gates keep their state** (docs/design/harness-neutral.md, step 1, port 3). A gate reads and writes its marks and
+//   per-turn state only through state(). The default keeps them as files under stateDir(), in the same places and with the same
+//   contents as before. A harness whose instances share no files (AMATE runs as several) puts a store backed by its database with
+//   useState(); update() is the read-modify-write a database can do in one transaction.
+//   Outside the port, as files: the review records and the local CI stamp (tools outside the gates write them), Node's compile cache.
+//   **門の状態の置き場**（設計の文書の段 1、口 3）。門は印とターンごとの状態を state() を通してだけ読み書きする。既定は stateDir() の下の
+//   file で、置き場も中身も前と同じ。file を共有しない実体で動くハーネス（AMATE は複数で動く）は、データベースの置き場を useState() で置く。
+//   update() は読んで書き戻す 1 手で、データベースなら 1 つの取引にできる。
+//   口の外に file のまま残すもの: 査読の記録と手元 CI の印（門の外の道具が書く）、Node の compile cache
+                          
+                                                                                                                                
+                                                                                               
+                                                   
+                                 
+                                                         
+                                                                     
+                                            
+                                                                                           
+                                                                                       
+                                            
+                                                          
+                                                                                                                                    
+                                                          
+                                                                 
+                                             
+                                 
+                                                       
+                                          
+  
+
+/** The default store: files under stateDir(), the decision log at logPath() / 既定の置き場: stateDir() の下の file、判定の記録は logPath() */
+export const fileState             = {
+  read(folder, key) {
+    let raw        ;
+    try { raw = readFileSync(join(stateDir(), folder, key)); } catch { return null; }
+    return new TextDecoder("utf-8", { fatal: true }).decode(raw);
+  },
+  write(folder, key, text) {
+    mkdirSync(join(stateDir(), folder), { recursive: true });
+    writeFileSync(join(stateDir(), folder, key), text);
+  },
+  remove(folder, key) {
+    rmSync(join(stateDir(), folder, key), { force: true });
+  },
+  update(folder, key, fn) {
+    const v = fn(this.read(folder, key));
+    if (v === null) this.remove(folder, key);
+    else this.write(folder, key, v);
+  },
+  append(folder, key, line) {
+    mkdirSync(join(stateDir(), folder), { recursive: true });
+    appendFileSync(join(stateDir(), folder, key), line + "\n");
+  },
+  createOnce(folder, key, text) {
+    mkdirSync(join(stateDir(), folder), { recursive: true });
+    try { closeSync(openSync(join(stateDir(), folder, key), "wx")); } catch (e) {
+      if ((e                      )?.code === "EEXIST") return false;
+      throw e;
+    }
+    if (text) writeFileSync(join(stateDir(), folder, key), text);
+    return true;
+  },
+  list(folder) {
+    try { return readdirSync(join(stateDir(), folder)).sort(); } catch { return []; }
+  },
+  log(row) {
+    const p = logPath();
+    mkdirSync(dirname(p), { recursive: true });
+    appendFileSync(p, pyDumps(row) + "\n");
+  },
+};
+let store             = fileState;
+export function state()             { return store; }
+/** Put a store in place; returns the one it replaced / 置き場を差し替える。前の置き場を返す */
+export function useState(s            )             { const old = store; store = s; return old; }
+
+// ---- **The tools the gates know** (docs/design/harness-neutral.md, step 1, port 4). The gates take Claude Code's payload shape:
+//   tool_name is one of these names, and they read only these fields of tool_input and tool_response. Another harness translates its
+//   own tool calls into these names and fields before it calls a gate (its adapter keeps the translation table); the core does not
+//   learn other names. registry.json's matchers and the names the gates compare are held to this table by a test (test_smoke v5).
+//   Gates that also read Claude Code's transcript file (lang-guard, stall-watch, compact-note, body-guard, lib/turn.mts) need the record
+//   reader too, not only this table.
+//   **門が分かる道具**（設計の文書の段 1、口 4）。門は Claude Code の payload の形を受け取る: tool_name はここの名前の 1 つで、tool_input と
+//   tool_response はここの欄だけを読む。ほかのハーネスは、門を呼ぶ前に自分の道具の呼び出しをこの名前と欄に言い換える（言い換えの表は
+//   そのハーネスの口が持つ）。芯はほかの名前を覚えない。registry.json の matcher と門が比べる名前は、試験（test_smoke の v5）でこの表に縛る。
+//   Claude Code の会話の記録の file も読む門（lang-guard・stall-watch・compact-note・body-guard・lib/turn.mts）は、この表のほかに記録の読み口も要る
+export const TOOLS                                                                                      = {
+  Bash: { input: ["command", "description", "run_in_background", "timeout"], response: ["stdout", "output"] },
+  BashOutput: { input: [], response: ["stdout", "output"] },
+  Read: { input: ["file_path", "limit", "offset"], response: [] },
+  Write: { input: ["file_path", "content"], response: [] },
+  Edit: { input: ["file_path", "old_string", "new_string", "replace_all"], response: [] },
+  NotebookEdit: { input: ["notebook_path", "file_path"], response: [] },
+  Grep: { input: ["pattern", "path", "glob", "type", "output_mode", "head_limit", "offset"],
+    response: ["totalFiles", "numFiles", "appliedLimit"] },
+  Glob: { input: ["pattern", "path"], response: ["totalMatches", "numFiles", "countIsComplete", "truncated"] },
+  WebFetch: { input: ["url"], response: [] },
+  WebSearch: { input: ["query"], response: [] },
+  Agent: { input: ["subagent_type", "prompt", "description", "name", "run_in_background"], response: ["content", "outputFile"] },
+  Skill: { input: ["skill", "args"], response: [] },
+  SendMessage: { input: ["to", "message"], response: [] },
+};
+
+export function logPath(env      = process.env)         {
+  return env.MAYNAE_GUARD_LOG || join(stateDir(env), "guard.jsonl");
+}
+
+/** "%Y-%m-%dT%H:%M:%S%z" in local time / 地方時の「%Y-%m-%dT%H:%M:%S%z」 */
+export function stamp(d = new Date())         {
+  const p = (n        ) => String(Math.abs(n)).padStart(2, "0");
+  const off = -d.getTimezoneOffset();
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
+    + `${off >= 0 ? "+" : "-"}${p(Math.trunc(off / 60))}${p(off % 60)}`;
+}
+
+/** JSON written the way Python's json.dumps writes it (", " and ": "), so a reader that searches the decision log by text finds every row /
+ *  Python の json.dumps と同じ区切り（", " と ": "）の JSON。判定の記録を字で探す読み手が、どの行も見つけられるように */
+export function pyDumps(v         )         {
+  if (Array.isArray(v)) return "[" + v.map(pyDumps).join(", ") + "]";
+  if (v && typeof v === "object") return "{" + Object.entries(v).map(([k, x]) => JSON.stringify(k) + ": " + pyDumps(x)).join(", ") + "}";
+  return JSON.stringify(v) ?? "null";
+}
+
+/** Append one line to a JSONL file, making its folder. Throws when it cannot (the caller decides) / JSONL に 1 行足す。書けなければ例外 */
+export function appendJsonl(path        , row                         )       {
+  mkdirSync(dirname(path), { recursive: true });
+  appendFileSync(path, pyDumps(row) + "\n");
+}
+
+/** The decision log writer of one gate. A spelling outside the declaration is kept as decision_undeclared, not written as is.
+ *  The decision log never stops a gate. /
+ *  門 1 本の判定の記録の書き手。宣言に無い綴りは、そのまま書かずに decision_undeclared として残す。判定の記録のために門を止めない */
+export const RESERVED = ["at", "event", "session", "hook", "decision", "rule", "observe"];
+
+export function recorder(hook        , decisions                   , rules                   ) {
+  return (d         , decision        , rule        , extra                          = {})       => {
+    if (!decisions.includes(decision) || !rules.includes(rule)) {
+      extra = { ...extra, undeclared: decision, undeclared_rule: rule };
+      decision = "decision_undeclared";
+      rule = "undeclared";
+    }
+    //   The reserved keys cannot be overwritten by extra (an extra "at" would put the row's time out of order). The writer keeps them
+    //   under "x_" instead: dropping them would lose the value without anyone noticing
+    //   予約語は extra で上書きさせない（extra の "at" で行の時刻が狂う）。書き手が `x_` を付けて残す。捨てると値が誰にも気づかれずに消える
+    const rest = Object.fromEntries(Object.entries(extra).map(([k, v]) => [RESERVED.includes(k) ? "x_" + k : k, v]));
+    try {
+      state().log({ at: stamp(), event: d.hook_event_name ?? null, session: d.session_id ?? null, hook,
+        decision, rule, ...rest, observe: observingGate(hook) });
+    } catch { /* never stop for the decision log / 判定の記録のために止めない */ }
+  };
+}
+
+/** The crash row, written without the gate's own recorder (the recorder may be what failed) /
+ *  落ちたことの行。門の書き手を通さない（書き手が落ちた原因でありうる） */
+export function noteCrash(hook        , d         , why        )       {
+  try {
+    state().log({ at: stamp(), event: d.hook_event_name ?? null, hook, session: d.session_id ?? null,
+      decision: "crash", rule: "hook_crashed", why, observe: observingGate(hook) });
+  } catch { /* never stop for the decision log / 判定の記録のために止めない */ }
+}
+
+/** How each event closes when a gate crashes. Other events pass: they have no form that stops /
+ *  落ちたときの閉じ方はイベント名で決まる。ほかのイベントは通す（止める形が無い） */
+export const CLOSE_ON                                   = {
+  PreToolUse: "deny",
+  Stop: "block",
+  SubagentStop: "block",
+  UserPromptSubmit: "block",
+};
+
+const CRASHED                         = {
+  "base.crashed_deny": "**この層のフックが落ちた。** 強制する層は、落ちたら拒否する。\n\n{{tail}}\n\n**フックを直してから起動すること。**",
+  "base.crashed_block": "**この層のフックが落ちた。** 落ちたフックは通したフックと区別が付かないので、通さずに差し戻す。"
+    + "\n\n{{tail}}\n\n**フックを直してから続けること。**",
+};
+
+/** **What a gate decides, in a form no harness owns.** Every gate says its verdict through `emit` and nothing else; only `toClaudeCode`
+ *  knows Claude Code's JSON. Another harness gets its own renderer and the gates stay as they are (docs/design/harness-neutral.md, step 1).
+ *  Fields, at most the ones a gate uses together today:
+ *    deny     stop the tool about to run, with the reason (before a tool)
+ *    block    send the agent back, with the reason (end of turn, the person's message, ...)
+ *    note     a note for the agent, under the event it answers
+ *    tell     a message for the person, not the agent
+ *    rewrite  the tool's input, replaced (before a tool)
+ *    plain    text printed as is, with no line end (a harness that reads plain text shows it)
+ *  **門が決めたことを、どのハーネスにも属さない形で表す。** 門は判定を `emit` だけで出す。Claude Code の JSON を知っているのは `toClaudeCode` だけ。
+ *  ほかのハーネスには別の書き出しを足せば、門はそのまま使える（docs/design/harness-neutral_ja.md の段 1）。
+ *    deny 走る前の道具を止める（理由つき）／ block エージェントを差し戻す（理由つき）／ note エージェントへの一言（答える行事の名前つき）／
+ *    tell 利用者への知らせ／ rewrite 道具への入力の差し替え／ plain そのまま出す文（行末なし） */
+                       
+                
+                 
+                                         
+                
+                                                              
+                 
+  
+
+/** The verdict as Claude Code reads it: the same bytes the gates printed before the verdict existed (the key order too) /
+ *  Claude Code が読む形。判定の形を入れる前に門が出していたのと同じ文字列（鍵の順も） */
+export function toClaudeCode(v         )         {
+  if (v.plain !== undefined) return v.plain;
+  if (v.deny !== undefined) return JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: v.deny } });
+  if (v.block !== undefined) return JSON.stringify({ decision: "block", reason: v.block });
+  const o                          = {};
+  if (v.tell !== undefined) o.systemMessage = v.tell;
+  if (v.rewrite) o.hookSpecificOutput = { hookEventName: v.rewrite.event, updatedInput: v.rewrite.input };
+  else if (v.note) o.hookSpecificOutput = { hookEventName: v.note.event, additionalContext: v.note.text };
+  return JSON.stringify(o);
+}
+
+//   **Where verdicts go** (docs/design/harness-neutral.md, step 2). By default to stdout in Claude Code's form. A harness that calls a gate
+//   as a function (evaluate.mts) puts a sink here and gets the verdicts themselves /
+//   **判定の行き先**（設計の文書の段 2）。既定は Claude Code の形で標準出力へ。門を関数で呼ぶハーネス（evaluate.mts）は受け口を置き、判定そのものを受け取る
+                                        
+const toStdout       = (v) => { process.stdout.write(toClaudeCode(v) + (v.plain !== undefined ? "" : "\n")); };
+let sink       = toStdout;
+/** Put a sink in place; returns the one it replaced / 受け口を差し替える。前の受け口を返す */
+export function useOutput(f      )       { const old = sink; sink = f; return old; }
+
+/** Say the verdict: the only place a gate's verdict leaves it / 判定を出す。門の判定が出ていくのはここだけ */
+export function emit(v         )       {
+  sink(v);
+}
+
+export function deny(reason        )       {
+  emit({ deny: reason });
+}
+
+/** Close in the form the event takes. Returns whether it printed anything /
+ *  イベント名に合った形で閉じる。何か出したかを返す */
+export function close(event        , why        , hook        , stopActive         )          {
+  const kind = CLOSE_ON[event];
+  if (!kind) return false;
+  if (kind === "block" && stopActive) return false;   // re-entry: stopping here would never end / 再入。ここで止めると終われない
+  const tail = hook ? `  ${hook}: ${why}` : `  ${why}`;
+  //   A gate with its own wording keeps it: "<gate>.crashed" in the table, with {{hook}} and {{why}}. Only the wording: the form is
+  //   still chosen here / 自前の文を持つ門はそれを使う: 表の「<門>.crashed」（{{hook}} と {{why}}）。変えるのは文だけで、形はここで選ぶ
+  const own = hook ? entry(`${hook}.crashed`) : null;
+  if (own !== null) {
+    const reason = fill(own, { hook, why });
+    if (kind === "deny") deny(reason);
+    else emit({ block: reason });
+    return true;
+  }
+  if (kind === "deny") deny(textOr(CRASHED["base.crashed_deny"], "base.crashed_deny", { tail }));
+  else emit({ block: textOr(CRASHED["base.crashed_block"], "base.crashed_block", { tail }) });
+  return true;
+}
+
+/** The last lines of the transcript (at most 4 MB from the end). No transcript: no lines / 会話の記録の末尾の行（末尾 4 MB まで） */
+export function tailLines(path         )           {
+  if (typeof path !== "string" || !path) return [];
+  try {
+    const size = statSync(path).size;
+    const n = Math.min(size, TAIL);
+    const fd = openSync(path, "r");
+    const buf = Buffer.alloc(n);
+    readSync(fd, buf, 0, n, size - n);
+    closeSync(fd);
+    const lines = buf.toString("utf-8").split("\n");
+    if (size > n) lines.shift();   // the first line may be cut / 先頭の行は途中で切れうる
+    return lines;
+  } catch { return []; }
+}
+
+/** Whether the module at metaUrl is the program node was started with, compared by the real path: a path through a symlink
+ *  (macOS's /var → /private/var, a linked plugin folder) must still run /
+ *  metaUrl の module が node の入口か。実の道で比べる: symlink を通る道（macOS の /var → /private/var、つないだ plugin の置き場）でも走らせるため */
+export function isEntry(metaUrl        )          {
+  try {
+    if (W) return realpathSync(W.gate) === realpathSync(fileURLToPath(metaUrl));
+    return !!process.argv[1] && pathToFileURL(realpathSync(process.argv[1])).href === pathToFileURL(realpathSync(fileURLToPath(metaUrl))).href;
+  } catch { return false; }
+}
+
+/** The path the gate was started by: in a worker, the path dispatch.mts gave (node resolved the entry's links, so this is the real path);
+ *  else argv[1] (links kept). Empty when unknown /
+ *  門が起こされたときの道。worker では dispatch.mts が渡した道（node が入口の link を解くので実の道）、それ以外は argv[1]（link は解かない）。分からなければ空 */
+export function startedAs()         { return W ? W.gate : (process.argv[1] ?? ""); }
+
+/** Read the payload on stdin and run the gate. **A crash closes** in the form the event takes, and the crash is written to the decision log
+ *  (a failed gate looks the same as a gate that passed) /
+ *  標準入力の payload を読んで門を走らせる。**落ちたら閉じる**（イベント名に合った形で）。落ちたことは判定の記録に書く
+ *  （落ちた門は通した門と区別が付かない） */
+export async function run(hook        , main                                      )                {
+  let d          = {};
+  try {
+    const v = JSON.parse((W ? W.raw : readFileSync(0, "utf8")) || "{}");
+    if (v && typeof v === "object" && !Array.isArray(v)) d = v           ;
+  } catch { /* a broken payload is an empty one / 壊れた入力は空として読む */ }
+  await runOn(hook, main, d);
+}
+
+/** Run the gate on a payload already read. **A crash closes** as in run() / 読み終えた入力で門を走らせる。**落ちたら閉じる**のは run() と同じ */
+export async function runOn(hook        , main                                      , d         )                {
+  try {
+    await main(d);
+  } catch (e) {
+    const why = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
+    noteCrash(hook, d, why.slice(0, 300));
+    //   Read the event name without calling anything on it: a payload whose event is not a string must not fail here too
+    //   行事名は何も呼ばずに読む（行事名が文字列でない入力で、ここでもう一度落ちないように）
+    //   Python's bool(): an empty object or list is false (with `!!` an empty object would read as re-entry and pass)
+    //   Python の bool()。空の object・list は偽（`!!` では空の object を再入と読んで通してしまう）
+    close(typeof d.hook_event_name === "string" ? d.hook_event_name : "", why, hook, !falsy(d.stop_hook_active));
+  }
+}
+
+/** Python's shlex.split(s) (posix, no comments): the words, or null where Python raises ValueError (an open quote, a trailing "\").
+ *  Only " ", \t, \r and \n split words, as shlex's whitespace /
+ *  Python の shlex.split(s)（posix・註なし）。語の並び。Python が ValueError を投げる所（閉じない引用符・末尾の「\」）は null。
+ *  語を割るのは shlex の空白（" "・\t・\r・\n）だけ */
+export function pyShlexSplit(s        )                  {
+  const WS = " \t\r\n", Q = "'\"";
+  const out           = [];
+  let state                = " ", token = "", quoted = false, esc = " ";
+  const chars = Array.from(s);
+  let i = 0;
+  for (;;) {
+    const c = i < chars.length ? chars[i++] : "";
+    if (state === null) break;
+    if (state === " ") {
+      if (!c) { state = null; }
+      else if (WS.includes(c)) { if (token || quoted) { out.push(token); token = ""; quoted = false; } continue; }
+      else if (c === "\\") { esc = "a"; state = c; }
+      else if (Q.includes(c)) { state = c; }
+      else { token = c; state = "a"; }
+    } else if (Q.includes(state)) {
+      quoted = true;
+      if (!c) return null;                                  // No closing quotation
+      if (c === state) state = "a";
+      else if (c === "\\" && state === "\"") { esc = state; state = c; }
+      else token += c;
+    } else if (state === "\\") {
+      if (!c) return null;                                  // No escaped character
+      if (Q.includes(esc) && c !== state && c !== esc) token += state;
+      token += c; state = esc;
+    } else {   // "a"
+      if (!c) { state = null; }
+      else if (WS.includes(c)) { state = " "; if (token || quoted) { out.push(token); token = ""; quoted = false; } continue; }
+      else if (Q.includes(c)) { state = c; }
+      else if (c === "\\") { esc = "a"; state = c; }
+      else token += c;
+    }
+    if (state === null) { if (token || quoted) out.push(token); break; }
+  }
+  return out;
+}
+
+//   The heredoc body, with the rest of the marker line ("s" for a body over several lines, "d" for the body's place) /
+//   ヒアドキュメントの本体と、区切り行の残り（複数行の本体は「s」、本体の位置は「d」で取る）
+export const HEREDOC = new RegExp(`<<-?[${PY_WS}]*'?"?([A-Za-z_][A-Za-z0-9_]*)'?"?([^\\n]*)\\n(.*?)\\n\\1`, "gsdu");
+//   A body that can run: piped to a shell. After "sh", the next character is not a word character /
+//   本体が実行されうる形: 殻に渡る。「sh」の次の字は語の字でない
+export const PIPED_SH = new RegExp(`\\|[${PY_WS}]*(?:ba|z|k)?sh(?![\\p{L}\\p{N}_])`, "u");
+//   The only head that just takes the body as data / 本体をデータとして受け取るだけの器
+export const DATA_SINKS = new Set(["cat"]);
+
+/** The first word of the step before "<<", or "" / 「<<」の手前の段の先頭語。取れなければ "" */
+export function heredocHead(cmd        , at        )         {
+  let seg = cmd.slice(0, at);
+  for (const sep of ["\n", ";", "&&", "||", "|", "&"]) {
+    const k = seg.lastIndexOf(sep);
+    if (k >= 0) seg = seg.slice(k + sep.length);
+  }
+  const toks = pyShlexSplit(seg);
+  if (toks === null) return "";
+  for (const t of toks) {
+    if (/^[A-Za-z_][A-Za-z0-9_]*=[^\n]*$/u.test(t)) continue;   // a leading NAME=value is not the head / 前置きの環境変数は頭ではない
+    return (t.split("/").pop() || t).toLowerCase();
+  }
+  return "";
+}
+
+/** The command with only the heredoc bodies blanked, one space per code point. strict: blank only when the head is a data sink and
+ *  the body is not piped to a shell /
+ *  ヒアドキュメントの本体だけを伏せた写し。符号位置 1 つにつき空白 1 つ。strict: 頭がデータを受けるだけの器で、本体が殻に渡らないときだけ伏せる */
+export function maskHeredoc(cmd        , strict = false)         {
+  let out = cmd, shift = 0;   // a pair of surrogates becomes one space, so later places move by shift / 対の代用符号は空白 1 つになるので、後ろの位置は shift だけ動く
+  for (const h of cmd.matchAll(HEREDOC)) {
+    if (strict) {
+      if (!DATA_SINKS.has(heredocHead(cmd, h.index )) || PIPED_SH.test(h[2])) continue;
+    } else if (PIPED_SH.test(h[2])) continue;
+    const [a, b] = h.indices [3] ;
+    const n = Array.from(cmd.slice(a, b)).length;
+    out = out.slice(0, a + shift) + " ".repeat(n) + out.slice(b + shift);
+    shift += n - (b - a);
+  }
+  return out;
+}
+
+//   The shell's separators that may stick to a word / 語に貼りついた殻の区切り
+const PUNCT = "();<>|&`";
+const PUNCT_BASE = PUNCT;
+//   The word pyShlexPunct's newline option puts for a newline outside quotes. A NUL cannot stand in a shell word, so no real word
+//   equals it / pyShlexPunct の newline が引用の外の改行に置く語。殻の語に NUL は入らないので、本物の語とは重ならない
+export const NL_WORD = "\u0000\n";
+
+/** Python's list(shlex.shlex(s, posix=True, punctuation_chars=PUNCT)) with whitespace_split = True: the words, or null where Python
+ *  raises ValueError (an open quote, a trailing "\"). Unlike shlex.split, "#" starts a comment up to the end of the line.
+ *  opts: other shlex settings (punctuation, whitespace, no comments) for a gate that needs them /
+ *  Python の shlex.shlex（posix・区切り記号つき・whitespace_split）を回した語の並び。Python が ValueError を投げる所は null。
+ *  shlex.split と違い、「#」から行末までは註として読み飛ばす。opts: 別の shlex の設定（区切り・空白・註なし）が要る門のため */
+export function pyShlexPunct(s        , opts                                                                         = {})                  {
+  //   newline: a "\n" outside quotes becomes the word NL_WORD of its own (not whitespace, never stuck to another mark; a quoted "\n"
+  //   stays text), and a comment ends before it. Not in Python's shlex /
+  //   newline: 引用の外の「\n」を、空白でなく、ほかの記号とも貼りつかない 1 語 NL_WORD にする（引用の中の「\n」は文のまま）。
+  //   註もその手前で終える。Python の shlex には無い
+  const NL = opts.newline ?? false;
+  const PUNCT = opts.punct ?? PUNCT_BASE, WS = opts.ws ?? (NL ? " \t\r" : " \t\r\n"), Q = "'\"", CMT = opts.comments ?? true;
+  const chars = Array.from(s);
+  const back           = [];   // _pushback_chars (popped from the end) / 先読みで戻した字（末尾から取る）
+  const out           = [];
+  let i = 0;
+  let state                = " ";
+  const readline = ()       => {   // StringIO.readline(): up to and including the next "\n" / 次の「\n」まで（含む）
+    if (NL) { while (i < chars.length && chars[i] !== "\n") i++; return; }   // newline: stop before it / newline: その手前で止める
+    while (i < chars.length && chars[i++] !== "\n") { /* skip */ }
+  };
+  for (;;) {   // one read_token per round / 1 周で read_token 1 回
+    let token = "", quoted = false, esc = " ";
+    for (;;) {
+      const c = back.length ? back.pop()  : i < chars.length ? chars[i++] : "";
+      if (state === null) { token = ""; break; }
+      if (state === " ") {
+        if (!c) { state = null; break; }
+        else if (NL && c === "\n") { out.push(NL_WORD); continue; }
+        else if (WS.includes(c)) { if (token || quoted) break; continue; }
+        else if (CMT && c === "#") readline();
+        else if (c === "\\") { esc = "a"; state = c; }
+        else if (PUNCT.includes(c)) { token = c; state = "c"; }
+        else if (Q.includes(c)) state = c;
+        else { token = c; state = "a"; }
+      } else if (Q.includes(state)) {
+        quoted = true;
+        if (!c) return null;                                  // No closing quotation
+        if (c === state) state = "a";
+        else if (c === "\\" && state === "\"") { esc = state; state = c; }
+        else token += c;
+      } else if (state === "\\") {
+        if (!c) return null;                                  // No escaped character
+        if (Q.includes(esc) && c !== state && c !== esc) token += state;
+        token += c;
+        state = esc;
+      } else {   // "a" or "c"
+        if (!c) { state = null; break; }
+        else if (NL && c === "\n") { back.push(c); state = " "; if (token || quoted) break; continue; }
+        else if (WS.includes(c)) { state = " "; if (token || quoted) break; continue; }
+        else if (CMT && c === "#") {
+          readline();
+          state = " ";
+          if (token || quoted) break;
+          continue;
+        } else if (state === "c") {
+          if (PUNCT.includes(c)) token += c;
+          else { back.push(c); state = " "; break; }       // c is not whitespace here / ここで c は空白でない
+        } else if (Q.includes(c)) state = c;
+        else if (c === "\\") { esc = "a"; state = c; }
+        else if (!PUNCT.includes(c)) token += c;
+        else {
+          back.push(c);
+          state = " ";
+          if (token || quoted) break;
+          continue;
+        }
+      }
+    }
+    if (!quoted && token === "") return out;                   // eof (None) ends the iteration / None で回るのが終わる
+    out.push(token);
+  }
+}
+
+/** The steps of a command, each a list of words, or null when it cannot be read. Heredoc bodies are masked, "\" + newline is folded,
+ *  and only the control operators at depth 0 split: "(", ")" and "`" count the depth and are dropped, redirections stay as words /
+ *  命令を段に割る。読めなければ null。heredoc の本文は伏せ、「\」＋改行は畳み、深さ 0 の制御演算子だけで割る。
+ *  「(」「)」「`」は深さを数えて捨て、リダイレクトは語として残す */
+export function segments(cmd        , opts                                          = {})                    {
+  //   newline: a newline outside quotes also splits at depth 0, like ";" (inside "(" it is dropped, as ";" there does not split either).
+  //   Without it, "echo …⏎grep … <file>" reads as one echo step
+  //   newline: 引用の外の改行も、深さ 0 では「;」と同じく割る（「(」の中では捨てる。そこでは「;」も割らないので同じ扱い）。
+  //   無いと「echo …⏎grep … <file>」を echo の 1 段と読む
+  //   nested: split inside "(" too (";", "&&", "|", "&" and, with newline, a newline). Without it, "(echo a; grep … <file>)" reads as
+  //   one echo step / nested: 「(」の中でも割る（「;」「&&」「|」「&」と、newline なら改行）。無いと「(echo a; grep … <file>)」を echo の 1 段と読む
+  const NEST = opts.nested ?? false;
+  //   Fold "\" + newline only when the "\" is not itself escaped, that is after an odd run of "\" (otherwise "echo a\\⏎cat <file>"
+  //   folds into one echo step) / 「\」＋改行を畳むのは、その「\」が逃がされていないとき、つまり「\」が奇数個続いた後だけ
+  //   （でないと「echo a\\⏎cat <file>」を echo の 1 段に畳む）
+  const toks = pyShlexPunct(maskHeredoc(cmd).replace(/(?<!\\)((?:\\\\)*)\\\n/gu, "$1 "), { newline: opts.newline ?? false });
+  if (toks === null) return null;
+  const segs             = [];
+  let cur           = [], depth = 0, bt = false;
+  for (const t of [...toks, ";"]) {
+    if (t === NL_WORD) {
+      if ((depth === 0 || NEST) && cur.length) { segs.push(cur); cur = []; }
+      continue;
+    }
+    const cs = Array.from(t);
+    if (t && cs.every((c) => PUNCT.includes(c))) {
+      if (t.includes("`")) {
+        bt = !bt;
+        depth += bt ? 1 : -1;
+      }
+      depth = Math.max(0, depth + cs.filter((c) => c === "(").length - cs.filter((c) => c === ")").length);
+      if (cs.every((c) => "()`".includes(c))) continue;      // nesting marks, not words / 入れ子の印。語ではない
+      if ((depth === 0 || NEST) && cs.every((c) => ";|&".includes(c))) {
+        if (cur.length) segs.push(cur);
+        cur = [];
+        continue;
+      }
+    }
+    cur.push(t);
+  }
+  return segs;
+}
