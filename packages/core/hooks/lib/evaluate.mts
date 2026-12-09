@@ -36,13 +36,16 @@ export type Main = (d: Payload) => void | Promise<void>;
 //   Gate names are file names: letters, digits and "-" only, so a name cannot reach outside hooks/ /
 //   門の名前は file の名前。英小文字・数字・「-」だけ（名前で hooks/ の外を指せないように）
 const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+//   The gates sit next to this folder with this file's extension: .mts in the source and dist/claude-code, .js in dist/amate /
+//   門はこの folder の隣に、この file と同じ拡張子で在る（正本と dist/claude-code は .mts、dist/amate は .js）
+const EXT = import.meta.url.endsWith(".js") ? ".js" : ".mts";
 const mains = new Map<string, Main>();
 
 async function load(gate: string): Promise<Main> {
   const hit = mains.get(gate);
   if (hit) return hit;
   if (!NAME.test(gate)) throw new TypeError(`not a gate name: ${JSON.stringify(gate)}`);
-  const m = (await import(new URL(`../${gate}.mts`, import.meta.url).href)) as { main?: unknown };
+  const m = (await import(new URL(`../${gate}${EXT}`, import.meta.url).href)) as { main?: unknown };
   if (typeof m.main !== "function") throw new TypeError(`${gate} has no main`);
   mains.set(gate, m.main as Main);
   return m.main as Main;
@@ -68,7 +71,7 @@ function queued(gate: string, find: () => Promise<Main>, payload: Payload, ports
   queue = job.catch(() => undefined);
   const ms = ports.timeoutMs ?? TIMEOUT_MS;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const late = new Promise<Result>((resolve) => {
+  const late: Promise<Result> = new Promise((resolve) => {
     timer = setTimeout(() => {
       try {
         logTo.log({ at: stamp(), event: payload.hook_event_name ?? null, session: payload.session_id ?? null, hook: gate,
