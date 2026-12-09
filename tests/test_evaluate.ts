@@ -141,3 +141,26 @@ test("evaluate: **時間内に答えない門は、判定なしの timedOut で�
   //   この試験が待つ間に試験の走らせ役が前の結果を標準出力に刷るので、門の JSON だけを探す
   assert.doesNotMatch(out + out2, /permissionDecision|"decision"|late/u);
 });
+
+//   A harness without a transcript file gives the person's words itself (humanWords). The allow word is built here, never written whole /
+//   記録の file の無いハーネスは、人の言葉を自分で渡す（humanWords）。許しの語はここで組み立てる（丸ごとは書かない）
+const ev3 = await import(pathToFileURL(join(PLUGIN, "hooks", "lib", "evaluate.mts")).href) as {
+  evaluate: (gate: string, d: Row, ports?: { state?: Store; humanWords?: (d: Row) => string }) =>
+    Promise<{ verdicts: Verdict[]; crashed: boolean; timedOut: boolean }>;
+};
+const turnLib = await import(pathToFileURL(join(PLUGIN, "hooks", "lib", "turn.mts")).href) as { humanWords: (d: Row) => string };
+const ALLOW_WORD = "allow" + " " + "SEC" + "RET";
+const readSecret: Row = { hook_event_name: "PreToolUse", session_id: "s-hw", tool_name: "Read",
+  tool_input: { file_path: join(wk, "proj", "." + "env") } };
+
+test("evaluate: **人の言葉を渡せる**（humanWords）。渡した言葉に許しの語があれば secret が通り、無ければ止める。呼んだ後は既定の読み方に戻る", async () => {
+  const [denied] = await quiet(() => ev3.evaluate("secret-guard", readSecret, { state: new Mem(), humanWords: () => "please read it" }));
+  assert.equal(denied.verdicts.length, 1);
+  assert.ok(denied.verdicts[0].deny, JSON.stringify(denied.verdicts));
+  const mem = new Mem();
+  const [opened] = await quiet(() => ev3.evaluate("secret-guard", readSecret, { state: mem, humanWords: () => "ok, " + ALLOW_WORD }));
+  assert.deepEqual([opened.verdicts, opened.crashed], [[], false]);
+  assert.deepEqual(mem.rows.map((x) => [x.decision, x.rule]), [["pass", "allow_secret"]]);
+  //   The default reader is back: this payload has no transcript, so it reads nothing / 既定の読み方に戻る。この入力に記録は無いので何も読まない
+  assert.equal(turnLib.humanWords(readSecret), "");
+});
