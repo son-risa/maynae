@@ -669,4 +669,6 @@ function gate(d: Payload, event: unknown): void {
     key_or_sha: key || sha, sha, fpkey: key || "" }));
 }
 
+export { main };   // evaluate.mts calls it / evaluate.mts が呼ぶ
+
 if (isEntry(import.meta.url)) await run(HOOK, main);

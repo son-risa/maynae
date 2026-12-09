@@ -381,9 +381,18 @@ export function toClaudeCode(v: Verdict): string {
   return JSON.stringify(o);
 }
 
-/** Say the verdict: the only place a gate writes to stdout / 判定を出す。門が標準出力に書くのはここだけ */
+//   **Where verdicts go** (docs/design/harness-neutral.md, step 2). By default to stdout in Claude Code's form. A harness that calls a gate
+//   as a function (evaluate.mts) puts a sink here and gets the verdicts themselves /
+//   **判定の行き先**（設計の文書の段 2）。既定は Claude Code の形で標準出力へ。門を関数で呼ぶハーネス（evaluate.mts）は受け口を置き、判定そのものを受け取る
+export type Sink = (v: Verdict) => void;
+const toStdout: Sink = (v) => { process.stdout.write(toClaudeCode(v) + (v.plain !== undefined ? "" : "\n")); };
+let sink: Sink = toStdout;
+/** Put a sink in place; returns the one it replaced / 受け口を差し替える。前の受け口を返す */
+export function useOutput(f: Sink): Sink { const old = sink; sink = f; return old; }
+
+/** Say the verdict: the only place a gate's verdict leaves it / 判定を出す。門の判定が出ていくのはここだけ */
 export function emit(v: Verdict): void {
-  process.stdout.write(toClaudeCode(v) + (v.plain !== undefined ? "" : "\n"));
+  sink(v);
 }
 
 export function deny(reason: string): void {
@@ -452,6 +461,11 @@ export async function run(hook: string, main: (d: Payload) => void | Promise<voi
     const v = JSON.parse((W ? W.raw : readFileSync(0, "utf8")) || "{}");
     if (v && typeof v === "object" && !Array.isArray(v)) d = v as Payload;
   } catch { /* a broken payload is an empty one / 壊れた入力は空として読む */ }
+  await runOn(hook, main, d);
+}
+
+/** Run the gate on a payload already read. **A crash closes** as in run() / 読み終えた入力で門を走らせる。**落ちたら閉じる**のは run() と同じ */
+export async function runOn(hook: string, main: (d: Payload) => void | Promise<void>, d: Payload): Promise<void> {
   try {
     await main(d);
   } catch (e) {
