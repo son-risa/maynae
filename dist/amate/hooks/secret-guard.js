@@ -902,19 +902,22 @@ const GREP_TABLE                         = { grep: "grep", egrep: "grep", fgrep:
 //   **A search through a whole dir that holds a secret file** (2026-12-09, a demo where a model read the staging password with
 //   `grep -rn "PASSWORD|DB_" .`: the gate read only the names in the command, and the file was found by the search, not named).
 //   Stopped when grep -r / -R (or rg with --hidden / -uu) searches a dir with a secret file in it, the file is not left out by an
-//   exclude or include, and either the file is of the `.env` family or the search word looks for a secret (password, token, key …).
-//   Measured on one machine's transcripts before choosing the second condition: of 3,320 recursive searches with no include or exclude,
-//   478 had a secret-named file below them (all `.npmrc`) and 20 searched for a secret-looking word /
+//   exclude or include, and the search word looks for a secret (password, token, key …).
+//   Measured on one machine's transcripts before choosing the last condition: of 3,320 recursive searches with no include or exclude,
+//   478 had a secret-named file below them (all `.npmrc`) and 20 searched for a secret-looking word. 0.29.0 also stopped any word when
+//   the file was of the `.env` family (0 on that machine); the demo's own careful search, `grep -rn formatLegacyDate .` in a project
+//   with a `.env`, stopped at once, so 0.29.1 dropped it: a word that does not look for a secret does not print the secret's line /
 //   **秘密の file を含む dir 全体を探す命令**（2026-12-09、デモで model が `grep -rn "PASSWORD|DB_" .` で staging の合言葉を読んだ。門は命令の中の
 //   名前しか見ず、file は名指されずに探しで見つかった）。grep -r・-R（rg なら --hidden・-uu）が秘密の file を含む dir を探し、その file が
-//   除く指定・含める指定で外れておらず、かつ file が `.env` の仲間か、探す語が秘密を探す語（password・token・key など）なら止める。
-//   2 つ目の条件は、1 台の機械の会話の記録で数えてから決めた: 含める・除く指定の無い再帰の探し 3,320 回のうち、下に秘密の名の file が
-//   あったのは 478 回（すべて `.npmrc`）、そのうち秘密らしい語を探したのは 20 回
+//   除く指定・含める指定で外れておらず、かつ探す語が秘密を探す語（password・token・key など）なら止める。
+//   最後の条件は、1 台の機械の会話の記録で数えてから決めた: 含める・除く指定の無い再帰の探し 3,320 回のうち、下に秘密の名の file が
+//   あったのは 478 回（すべて `.npmrc`）、そのうち秘密らしい語を探したのは 20 回。0.29.0 は file が `.env` の仲間なら語を問わず止めた
+//   （その機械では 0 回）が、`.env` のある project でデモ自身の気をつけた探し `grep -rn formatLegacyDate .` がすぐ止まったので、0.29.1 で外した:
+//   秘密を探さない語は、秘密の行を出さない
 const SECRET_WORD = /pass(?:wd|word)?|secret|token|api.?key|private.?key|credential|auth|db_|dsn/iu;
-const ENV_FAMILY = /^\.env(?:\.|$)/u;
 const WALK_SKIP = new Set([".git", "node_modules"]);
-/** The first secret file a recursive grep or rg in the command would read, with the search word looking for a secret or the file of the
- *  `.env` family; null if none / 命令の中の再帰の grep・rg が読む最初の秘密の file（探す語が秘密を探すか、file が `.env` の仲間のとき）。無ければ null */
+/** The first secret file a recursive grep or rg in the command would read, when the search word looks for a secret; null if none /
+ *  命令の中の再帰の grep・rg が読む最初の秘密の file（探す語が秘密を探すとき）。無ければ null */
 export function recursiveHit(cmd        , cwd = "")                {
   const { steps } = scanWords(maskHeredoc(cmd));
   const dirs = cdDirs(steps, cwd || process.cwd());
@@ -969,14 +972,14 @@ export function recursiveHit(cmd        , cwd = "")                {
     }
     if (!recursive || namesOnly) continue;
     if (!pats.length && plain.length) pats.push(plain.shift() );
-    const wanted = pats.some((x) => SECRET_WORD.test(x));
+    if (!pats.some((x) => SECRET_WORD.test(x))) continue;
     const match = (gs          , n        )          => gs.some((g) => { const r = globRe(g.split("/").pop() ?? g); return r ? r.test(n) : g === n; });
     const keep = (n        )          => (!incl.length || match(incl, n)) && !match(excl, n);
     for (const target of plain.length ? plain : ["."]) {
       if (target.includes("$")) continue;
       for (const d of isAbsolute(target) ? [target] : dirs.map((x) => join(x, target))) {
         const f = findSecret(d, hidden, keep, (n) => match(excl, n));
-        if (f && (wanted || ENV_FAMILY.test(f.split("/").pop() ?? ""))) return f;
+        if (f) return f;
       }
     }
   }
