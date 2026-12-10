@@ -38,6 +38,11 @@ maynae is a set of parts that **make an AI agent keep its working manners**. Man
 - Next is the AMATE adapter. After that, the gates split into a judging core and one adapter per harness, so they can reach other harnesses ([design document](../../docs/design/harness-neutral.md)).
 - Manners and a gate that cut down stopping to ask at every reversible choice in long work are being tried in-house. They come in after their effect is measured.
 
+## Related products
+
+- **AMATE**: an AI harness for business work. It is planned to ship with maynae (not yet). The next adapter maynae gets is AMATE's (see "Status and next steps" above).
+- **AMATE app**: the window for asking AMATE's AI from an iPhone or a Mac ([docs](https://docs.amate.ai/apple/)). maynae works on the AMATE side, so nothing goes into the app.
+
 ## Read next
 
 - Install and run: [Get started](get-started.md)
