@@ -33,6 +33,8 @@ A PR should not land before someone has read its current contents. This gate sto
 | `MAYNAE_REVIEW_DEFAULT` | (not set) | For a product that takes the gates in: `1` requires review by default. A repo's own `"review": {"required": false}` still wins. |
 | `MAYNAE_REVIEW_DIR` | `<state>/review` | The folder of review records. |
 | `MAYNAE_CONFIG_NAMES` | (empty) | More settings file names next to `maynae.json`. |
+| `MAYNAE_ROUNDS_CORE_PROJECT` | (unset) | Round counter tool, as a path from the project folder. Read first. Used only for the round written next to a decision. |
+| `MAYNAE_ROUNDS_CORE` | (unset) | Round counter tool, as a path from the plugin folder or absolute. |
 
 The order is: `MAYNAE_REVIEW_REQUIRED`, then `"review": {"required": true|false}` in `maynae.json` at the root, then `MAYNAE_REVIEW_DEFAULT`, then not required.
 

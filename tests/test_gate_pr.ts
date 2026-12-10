@@ -1036,3 +1036,18 @@ test("pr-guard: **MAYNAE_REVIEW_DEFAULT の \"1\" は、設定 file の無い re
   const [out0, rows0] = unreviewedWith("dflt1-knob0", null, "0", "1");
   assert.ok(!out0.includes('"deny"') && rows0.includes("note_unreviewed_not_required"), `${out0.slice(0, 160)} ／ ${rows0}`);
 });
+
+//   ---- The round counter found by settings (0.30.1). A copy taken in one folder deeper found nothing from a repo without the tool and
+//   recorded core_missing on every landing / 巡を数える道具を設定で探す。1 段深く取り込んだ写しは、道具の無い repo から使うと見つからなかった
+test("pr-guard: **巡を数える道具は設定で指せる**（project からの道を先に、次に hooks の上からの道か絶対の道）", async () => {
+  const { roundsCore } = await import(GATE) as { roundsCore: (env?: NodeJS.ProcessEnv) => string | null };
+  const proj = tmp("rc-proj");
+  const rel = join("tools", "rounds.ts");
+  mkdirSync(join(proj, "tools"), { recursive: true });
+  writeFileSync(join(proj, rel), "");
+  const abs = join(proj, rel);
+  assert.equal(roundsCore({ CLAUDE_PROJECT_DIR: proj, MAYNAE_ROUNDS_CORE_PROJECT: rel }), abs);
+  assert.equal(roundsCore({ CLAUDE_PROJECT_DIR: wk, MAYNAE_ROUNDS_CORE: abs }), abs);
+  assert.equal(roundsCore({ CLAUDE_PROJECT_DIR: wk, MAYNAE_ROUNDS_CORE: join("no", "such.ts") }), null);
+  assert.equal(roundsCore({ CLAUDE_PROJECT_DIR: wk }), null);
+});
