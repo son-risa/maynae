@@ -30,6 +30,7 @@
 //   入力に対になっていない UTF-16 の半分があると、Python は判定の記録を書けず行が残らなかった。こちらは行を書く
 //
 // 発見者: オーナー —— 2026-10-20 もう 1 台の機械の会話では、進み具合の表と残り分数が出なかった
+import { planDecisions } from "./lib/plans.js";
 import { emit, brand, falsy, isEntry, PY_WS, pyDumps, recorder, run, state, text, turnKey,                            } from "./lib/gate.js";
 
 const HOOK = "progress-note";
@@ -44,6 +45,7 @@ export const DECISIONS = [
 ]         ;
 export const RULES = [
   "noted",            // a word asking how things are going was there; the note was put in / 進み具合を聞く語が在り、返し方を差し込んだ
+  "plans_noted",      // only a word about time or shortening was there; the plans' decisions were put in / 時間や短くする語だけが在り、計画の決めを差し込んだ
   "no_words",         // the text the user typed has no such word / 利用者が打った文に、その語が無い
   "note_failed",      // the check failed (prints nothing) / 確かめが落ちた（何も出さない）
   "not_applicable",   // another event / 行事が違う
@@ -56,6 +58,23 @@ export const record = recorder(HOOK, DECISIONS, RULES);   // exported for the co
 //   Words asking how things are going, and the same request as the work in progress. **Here only** (後何分・あと何分 fall under 何分)
 //   進み具合を聞く語・進めている作業と同じ頼みの語。**ここ 1 か所**（後何分・あと何分は「何分」に入る）
 export const WORDS = /進捗|進み具合|何分|進めてください|合流まで/;
+//   Words that ask how long, or how to make it shorter or faster: the plans' decisions go in (2026-12-11; not the report form, so
+//   "can it be shorter?" is not made to answer as a progress table). Plans come from lib/plans.mts
+//   どれだけかかるか・短く速くする方法を聞く語。計画の決めを差し込む（2026-12-11。報告の形は強いない。「短くできないか」に進み具合の表で返させないため）。
+//   計画は lib/plans.mts から
+export const PLAN_WORDS = /進捗|進み具合|何分|何時間|何日|短く|半分|速く|早く|見積|how long|shorter|faster|estimate/i;
+const PLAN_CHARS = 1500;   // characters of decisions put in, all plans together / 差し込む決めの字数（全部の計画で）
+
+/** The note with the plans' decisions, or "" when there are none. Errors are written into the note, not thrown /
+ *  計画の決めの一言。無ければ ""。誤りは投げずに一言の中に書く */
+export function plansNote(cwd        )                   {
+  let plans;
+  try { plans = planDecisions(cwd); } catch (e) { return [text("progress-note.plans_unreadable", { brand: brand(), why: String((e         ).message).slice(0, 200) }), 0]; }
+  if (!plans.length) return ["", 0];
+  let body = plans.map((p) => p.text === null ? `### ${p.name}\n(${p.source}: ${p.why})` : `### ${p.name}\n${p.source}\n${p.text}`).join("\n\n");
+  if (Array.from(body).length > PLAN_CHARS) body = Array.from(body).slice(0, PLAN_CHARS).join("") + "…";
+  return [text("progress-note.plans", { brand: brand() }) + "\n" + body, plans.length];
+}
 //   Blocks the user did not type, taken out before searching. The end of the tag name is a word boundary in Python's sense (Unicode letters,
 //   digits and _ are word characters; combining marks are not), so `<pasted_contentあ>` is not a tag, the same as the Python gate's \b
 //   利用者が打っていない塊。外してから探す。タグの名前の終わりは Python と同じ語の境目（Unicode の字・数字・_ が語の字。結合記号は入らない）。
@@ -94,25 +113,36 @@ function main(d         )       {
   //   **決して止めない。** 出すのは additionalContext だけ。中の処理が落ちても何も出さない
   let word        ;
   let out         ;
+  let plansCount = 0;
   try {
-    const m = WORDS.exec(typed(d.prompt));
+    const said = typed(d.prompt);
+    const m = WORDS.exec(said);
     //   The turn mark. The Stop gate progress-guard reads "did the user ask how things are going this turn" (rewritten every turn)
     //   ターンの印。Stop の門 progress-guard が「このターンに利用者が進み具合を聞いたか」を読む（毎ターン書き直す）
     try {
       state().write(FOLDER, turnKey(d), pyDumps({ asked: !!m, word: m ? m[0] : "" }));
     } catch { /* no mark is not a reason to stop / 印が書けなくても止めない */ }
-    if (!m) {
+    const pw = PLAN_WORDS.exec(said);
+    const [pnote, nplans] = pw ? plansNote(typeof d.cwd === "string" ? d.cwd : "") : ["", 0];
+    if (!m && !pnote) {
       record(d, "pass", "no_words");
       return;
     }
+    if (!m) {
+      record(d, "note", "plans_noted", { word: pw ? pw[0] : "", plans: nplans });
+      emit({ note: { event: "UserPromptSubmit", text: pnote } });
+      return;
+    }
     word = m[0];
-    out = { note: { event: "UserPromptSubmit", text: text("progress-note.reply", { brand: brand() }) } };
+    const reply = text("progress-note.reply", { brand: brand() });
+    out = { note: { event: "UserPromptSubmit", text: pnote ? reply + "\n\n" + pnote : reply } };
+    if (pnote) plansCount = nplans;
   } catch (e) {
     const why = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
     record(d, "crash", "note_failed", { why: why.slice(0, 200) });
     return;
   }
-  record(d, "note", "noted", { word });
+  record(d, "note", "noted", plansCount ? { word, plans: plansCount } : { word });
   emit(out);
 }
 

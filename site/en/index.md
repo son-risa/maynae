@@ -14,7 +14,7 @@ description: maynae is an open-source set of hooks (gates), subagents (bodies) a
   <p class="rh-lead">Manners asked for in words get forgotten in the middle of a long task. maynae turns some of them into hooks (gates), and a machine stops the AI when it does not keep them.</p>
   <p class="rh-actions"><a class="rh-button rh-button--primary" href="get-started/">Get started</a> <a class="rh-button" href="gates/">Gates</a> <a class="rh-button" href="../../README.md">GitHub</a></p>
   <ul class="rh-status" aria-label="Project status">
-    <li><code>v0.30.2</code></li>
+    <li><code>v0.31.0</code></li>
     <li>Claude Code plugin</li>
     <li>Node.js 22.18 or later</li>
     <li>MIT License</li>
@@ -223,7 +223,7 @@ tail -n 5 ~/.local/state/maynae/guard.jsonl</code></pre>
 <section class="rh-section" aria-labelledby="status">
   <h2 id="status">Status and next steps</h2>
   <ul class="rh-list">
-    <li>The current version is <code>0.30.2</code>, running as a Claude Code plugin.</li>
+    <li>The current version is <code>0.31.0</code>, running as a Claude Code plugin.</li>
     <li>Next is the AMATE adapter. After that, the gates split into a judging core and one adapter per harness, so they can reach other harnesses.</li>
     <li>Manners and a gate that cut down stopping to ask at every reversible choice in long work are being tried in-house. They come in after their effect is measured.</li>
   </ul>
