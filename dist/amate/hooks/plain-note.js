@@ -1,5 +1,5 @@
-// plain-note — **prompt for and check the plain-writing tactics at three points, and record what is found. It never stops.** (2026-10-20, the user's decision)
-// plain-note —— **わかりやすい文書の手筋を、3 つの所で促し・確かめて記録する。止めない。**（2026-10-20、利用者の決め）
+// plain-note — **prompt for and check the plain-writing tactics at three points, and record what is found. It never stops.** (2026-10-20, the owner's decision)
+// plain-note —— **わかりやすい文書の手筋を、3 つの所で促し・確かめて記録する。止めない。**（2026-10-20、オーナーの決め）
 //
 //   Why. Texts for people are mostly written in the chat and copied out to a handwritten letter, a phone message or Word (the user, 10-20).
 //   Starting only from writing a file (Write, Edit) misses the commonest way. So there are three starting points, and the judging is
@@ -32,10 +32,10 @@
 //
 //   Moved from plain-note.py to TS on 2026-10-26 (the first gate of the move, the user's choice). The judging did not change;
 //   the core is now loaded in the same process instead of being started as a child node.
-//   2026-10-26 に plain-note.py から TS に移した（門の移し替えの 1 本目、利用者の決め）。判定は変えていない。
+//   2026-10-26 に plain-note.py から TS に移した（門の移し替えの 1 本目、オーナーの決め）。判定は変えていない。
 //   芯は子の node として起こさず、同じ過程で読み込む。
 //
-// 発見者: 利用者 —— 2026-10-20「起点を Write と Edit だけにするとオペレーションがバグると思います…手書きの手紙やメッセージを…スマホから使って」
+// 発見者: オーナー —— 2026-10-20「起点を Write と Edit だけにするとオペレーションがバグると思います…手書きの手紙やメッセージを…スマホから使って」
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";

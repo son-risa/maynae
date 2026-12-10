@@ -13,9 +13,9 @@
 //   - 裏で走っている作業: run_in_background の呼び出しから、終わりの知らせ（<task-id>）が来た物と TaskStop した物を引いた数
 //   - CronCreate の呼び出し（数えるだけで判定に使わない。watch-core を見よ）
 //
-//   **Stage 0 (2026-12-02, decided by the user)**: every Stop writes one row to the decision log and
+//   **Stage 0 (2026-12-02, decided by the owner)**: every Stop writes one row to the decision log and
 //   prints nothing. A stop would cost a rewritten reply, so the rate is measured first.
-//   **段 0（2026-12-02、利用者が決めた）**: Stop のたびに判定の記録に 1 行書き、何も刷らない。
+//   **段 0（2026-12-02、オーナーが決めた）**: Stop のたびに判定の記録に 1 行書き、何も刷らない。
 //   止めると返事の書き直し 1 回分を使うので、先に率を測る。
 //
 //   Not checked yet: ScheduleWakeup, a background job started before the last 4 MB

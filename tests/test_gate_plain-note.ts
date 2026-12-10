@@ -4,9 +4,9 @@
 // plain-note の検査。門は入力ごとに子の process で起こさず、同じ process の中で呼ぶ（main を await で呼び、標準出力を拾う）。標準入力・標準出力の口のために
 // 1 件を外から起こし、注記の文面まで見る。ほかに 2 件、見る所が main の外にあるので外から起こす: 壊れた入力（run が読む）と、芯の無い木。
 //   Why the gate exists: texts for people are mostly written in the chat and copied out (a handwritten letter, a phone message, Word).
-//   Starting only from writing a file misses the commonest way. **Record only, first; it never stops** (2026-10-20, the user's decision)
+//   Starting only from writing a file misses the commonest way. **Record only, first; it never stops** (2026-10-20, the owner's decision)
 //   門がある理由: 人に渡す文はたいてい会話の中で書かれて写される（手書きの手紙・スマホのメッセージ・Word）。file を書く所だけを起点にしない。
-//   **まず記録だけで、決して止めない**（2026-10-20、利用者の決め）
+//   **まず記録だけで、決して止めない**（2026-10-20、オーナーの決め）
 //
 //   **The core is a stand-in here.** The judging lives in a core (plain-check.ts: which words and forms are hit) that this plugin does not
 //   ship; the product that runs the gate names it (by default three folders up from hooks/, or MAYNAE_PLAIN_CORE). These checks put a
