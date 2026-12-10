@@ -1,0 +1,72 @@
+# English (default) build. Output goes to site/public/. Built with Zensical (reads mkdocs.yml); see site/build.sh.
+site_name: maynae
+site_description: Hooks, skills and subagents that keep an AI agent from repeating failures.
+# Only canonical links and the sitemap use this. Every link between pages is relative, so the
+# built site works under any path (the GitHub Pages origin, or docs.amate.ai/maynae/ in front of it).
+site_url: !ENV [SITE_URL, "https://docs.amate.ai/maynae/"]
+repo_url: https://github.com/son-risa/maynae
+repo_name: son-risa/maynae
+edit_uri: ""
+copyright: maynae is released under the MIT License.
+
+docs_dir: .build/en
+site_dir: public
+use_directory_urls: true
+
+theme:
+  name: material
+  variant: modern
+  custom_dir: overrides
+  language: en
+  font: false
+  features:
+    - navigation.footer
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: lucide/moon
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: lucide/sun
+        name: Light mode
+
+extra_css:
+  - assets/site.css
+
+extra:
+  generator: false
+  alternate:
+    - name: English
+      link: ./
+      lang: en
+    - name: 日本語
+      link: ja/
+      lang: ja
+
+markdown_extensions:
+  - tables
+  - attr_list
+  - md_in_html
+  - admonition
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - Use cases: use-cases.md
+  - Get started: get-started.md
+  - Gates (hooks): gates.md
+  - Manners (skills): skills.md
+  - Bodies (subagents): agents.md
+  - Forwarding tool: send.md
+  - Tests and checks: tests.md
+  - Extending: extending.md
+  - Requirements tables: requirements.md
