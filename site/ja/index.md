@@ -42,6 +42,8 @@ maynae は、AI エージェントに**仕事の作法を守らせる**ための
 
 - **AMATE**: 業務に使う AI のハーネスです。maynae を同梱する予定です（いまは計画中）。maynae は次に、AMATE の口を作ります（上の「状態と今後」）。
 - **AMATE アプリ**: AMATE の AI に iPhone と Mac から頼む窓口です（[説明](https://docs.amate.ai/apple/ja/)）。maynae は AMATE の側で働くので、アプリに入れる物はありません。
+- **rust-idp**: Rust で書いた OpenID Connect の提供者と WebAuthn/FIDO2 のサーバーです（[説明](https://docs.amate.ai/idp/ja/)）。開発する AI のセッションは、maynae の門の下で動いています。
+- **req-tools**: 要件の一覧（非機能要件を含む）を書くための決まりと道具です。別の製品で、maynae が無くても使えます。
 
 ## 次に読む
 

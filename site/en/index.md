@@ -42,6 +42,8 @@ maynae is a set of parts that **make an AI agent keep its working manners**. Man
 
 - **AMATE**: an AI harness for business work. It is planned to ship with maynae (not yet). The next adapter maynae gets is AMATE's (see "Status and next steps" above).
 - **AMATE app**: the window for asking AMATE's AI from an iPhone or a Mac ([docs](https://docs.amate.ai/apple/)). maynae works on the AMATE side, so nothing goes into the app.
+- **rust-idp**: an OpenID Connect provider and WebAuthn/FIDO2 server written in Rust ([docs](https://docs.amate.ai/idp/)). The AI sessions that develop it run under maynae's gates.
+- **req-tools**: rules and tools for writing requirement lists, including non-functional requirements. It is a separate product and does not need maynae.
 
 ## Read next
 
