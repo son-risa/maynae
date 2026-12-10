@@ -46,7 +46,7 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { emit, close, deny, falsy, isEntry, noteCrash, pyShlexSplit, PY_WS, recorder, run, segments, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
 import {
@@ -310,12 +310,23 @@ export function commitKey(root: unknown, commit: string): string | null {
 
 // ---- the review loop's rounds (advice only) / 査読の輪の巡（助言だけ） ----
 
-/** The entry of the tool that counts rounds (the TS core): the target repo's side (CLAUDE_PROJECT_DIR), then four folders up from hooks
- *  (the same order as the other tools that look for it) / 巡を数える道具の入口（対象の repo の側、次に hooks から 4 つ上） */
-export function roundsCore(): string | null {
-  const rel = join("packages", "core", "bin", "review-rounds.ts");
+/** The entry of the tool that counts rounds (the TS core). The settings come first, read the way peer-guard reads them:
+ *  MAYNAE_ROUNDS_CORE_PROJECT (a path from CLAUDE_PROJECT_DIR), then MAYNAE_ROUNDS_CORE (a path from the folder that holds hooks/, or an
+ *  absolute one). Then the old places: the target repo's packages/core/bin, then three folders up from hooks. A copy of this gate placed
+ *  one folder deeper (a product that takes it in) found nothing from a repo without the tool and recorded core_missing on every landing /
+ *  巡を数える道具の入口。設定を先に読む（peer-guard と同じ読み方）。次に古い置き場（対象の repo、hooks から 3 つ上）。
+ *  1 段深く取り込んだ写しは、道具の無い repo から使うと見つからず、着地のたびに core_missing を残していた */
+export function roundsCore(env: NodeJS.ProcessEnv = process.env): string | null {
+  const proj = env.CLAUDE_PROJECT_DIR || "", relp = env.MAYNAE_ROUNDS_CORE_PROJECT || "";
+  if (proj && relp && pyIsfile(pyJoin(proj, relp))) return pyJoin(proj, relp);
   const here = dirname(fileURLToPath(import.meta.url));
-  for (const base of [process.env.CLAUDE_PROJECT_DIR || "", dirname(dirname(dirname(here)))]) {
+  const own = env.MAYNAE_ROUNDS_CORE || "";
+  if (own) {
+    const p = resolve(dirname(here), own);
+    if (pyIsfile(p)) return p;
+  }
+  const rel = join("packages", "core", "bin", "review-rounds.ts");
+  for (const base of [proj, dirname(dirname(dirname(here)))]) {
     if (base && pyIsfile(pyJoin(base, rel))) return pyJoin(base, rel);
   }
   return null;

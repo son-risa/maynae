@@ -33,6 +33,8 @@ PR は、誰かが今の中身を読んでから着地させるべきです。�
 | `MAYNAE_REVIEW_DEFAULT` | （無し） | 門を取り込む製品のための既定。`1` で査読を求める。repo の `"review": {"required": false}` の方が先に効く。 |
 | `MAYNAE_REVIEW_DIR` | `<state>/review` | 読んだ記録の置き場。 |
 | `MAYNAE_CONFIG_NAMES` | （空） | `maynae.json` のほかに読む設定の file の名前。 |
+| `MAYNAE_ROUNDS_CORE_PROJECT` | （無し） | 巡を数える道具。project の folder からの道。先に読みます。判定の記録に添える巡だけに使います。 |
+| `MAYNAE_ROUNDS_CORE` | （無し） | 巡を数える道具。plugin の置き場からの道か、絶対の道。 |
 
 効く順: `MAYNAE_REVIEW_REQUIRED` → 根の `maynae.json` の `"review": {"required": true|false}` → `MAYNAE_REVIEW_DEFAULT` → 求めない。
 

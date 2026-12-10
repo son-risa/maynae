@@ -1,6 +1,6 @@
 {
   "name": "maynae-amate",
-  "version": "0.30.0",
+  "version": "0.30.1",
   "description": "maynae gates as functions, for a harness that runs them in its own process",
   "license": "MIT",
   "type": "module",
