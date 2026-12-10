@@ -2,7 +2,7 @@
 
 [日本語](../ja/tests.md)
 
-There are 29 test files in `tests/`. They use only node's own test runner; nothing is installed.
+There are 32 test files in `tests/`. They use only node's own test runner; nothing is installed.
 
 ## Run them
 
