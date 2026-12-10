@@ -25,6 +25,19 @@ maynae is a set of parts that **make an AI agent keep its working manners**. Man
 - **Say who can open each way through.** Most gates have a way through (an allow word). Whether only the person or also the AI can write that word is recorded per gate ([requirements tables](requirements.md)).
 - **Do not hide what a gate cannot reach.** The gaps a gate does not see are listed on its page under "out of reach". The Claude Code behaviours a gate relies on are listed one by one as premises.
 
+## What it does not do
+
+- **It does not judge whether an answer is right.** Gates look at the shape of a move (saying "none" without checking, saying "all" after cutting the output). Whether the content is right is for people and tests.
+- **It does not fix things after a stop.** The agent fixes them. A gate only says what it hit and how to get through.
+- **It does not replace the harness's permission settings.** A gate that an allow word the AI can also write gets through is a record, not enforcement ([requirements tables](requirements.md)).
+- **It does not send audit logs anywhere by itself.** The send tool stops at making a copy with sensitive information removed. Where it goes is up to the user.
+
+## Status and next steps
+
+- The current version is `0.30.2`, running as a Claude Code plugin.
+- Next is the AMATE adapter. After that, the gates split into a judging core and one adapter per harness, so they can reach other harnesses ([design document](../../docs/design/harness-neutral.md)).
+- Manners and a gate that cut down stopping to ask at every reversible choice in long work are being tried in-house. They come in after their effect is measured.
+
 ## Read next
 
 - Install and run: [Get started](get-started.md)
