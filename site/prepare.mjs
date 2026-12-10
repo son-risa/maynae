@@ -1,7 +1,7 @@
 // Copies site/en and site/ja into site/.build/ for the site build, fixing two kinds of links
 // that only work when the pages are read on GitHub:
 //   1. the first-line language link ("[日本語](../ja/x.md)"): dropped; the theme's language menu does this job
-//   2. links that leave site/ ("../../docs/x.md"): pointed at the file on GitHub
+//   2. links that leave site/ ("../../docs/x.md", in markdown or in an HTML href): pointed at the file on GitHub
 // The pages under site/en and site/ja stay as they are, so they keep working on GitHub.
 // サイトの build のために site/en と site/ja を site/.build/ に写し、GitHub で読むときだけ効く 2 種の道を直す。
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from "node:fs";
@@ -16,12 +16,22 @@ const LANG_LINE = /^\[(日本語|English)\]\(\.\.\/(ja|en)\/[^)]+\)\s*$/;
 
 export function prepare(text, pageDir) {
   const lines = text.split("\n").filter((l) => !LANG_LINE.test(l));
-  return lines.join("\n").replace(/\]\((\.\.\/[^)#\s]+)(#[^)\s]*)?\)/g, (all, url, hash = "") => {
-    const target = resolve(pageDir, url);
-    const rel = relative(REPO, target);
-    if (rel.startsWith("..") || rel.startsWith("site/")) return all;
-    return `](${BLOB}${rel.split("\\").join("/")}${hash})`;
-  });
+  const toBlob = (url, hash) => {
+    const rel = relative(REPO, resolve(pageDir, url));
+    if (rel.startsWith("..") || rel.startsWith("site/")) return null;
+    return `${BLOB}${rel.split("\\").join("/")}${hash}`;
+  };
+  return lines
+    .join("\n")
+    .replace(/\]\((\.\.\/[^)#\s]+)(#[^)\s]*)?\)/g, (all, url, hash = "") => {
+      const to = toBlob(url, hash);
+      return to ? `](${to})` : all;
+    })
+    // The same links written as HTML (the home page is HTML inside markdown).
+    .replace(/href="(\.\.\/[^"#\s]+)(#[^"\s]*)?"/g, (all, url, hash = "") => {
+      const to = toBlob(url, hash);
+      return to ? `href="${to}"` : all;
+    });
 }
 
 function main() {

@@ -33,7 +33,7 @@ hooks/<門>.mts         1 本の門。共通の部品は hooks/lib/
 | 会話の始まり（SessionStart） | 3 | 溜める 1・数える 2 |
 | 圧縮の前（PreCompact） | 1 | 数える 1 |
 
-1 本の門が複数の行事で走るので、行の和は 25 より多くなります。`hooks.json` は SessionEnd と Notification も受け口に配線していますが、いまはどの門も載っていません。
+1 本の門が複数の行事で走るので、行の和は 25 より多くなります。数は名簿の行の数です。同じ行事に 2 行で載る門があります（道具を使う前の review-recorder は Agent と Skill、道具を使った後の cut-note は Bash と Grep|Glob）。そのため、門の本数で数えると、道具を使う前は 17 本、道具を使った後は 6 本です。`hooks.json` は SessionEnd と Notification も受け口に配線していますが、いまはどの門も載っていません。
 
 役の意味:
 

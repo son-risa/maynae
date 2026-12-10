@@ -33,7 +33,7 @@ hooks/<gate>.mts       one gate; shared parts are in hooks/lib/
 | Session start (SessionStart) | 3 | store 1, count 2 |
 | Before compaction (PreCompact) | 1 | count 1 |
 
-One gate can run on several events, so the rows add up to more than 25. `hooks.json` also wires SessionEnd and Notification to the entry point, but no gate is on them today.
+One gate can run on several events, so the rows add up to more than 25. The numbers count rows in the registry. Some gates have two rows on the same event (before a tool, review-recorder for Agent and for Skill; after a tool, cut-note for Bash and for Grep|Glob), so counted as gates there are 17 before a tool and 6 after a tool. `hooks.json` also wires SessionEnd and Notification to the entry point, but no gate is on them today.
 
 Roles:
 
