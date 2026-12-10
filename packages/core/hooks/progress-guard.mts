@@ -4,7 +4,7 @@
 //   Why. (2026-10-20, the user's choice) The note progress-note only puts in a word before the reply; it does not look at whether the reply
 //   took that shape. A reply to "how is it going" whose first line does not start with "進めています。いまは", or that has no table of
 //   the minutes left, leaves the user not knowing what to wait for. As hearsay-guard does, it stops once at Stop and has it rewritten.
-//   なぜ。（2026-10-20、利用者の決め）先回り progress-note は返す前に一言差し込むだけで、返事がその形になったかは見ない。
+//   なぜ。（2026-10-20、オーナーの決め）先回り progress-note は返す前に一言差し込むだけで、返事がその形になったかは見ない。
 //   進み具合を聞かれたのに、1 行目が「進めています。いまは」で始まらない返事や、残り分数の表の無い返事は、
 //   利用者が何を待てばよいか分からない。hearsay-guard と同じく、Stop で 1 回だけ止めて書き直させる。
 //
@@ -41,7 +41,7 @@
 //   （Python は判定を飛ばすか読めた。こちらは U+FFFD か壊れた入力として読む）、文字列でない語（Python は True・['a']、こちらは true・a）、
 //   2^53 を超える整数（こちらは丸める）
 //
-// 発見者: 利用者 —— 2026-10-20 もう 1 台の機械の会話では、進み具合の表と残り分数が出なかった
+// 発見者: オーナー —— 2026-10-20 もう 1 台の機械の会話では、進み具合の表と残り分数が出なかった
 import { emit, falsy, isEntry, PY_WS, recorder, run, state, text, turnKey, type Payload } from "./lib/gate.mts";
 
 const HOOK = "progress-guard";

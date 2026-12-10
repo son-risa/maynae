@@ -49,8 +49,8 @@
 //   （便を見つける順）、str() で書く小数（JSON は 1.0 と 1 を分けない）、表に無い OSError の番号、落ちたときの文、Python より新しい
 //   Unicode でだけ字・数字になる字。ほかに、標準出力は詰めた JSON（, と : の後に空白が無い。値は同じなので Claude Code の読み方は変わらない）。
 //
-// Found by: the user, who set automatic compaction at 200k on 2026-10-19 and wanted the details it drops kept in a letter and read again /
-// 発見者: 利用者 —— 2026-10-19 自動圧縮を 20 万で起こす設定を入れ、圧縮で落ちる細部を便に残して読み直させる
+// Found by: the owner, who set automatic compaction at 200k on 2026-10-19 and wanted the details it drops kept in a letter and read again /
+// 発見者: オーナー —— 2026-10-19 自動圧縮を 20 万で起こす設定を入れ、圧縮で落ちる細部を便に残して読み直させる
 import { spawnSync } from "node:child_process";
 import { closeSync, fstatSync, openSync, readSync } from "node:fs";
 import { homedir } from "node:os";

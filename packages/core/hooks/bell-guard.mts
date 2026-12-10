@@ -58,7 +58,7 @@
 //   ASCII でない数字（Python の int() は「８００」を読んだ。こちらは語と同じに落ちる）、止める文の handoff.py の道が実の道になる
 //   （node は入口の symlink を解く。Python の abspath は解かなかった）
 //
-// 発見者: 利用者 —— 2026-08-21「（別のセッション）から呼び鈴は来るのでしょうか？」→ 74通中0通
+// 発見者: オーナー —— 2026-08-21「（別のセッション）から呼び鈴は来るのでしょうか？」→ 74通中0通
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";

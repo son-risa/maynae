@@ -67,7 +67,7 @@
 //   共通）、止める文の表が読めないときの落ちた文、Python より新しい Unicode でだけ字・数字になる字、対になっていない半分の文字（lone
 //   surrogate）を含む値（Python は行や出力を書けずに落ちた。こちらは書く）、2^53 を超える整数、標準出力は詰めた JSON。
 //
-// Found by: the owner, who asked to match the outside article's six points (2026-08-27) / 発見者: 利用者 —— 外の記事の 6 点と突き合わせよ、
+// Found by: the owner, who asked to match the outside article's six points (2026-08-27) / 発見者: オーナー —— 外の記事の 6 点と突き合わせよ、
 // という指示（2026-08-27）
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";

@@ -1,5 +1,5 @@
-// transcript-guard — **do not let the AI write into the conversation transcript** (2026-11-23, the user's decision).
-// transcript-guard —— **会話の記録に、AI に書かせない**（2026-11-23、利用者の決め）。
+// transcript-guard — **do not let the AI write into the conversation transcript** (2026-11-23, the owner's decision).
+// transcript-guard —— **会話の記録に、AI に書かせない**（2026-11-23、オーナーの決め）。
 //
 //   Why: the gates read the user's words (`allow DISCARD`, a standing allow with an end date, `allow NPM` and the rest) from the transcript
 //   (~/.claude/projects/<folder>/<session>.jsonl). Only Claude Code writes it. A line the AI appends there in the user's shape would be read

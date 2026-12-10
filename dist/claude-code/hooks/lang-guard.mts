@@ -1,5 +1,5 @@
-// lang-guard — **make the replies to the user be written in the language decided.** (2026-09-30, the user's decision)
-// lang-guard —— **利用者への返事を、決めた言語で書かせる。**（2026-09-30、利用者の決め）
+// lang-guard — **make the replies to the user be written in the language decided.** (2026-09-30, the owner's decision)
+// lang-guard —— **利用者への返事を、決めた言語で書かせる。**（2026-09-30、オーナーの決め）
 //
 //   Why. On 2026-09-29 and 30 the user said "in Japanese" **more than ten times**. Almost every English reply came **right after an English
 //   automatic notice** (another session's idle notice, a background run's task-notification, a hook's half-English text): **the reply is
@@ -72,7 +72,7 @@
 //   （共通の close が !! で読む）、NUL を含む transcript_path（Python は落ちて閉じた。こちらは読めない記録として、英語の返事を english で止める）、
 //   読む間に伸びた会話の記録（Python はその時の末尾まで読んだ。こちらは最初に測った大きさまで）、落ちたときの文の型の名
 //
-// 発見者: 利用者 —— 「このコメントが直ぐ英語になってしまうのはなぜですか？根本原因を突き止めてなおせませんか？」（2026-09-30）
+// 発見者: オーナー —— 「このコメントが直ぐ英語になってしまうのはなぜですか？根本原因を突き止めてなおせませんか？」（2026-09-30）
 import { closeSync, openSync, readFileSync, readSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -115,10 +115,10 @@ export const CN_MIN = 10;     // with one Chinese-only character, a text with th
 export const CN_MARKS = 2;    // this many Chinese-only characters make a text Chinese, kana or not / 中国語だけの字がこの数あれば、仮名があっても中国語と読む
 export const DESC_MIN = 12;    // a tool's description is read from this many letters / 道具の説明は、この字数から読む
 
-//   **The count-only knob has an end date** (2026-11-03, the user's decision): MAYNAE_REPLY_LANG_OBSERVE=YYYY-MM-DD counts only up to that
+//   **The count-only knob has an end date** (2026-11-03, the owner's decision): MAYNAE_REPLY_LANG_OBSERVE=YYYY-MM-DD counts only up to that
 //   day (local date) and stops as usual after it. "1" with no date counts only in the 0.65 versions, with a notice at every Stop; from the
 //   next version it is read as expired. On one machine the knob stayed "1" for 34 days without anyone noticing.
-//   **数えるだけの摘みに期限**（2026-11-03、利用者の決め）: 値は終わりの日付（その日まで数えるだけ、過ぎたらふつうに止める）。日付なしの「1」は
+//   **数えるだけの摘みに期限**（2026-11-03、オーナーの決め）: 値は終わりの日付（その日まで数えるだけ、過ぎたらふつうに止める）。日付なしの「1」は
 //   0.65 の版の間だけ数えるだけにして Stop のたびに知らせ、次の版からは期限切れと読む。ある機械では「1」のまま 34 日、誰も気づかなかった。
 export const UNDATED_LAST = "0.65";
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -296,10 +296,10 @@ export function measure(msg: string): [number, number] {
  *  判定の記録に残す頭: 数えない物（コード・URL・道）を外し、空白の無い長い連なりと `=` の値を伏せる。頭に鍵や token があっても生で残さない（#250 の査読） */
 //   What is hidden (0.65.1 review, medium 2): the word after a secret's name (password: x, Bearer x), a word that mixes letters and digits
 //   (hunter2pass, user:Secret99), a full-width run, a run of 16 or more with no space, and an `=` value. A plain lower-case run is
-//   hidden too (correcthorsebatterystaple is a passphrase; internationalization is hidden with it — safety over readability, the user's decision 11-05)
+//   hidden too (correcthorsebatterystaple is a passphrase; internationalization is hidden with it — safety over readability, the owner's decision 11-05)
 //   伏せる物（0.65.1 の査読の中 2）: 秘密の名前の後の語（password: x、Bearer x）・字と数字の混ざった語（hunter2pass、user:Secret99）・
 //   全角の連なり・空白の無い 16 字以上の連なり・`=` の値。小文字だけの連なりも伏せる（correcthorsebatterystaple は合言葉になる。
-//   internationalization も一緒に伏せる。読みやすさより安全を採る。利用者の決め 11-05）
+//   internationalization も一緒に伏せる。読みやすさより安全を採る。オーナーの決め 11-05）
 //   The name hides the next two words, not one: two names in a row (Authorization: Bearer x) or one word between (the password is
 //   x) left the value raw (0.65.1 second review, medium 2). Limits: one more ordinary word is hidden after a name, and a value three
 //   or more words after the name stays raw (my password for the server is hunter) unless another rule hides it

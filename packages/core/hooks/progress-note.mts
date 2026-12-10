@@ -29,7 +29,7 @@
 //   2026-10-27 に progress-note.py から TS に移した（門の移し替えの 3 本目）。判定は変えていない。わざと残した違いが 1 つ:
 //   入力に対になっていない UTF-16 の半分があると、Python は判定の記録を書けず行が残らなかった。こちらは行を書く
 //
-// 発見者: 利用者 —— 2026-10-20 もう 1 台の機械の会話では、進み具合の表と残り分数が出なかった
+// 発見者: オーナー —— 2026-10-20 もう 1 台の機械の会話では、進み具合の表と残り分数が出なかった
 import { emit, brand, falsy, isEntry, PY_WS, pyDumps, recorder, run, state, text, turnKey, type Payload, type Verdict } from "./lib/gate.mts";
 
 const HOOK = "progress-note";

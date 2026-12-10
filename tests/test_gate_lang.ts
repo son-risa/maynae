@@ -8,7 +8,7 @@
 // 門は MAYNAE_REPLY_LANG と MAYNAE_REPLY_LANG_OBSERVE を呼ぶたびに読むので、検査は呼ぶ前後で切り替えられる。
 // 標準入力・標準出力の口のために、1 件だけ外から起こす。
 // 名前は契約試験の名前のまま。契約試験はこの file を走らせ、「TS の試験 test_gate_lang.ts: …」として数える
-//   英語の自動の知らせの直後に英語へ引きずられる癖を、機械で縛る（2026-09-30、利用者の決め）。`MAYNAE_REPLY_LANG=ja` のときだけ働く
+//   英語の自動の知らせの直後に英語へ引きずられる癖を、機械で縛る（2026-09-30、オーナーの決め）。`MAYNAE_REPLY_LANG=ja` のときだけ働く
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -175,7 +175,7 @@ test("返事の言語の門: **判定の記録の頭は、秘密の名前の後�
   //   名前の後の 2 語目（0.65.1 の 2 回目の査読の中 2）: 名前が 2 つ並ぶ形と、名前と値の間に 1 語入る形
   for (const [t, secret] of [["Send Authorization: Bearer qwertyuiopasd now", "qwertyuiopasd"], ["I think the password is hunter ok", "hunter"]])
     assert.ok(!headOf(t).includes(secret), `${t} → ${headOf(t)}`);
-  //   A lower-case passphrase of 16 or more is hidden too (the user's decision 11-05: safety over readability) / 小文字だけの 16 字以上の合言葉も伏せる
+  //   A lower-case passphrase of 16 or more is hidden too (the owner's decision 11-05: safety over readability) / 小文字だけの 16 字以上の合言葉も伏せる
   assert.ok(!headOf("Use correcthorsebatterystaple now").includes("correcthorse"), headOf("Use correcthorsebatterystaple now"));
   assert.ok(headOf("Then run the tests").startsWith("Then run the tests"), headOf("Then run the tests"));
 });
@@ -256,9 +256,9 @@ test("返事の言語の門: **`MAYNAE_REPLY_LANG=ja` が無ければ働かず�
   assert.ok(!off && !short, `off=${off} short=${short}`);
 });
 
-//   **Between tools, noted without stopping** (2026-11-03, the user's decision (a) and (b)): the Stop alone came too late in a long turn,
+//   **Between tools, noted without stopping** (2026-11-03, the owner's decision (a) and (b)): the Stop alone came too late in a long turn,
 //   and the descriptions of tools were not read at all
-//   **道具の合間は、止めずに知らせる**（2026-11-03、利用者の決め (a)(b)）。長いターンでは Stop だけでは遅く、道具の説明は読んでいなかった
+//   **道具の合間は、止めずに知らせる**（2026-11-03、オーナーの決め (a)(b)）。長いターンでは Stop だけでは遅く、道具の説明は読んでいなかった
 const desc = (description: unknown, env: Record<string, string> = {}): string => {
   call({ hook_event_name: "PreToolUse", session_id: "T-lg", tool_name: "Bash", tool_input: { command: "ls", description } }, env);
   return lastOut;

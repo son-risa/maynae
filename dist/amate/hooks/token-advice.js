@@ -51,7 +51,7 @@
 //   超える整数（査読の軽 1）、小数・配列・object の session_id（段の記録の名前）、数の transcript_path（Python の open() は file の番号
 //   として開いた。こちらは context_failed で落ちる）、落ちた行の why の文面
 //
-// 発見者: 利用者 —— 2026-10-19 自動圧縮を 20 万で起こす設定を推奨にし、設定の無い会話と大きくなった文脈を知らせる
+// 発見者: オーナー —— 2026-10-19 自動圧縮を 20 万で起こす設定を推奨にし、設定の無い会話と大きくなった文脈を知らせる
 import { closeSync, fstatSync, openSync, readFileSync, readSync } from "node:fs";
 import { homedir } from "node:os";
 import { emit, brand, falsy, isEntry, pyDumps, pyInt, recorder, run, state, text, UTF8,                            } from "./lib/gate.js";

@@ -33,7 +33,7 @@ Stage 1  is it in a form that may be launched at all?
          round 1: does the task text have a `SCOPE:` line (the files to protect, and who can create input by which path)?
          re-review of fixes from the previous round: does the task text have a `FOLLOWS: <key of the previous round's review record>` line?
          (whether it is a re-review is read from the task text and from the records in the review-record location)
-         **if the object is a document without a commit (a handoff letter, a design draft, etc.), do not require `FOLLOWS:` even for a re-review** (2026-10-19, the user's decision.
+         **if the object is a document without a commit (a handoff letter, a design draft, etc.), do not require `FOLLOWS:` even for a re-review** (2026-10-19, the owner's decision.
          The record key cannot be formed, so it is outside the machine's round counting (D-32). Rounds are bounded by the letter's title and the rule "if it does not close in 2 rounds, ask the user".
          `SCOPE:` is still required for document reviews — it binds the sections and the parties)
          **the form of the task text** (2026-10-22, requested by a product team; rule 12 of peer-guard also stops it by machine)
