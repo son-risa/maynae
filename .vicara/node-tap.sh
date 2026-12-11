@@ -1,8 +1,31 @@
 #!/usr/bin/env bash
-# Rebuild dist/claude-code from packages/, then run every test and print the results as tap.
+# Rebuild dist/claude-code from packages/, then run every test file and print the results as one tap stream.
 # The tests read dist/claude-code, so a change made to packages/core reaches them only after the build.
-# dist/claude-code を packages/ から組み立て直し、試験を全部走らせて結果を tap で出す。
+#
+# Each file runs on its own (`node --test-reporter=tap FILE`, not `node --test`). Under `node --test` a file that takes
+# NODE_TEST_CONTEXT out of its own environment (19 files do, so the tests they start do not report to the outer run) switches
+# to the human reporter, and its tests reach the outer tap only as "# ✔ name" comments, which the runner does not read.
+# Each file's own "# tests" and "# fail" lines are dropped; one pair with the totals is printed at the end only when every
+# file printed its pair. A file that died partway leaves no pair, so the runner reads the whole run as died, not as green.
+#
+# dist/claude-code を packages/ から組み立て直し、試験の file を全部走らせて、結果を 1 本の tap で出す。
 # 試験は dist/claude-code を読むので、packages/core への変更は組み立てた後でないと届かない。
+# file は 1 本ずつ走らせる（`node --test` でなく `node --test-reporter=tap FILE`）。`node --test` の下では、自分の環境から
+# NODE_TEST_CONTEXT を外す file（19 本。中で起こす試験が外の走行に報告しないように外している）が人向けの書式に切り替わり、
+# その試験は「# ✔ 名前」の注釈の行としてしか外の tap に出ず、走らせ役は読まない。
+# file ごとの「# tests」「# fail」の行は外し、全部の file がその組を出したときだけ、最後に合計の組を 1 つ出す。
+# 途中で死んだ file は組を出さないので、走らせ役は走行全体を died と読む（緑と読まない）。
 set -u
 node adapters/claude-code/build.mjs >/dev/null || exit 2
-exec env -u NODE_TEST_CONTEXT MAYNAE_LANG=ja node --test --test-reporter=tap tests/*.ts
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+ls tests/*.ts | xargs -P 6 -I{} sh -c 'env -u NODE_TEST_CONTEXT MAYNAE_LANG=ja node --test-reporter=tap "$1" > "$2/$(basename "$1").tap" 2>&1' _ {} "$out"
+tests=0 fail=0 whole=1
+for f in "$out"/*.tap; do
+  t=$(sed -n 's/^# tests \([0-9][0-9]*\)$/\1/p' "$f" | tail -1)
+  x=$(sed -n 's/^# fail \([0-9][0-9]*\)$/\1/p' "$f" | tail -1)
+  if [ -z "$t" ] || [ -z "$x" ]; then whole=0; echo "# died: $(basename "$f" .tap)"; else tests=$((tests + t)); fail=$((fail + x)); fi
+  grep -v -E '^# (tests|suites|pass|fail|cancelled|skipped|todo|duration_ms) ' "$f"
+done
+if [ "$whole" = 1 ]; then echo "# tests $tests"; echo "# fail $fail"; fi
+[ "$whole" = 1 ] && [ "$fail" = 0 ]
