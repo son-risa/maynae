@@ -405,6 +405,14 @@
   "ja": "直近の利用者自身の発言（新しい順）",
   "en": "The user's own recent messages (newest first)"
  },
+ "compact-note.plans": {
+  "ja": "進行中の計画の決め（見積もりや短くする案は、ここから始める）",
+  "en": "Decisions of the plans in progress (start estimates and ideas to shorten from here)"
+ },
+ "compact-note.plans_unreadable": {
+  "ja": "計画の file を読めませんでした: {{why}}",
+  "en": "The plans file could not be read: {{why}}"
+ },
  "compact-note.none": {
   "ja": "（無し）",
   "en": "(nothing)"
@@ -448,6 +456,14 @@
  "progress-note.reply": {
   "ja": "{{brand}} progress-note: 利用者が進み具合を聞いたか、進めている作業と同じことを頼みました。skill の report-manners の形で返してください。1 行目は「進めています。いまは○○を待っています（あと約 N 分）」。続けて、仕事ごとに 状態・残り分数・根拠（1 行）の表を付けます。済んだ仕事も表に残し、確かめたことだけを書きます。「承知しました」だけで終えないでください",
   "en": "{{brand}} progress-note: the user asked about progress, or asked for work already under way. Reply in the report-manners skill's form. First line: \"In progress. Now waiting for X (about N more minutes).\" Then a table with, for each work item, its state, remaining minutes, and a one-line basis. Keep finished items in the table and state only what you checked. Do not end with just an acknowledgement"
+ },
+ "progress-note.plans": {
+  "ja": "{{brand}} progress-note: 進行中の計画の正本に、決めの節があります。見積もりや、短く・速くする案は、この決めから始めてください。新しい案を作る前に、決め済みの案を示し、決めで変わった進め方（査読の巡の上限・下書きの係など）を見積もりの式に入れます。過去の PR の間隔は、条件を添えて確かめにだけ使います。",
+  "en": "{{brand}} progress-note: the documents of the plans in progress have a decisions section. Start estimates, and ideas to make the work shorter or faster, from these decisions. Before making a new idea, show the ones already decided, and put the ways of working the decisions changed (the cap on review rounds, the drafting helper, and so on) into the estimate's formula. Use past PR intervals only to check, with their conditions."
+ },
+ "progress-note.plans_unreadable": {
+  "ja": "{{brand}} progress-note: 計画の file を読めませんでした（{{why}}）。決めの節は差し込んでいません。計画の file を直してください。",
+  "en": "{{brand}} progress-note: the plans file could not be read ({{why}}). No decisions were put in. Fix the plans file."
  },
  "progress-guard.rewrite": {
   "ja": "**利用者が進み具合を聞いた（「{{word}}」）のに、返事に{{missing}}がありません。**\n\n利用者は、何を待てばよいかと、あと何分かを知りたがっています。報告の作法（report-manners）の形で、答えをまるごと書き直してください。\n\n1 行目の見本:\n進めています。いまは○○を待っています（あと約 N 分）。\n\n表の見出し:\n| 仕事 | 状態 | 残り | 根拠 |\n|---|---|---|---|\n\n残りの欄は「約 N 分」のように分で書きます。止める前の答えの中身（済んだこと・数・頼みごと）は省かないでください。反省文は要りません",

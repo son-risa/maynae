@@ -14,7 +14,7 @@ description: maynae は、AI エージェントが仕事の作法を守らなか
   <p class="rh-lead">作法を文で頼むだけでは、長い仕事の途中で忘れられます。maynae は、守ってほしい作法の一部をフック（門）にして、守らなかったときに機械が止めます。</p>
   <p class="rh-actions"><a class="rh-button rh-button--primary" href="get-started/">使い始める</a> <a class="rh-button" href="gates/">門</a> <a class="rh-button" href="../../README.md">GitHub</a></p>
   <ul class="rh-status" aria-label="いまの状態">
-    <li><code>v0.30.2</code></li>
+    <li><code>v0.31.0</code></li>
     <li>Claude Code のプラグイン</li>
     <li>Node.js 22.18 以降</li>
     <li>MIT License</li>
@@ -223,7 +223,7 @@ tail -n 5 ~/.local/state/maynae/guard.jsonl</code></pre>
 <section class="rh-section" aria-labelledby="status">
   <h2 id="status">状態と今後</h2>
   <ul class="rh-list">
-    <li>いまの版は <code>0.30.2</code> で、Claude Code のプラグインとして動きます。</li>
+    <li>いまの版は <code>0.31.0</code> で、Claude Code のプラグインとして動きます。</li>
     <li>次に、AMATE の口を作ります。その後、門を「判じる芯」と「ハーネスごとの口」に分け、ほかのハーネスにも広げます。</li>
     <li>長い仕事で、戻せる選択のたびに人に聞いて止まる形を減らす作法と門を、社内で試しています。効き目を測ってから入れます。</li>
   </ul>

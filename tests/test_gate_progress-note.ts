@@ -143,3 +143,70 @@ test("**progress-note: 決して止めない**（行事が違う・入力が壊�
   assert.equal(never["not-str"].out.trim(), "", "文字列でない prompt で何か出した");
   assert.ok(never.unwritable.ac.includes("report-manners"), `判定の記録を書けない回に注記を出さなかった: ${never.unwritable.out.slice(0, 80)}`);
 });
+
+//   The plans' decisions (2026-12-11): a repository lists its plans in .maynae/plans.json; a word asking how long or how to shorten puts
+//   the decisions section in. The report form is asked only for the progress words (WORDS), not for "shorter"
+//   計画の決め（2026-12-11）: repo は計画を .maynae/plans.json に並べる。どれだけかかるか・短くする方法を聞く語で、決めの節を差し込む。
+//   報告の形を求めるのは進み具合の語（WORDS）だけで、「短く」では求めない
+function planRepo(plans: unknown, doc?: string, name = ".maynae/plans.json"): string {
+  const w = mkdtempSync(join(wk, "p-"));
+  mkdirSync(join(w, ".git"), { recursive: true });
+  mkdirSync(dirname(join(w, name)), { recursive: true });
+  if (doc !== undefined) writeFileSync(join(w, "plan.md"), doc);
+  writeFileSync(join(w, name), typeof plans === "string" ? plans : JSON.stringify(plans));
+  return w;
+}
+function pnAt(cwd: string, prompt: string, env: Record<string, string> = {}): Res {
+  const log = join(cwd, "g.jsonl");
+  const set = { MAYNAE_STATE_DIR: join(cwd, "st"), MAYNAE_GUARD_LOG: log, ...env };
+  const saved: Record<string, string | undefined> = {};
+  for (const [k, v] of Object.entries(set)) { saved[k] = process.env[k]; process.env[k] = v; }
+  let out = "", threw: unknown = null;
+  const write = process.stdout.write;
+  process.stdout.write = ((s: string | Uint8Array) => { out += String(s); return true; }) as typeof process.stdout.write;
+  try { main({ hook_event_name: "UserPromptSubmit", session_id: "T-plans", cwd: join(cwd, "sub"), prompt }); } catch (e) { threw = e; } finally {
+    process.stdout.write = write;
+    for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  }
+  const rows = rowsOf(log).filter((x) => x.hook === "progress-note");
+  return { out, threw, ac: acOf(out), rule: rows.length ? String(rows[rows.length - 1].rule) : null };
+}
+const DOC = "# P4\n\n## 決め\n- 査読は 1 巡\n- 下書きは drafter\n\n## 段\n- 段 3 の文\n";
+
+test("progress-note: 「短く」と聞かれたら、計画の正本の決めの節だけを差し込み、報告の形は求めない（plans_noted）", () => {
+  const w = planRepo({ plans: [{ name: "P4", source: "plan.md", decisions: "## 決め" }] }, DOC);
+  const r = pnAt(w, "もっと短くできませんか");
+  assert.equal(r.threw, null); assert.equal(r.rule, "plans_noted");
+  assert.ok(r.ac.includes("査読は 1 巡") && r.ac.includes("下書きは drafter"), r.ac);
+  assert.ok(!r.ac.includes("段 3 の文"), "the next heading of the same level ends the section / 同じ段の次の見出しで節が終わる");
+  assert.ok(!r.ac.includes("report-manners"), r.ac);
+});
+
+test("progress-note: 進み具合を聞かれたら、報告の形と計画の決めの両方を差し込む（noted と plans の数）", () => {
+  const w = planRepo({ plans: [{ name: "P4", source: "plan.md", decisions: "## 決め" }] }, DOC);
+  const r = pnAt(w, "進捗は？");
+  assert.equal(r.rule, "noted"); assert.ok(r.ac.includes("report-manners") && r.ac.includes("査読は 1 巡"), r.ac);
+  const row = rowsOf(join(w, "g.jsonl")).filter((x) => x.hook === "progress-note").at(-1) ?? {};
+  assert.equal(row.plans, 1);
+});
+
+test("progress-note: 計画の file が無い repo で「短く」と聞かれても何も出さない（陰性対照、no_words）", () => {
+  const w = mkdtempSync(join(wk, "np-")); mkdirSync(join(w, ".git"));
+  const r = pnAt(w, "もっと短くできませんか");
+  assert.equal(r.rule, "no_words"); assert.equal(r.out, "");
+});
+
+test("progress-note: MAYNAE_PLANS_FILES の名前の計画の file も読み、~/ の source は HOME から読む", () => {
+  writeFileSync(join(process.env.HOME as string, "plan-home.md"), DOC);
+  const w = planRepo({ plans: [{ name: "P4", source: "~/plan-home.md", decisions: "## 決め" }] }, undefined, ".other/plans.json");
+  assert.equal(pnAt(w, "あと何時間？").rule, "no_words", "not listed: not read / 名前に無ければ読まない");
+  const r = pnAt(w, "あと何時間？", { MAYNAE_PLANS_FILES: ".other/plans.json" });
+  assert.equal(r.rule, "plans_noted"); assert.ok(r.ac.includes("下書きは drafter"), r.ac);
+});
+
+test("progress-note: 壊れた計画の file・見出しの無い正本は、止めずに一言で知らせる", () => {
+  const bad = pnAt(planRepo("{not json"), "短くしたい");
+  assert.equal(bad.rule, "plans_noted"); assert.ok(bad.ac.includes("計画の file を読めませんでした"), bad.ac);
+  const nohead = pnAt(planRepo({ plans: [{ name: "P4", source: "plan.md", decisions: "## 無い見出し" }] }, DOC), "短くしたい");
+  assert.equal(nohead.rule, "plans_noted"); assert.ok(nohead.ac.includes('no line "## 無い見出し"'), nohead.ac);
+});

@@ -51,6 +51,7 @@
 //
 // Found by: the owner, who set automatic compaction at 200k on 2026-10-19 and wanted the details it drops kept in a letter and read again /
 // 発見者: オーナー —— 2026-10-19 自動圧縮を 20 万で起こす設定を入れ、圧縮で落ちる細部を便に残して読み直させる
+import { planDecisions } from "./lib/plans.js";
 import { spawnSync } from "node:child_process";
 import { closeSync, fstatSync, openSync, readSync } from "node:fs";
 import { homedir } from "node:os";
@@ -86,6 +87,7 @@ const MAX_USER = 10;            // the user's words / 利用者の発言の件�
 const USER_CHARS = 600;         // characters per one / 1 件の字数
 const MAX_EDITS = 20;           // paths written / 書いた道の件数
 const MAX_HANDOFF = 5;          // letters touched / 触れた便の件数
+const PLAN_CHARS = 600;         // characters of one plan's decisions / 1 つの計画の決めの字数
 const INJECT_CHARS = 2000;      // characters put out after compaction / 圧縮の後に出す字数
 const TAIL_BYTES = 8_000_000;   // read this much from the end of the transcript (within dispatch's 10 seconds per gate) / 会話の記録は後ろからこれだけ読む
 
@@ -369,6 +371,22 @@ async function build(d         )                                            {
   const g = gitState(cwd);
   if (g) out.push(`- ${text("compact-note.branch")}: ${g[0]} @ ${g[1]}`);
   if (why) out.push(`- ${text("compact-note.unreadable", { why })}`);
+  //   The decisions of the plans in progress (lib/plans.mts), near the head: the note put in after compaction is cut at INJECT_CHARS
+  //   (2026-12-11, a decision that lived only in a letter was forgotten after compaction)
+  //   進行中の計画の決め（lib/plans.mts）。頭の近くに置く: 圧縮の後に差し込む便は INJECT_CHARS で切れる（2026-12-11、便にしか無い決めが圧縮の後に忘れられた）
+  let plans = 0;
+  try {
+    const ps = planDecisions(typeof cwd === "string" ? cwd : "");
+    if (ps.length) out.push("", "## " + text("compact-note.plans"));
+    for (const p of ps) {
+      const t = p.text === null ? `(${p.why})` : isSecret === null ? null : scrub(p.text, isSecret);
+      if (t === null) continue;
+      out.push("", `### ${p.name}`, p.source, cpLen(t) <= PLAN_CHARS ? t : cp(t, PLAN_CHARS) + "…");
+      plans += 1;
+    }
+  } catch (e) {
+    out.push("", "## " + text("compact-note.plans"), text("compact-note.plans_unreadable", { why: cp(reprError(e), 200) }));
+  }
   const none = text("compact-note.none");
   out.push("", "## " + text("compact-note.handoffs"), ...(handoffs.length ? handoffs.map((p) => `- ${p}`) : [none]));
   out.push("", "## " + text("compact-note.edits"), ...(edits.length ? edits.map((p) => `- ${p}`) : [none]));
@@ -376,7 +394,7 @@ async function build(d         )                                            {
   if (dropped) out.push(text("compact-note.dropped", { n: dropped }));
   users.forEach((u, i) => out.push("", `### ${i + 1}`, u));
   if (!users.length) out.push(none);
-  return [out.join("\n") + "\n", { users: users.length, dropped, edits: edits.length, handoffs: handoffs.length }];
+  return [out.join("\n") + "\n", { users: users.length, dropped, edits: edits.length, handoffs: handoffs.length, plans }];
 }
 
 async function main(d         )                {

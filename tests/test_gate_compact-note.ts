@@ -226,3 +226,27 @@ test("**compact-note: 圧縮の後の便が UTF-8 でなければ、置き換え
   writeFileSync(np, Buffer.from([0x23, 0x20, 0xe4, 0xbe, 0xbf, 0xff, 0xfe, 0x0a]));
   await assert.rejects(call({ hook_event_name: "SessionStart", source: "compact", session_id: "T-compact", cwd: w }), TypeError);
 });
+
+test("compact-note: 計画の file に並べた正本の決めの節を、便の頭の近く（触れた便の前）に載せる（2026-12-11）", async () => {
+  const w = place();
+  mkdirSync(join(w, ".git")); mkdirSync(join(w, ".maynae"));
+  writeFileSync(join(w, "plan.md"), "# P4\n\n## 決め\n- 査読は 1 巡\n\n## 段\n- 段 3 の文\n");
+  writeFileSync(join(w, ".maynae", "plans.json"), JSON.stringify({ plans: [{ name: "P4", source: "plan.md", decisions: "## 決め" }] }));
+  const tp = join(w, "t.jsonl"); writeFileSync(tp, userRow("頼み") + "\n");
+  await call({ hook_event_name: "PreCompact", session_id: "T-compact", cwd: w, transcript_path: tp, trigger: "auto" });
+  const body = readFileSync(join(w, "st", "compact", "T-compact.md"), "utf-8");
+  assert.ok(body.includes("査読は 1 巡") && !body.includes("段 3 の文"), body);
+  assert.ok(body.indexOf("査読は 1 巡") < body.indexOf("## 触れた便"), body);
+  assert.equal(decisionLog(w).at(-1)?.plans, 1);
+});
+
+test("compact-note: 計画の file が壊れていても便は書き、読めなかったことを書く（陰性対照）", async () => {
+  const w = place();
+  mkdirSync(join(w, ".git")); mkdirSync(join(w, ".maynae"));
+  writeFileSync(join(w, ".maynae", "plans.json"), "{not json");
+  const tp = join(w, "t.jsonl"); writeFileSync(tp, userRow("頼み") + "\n");
+  await call({ hook_event_name: "PreCompact", session_id: "T-compact", cwd: w, transcript_path: tp, trigger: "auto" });
+  const body = readFileSync(join(w, "st", "compact", "T-compact.md"), "utf-8");
+  assert.ok(body.includes("計画の file を読めませんでした"), body);
+  assert.equal(decisionLog(w).at(-1)?.rule, "wrote");
+});

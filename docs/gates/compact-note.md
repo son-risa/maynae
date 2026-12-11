@@ -13,6 +13,7 @@ Compaction replaces the conversation with a summary, and details get lost. This 
 
 ## When it stops or tells
 - PreCompact — writes a note (`wrote`). The note holds: the time, the trigger, the working folder, the git branch and short HEAD, up to 5 handoff notes touched (`~/handoff/*.md`, or the folder in `HANDOFF_DIR`), up to 20 files written lately (Write, Edit, NotebookEdit), and up to 10 of the person's own latest messages (600 characters each). If writing fails, compaction still goes on (`write_failed`).
+- When the repository lists its plans in a plans file (see [progress-note](progress-note.md)), the note also holds each plan's decisions section (600 characters each), near the head, before the handoff notes, so it survives the 2,000-character cut after compaction.
 - Only the person's own words are copied. Tool results, system reminders, task notifications, messages from other sessions, command output and the compaction summary are left out.
 - No secrets are copied. Names that [secret-guard](secret-guard.md) treats as secret are masked. A message that holds what looks like a key's value (for example `sk-…`, `ghp_…`, `AKIA…`, a private key header, or `token=…`) is dropped. If the secret check cannot be loaded, no messages and no paths are copied.
 - SessionStart after a compaction (`source` is `compact`) — tells (`injected`). It gives Claude the note, cut to 2,000 characters, with the path of the full text. Other starts do nothing.
