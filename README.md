@@ -6,7 +6,7 @@ In the middle of a long task, an AI agent forgets the manners it was asked to ke
 
 There are three parts.
 
-- **Manners (skills)**: procedures the agent reads in the middle of its work. There are three: for writing, reporting and researching.
+- **Manners (skills)**: procedures the agent reads in the middle of its work. There are four: for writing, reporting, researching, and turning a system into requirements.
 - **Gates (hooks)**: small scripts that run before and after the agent uses a tool and when it ends its turn. They stop a move that breaks a manner, or add a note. A stop names the manner to read.
 - **Bodies (subagents)**: subagents for reviewing one point with several reviewers who do not know each other's judgments.
 
@@ -29,6 +29,7 @@ Today the gates are written in the shape of Claude Code's hook input and output.
 - **`plain-writing`**: a checklist for documents and reports meant for a reader. It covers deciding the reader first, checking a draft for common kinds of unclear writing, choosing analogies, and how to write a report (say where each claim came from, name where you searched, keep caveats short). It comes with `bin/plain-lint.mjs`, which picks out, with regular expressions, the forms on the checklist a machine can find (numbers or abbreviations without a definition, long sentences and so on). It only lists candidates; whether the text is clear is for the reader or the AI to judge.
 - **`report-manners`**: how to return the result or the current state of work. The first line says whether the work is in progress, waiting, stopped or done, and what it is waiting for; a table gives the minutes left per stage and the basis. 11 things not to do are checked before replying.
 - **`research-manners`**: how to search, count and check before saying "there is none", "that is all" or "I checked". Decide what to look for and how far before searching; say where you searched and where you did not. 10 things not to do are checked before replying.
+- **`requirements-manners`**: the order of work for turning an existing system into requirements, requirement details tied to tests, and documents (an inventory from the code, the seven lists, non-functional requirements, details, the ledger, documents, the CI that checks them), with the stumbles met at each step.
 
 What each gate decides, which hook events it runs at, and which properties of Claude Code it relies on are written as tables in [docs/requirements/](docs/requirements/README.md), with one page per gate in [docs/gates/](docs/gates/README.md). An overview of the five parts (gates, bodies, manners, the forwarding tool, tests) starts at [site/en/index.md](site/en/index.md).
 

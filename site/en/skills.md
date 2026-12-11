@@ -4,13 +4,14 @@
 
 A manner is a Claude Code skill: a procedure the AI reads in the middle of its work, kept in `packages/manners/skills/<name>/SKILL.md`. A gate's stop message names the manner to read. **The manner says how to fix it; the gate checks that it was fixed.**
 
-## The three manners
+## The four manners
 
 | Manner | When | What it holds | Paired gates |
 |---|---|---|---|
 | `plain-writing` | Writing a document, a report or text that asks a person to decide | Decide the reader first. Check the text type by type for unclear forms. For analogies, the AI proposes options and their gaps and the writer chooses. In reports, give the source of each claim. | plain-note |
 | `report-manners` | Returning results or the current state of work | The first line says "working, waiting, was stopped or done" and what it is waiting for; a table gives minutes left per step with the basis. Check against 11 NG items before replying. | progress-note, progress-guard |
 | `research-manners` | Before saying "there is none", "that is all" or "I checked" | Before searching, decide what to look for and how far. Write where you looked and where you did not. Check against 10 NG items before replying. | hearsay-guard, cut-note |
+| `requirements-manners` | Turning an existing system into requirements, requirement details and documents | Build an inventory from the code first, then the seven lists, non-functional requirements, details tied to tests, the ledger and the documents, in that order. Each step lists the stumbles met in practice. | — |
 
 ## Picking out forms that tend to be unclear
 
