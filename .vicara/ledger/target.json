@@ -1,0 +1,10 @@
+{
+ "_why": [
+  "Declares maynae as a target of the mutation runner (2026-12-11). The ledger sits in this repo at .vicara/ledger/ and is public; the runner that breaks the code on purpose reads it from here.",
+  "promises.json, tests.json, mutations.json, runners.json and this file are written by hand (none is generated).",
+  "Moved from the vicara repo in bulk on 2026-12-11: 114 promises and 474 targets whose tests all run in this repo. The rest stay in vicara for now; see the list of pairs there.",
+  "maynae を変異の走らせ役の対象にする宣言（2026-12-11）。台帳はこの repo の .vicara/ledger/ に置いて公開する。",
+  "2026-12-11 に vicara から一括で移した: 試験がすべてこの repo で走る約束 114 枚・的 474 本。残りは当面 vicara に置く（vicara の対の一覧を見る）。"
+ ],
+ "name": "maynae"
+}

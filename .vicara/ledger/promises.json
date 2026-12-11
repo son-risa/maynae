@@ -1,0 +1,1992 @@
+{
+ "PRM-73": {
+  "text": "申告と記録を突き合わせる",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "peer-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "peer-guard/条8 申告と記録を突き合わせる",
+  "check": "条8: 裏づけの無い申告があったターンを止める"
+ },
+ "PRM-74": {
+  "text": "要約だけを渡させない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "peer-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "peer-guard/条9 要約だけを渡させない",
+  "check": "条9: 切って渡したら止める"
+ },
+ "PRM-77": {
+  "text": "マージ済みの枝へ押さない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "push-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "push-guard/マージ済みの枝へ押さない",
+  "check": "マージ済みの枝へ押したら止める"
+ },
+ "PRM-78": {
+  "text": "押していない commit を抱えて終わらない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "push-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "push-guard/押していない commit を抱えて終わらない",
+  "check": "溜めた commit と、下書きでない開いた PR が重なったら止める"
+ },
+ "PRM-80": {
+  "text": "走っている CI が在れば、溜めてから押す",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "push-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "push-guard/走っている CI が在れば、溜めてから押す",
+  "check": "その枝で CI が走っていたら止める",
+  "no_target": "門の条を狙う的がまだ無い（2026-10-08、G1 段3 で門の条を約束にして見つけた。的を足すのは TODO）"
+ },
+ "PRM-84": {
+  "text": "探索の範囲を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "hearsay-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "hearsay-guard/探索の範囲を書く",
+  "check": "scope_unstated は既定では止めずに知らせる"
+ },
+ "PRM-86": {
+  "text": "代理指標を本体の測定として出さない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "hearsay-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "hearsay-guard/代理指標を本体の測定として出さない",
+  "check": "形5: 合格を分母なしで断定したら止める"
+ },
+ "PRM-87": {
+  "text": "一部だけ走らせて全部と言わない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "hearsay-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "hearsay-guard/一部だけ走らせて全部と言わない",
+  "check": "partial_test_claim は既定では止めずに知らせる"
+ },
+ "PRM-91": {
+  "text": "渡すと役が消えるものを弾く",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "payload-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "payload-guard/渡すと役が消えるものを弾く",
+  "check": "門番に望ましい判定を渡さない",
+  "no_target": "門の条を狙う的がまだ無い（2026-10-08、G1 段3 で門の条を約束にして見つけた。的を足すのは TODO）"
+ },
+ "PRM-92": {
+  "text": "課題文を先頭に置かせない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "payload-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "payload-guard/課題文を先頭に置かせない",
+  "check": "P18: 結論と向け先が両方在れば弾く",
+  "no_target": "門の条を狙う的がまだ無い（2026-10-08、G1 段3 で門の条を約束にして見つけた。的を足すのは TODO）"
+ },
+ "PRM-93": {
+  "text": "在らない材料を渡させない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "payload-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "payload-guard/在らない材料を渡させない",
+  "check": "P19: 実在しない材料を渡そうとしたら止める",
+  "no_target": "門の条を狙う的がまだ無い（2026-10-08、G1 段3 で門の条を約束にして見つけた。的を足すのは TODO）"
+ },
+ "PRM-95": {
+  "text": "マージ済みの枝に積んで押さない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "branch-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "branch-guard/マージ済みの枝に積んで押さない",
+  "check": "マージ済みの枝に押そうとしたら止める"
+ },
+ "PRM-96": {
+  "text": "パイプの後ろで $? を読まない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "rc-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "rc-guard/パイプの後ろで $? を読まない",
+  "check": "を読んだら止める（rc=0 は tail の値だった）"
+ },
+ "PRM-103": {
+  "text": "中身をメッセージに書かせない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "bell-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "bell-guard/中身をメッセージに書かせない",
+  "check": "長い中身を、置き場を示さずに送ったら止める"
+ },
+ "PRM-104": {
+  "text": "未コミットの作業を git で消さない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "discard-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "discard-guard/未コミットの作業を git で消さない",
+  "check": "未コミットが在るとき、`git reset --hard` を止める"
+ },
+ "PRM-106": {
+  "text": "意図を言うなら、否定する側を先に見る",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "intent-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "intent-guard/意図を言うなら、否定する側を先に見る",
+  "check": "「上流のバグ」と断定して、反証源を探していなければ止める"
+ },
+ "PRM-145": {
+  "text": "push-guard の終了点は、溜めた commit があっても、その枝の開いた PR が下書きだけなら止めず、台帳に held_draft_only と残す。下書きでない PR が 1 本でも開いていれば止める（下書きは合流のボタンが押せないので、溜めた分が合流で落ちない）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "push-guard",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "5746c12",
+   "date": "2026-10-14",
+   "subject": "push-guard: 下書きの PR だけなら終了点で止めない。オーナーの決め（10-14: 手元 CI を待つ間に 1 日で 10 回以上止めていた）"
+  },
+  "check": "溜めた commit があっても、開いた PR が下書きだけなら止めず、下書きでない PR が開いていれば止める"
+ },
+ "PRM-148": {
+  "text": "範囲の断りの門（hearsay-guard）は、切る道具のある区切りの頭が実際に何かをする命令（push・commit・PR を開く・合流・checkout など）なら「切った」と読まない。ほかの命令の出力を同じ区切りの中で切ったら「切った」と読む。出力の行数が切る上限より少なければ切れていないと読む。伝聞の印と言い切りの印を持つ文が、どれも文末で人の話だと示しているなら伝聞では止めない。止めたときは、断りを 1 行（120 字まで）で求める",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "hearsay-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "009ce7d",
+   "date": "2026-10-15",
+   "subject": "範囲の断りの門 段 2。オーナーの指摘（断りが長すぎて読まれない）と amate の分析（止めた 201 回の見本で誤報 17/33）"
+  },
+  "check": "hearsay（段 2）: 実際に何かをする命令（push など）の出力を切っただけなら、切ったと読まない"
+ },
+ "PRM-150": {
+  "text": "切った出力で網羅を主張しない（実際に何かをする命令の出力を切っただけのときと、出力が切る上限より短いときは除く）",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "hearsay-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "03bec80",
+   "date": "2026-10-15",
+   "subject": "範囲の断りの門 段 2 の査読の直し 2。PRM-83 の後継（除く場合を文に書いた。オーナーの allow PROMISE）"
+  },
+  "check": "truncated_claim は既定では止めずに知らせる"
+ },
+ "PRM-154": {
+  "text": "範囲の断りの門（hearsay-guard）は、「見込み」と、終わっていないこと（途中・まだ・残りは未調査・N 件中 M 件まで など）が同じ文に在るときだけ、その文を範囲を書いたと読む。「見込み」の語だけ、または終わっていないことが別の文にあるだけなら、範囲を書いたと読まない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "hearsay-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "8f9cf24",
+   "date": "2026-10-17",
+   "subject": "作法は測っていない数を「見込み」と書かせるのに、探した後の「全部で 5 件の見込み」を門が止めていた（maynaereview の査読、10-16）。オーナーの判断: 目的を完遂していないときの見込みだけを許す"
+  },
+  "check": "hearsay（見込み）: 「見込み」と終わっていないことを同じ文に書けば、探した後の網羅の数を止めない"
+ },
+ "PRM-156": {
+  "text": "cut-note は、権限の確認を省く形（bypassPermissions）のときだけ、切る命令を書き換える。ほかの形と、形が分からないときは書き換えず、命令はそのまま走らせて道具の後に注記を添える",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "cut-note",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "cff0303",
+   "date": "2026-10-18",
+   "subject": "amate の試し（--permission-mode default）: cut-note が包んだ命令の { … ; } を Claude Code の命令の検査が読めず、-p では断られて命令そのものが走らなかった（開発版も OSS 版も）"
+  },
+  "check": "cut-note: 権限の確認を省く形でなければ書き換えない（default。命令はそのまま走り、道具の後に注記を添える）"
+ },
+ "PRM-157": {
+  "text": "範囲の断りの門（hearsay-guard）は、Stop と SubagentStop で判定した行（止めた行も）に、判定した文の長さを残す",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "hearsay-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "83fa9c3",
+   "date": "2026-10-18",
+   "subject": "amate の試し（OSS 版 0.2.1）: 止めた行に文の長さが無く、止める前の答えは claude -p の結果に残らないので、注記が効いたかを数えられなかった"
+  },
+  "check": "hearsay: 止めた行にも、止められた文の長さを残す（止める前の答えは結果に残らないので、記録で数える）"
+ },
+ "PRM-158": {
+  "text": "査読の巡の門（peer-guard の条11）は、課題文の FOLLOWS の行が鍵だけの形で読めなければ、黙って飛ばさずに門番の起動を止める",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "d415b83",
+   "date": "2026-10-18",
+   "subject": "amate: 「FOLLOWS: <鍵> <指摘 id>」の形で書いた課題文 4 本を門が読めず、前の巡の助言を見ないまま巡の数えが素通りした"
+  },
+  "check": "条11: FOLLOWS の行が鍵だけの形で読めなければ、黙って飛ばさずに門番の起動を止める（鍵の後ろに指摘の番号を書いた形など）"
+ },
+ "PRM-159": {
+  "text": "本流で commit・押さない門（branch-guard）は、セッションの cwd でなく、命令が cd・git -C で向かう repo の枝で判じる",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "branch-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "cd31798",
+   "date": "2026-10-18",
+   "subject": "10-17: 別の repo（maynae-oss）の枝で commit したのに、このセッションの repo が main だったので止めた"
+  },
+  "check": "branch-guard: 別の repo へ `cd`・`git -C` した commit は、セッションの repo が main でも止めない"
+ },
+ "PRM-160": {
+  "text": "査読の巡の門（peer-guard の条11）は、cwd に前の巡の記録の commit が無いとき、課題文の TREE: が名指す木（絶対の道）に commit が在ればそこで引く",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "adf67de",
+   "date": "2026-10-18",
+   "subject": "amate: 主のセッションの cwd が amate-dev で、rust-idp の PR #68 の 2 巡目の門番が other_tree で起こせなかった"
+  },
+  "check": "条11: 課題文の `TREE:` の木に記録の commit が在れば、そこで引く（cwd が別の repo でも 2 巡目の門番を起こせる。commit の無い木・相対の道は止める）"
+ },
+ "PRM-162": {
+  "text": "圧縮の前に、仕事の状態（時刻・trigger・cwd・枝と HEAD・直近の利用者自身の発言・直近に書いた道・触れた便）を状態の置き場の便に書き、圧縮の後にその便を 2,000 字以内の注記で読み直させる。利用者が打っていない文は発言に数えず、機密は伏せるか落とし、どんな失敗でも圧縮を止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "compact-note",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "1ce6484",
+   "date": "2026-10-19",
+   "subject": "トークン削減のため自動圧縮を 20 万で起こす設定を入れた。圧縮で細部が落ちるので、仕事の状態を便に残して圧縮後に読み直させる（hooks.json は変えず registry.json の配線だけで効く形）"
+  },
+  "legacy_id": "compact-note/圧縮の前に便を書き、圧縮の後に読み直させる",
+  "check": "compact-note: 圧縮の前に、利用者自身の発言だけを新しい順に便へ書く（道具の結果・自動の知らせ・ほかのセッション・フックや命令の出力・要約は数えない）"
+ },
+ "PRM-171": {
+  "text": "範囲の断りの門（hearsay-guard）は、ただの「ない」「ありません」を網羅の主張と読まず、探した結果を言う形だけを読む。「確かめた範囲」「見た範囲」「見ていない範囲」の節を範囲と読む",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "hearsay-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "acf70a0",
+   "date": "2026-10-19",
+   "subject": "止めた 173 回のうち本物は約 3 回。網羅の語にただの「ない」が入り、範囲の節を読まないため、書き直しの余分なターンが全体のトークンの約 7% を使っていた（オーナーの allow PROMISE、案 1）"
+  },
+  "check": "hearsay（0.25）: 報告でない文のただの「ない」「ありません」は、網羅の主張と読まない"
+ },
+ "PRM-172": {
+  "text": "数と全体を同じ文に書いた分母の文（N 段すべて・N 本中 N 本・全 N 件）は、その文だけ網羅の主張と読まない。落ちた数・失敗の数が 0 の形は、出力を切っていない回だけ分母と読む",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "hearsay-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "acf70a0",
+   "date": "2026-10-19",
+   "subject": "「58 段すべて通りました（落ちた段 0）」のように分母を書いた報告も止めていた（オーナーの allow PROMISE、案 2）"
+  },
+  "check": "hearsay（0.25）: 数と全体を同じ文に書いた分母の文は網羅の主張と読まないが、外すのはその文だけ"
+ },
+ "PRM-182": {
+  "text": "利用者が打った文に進み具合を聞く語か、進めている作業と同じ頼みの語（進捗・進み具合・何分・進めてください・合流まで）が在れば、UserPromptSubmit で、報告の作法（report-manners）の形 —— 1 行目「進めています。いまは○○を待っています（あと約 N 分）」と仕事ごとの状態・残り分数・根拠の表 —— で返すよう、モデル向けの注記を差し込む。slash command は命令の名前を外した引数で判じる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "progress-note",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "80a6cc5",
+   "date": "2026-10-20",
+   "subject": "同じ maynae を入れた amate の会話では、進み具合の表と残り分数が出なかった（この Mac はメモリの決まりで出していた。skill は読むかどうかが会話の判断に任される）。オーナー「このしくみは非常に有益です」"
+  },
+  "check": "progress-note: 利用者が打った文に進み具合を聞く語か同じ頼みの語が在れば、報告の作法の形（1 行目と残り分数の表）で返すよう注記を差し込む"
+ },
+ "PRM-183": {
+  "text": "progress-note は、利用者が打っていない文（貼り付けた文・system-reminder・task-notification の塊）の中の語と、引数の無い slash command では差し込まず、何も出さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "progress-note",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "80a6cc5",
+   "date": "2026-10-20",
+   "subject": "差し込む根拠は利用者自身の問いだけ。自動の知らせや貼り付けた文の語で差し込むと、頼まれていない進み具合の表を返すことになる"
+  },
+  "check": "progress-note: 利用者が打った文に語が無ければ何も出さない"
+ },
+ "PRM-184": {
+  "text": "progress-note は決して止めない。行事が違う・入力が壊れている・prompt が文字列でない・台帳を書けない回も block を出さず、中の処理が落ちたら何も出さずに台帳に残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "progress-note",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "80a6cc5",
+   "date": "2026-10-20",
+   "subject": "先回りは知らせるだけの仕組み。UserPromptSubmit で落ちて止めると、利用者の発言そのものが通らなくなる（止めるのは Stop の門 progress-guard の役目）"
+  },
+  "check": "progress-note: 決して止めない"
+ },
+ "PRM-185": {
+  "text": "利用者自身の発言に進み具合の語が在ったターンで、最後の返事の 1 行目が「進めています。いまは」で始まらないか、残り分数の欄（「残り」の見出しと「分」を含む行）を持つ表が無ければ、Stop で 1 回止め、書き直しの見本 1 行と表の見出しを添えて書き直させる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "progress-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "80a6cc5",
+   "date": "2026-10-20",
+   "subject": "オーナーの決め（2026-10-20）: 先回りは差し込むだけで、返事がその形になったかを見ない。進み具合を聞かれたのに表と残り分数の無い返事は、何を待てばよいか分からない"
+  },
+  "check": "progress-guard: 進み具合を聞かれたターンの返事に、「進めています。いまは」で始まる 1 行目か残り分数の表が無ければ、見本 1 行と表の見出しを添えて 1 回止める"
+ },
+ "PRM-186": {
+  "text": "progress-guard は、形どおりの返事・利用者が進み具合を聞いていないターン・同じターンの 2 回目（止めた後の書き直し）では止めない。2 回目は記録だけ残し、ターンの印が無い回と確かめが落ちた回も止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "progress-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "80a6cc5",
+   "date": "2026-10-20",
+   "subject": "止め続けると会話が終われない（hearsay-guard と同じく 2 回目は判定しない）。頼まれていないターンで表を求めると、余計な往復でトークンを使う"
+  },
+  "check": "progress-guard: 形どおりの返事・進み具合を聞いていないターン・同じターンの 2 回目では止めない"
+ },
+ "PRM-187": {
+  "text": "progress-guard は、仕事が全部終わった返事 —— 1 行目の最初の文が完了の形（合流しました・終わりました・済みました・完了しました）か、表の残りの欄がどれも 0 分か済み —— は止めない。残り時間だけを言う返事（「約 20 分です。」）は今どおり止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "progress-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "66e95a7",
+   "date": "2026-10-20",
+   "subject": "査読の指摘: 終わった返事には待つものが無いのに、1 行目と残り分数の表を求めて止め、余計な書き直しをさせていた"
+  },
+  "check": "progress-guard: 仕事が全部終わった返事（1 行目が完了の形か、表の残りがどれも 0 分・済み）は止めない"
+ },
+ "PRM-188": {
+  "text": "progress-guard は、Stop でターンの印を読んだら消し、新しい発言の無い次の Stop を古い印で止めない（止めた後も通した後も）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "progress-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "66e95a7",
+   "date": "2026-10-20",
+   "subject": "査読の指摘: 印を残すと、利用者の新しい発言なしに来た次の Stop（自分で再開した回など）を、前のターンの問いで止めていた"
+  },
+  "check": "progress-guard: Stop で判定した後はターンの印を消し、新しい発言の無い次の Stop を古い印で止めない"
+ },
+ "PRM-192": {
+  "text": "plain-note は、記録だけの段のあいだ決して止めない。再入・入力が壊れている・芯が答えられない・当たりを書けない・返事が空の回も block も deny も出さず、落ちたら台帳に残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "plain-note",
+  "spec": [
+   "D-23"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "729e422",
+   "date": "2026-10-20",
+   "subject": "オーナー: まず記録だけで誤った当たりと見逃しを測ってから止める門に上げる（範囲の断りの門は止めた 173 回のうち本物が約 3 回だった）"
+  },
+  "check": "plain-note: 決して止めない（再入・入力が壊れている・当たりを書けない・返事が空の回も、block も deny も出さない。落ちたら台帳に残す）"
+ },
+ "PRM-194": {
+  "text": "plain-note は、門の台帳に規則 id・使い道・起点・時刻だけを残し、利用者の発言や返事の文（手紙の相手の名前や私事を含みうる）は残さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "plain-note",
+  "spec": [
+   "D-23"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "729e422",
+   "date": "2026-10-20",
+   "subject": "plain-note の査読: 文面の相談と読んだ発言の頭 80 字を台帳に残していた"
+  },
+  "check": "plain-note: 台帳には規則 id・使い道・起点・時刻だけを残し、発言や返事の文は残さない"
+ },
+ "PRM-195": {
+  "text": "変更の査読（課題文に SCOPE: か FOLLOWS: の行がある）を門番や査読の体に頼むときは、最初に見る file を FIRST: の行で 1〜10 本名指し、diff の塊を貼らず、4000 字以内に収める。外れた課題文では起動を止める（突き合わせの体は見ない）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "c4faca6",
+   "date": "2026-10-22",
+   "subject": "amate の依頼（オーナー承認）: 課題文に最初に見る file が無い・diff を貼る・長すぎるなら NO_LAUNCH に"
+  },
+  "check": "条12: 変更の査読（SCOPE: か FOLLOWS: の行がある）の課題文に、最初に見る file を 1〜10 本名指す FIRST: の行が無ければ止める。SCOPE も FOLLOWS も無い問いは見ない"
+ },
+ "PRM-197": {
+  "text": "門番の起動の課題文に FOLLOWS（前の巡の査読の記録の鍵）があれば、その記録の助言が「続けてよい」でなければ起動を止める。記録が無い・欄に誤りがある・記録の commit が作業の木に無いときは、助言を出さずに止める",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "e80d430",
+   "date": "2026-10-22",
+   "subject": "PRM-132 の後継（allow ROUND の部分を PRM-196 へ分けた残り。元の由来は 2d1f19b、2026-10-11）"
+  },
+  "check": "条11: 前の巡の記録の助言が「続けてよい」でなければ、門番の起動を止める。続けてよい・FOLLOWS 無しは通す"
+ },
+ "PRM-199": {
+  "text": "範囲の断りの門（hearsay-guard）は、止めた後の書き直しを判定しないが、判定せずに通したことを記録に残す。止める文は、最後の文しか返らない場面（claude -p・子の体・入口が分からないとき）では止められる前の答えの中身も省かずに書き直すよう頼み、止められた答えが画面に残る対話の画面（入口 cli の Stop）では範囲の 1 行だけを足すよう頼む",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "hearsay-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "95c969a",
+   "date": "2026-10-17",
+   "subject": "PRM-155 の後継（2026-10-22、amate: 対話の画面でまるごとの書き直しを頼むと同じ答えが 2 回出て会話が倍になり、圧縮が早まった。元の由来は 95c969a の amate の試し）"
+  },
+  "check": "hearsay: 止めた後の書き直しは判定しないが、判定せずに通したことを記録に残す（規則 second_stop）"
+ },
+ "PRM-202": {
+  "text": "起動・再開・圧縮の後の SessionStart で自動圧縮の設定（環境変数、家と cwd の settings.json・settings.local.json の autoCompactWindow と env）を読み、どこにも無いか効く値が 300,000 を超えるときだけ、推奨の値と settings.json の書き方を利用者向けの知らせとモデル向けの注記の両方で出す。値が 300,000 以下なら何も出さず、設定は変えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "token-advice",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "60b441c",
+   "date": "2026-10-25",
+   "subject": "推奨を 30 万に（PRM-164 の後継）。両機の自動圧縮の窓を 30 万にしたオーナーの決め。両機の会話の記録で、1 応答あたりの枠は窓の大きさでほぼ変わらず、12 万では約 15% 高かった"
+  },
+  "check": "token-advice: 起動時に自動圧縮の設定が無いか 300000 を超えるときだけ、推奨の値と settings.json の書き方を、利用者向けの知らせとモデル向けの注記の両方で出す（起動と再開。効く値は環境変数が先）"
+ },
+ "PRM-203": {
+  "text": "Stop で会話の記録の最後の assistant の行の usage から文脈の大きさを出し、250,000 を超えたら利用者向けの知らせを出す。25 万・35 万・45 万…の段ごとに同じ session で 1 回まで。Stop では決して止めず、中の処理が落ちても何も出さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "token-advice",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "60b441c",
+   "date": "2026-10-25",
+   "subject": "知らせ始めを 25 万に（PRM-165 の後継）。窓が 30 万のとき 15 万からの知らせは、圧縮の間隔を 60 分もたせる狙いと逆に手での早い圧縮へ誘う"
+  },
+  "check": "token-advice: 文脈が 250000 を超えたら利用者向けの知らせを 1 回出し、同じ段は 2 回目に出さず、次の段でまた出す（最後の assistant の行の usage の 3 つの欄の和）"
+ },
+ "PRM-213": {
+  "text": "体（subagent）の道具の呼び出しの前に、体の記録の最後の応答の文脈の大きさを読み、250,000 を超えていれば、その呼び出しを 1 回だけ止めて、やったこと・確かめたこと・残りを ~/handoff に便として書いて終えるよう返す。2 回目からは通す。名前空間の内外を問わずどの体にも当てる。記録が読めない・番号が道の形でない・止めた印を書けないときは止めずに台帳に残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "body-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "c3d2d87",
+   "date": "2026-11-01",
+   "subject": "PRM-204 の後継。体の文脈の上限を 25 万に（amate の頼み、オーナーの allow PROMISE）。課題文の上限 250k と揃え、15 万で止められた子の体 6 回と、便を書けない査読者の途中の判定を減らす"
+  },
+  "check": "body-guard: 文脈が 250000 を超えた体は、次の呼び出しを 1 回だけ止めて便に書かせ、2 回目からは通す（名前空間の内外とも）"
+ },
+ "PRM-231": {
+  "text": "範囲の断りの門の 3 つの形（切った出力の後の網羅・探した後の網羅・一部の試験での合格）は、「範囲:」の行・分母のある数（「N 件・失敗 0」「1,090 本の的がすべて」）・「と読む」「という」が続く引用（「」『』の中）・表の中の札（全件）・問い（「〜ないか」）・これからの話（「緑なら」）・変数に入れる `x=$(… | head -1)`・「ログ全体を数えると」を、網羅や合格の言い切り・範囲の欠けと読まない。ただし「全部を見ました」「範囲: 全部」・自分の結論を「」で強めた文・後ろの文の「緑なら」の前の合格・「緑になるまで直しました」は、前のとおり止める",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "hearsay-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "6414ff5",
+   "date": "2026-11-19",
+   "subject": "Exit Zero 3 の D: 30 日から抜いた 30 件の空振り 26 件の形を直す（30 日の 2,107 件の流し直しで、3 つの形の止めが 232 → 182。ほかの判定の変化 0、見本の本物 4 件は 4 件とも止める）"
+  },
+  "check": "TS の試験 test_gate_hearsay.ts: hearsay-guard: hearsay（D）: 「」の中の語は引用で、網羅の言い切りと読まない"
+ },
+ "PRM-232": {
+  "text": "範囲の断りの門（hearsay-guard）は、一部だけ走らせて全部と言う形（partial_test_claim）・切った出力で網羅を言う形（truncated_claim）・探した範囲を書かない形（scope_unstated）の 3 つを、直して測り直すまで止めずに記録に残す。判定は変えず、同じ規則の名で note の行に tell_only を付けて残す。画面には出さない（MAYNAE_HEARSAY_TELL=1 なら利用者に題を知らせる）。ほかの形は今も止める。MAYNAE_HEARSAY_STOP=1 なら 3 つも前のとおり止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "hearsay-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "6414ff5",
+   "date": "2026-11-19",
+   "subject": "Exit Zero 3 の D: 3 つの形の知らせが画面に「Stop says」として出るのを、記録だけに替える（オーナーの選択 2。成績表は記録から数える）。PRM-229 の後継"
+  },
+  "check": "TS の試験 test_gate_hearsay.ts: hearsay-guard: 一部の試験だけの形を知らせても、同じ返事の代理指標の形は止める"
+ },
+ "PRM-261": {
+  "text": "secret-guard は、grep の仲間（grep・egrep・fgrep・rg・ag）の探す語（-e・--regexp と、e で終わる旗の束の次の語）と読ませない指定（--exclude・--exclude-dir、rg の「!」の glob、ag の --ignore・--ignore-dir）を、読む file に数えない。含める glob と -f の file は数え、sed と awk には広げない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "13b066f",
+   "date": "2026-11-21",
+   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
+  },
+  "check": "grep の `--exclude=` の glob に名前があるだけでは止めない"
+ },
+ "PRM-262": {
+  "text": "secret-guard は、最後の部分がソースの拡張子で終わる道を、その部分だけで、credential(s) の語を外して判じる（名前が秘密に似ているだけのソースは通し、.env にソースの拡張子を付けた名などは止める）。Bash の語でも Read などの道具の道でも同じ",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "13b066f",
+   "date": "2026-11-21",
+   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
+  },
+  "check": "credential の名の dir の中のソースは止めない"
+ },
+ "PRM-263": {
+  "text": "secret-guard は、rg の -g・--glob・--iglob と grep の --include に別の語で渡した含める glob を、探す語と取り違えず、読む file として判じる",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "13b066f",
+   "date": "2026-11-21",
+   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
+  },
+  "check": "rg の含める glob は止める"
+ },
+ "PRM-264": {
+  "text": "secret-guard は、e か f で終わる短い旗の束（-rne・-rf）も探す語を渡す旗と読み、最初のふつうの語を探す語として外さない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "13b066f",
+   "date": "2026-11-21",
+   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
+  },
+  "check": "旗の束 `-rne` の後でも、2 つ目の語（秘密の file）は読む file として止める"
+ },
+ "PRM-265": {
+  "text": "secret-guard は、名前の一覧だけを出す rg --files と ag の -g（-l・-L・-c も）を、含める glob や探す語に秘密の名があっても通す",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "13b066f",
+   "date": "2026-11-21",
+   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
+  },
+  "check": "`rg --files` は名前だけを並べるので、含める glob でも止めない"
+ },
+ "PRM-266": {
+  "text": "secret-guard は、秘密の名の後にもう 1 段の拡張子を挟んだソースの名・「,」でつないだ名を 1 つずつ止め、最後の部分がソースの名の glob はその部分だけで判じる。.md はソースに数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "13b066f",
+   "date": "2026-11-21",
+   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
+  },
+  "check": "秘密の名にもう 1 段の拡張子を挟んでも止める"
+ },
+ "PRM-267": {
+  "text": "secret-guard は、grep・egrep・fgrep・rg の旗を道具ごとの表で読む: 値を取る旗は短い旗の束の残りか次の語を値に取り、「--」の後はどの語もふつうの語、表に無い旗は値を取らないと読む（grep の -C と --ignore、rg の --ignore を値を取る旗と読まない）。ag では --ignore・--ignore-dir の値だけを外す",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "13b066f",
+   "date": "2026-11-21",
+   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
+  },
+  "check": "「--」の後の `-e` はふつうの語（探す語）で、次の秘密の file は読む"
+ },
+ "PRM-268": {
+  "text": "secret-guard は、名前か数だけを出す旗（grep の -c・-l・-L・-q、rg の -c・-l・-q・--files、ag の -g・-l・-L・-c）を、旗の位置（「--」の前で、ほかの旗の値でない）にあるときだけ数え、rg の -L（symlink をたどる）は数えない。引用した「>」「<」の次の語は飛ばさない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "13b066f",
+   "date": "2026-11-21",
+   "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
+  },
+  "check": "`-e` の値の `-l` は探す語で、名前だけの形にしない"
+ },
+ "PRM-269": {
+  "text": "push-guard は、宛先を refspec で名指す push（`src:dst`・`refs/heads/` 付き・名だけ）を、cwd で今いる枝でなく宛先の枝で判じる。宛先が読めない・HEAD・枝でない参照のときは、これまでどおり今いる枝で判じる。出力の向け先（`2>&1`・`> file`）の語は宛先に数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "push-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "f8401e6",
+   "date": "2026-11-21",
+   "subject": "amate の 2 人目の判じ（11-20）: push-guard の止め 30 件のうち空振り 22 件。宛先を refspec で名指す push 11 件、変数の dir 7 件、heredoc の本文 2 件、CI を先に取り消すか待つ形 2 件"
+  },
+  "check": "宛先を refspec で名指す push は、宛先の枝で判じる"
+ },
+ "PRM-270": {
+  "text": "push-guard は、遠隔の枝を消すだけの push（`--delete`・`-d`・`:枝`）を通し、消す枝を記録の deleting 欄に残す。同じ push に書く枝があれば、書く枝で判じる",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "push-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "f8401e6",
+   "date": "2026-11-21",
+   "subject": "amate の 2 人目の判じ（11-20）: push-guard の止め 30 件のうち空振り 22 件。宛先を refspec で名指す push 11 件、変数の dir 7 件、heredoc の本文 2 件、CI を先に取り消すか待つ形 2 件"
+  },
+  "check": "合流済みの枝を遠隔から消すだけの push は通す"
+ },
+ "PRM-271": {
+  "text": "push-guard は、同じ命令の中で値だけの段（`S=/path;`・`export S=…`）が入れた変数と HOME・`~` を、cd・pushd・`git -C` の dir に置き換えてから判じる。`X=1 cmd` の値は cmd の間だけなので入れない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "push-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "f8401e6",
+   "date": "2026-11-21",
+   "subject": "amate の 2 人目の判じ（11-20）: push-guard の止め 30 件のうち空振り 22 件。宛先を refspec で名指す push 11 件、変数の dir 7 件、heredoc の本文 2 件、CI を先に取り消すか待つ形 2 件"
+  },
+  "check": "同じ命令で値を入れた変数の dir は、置き換えてから判じる"
+ },
+ "PRM-272": {
+  "text": "push-guard は、命令が読めるとき、git の heredoc の本文（`git commit -F - <<EOF` で書くコミットの文）や引用の中の `git -C X push` の字を push と数えない。ほかの heredoc の本文は走りうるので数える",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "push-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "f8401e6",
+   "date": "2026-11-21",
+   "subject": "amate の 2 人目の判じ（11-20）: push-guard の止め 30 件のうち空振り 22 件。宛先を refspec で名指す push 11 件、変数の dir 7 件、heredoc の本文 2 件、CI を先に取り消すか待つ形 2 件"
+  },
+  "check": "git の heredoc の本文（`git commit -F - <<EOF` で書くコミットの文）に `git -C X push` の字があるだけでは止めない"
+ },
+ "PRM-273": {
+  "text": "push-guard は、その枝で走っている CI の番号がすべて、同じ命令の最初の push より前の `gh run cancel`・`gh run watch`、または until・while・for の繰り返しの中の `gh run view` に出てくるときだけ、ci_running で止めずに通し、番号を settled 欄に残す",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "push-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "f8401e6",
+   "date": "2026-11-21",
+   "subject": "amate の 2 人目の判じ（11-20）: push-guard の止め 30 件のうち空振り 22 件。宛先を refspec で名指す push 11 件、変数の dir 7 件、heredoc の本文 2 件、CI を先に取り消すか待つ形 2 件"
+  },
+  "check": "走っている CI を同じ命令で先に取り消すか待ってから押す形は通す"
+ },
+ "PRM-274": {
+  "text": "push-guard は、今いる枝を指す名（`@`・大文字小文字を問わない head）、枝の名に使えない字を含む語（xargs の `{}` など）、push の段に `$(…)` か逆引用符がある push を、宛先として読まず、今いる枝で判じる",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "push-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "f8401e6",
+   "date": "2026-11-21",
+   "subject": "push-guard の空振りの直し（PRM-269〜273）への安全の向きの査読（11-21）: 古い門が止めて新しい門が通す形 6 種"
+  },
+  "check": "今いる枝を指す名や枝の名でない語の push は、今いる枝で判じる"
+ },
+ "PRM-275": {
+  "text": "push-guard は、命令の中の `git … push` の綴り（shell や ssh に渡す heredoc の本文は伏せない）より段で読めた push が少ない命令と、括弧の中に cd・pushd がある命令を、前の読み方（cwd と cd・`git -C` の綴り、今いる枝）で判じる",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "push-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "f8401e6",
+   "date": "2026-11-21",
+   "subject": "push-guard の空振りの直し（PRM-269〜273）への安全の向きの査読（11-21）: 古い門が止めて新しい門が通す形 6 種"
+  },
+  "check": "段で読めない push や括弧の中の cd がある命令は、前の読み方で判じる"
+ },
+ "PRM-276": {
+  "text": "push-guard が CI の取り消しや待ちと数えるのは、段の頭（命令の始め・`;`・改行の後）にあり、後ろが `;`・`&&`・改行・`|` の `gh run cancel`・`gh run watch` と、completed を見る until・while の繰り返しの中の `gh run view` だけ。註の中・`&` で後ろに回す形・timeout の下・`&&` の後・関数の中・for の繰り返しは数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "push-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "f8401e6",
+   "date": "2026-11-21",
+   "subject": "push-guard の空振りの直し（PRM-269〜273）への安全の向きの査読（11-21）: 古い門が止めて新しい門が通す形 6 種"
+  },
+  "check": "待たない字面の取り消しや待ちでは、走っている CI の枝へ押させない"
+ },
+ "PRM-292": {
+  "text": "AI が会話の記録（~/.claude/projects の .jsonl）に書く Bash は、走る前に止める（リダイレクト・tee・sed -i・置き場への写しや移し・消す・書く 1 行のコードと heredoc）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "transcript-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "602cceb",
+   "date": "2026-11-23",
+   "subject": "オーナー（11-23）: 会話の記録に AI が行を書き足すのを止める門を作ってよい（期限つきの許しを記録の全体から読むようになったため）"
+  },
+  "check": "TS の試験 test_gate_transcript.ts: transcript-guard: 記録の .jsonl に書く Bash を止める（リダイレクト・tee・cd の後・sed -i・置き場への cp や mv・rm の glob・1 行のコード・解釈器に流す heredoc）"
+ },
+ "PRM-293": {
+  "text": "会話の記録を読むだけの Bash・memory/ への写し・会話の folder ごとの移しは、記録に書く門で止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "transcript-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "602cceb",
+   "date": "2026-11-23",
+   "subject": "オーナー（11-23）: 会話の記録に AI が行を書き足すのを止める門を作ってよい（期限つきの許しを記録の全体から読むようになったため）"
+  },
+  "check": "TS の試験 test_gate_transcript.ts: transcript-guard: 読むだけの Bash は通す（tail・別の file へのリダイレクト・置き場の外への写し・読むだけの python・folder ごとの mv・memory への写し）"
+ },
+ "PRM-294": {
+  "text": "AI が会話の記録の .jsonl に Write・Edit するのを止める。記録の置き場には、この会話の transcript_path の置き場も入れる。memory/ の file は通す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "transcript-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "602cceb",
+   "date": "2026-11-23",
+   "subject": "オーナー（11-23）: 会話の記録に AI が行を書き足すのを止める門を作ってよい（期限つきの許しを記録の全体から読むようになったため）"
+  },
+  "check": "TS の試験 test_gate_transcript.ts: transcript-guard: Write・Edit は記録の .jsonl だけを止め、memory の file と置き場の外の .jsonl は通す。この会話の transcript_path の置き場も見る"
+ },
+ "PRM-295": {
+  "text": "記録に書く門が止めたときは、理由の文を返し、台帳に transcript_write と書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "transcript-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "602cceb",
+   "date": "2026-11-23",
+   "subject": "オーナー（11-23）: 会話の記録に AI が行を書き足すのを止める門を作ってよい（期限つきの許しを記録の全体から読むようになったため）"
+  },
+  "check": "TS の試験 test_gate_transcript.ts: transcript-guard: 門を外から起こすと、止めた理由の文を返し、台帳に transcript_write と書く"
+ },
+ "PRM-296": {
+  "text": "記録に書く門は、殻の -c・eval・殻に流す heredoc・プロセス置換の中身と、包む命令（timeout・sudo・env・xargs など）の後ろの命令も読んで止める",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "transcript-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "602cceb",
+   "date": "2026-11-23",
+   "subject": "査読（11-23）: 記録に書かせない門が、殻の -c・包む命令の後ろ・folder の差し替え・置き場を指すリンクを見逃していた"
+  },
+  "check": "TS の試験 test_gate_transcript.ts: transcript-guard: 殻の -c・eval・殻に流す heredoc・プロセス置換・包む命令（timeout・sudo・env・xargs）の後ろも命令として読む"
+ },
+ "PRM-297": {
+  "text": "記録に書く門は、会話の folder の差し替え（外の物を置き場へ mv・置き場の folder を rm）と、置き場を指すリンクを通した書き込みを止める。置き場の中で folder の名を変えるのは通す",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "transcript-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "602cceb",
+   "date": "2026-11-23",
+   "subject": "査読（11-23）: 記録に書かせない門が、殻の -c・包む命令の後ろ・folder の差し替え・置き場を指すリンクを見逃していた"
+  },
+  "check": "TS の試験 test_gate_transcript.ts: transcript-guard: 置き場の folder の差し替え（外から mv で入れる・rm -rf）と、置き場を指すリンクを通した書き込みを止める。置き場の中の folder の名の変更は通す"
+ },
+ "PRM-298": {
+  "text": "secret-guard は、credential(s) の語を、「/」の無い語で後ろに「.」も写しの印も無いもの（プログラムの名の一部・文の中の語・文の終わりの「.」・for の並びや探す語）・プログラムの物の中身（obj.credentials.name）・credential.helper・末尾が「/」の dir・file:// でない URL・git の除く pathspec・版の名の無い「:」の後ろでは止めない。ただし中身を出す命令の引数・「<」の入力・git の「--」の後ろは除く。読めずに命令文全体を見る形でも同じ",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "7d1d2f7",
+   "date": "2026-11-23",
+   "subject": "両機の過去の会話の記録の Bash の命令（約 20 万本）を secret-guard に掛け直した: 止めた 2,067 本のうち 1,115 本が credential の語で、ほぼ全部が空振り"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: プログラムの名の一部（`get_credential`）では止めない（読めずに全文を見る形でも）"
+ },
+ "PRM-299": {
+  "text": "secret-guard は、credential(s) の語を、秘密の file の名か道の形のときは止める: 道の中の名で、前が記号で終わる何か・後ろが終わりか「.」「_」「~」英字の続かない「-」写しの印（拡張子は問わない）・「/」の無い名で後ろに「.」か写しの印・「.」で始まるつないだ名（.git-credentials）・その名の dir の中の file（ソースは除く）・glob と {a,b} の片・file:// の道・curl の @file・git の版:道（タグ・枝・@{…}・^{…}）と :0:道・git の「--」の後ろの名。中身を出す命令（cat・base64・cp など）の引数と「<」の入力では、「/」の無い素の名も止める。プログラムの本文（-c・-e・python の heredoc）では、前に「_」か「-」でつないだ名も止める。Bash の語でも Read などの道具の道でも同じ。grep の --include・rg の -g・Grep の道具の glob に書いた素の名は、下の階のどこの file も選ぶので止める",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "7d1d2f7",
+   "date": "2026-11-23",
+   "subject": "両機の過去の会話の記録の Bash の命令（約 20 万本）を secret-guard に掛け直した: 止めた 2,067 本のうち 1,115 本が credential の語で、ほぼ全部が空振り"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: 手元の file の道の素の名は止める（読めずに全文を見る形でも）"
+ },
+ "PRM-300": {
+  "text": "secret-guard は、単数の secret.json などの名の後ろが jsonl のときだけ別の名と読んで止めず、secrets.jsonl・json5・jsonc などは止める",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "7d1d2f7",
+   "date": "2026-11-23",
+   "subject": "両機の過去の会話の記録の Bash の命令（約 20 万本）を secret-guard に掛け直した: 止めた 2,067 本のうち 1,115 本が credential の語で、ほぼ全部が空振り"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: `secret.jsonl` を `secret.json` と読まない（名の終わりを見る）"
+ },
+ "PRM-301": {
+  "text": "secret-guard は、引用符・「\\」・行の継ぎを外した命令のどこかに Claude Code 自身の鍵束の項目の名（Claude Code-credentials）があれば、旗や security の呼び方を問わず止める。git credential fill と helper の get も止める。ほかの鍵束の項目は見ない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "7d1d2f7",
+   "date": "2026-11-23",
+   "subject": "両機の過去の会話の記録の Bash の命令（約 20 万本）を secret-guard に掛け直した: 止めた 2,067 本のうち 1,115 本が credential の語で、ほぼ全部が空振り"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: 鍵束から Claude Code の合言葉を値ごと出す命令は止める"
+ },
+ "PRM-302": {
+  "text": "secret-guard は、credential(s) の名の dir を末尾の「/」つきで書いた語を、中身を出すか運び出す命令（中身を読む grep・rg・ag、cat・cp・tar・zip など）では止め、名前を見るだけの命令（ls・git add・grep -l）では止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "36c5757",
+   "date": "2026-11-23",
+   "subject": "#338 の 3 回目の安全の向きの査読: 末尾が「/」の dir を grep -r・cp -r・tar で読む形が通る。オーナーの決めで中間の案"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: その名の dir を末尾の「/」つきで書いても、中身を出す grep は止める"
+ },
+ "PRM-304": {
+  "text": "npm の 3 日待ちの門（PRM-303）は、包む命令（timeout・sudo・nice・xargs など）とその値の後ろ・語（! { if then など）の後ろ・行末の \\ で続けた行・$'…' の中・殻の -c と <<< の文字列・殻に渡す heredoc（cat <<X | bash も）・eval の語の中の形も読み、npm config・c・conf の unset と npm set も止める。3 日より前の日付の --before と npm_config_before は止めない（待ちをむしろ厳しくする）。殻へ流し込む文字列（echo … | bash）・変数・alias・関数は見えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "npm-age-gate",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "36c5757",
+   "date": "2026-11-23",
+   "subject": "オーナーの決め（2026-11-23、rust-idp の調べと相談ののち）: npm の待ちはふだん 3 日・安全の直しは 2 日。PRM-208 の後継（日数を 7 から 3 へ）"
+  },
+  "check": "TS の試験 test_npm_age_gate.ts: 待ちを外す・短くする形: 環境変数・npm と npx の旗・npm config"
+ },
+ "PRM-305": {
+  "text": "npm の 3 日待ちの門（PRM-303）は、引用符を改行の後ろまで続けて読み（複数行のコミットの文の中の例文は止めず、複数行の引用を閉じた後ろの命令は読む）、バッククォートと \"$(…)\" の中・dash と ksh の -c の中も命令として読み、|| の後ろの殻を heredoc を受ける殻と読まない。読めないほど深い入れ子は、落ちたのでなく形として止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "npm-age-gate",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "36c5757",
+   "date": "2026-11-23",
+   "subject": "オーナーの決め（2026-11-23、rust-idp の調べと相談ののち）: npm の待ちはふだん 3 日・安全の直しは 2 日。PRM-209 の後継（日数を 7 から 3 へ）"
+  },
+  "check": "TS の試験 test_npm_age_gate.ts: 通す形: 3 日以上・ほかの命令の引数・殻に渡さない heredoc・引用符の中・註"
+ },
+ "PRM-314": {
+  "text": "ディスクの空きを見る重い命令は、cargo の build・試験・clippy・mutants など、node --test、npm・pnpm・yarn・bun の install・test・build、npx tsc、flutter build、xcodebuild、docker build、tamarin-prover、pytest、pip install である",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "heavy-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "f9b8324",
+   "date": "2026-11-25",
+   "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
+  },
+  "check": "TS の試験 test_gate_heavy.ts: heavy-guard: 重い命令を見つける（cargo・node --test・npm・pnpm・yarn・bun・npx tsc・flutter build・xcodebuild・docker build・tamarin-prover・pytest・pip install）"
+ },
+ "PRM-315": {
+  "text": "同じ道具の軽い命令（cargo fmt・npm view・pip list など）と、ほかの命令の引数に出る語は、重い命令と読まない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "heavy-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "f9b8324",
+   "date": "2026-11-25",
+   "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
+  },
+  "check": "TS の試験 test_gate_heavy.ts: heavy-guard: 同じ道具の軽い命令とほかの命令は重いと読まない（cargo fmt・npm view・pip list・git・echo の中の語）"
+ },
+ "PRM-316": {
+  "text": "包む命令（timeout・nice・env・代入・xargs）・つないだ命令・殻の -c・eval・ループと if の中・コマンド置換・find -exec の後ろの重い命令も見つける",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "heavy-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "f9b8324",
+   "date": "2026-11-25",
+   "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
+  },
+  "check": "TS の試験 test_gate_heavy.ts: heavy-guard: 包む命令（timeout・nice・env・代入・xargs）・つないだ命令・殻の -c・eval・ループと if の中・コマンド置換・find -exec の後ろも読む"
+ },
+ "PRM-317": {
+  "text": "重い命令は、ディスクの空きが下限より少なければ止める。cargo の build・試験が走っていれば次の重い cargo を止める。pgrep が無い・空きが読めないときは止めずに note と書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "heavy-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "f9b8324",
+   "date": "2026-11-25",
+   "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
+  },
+  "check": "TS の試験 test_gate_heavy.ts: heavy-guard: 判定。空きが下限より少なければ止める（low_disk）、cargo が走っていれば次の cargo を止める（cargo_running）。見えなかったことでは止めず note"
+ },
+ "PRM-318": {
+  "text": "空きの下限は MAYNAE_HEAVY_MIN_FREE_GB（既定 10 GB、0 で空きを見ない）。空きは作業中の folder のディスクで量る（機械に依らない）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "heavy-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "f9b8324",
+   "date": "2026-11-25",
+   "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
+  },
+  "check": "TS の試験 test_gate_heavy.ts: heavy-guard: 下限は MAYNAE_HEAVY_MIN_FREE_GB（既定 10・0 で見ない・読めない値は既定）。空きは作業中の folder のディスクで量り、無い folder は在る親で量る"
+ },
+ "PRM-319": {
+  "text": "走っている cargo を探す形は、cargo の build・試験の命令行に当たり、cargo fmt や名前の一部（cargo-watch）には当たらない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "heavy-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "f9b8324",
+   "date": "2026-11-25",
+   "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
+  },
+  "check": "TS の試験 test_gate_heavy.ts: heavy-guard: 走っている cargo を探す形は、cargo の build・試験の命令行に当たり、cargo fmt や名前の一部には当たらない"
+ },
+ "PRM-320": {
+  "text": "空きが足りずに止めたときは、理由の文を返し、台帳に low_disk と空きの GB を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "heavy-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "f9b8324",
+   "date": "2026-11-25",
+   "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
+  },
+  "check": "TS の試験 test_gate_heavy.ts: heavy-guard: 門を外から起こすと、空きが下限より少ないとき止めた理由の文を返し、台帳に low_disk と空きの GB を書く"
+ },
+ "PRM-321": {
+  "text": "空きが足りる重い命令は何も出さずに通して台帳に heavy_ok、重くない命令は skip と書く（分母のため）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "heavy-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "f9b8324",
+   "date": "2026-11-25",
+   "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
+  },
+  "check": "TS の試験 test_gate_heavy.ts: heavy-guard: 空きが足りれば通し（何も出さない）、台帳に heavy_ok。重くない命令は skip"
+ },
+ "PRM-322": {
+  "text": "走っている cargo の build・試験は pgrep の命令行の全体で見つけ、止める文と台帳に走っているものを書く。1 つの命令で裏に回した重い cargo 2 本も止める",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "heavy-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "f9b8324",
+   "date": "2026-11-25",
+   "subject": "子の体の査読（2026-11-25、重 1・中 4・軽 7）: ループや if の中・コマンド置換の中の cargo を通していた・pgrep の失敗を「走っていない」と読んでいた・cargo を止める道筋を試験が通っていなかった"
+  },
+  "check": "TS の試験 test_gate_heavy.ts: heavy-guard: cargo が走っていれば pgrep で見つけてその命令行を返し、門を外から起こすと次の cargo を止めて台帳に cargo_running と走っているものを書く。1 つの命令で裏に回した cargo 2 本も止める"
+ },
+ "PRM-323": {
+  "text": "pgrep が失敗して終わったとき（0 と 1 以外）は「走っていない」と読まず、見えなかったとして note に書く",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "heavy-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "f9b8324",
+   "date": "2026-11-25",
+   "subject": "子の体の査読（2026-11-25、重 1・中 4・軽 7）: ループや if の中・コマンド置換の中の cargo を通していた・pgrep の失敗を「走っていない」と読んでいた・cargo を止める道筋を試験が通っていなかった"
+  },
+  "check": "TS の試験 test_gate_heavy.ts: heavy-guard: pgrep が失敗して終わったとき（形が読めない・0 と 1 以外）は、走っていないと読まず null（見えなかった）を返す"
+ },
+ "PRM-324": {
+  "text": "secret-guard は、credential(s) の語の後ろに URL の問い `?<名>=` が続き、その後ろに「/」の無い語を URL と読み、その語の枝では止めない（読めずに全文を見る形でも）。素の「?」・`?*` などは glob と読んで止め、`file://` は問いが続いても止め、その名の dir の中の語は問いが続いても止め、問いの中の「,」でつないだ名は 1 つずつ見る",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "46a6ff3",
+   "date": "2026-11-25",
+   "subject": "2026-11-24 に curl -s \"$B/credentials?pageSize=300\"（passkey の公開鍵の集まり）を止めた: 変数が scheme を隠し、「?」を glob と読んだ。オーナーの決め 案 A（URL として読んで通す。credential(s) の語の枝だけ）"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: 語の後ろに URL の問い `?<名>=` が続けば、URL と読んで止めない"
+ },
+ "PRM-325": {
+  "text": "secret-guard は、curl・wget・httpie（http・https）・xh の URL の位置の語（curl と wget は旗の値でないふつうの語すべて、httpie と xh は最初のふつうの語か、最初が大文字の METHOD なら 2 つ目）を credential(s) の語では止めない。旗の値（-T・-d @file・-F f=@file・-K・-o・-H @file・wget の -i・--post-file など）・httpie の要求の項目（@file・field@file・field:=@file）・`file:` か `@` で始まる語は今までどおり見る。値を取らないと確かな旗だけを表に置き、表に無い旗は値を取ると読む（止める側に倒れる）。`a=b` の形の旗の値（`-F \"f=<file\"`）も外さない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "46a6ff3",
+   "date": "2026-11-25",
+   "subject": "2026-11-24 に curl -s \"$B/credentials?pageSize=300\"（passkey の公開鍵の集まり）を止めた: 変数が scheme を隠し、「?」を glob と読んだ。オーナーの決め 案 A（URL として読んで通す。credential(s) の語の枝だけ）"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: curl の URL の位置の語は、scheme が無くても止めない"
+ },
+ "PRM-326": {
+  "text": "secret-guard は、curl・wget・httpie・xh の URL の位置の語でも、credential(s) の語のほかの秘密の名（.aws/credentials・.env・鍵・.git-credentials など）は今までどおり止める",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "46a6ff3",
+   "date": "2026-11-25",
+   "subject": "2026-11-24 に curl -s \"$B/credentials?pageSize=300\"（passkey の公開鍵の集まり）を止めた: 変数が scheme を隠し、「?」を glob と読んだ。オーナーの決め 案 A（URL として読んで通す。credential(s) の語の枝だけ）"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: URL の位置でも `.aws/credentials` は止める（緩めるのは credential(s) の語の枝だけ）"
+ },
+ "PRM-327": {
+  "text": "secret-guard は、URL の問いの例外を、殻が形を変えない語だけに取る: 問いの値に「$」「{」「}」・逆引用符・引用符・「(」「)」・「\\」・空白を含まず、問いより前で展開してよいのは頭の素の $NAME・${NAME}（NAME は IFS でない）だけ。読めずに全文を見る形では、命令に ${…}・$(…)・逆引用符・プロセス置換・素の名への zsh の修飾・IFS の変更があるか、語が殻の語の頭でなければ例外を取らない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "46a6ff3",
+   "date": "2026-11-25",
+   "subject": "#343 前の安全の向きの査読 5 件（2026-11-25）: httpie・xh の位置のずれ、curl の --proto-default・-K・設定の file、curl の URL の glob と file:、問いの例外が殻の展開を素通りさせる形"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: 問いより前に頭でない展開があれば例外にしない（`${=Y}`）"
+ },
+ "PRM-328": {
+  "text": "secret-guard は、httpie（http・https）と xh で、URL の候補より前に表に無い旗が「=」無しで次の語を取っていたら、URL の位置を何も緩めない（両方の読みで URL になる語だけを通す）",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "46a6ff3",
+   "date": "2026-11-25",
+   "subject": "#343 前の安全の向きの査読 5 件（2026-11-25）: httpie・xh の位置のずれ、curl の --proto-default・-K・設定の file、curl の URL の glob と file:、問いの例外が殻の展開を素通りさせる形"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: httpie で表に無い旗が URL の前で次の語を取ったら、何も緩めない（`--sorted`）"
+ },
+ "PRM-329": {
+  "text": "secret-guard は、curl に --proto-default（--proto-default= も）か -K・--config（短い旗の束の中も）があれば、URL の位置を何も緩めない。最初の語が -q・--disable でない curl では、設定の file（$CURL_HOME・$XDG_CONFIG_HOME・~/.config・~ の .curlrc と curlrc）に註（#）と空行のほかに 1 行でもあるか、読めなければ、何も緩めない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "46a6ff3",
+   "date": "2026-11-25",
+   "subject": "#343 前の安全の向きの査読 5 件（2026-11-25）: httpie・xh の位置のずれ、curl の --proto-default・-K・設定の file、curl の URL の glob と file:、問いの例外が殻の展開を素通りさせる形"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: curl の `--proto-default` があれば何も緩めない"
+ },
+ "PRM-330": {
+  "text": "secret-guard は、curl・wget・httpie・xh の語のどこかに file: を含むとき（大小を問わず）と、-g・--globoff の無い curl の語に { } [ ] のどれかを含むときは、URL と読まず道として見る。そのとき「://」を「/」とも読む",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "46a6ff3",
+   "date": "2026-11-25",
+   "subject": "#343 前の安全の向きの査読 5 件（2026-11-25）: httpie・xh の位置のずれ、curl の --proto-default・-K・設定の file、curl の URL の glob と file:、問いの例外が殻の展開を素通りさせる形"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: `-g` の無い curl で `{ }` を含む語は緩めない（`fil{e}://`）"
+ },
+ "PRM-331": {
+  "text": "secret-guard は、curl・wget・httpie・xh の引数で、引用した（または逃がした）向け替えの記号の次の語が「-」で始まるときは、その語を向け替えの宛先として飛ばさず旗として読む（-T・--upload-file・-i の値を URL と読まない）",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "46a6ff3",
+   "date": "2026-11-25",
+   "subject": "#343 前の安全の向きの査読 2 回目 3 件（2026-11-25）: 引用した向け替えの記号の次の旗、curl の設定の file の -K の行、問いの語の | ^ +、curl の -g と --next・-:"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: 引用した `'<'` の次の `-T` の file は止める"
+ },
+ "PRM-332": {
+  "text": "secret-guard は、最初の語が -q・--disable でない curl では、設定の file（$CURL_HOME・$XDG_CONFIG_HOME・~/.config・~ の .curlrc と curlrc）に註（#）と空行のほかに 1 行でもあれば、URL の位置を何も緩めない（-K の行・url = の行も含む）",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "46a6ff3",
+   "date": "2026-11-25",
+   "subject": "#343 前の安全の向きの査読 2 回目 3 件（2026-11-25）: 引用した向け替えの記号の次の旗、curl の設定の file の -K の行、問いの語の | ^ +、curl の -g と --next・-:"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: curl の設定の file に `-K` の行があれば緩めない"
+ },
+ "PRM-333": {
+  "text": "secret-guard は、URL の問いの例外（credential(s)?<名>=）を、語のどこかに「|」「^」「+」を含む語には取らない（正規表現で読む道具では「|」の右が単独で秘密の file に当たる）",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "46a6ff3",
+   "date": "2026-11-25",
+   "subject": "#343 前の安全の向きの査読 2 回目 3 件（2026-11-25）: 引用した向け替えの記号の次の旗、curl の設定の file の -K の行、問いの語の | ^ +、curl の -g と --next・-:"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: 問いの語に `|` があれば例外にしない（`find -E -regex`）"
+ },
+ "PRM-334": {
+  "text": "secret-guard は、curl の -g・--globoff を、--next・-: で区切った URL の組の中だけに効くと読む（その組の前の語にも効き、ほかの組には効かない）",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "46a6ff3",
+   "date": "2026-11-25",
+   "subject": "#343 前の安全の向きの査読 2 回目 3 件（2026-11-25）: 引用した向け替えの記号の次の旗、curl の設定の file の -K の行、問いの語の | ^ +、curl の -g と --next・-:"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: curl の `-:` の後ろでは `-g` が外れる"
+ },
+ "PRM-335": {
+  "text": "secret-guard は、curl・wget・httpie・xh で表に無い旗（長い旗も短い旗も）が次の語を値に取るとき、その語が「-」で始まれば（「-」1 字は除く）、値として見たうえで旗としても読む（-T・--upload-file・-K・--proto-default・-i を隠させない）",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "46a6ff3",
+   "date": "2026-11-25",
+   "subject": "#343 前の安全の向きの査読 3 回目 2 件（2026-11-25）: 表に無い旗が次の旗を値として食う形、問いの値の ? * が正規表現の量指定になる形"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: 表に無い長い旗の次の `-T` も旗として読む（`--crlf`）"
+ },
+ "PRM-336": {
+  "text": "secret-guard は、URL の問いの例外（credential(s)?<名>=）を、問いの値に「?」か「*」を含む語には取らない（正規表現で読む道具では名の最後の字を省け、「=」の無い形にも当たる）。「[」「]」は値に残してよい",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "46a6ff3",
+   "date": "2026-11-25",
+   "subject": "#343 前の安全の向きの査読 3 回目 2 件（2026-11-25）: 表に無い旗が次の旗を値として食う形、問いの値の ? * が正規表現の量指定になる形"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: 問いの値に `*` があれば例外にしない（`find -E -regex`）"
+ },
+ "PRM-337": {
+  "text": "secret-guard は、表に無い旗の値として取られた語を旗として読み直すとき、止める側の働き（closed・次の組・値を取る）だけを持たせる: 「--」は読み直さず、読み直した -g・--globoff は glob を切らない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "46a6ff3",
+   "date": "2026-11-25",
+   "subject": "#343 前の安全の向きの査読 4 回目 2 件（2026-11-25）: 値の -- を旗の終わりと読み直す形、読み直した -g が glob を切る形"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: 値の `--` を旗の終わりと読み直さない（`-H -- -T`）"
+ },
+ "PRM-346": {
+  "text": "bell-guard は、子の体（agent_id が在る）から親（宛先 team-lead か main）への長い報告を通す。報告は子の体の結果としても親に届くので、会話に埋もれて消えない。agent_id の無い親のスレッドから team-lead へ、子の体から別のセッション（bridge: など）へは、これまでどおり便の尾を求めて止める",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "bell-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "53e6fdb",
+   "date": "2026-11-25",
+   "subject": "bell-guard の止めた 61 件の目隠しの判定（2026-11-25）: 空振り 19 件のうち 12 件が子の体から親への報告"
+  },
+  "check": "TS の試験 test_gate_bell.ts: bell-guard: 子の体から親（team-lead・main）への長い報告は通す"
+ },
+ "PRM-347": {
+  "text": "bell-guard は、本文が便の名（.md を除いた file の名）を書き、その便の尾をゆるく読んで含むとき通す。ゆるく読むとは、両側で空白・markdown の記号（* ` # _ ~ > |）を除き全角半角をそろえること。尾は 60 字の尾か、末尾から 20 字に届くまでの最後の行で、20 字に足りないものは使わない。最後の行は、ほかのどの便のゆるく読んだ同じ長さの末尾とも一致しないときだけ使う（決まり文句の結びの行は証しにならない）。便の名は前後が英字・数字・_・- でないこと（…-24 は …-241 でない）。LEDGER.md とゆるく読んで空になる名は便として扱わない。名だけ・無い便の名では通さない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "bell-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "53e6fdb",
+   "date": "2026-11-25",
+   "subject": "bell-guard の止めた 61 件の目隠しの判定（2026-11-25）: 空振り 2 件は便の最後の行だけを貼った・尾の記号が落ちた"
+  },
+  "check": "TS の試験 test_gate_bell.ts: bell-guard: 便の名と、便の最後の行だけを貼れば通す（60 字の尾に足りなくても）"
+ },
+ "PRM-354": {
+  "text": "secret-guard は、殻の `command`（`-p` つきも）の後ろが grep の仲間（grep・egrep・fgrep・rg）のときだけ、その grep の決まりで読む（探す語を file と読まない）。ほかの頭では `command …` のふつうの読みのまま",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "6300ba1",
+   "date": "2026-11-27",
+   "subject": "rust-idp の secret の空振り 3 形（2026-11-27、オーナーの決め: 語の一覧でなく形で通す。安全の向きの査読 2 体の抜けを受けて狭めた）"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: 殻の `command` の後ろの grep は grep として読み、探す語を file と読まない"
+ },
+ "PRM-355": {
+  "text": "secret-guard は、読めずに全文を見る形で解釈系の本文（`-c`・`-e`）をプログラムとして読むとき、その段の終わり（引用の外の「;」「|」「&」・改行・対の無い「)」）までを読む。つないだ引用・本文の後ろの語・here-string も段に入る。`$(`・逆引用符・閉じない引用があれば最後まで読む。どの `-c`・`-e` も読む",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "6300ba1",
+   "date": "2026-11-27",
+   "subject": "rust-idp の secret の空振り 3 形（2026-11-27、オーナーの決め: 語の一覧でなく形で通す。安全の向きの査読 2 体の抜けを受けて狭めた）"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: 解釈系の本文の後ろに続く命令の語を、プログラムの本文と読まない（`grant_type=client_<名>`）"
+ },
+ "PRM-356": {
+  "text": "secret-guard は、読めずに全文を見る形の語ごとの当てでだけ、語まるごとがブラウザの Credential Management API の 4 つの関数（`credentials.get`・`create`・`store`・`preventSilentAccess`）なら file の名と読まない。命令を読める形とプログラムの本文の中では止める",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "6300ba1",
+   "date": "2026-11-27",
+   "subject": "rust-idp の secret の空振り 3 形（2026-11-27、オーナーの決め: 語の一覧でなく形で通す。安全の向きの査読 2 体の抜けを受けて狭めた）"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: 文の中の Credential Management API の名（`<名>.get`）では止めない（読めずに全文を見る形でも）"
+ },
+ "PRM-359": {
+  "text": "secret-guard は、値を出すのに file の名が平文に見えない形でも止める。段はそのままと、前に置く命令（sudo・env・timeout・nice・`{`・then など）を外した形の両方で読む。sed・awk の台本を旗（長い `--expression`・`--file`・`--regexp`・`--source`・`--include`・`--exec` とその略した形、または e か f を含む短い旗の束）で渡したら最初の語を file と読む。git commit が文・雛形・道を読む `-F`・`--file`・`-t`・`--template`・`--pathspec-from-file`（略した形も）の file を見る。file・du・wc が file の行を読む形（`file -f`・`file -m`・`du -X`・`--files-from`・`--files0-from`・`--magic-file`・`--exclude-from`、略した形も）は見るだけの形と扱わず、素の名も file と読む。解釈系の本文（`-c`・`-e` かそれで終わる旗の束・`--eval`・`--print`・`-p`・旗につないだ本文・標準入力の `-`）とその後ろの語（引数と here-string）を本文と同じに読む。読めずに全文を見る形でも、中身を出す命令の後ろの素の名を file と読む（段の中は殻の引用の決まりで語に割り、heredoc の本文・sed と awk の台本・引用の中の文は外す）",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "4cd3095",
+   "date": "2026-11-28",
+   "subject": "secret-api の安全の向きの査読と 査読役 の査読 ⑥ が見つけた secret-guard の抜け（2026-11-28、オーナーの指示: secret-guard の残りを早く片づける）"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: sed の台本を `--expression=` で渡したら、最初の語は file として止める"
+ },
+ "PRM-360": {
+  "text": "secret-guard は、命令全体から引用符と「\\」の外に glob の印を持つ語（`*`・`?`・`[ ]` と POSIX の組、中括弧の `{a,b}`・`{a..c}` は先に開く、頭の `$PWD`・`$HOME`・`~` は読む）を拾い、入力の cwd と命令の中の `cd`・`pushd` が名指す dir のすべてで広げ、秘密の名の file に当たれば止める。頭や段の読み方には頼らない。「.」で始まる名は「.」で始まる型か、dotglob・zsh の `(D)` があるときだけ取る。当たるのは file だけで、dir の部分の glob は開かない。名前や大きさを見るだけの頭（ls・du・stat・echo など、前に置く命令を外して読む）の段の glob は、safeForm が見るだけと読む形なら広げない。case の型（`*)`）と注釈の中は拾わず、二重引用の中の `$( )` は引用の外として読む。3 回目の査読の後: subshell・バッククォート・`$'…'`・`~+`・`cd` の先の glob と `$PWD`・`sh -c` と `eval` の文も読み、見るだけの頭は関数で作り直した形・`xargs` に渡す形・旗の読み違いでは外さない。`nocaseglob` では大文字と小文字を区別しない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "4cd3095",
+   "date": "2026-11-28",
+   "subject": "secret-api の安全の向きの査読と 査読役 の査読 ⑥ が見つけた secret-guard の抜け（2026-11-28、オーナーの指示: secret-guard の残りを早く片づける）"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: `cat ./.en*` は殻が秘密の file に広げるので止める"
+ },
+ "PRM-361": {
+  "text": "cut-note は、道具の結果に添える注記の終わりに、hearsay-guard と対のスキル research-manners を名指しする 1 文を足す（gate_replay が、両機とも判じる前にスキルが届いたターン 0 と数えた。スキルを運ぶのは名指しするフックの知らせだけ）",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "cut-note",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "1a7457f",
+   "date": "2026-11-28",
+   "subject": "hearsay の知らせに research-manners の名指しを足す（2026-11-28、オーナーの決め）"
+  },
+  "check": "TS の試験 test_gate_cut-note.ts: cut-note: 注記の終わりに、hearsay-guard と対のスキル research-manners を名指しする（スキルを運ぶのは名指しするフックの知らせだけ）"
+ },
+ "PRM-365": {
+  "text": "peer-guard は台帳の行の時刻を、`\"at\":` の後の空白が有っても無くても同じ時刻として読む（振り分け役は空白なしで書く）",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "peer-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "de31d39",
+   "date": "2026-11-29",
+   "subject": "TODO 段3-5 の査読の (1): dispatch の行は時刻として読まれていなかった（この Mac の台帳で 1,088 行）"
+  },
+  "check": "peer-guard: 条8: 台帳の時刻は、`\"at\":` の後の空白が有っても無くても同じ時刻と読む（振り分け役の行は空白なしで書かれる）"
+ },
+ "PRM-367": {
+  "text": "返事の終わりに、自分が動かす仕事（self）が残り、裏で走っている作業が 0 なら、止める側（would_stop）と判じる。裏で 1 つでも走っていれば通し、人や相手の待ちだけなら通す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "stall-watch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "e539c6d",
+   "date": "2026-12-02",
+   "subject": "オーナー（12-02）:「Claude Code の側の見張りの段 0 を、「数えるだけ（止めない）」から始めてよいです」。正本は OSS の maynae（b53fde1）"
+  },
+  "check": "TS の試験 test_gate_stall-watch.ts: stall-watch 芯: 裏で 1 つでも走っていれば通す / 人と相手の待ちだけなら通す / 行が無ければ通す"
+ },
+ "PRM-368": {
+  "text": "子の行（isSidechain）と再送の行の仕事の命令・裏の作業は数えない。同じ呼び出しは 1 回だけ当てる",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "stall-watch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "e539c6d",
+   "date": "2026-12-02",
+   "subject": "オーナー（12-02）:「Claude Code の側の見張りの段 0 を、「数えるだけ（止めない）」から始めてよいです」。正本は OSS の maynae（b53fde1）"
+  },
+  "check": "TS の試験 test_gate_stall-watch.ts: stall-watch 口: 子の行（isSidechain）の仕事の命令は数えない・id の分からない裏の Bash は tool-use id の知らせで終わる"
+ },
+ "PRM-369": {
+  "text": "段 0 の見張りは、落ちても返事を止めない（Stop の門の既定は落ちたら止めるので、門の中で受け止めて台帳に書く）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "stall-watch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "e539c6d",
+   "date": "2026-12-02",
+   "subject": "オーナー（12-02）:「Claude Code の側の見張りの段 0 を、「数えるだけ（止めない）」から始めてよいです」。正本は OSS の maynae（b53fde1）"
+  },
+  "check": "TS の試験 test_gate_stall-watch.ts: stall-watch: 落ちても止めない（run() を通す。Stop の門の既定は落ちたら block）"
+ },
+ "PRM-370": {
+  "text": "見張りは、`;`・`&&` でつないだ仕事の命令も 1 つずつ読む（文の中の `;` は文のまま）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "stall-watch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "4c5b88f",
+   "date": "2026-12-02",
+   "subject": "本物の台帳で読めない行が 4 つ（; でつないだ行）。正本は OSS の maynae #1（27daf32）"
+  },
+  "check": "TS の試験 test_gate_stall-watch.ts: stall-watch 芯: `;`・`&&` の直後に `: work` が続けば、次の命令として読む（つないだ行が 1 つの長い文になっていた。2026-12-02）"
+ },
+ "PRM-371": {
+  "text": "見張りは、会話どうしの問いで行を足す（送った問いは相手待ち、受けた問いは自分の仕事）。宛先と名前は同じ相手に寄せ、拒まれた送信は数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "stall-watch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "4c5b88f",
+   "date": "2026-12-02",
+   "subject": "オーナー（12-02）:「承認の要らない部分から手を付けてください」。設計の便の順 4（自動で行を足す所）。正本は OSS の maynae #2（7bb8de2）"
+  },
+  "check": "TS の試験 test_gate_stall-watch.ts: stall-watch 口: 相手の便は user の行と添え物（peer）の両方から読み、宛先と名前を同じ相手に寄せる・拒まれた送信は数えない"
+ },
+ "PRM-387": {
+  "text": "利用者が打った文にどれだけかかるか・短くする方法を聞く語（短く・半分・速く・見積・何時間など）が在り、repo の .maynae/plans.json（と MAYNAE_PLANS_FILES の名前）に計画が並んでいれば、progress-note は各計画の正本の決めの節（見出しから、同じか上の段の次の見出しまで）を注記に差し込む。その語だけでは報告の形を求めない。計画の file が壊れていても止めず、読めなかったと一言で知らせる",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "progress-note",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "91a5784",
+   "date": "2026-12-11",
+   "subject": "maynae 0.31.0（75b364d）を取り込んだ。オーナーと決めた短縮案（P4 の決め）を、短くする方法を聞かれた回に AI が思い出せず、長い計画で見積もり直した。決めは正本に在ったが、聞かれた瞬間に読み直す仕組みが無かった"
+  },
+  "check": "TS の試験 test_gate_progress-note.ts: progress-note: 「短く」と聞かれたら、計画の正本の決めの節だけを差し込み、報告の形は求めない（plans_noted）"
+ },
+ "PRM-388": {
+  "text": "compact-note は、repo の計画の file に並んだ計画の決めの節を、圧縮の前の便の頭の近く（触れた便の前）に載せる。計画の file が壊れていても便は書き、読めなかったことを書く",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "compact-note",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "91a5784",
+   "date": "2026-12-11",
+   "subject": "maynae 0.31.0（75b364d）を取り込んだ。圧縮の後に読み直す便は 2,000 字で切られ、決めた案が便の後ろにあると読まれない。圧縮をまたいで決めを忘れないよう、決めを頭の近くに置く"
+  },
+  "check": "TS の試験 test_gate_compact-note.ts: compact-note: 計画の file に並べた正本の決めの節を、便の頭の近く（触れた便の前）に載せる（2026-12-11）"
+ }
+}
