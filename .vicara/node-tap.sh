@@ -15,16 +15,27 @@
 # その試験は「# ✔ 名前」の注釈の行としてしか外の tap に出ず、走らせ役は読まない。
 # file ごとの「# tests」「# fail」の行は外し、全部の file がその組を出したときだけ、最後に合計の組を 1 つ出す。
 # 途中で死んだ file は組を出さないので、走らせ役は走行全体を died と読む（緑と読まない）。
+#
+# The short script (2026-12-12, declared as `slice` in .vicara/ledger/runners.json): `--plan NAME --base BASE --out PLAN` writes the test
+# files that hold NAME (read from BASE, a whole run's output, by .vicara/node-slice.mts) and `--from PLAN` runs only those files. Each file's
+# output starts with "# file: tests/X.ts" so a whole run's output can be read that way.
+# 短い台本（2026-12-12、.vicara/ledger/runners.json の `slice` で宣言）: `--plan 名前 --base 土台 --out 台本` は名前を持つ試験の file を
+# 台本に書き（土台＝丸ごとの走行の出力を .vicara/node-slice.mts が読む）、`--from 台本` はその file だけを走らせる。各 file の出力の前に
+# 「# file: tests/X.ts」を置き、丸ごとの出力をそう読めるようにする。
 set -u
+if [ "${1:-}" = "--plan" ]; then exec node .vicara/node-slice.mts "$@"; fi
+list=$(ls tests/*.ts)
+if [ "${1:-}" = "--from" ]; then list=$(node .vicara/node-slice.mts --files "${2:-}") || exit 2; fi
 node adapters/claude-code/build.mjs >/dev/null || exit 2
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
-ls tests/*.ts | xargs -P 6 -I{} sh -c 'env -u NODE_TEST_CONTEXT MAYNAE_LANG=ja node --test-reporter=tap "$1" > "$2/$(basename "$1").tap" 2>&1' _ {} "$out"
+printf '%s\n' $list | xargs -P 6 -I{} sh -c 'env -u NODE_TEST_CONTEXT MAYNAE_LANG=ja node --test-reporter=tap "$1" > "$2/$(basename "$1").tap" 2>&1' _ {} "$out"
 tests=0 fail=0 whole=1
 for f in "$out"/*.tap; do
   t=$(sed -n 's/^# tests \([0-9][0-9]*\)$/\1/p' "$f" | tail -1)
   x=$(sed -n 's/^# fail \([0-9][0-9]*\)$/\1/p' "$f" | tail -1)
   if [ -z "$t" ] || [ -z "$x" ]; then whole=0; echo "# died: $(basename "$f" .tap)"; else tests=$((tests + t)); fail=$((fail + x)); fi
+  echo "# file: tests/$(basename "$f" .tap)"
   grep -v -E '^# (tests|suites|pass|fail|cancelled|skipped|todo|duration_ms) ' "$f"
 done
 if [ "$whole" = 1 ]; then echo "# tests $tests"; echo "# fail $fail"; fi
