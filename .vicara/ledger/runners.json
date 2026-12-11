@@ -1,0 +1,11 @@
+{
+ "_why": [
+  "node: rebuild dist/claude-code, then run every test under tests/ and print tap (.vicara/node-tap.sh). A failed build prints no tap summary, which the runner reads as died, kept apart from red.",
+  "node: dist/claude-code を組み立て直し、tests/ の試験を全部走らせて tap で出す。組み立てが落ちた回は tap の集計が出ず、走らせ役は died と読む（赤と分ける）。"
+ ],
+ "node": {
+  "cmd": ["bash", ".vicara/node-tap.sh"],
+  "timeout_s": 600,
+  "output": "tap"
+ }
+}
