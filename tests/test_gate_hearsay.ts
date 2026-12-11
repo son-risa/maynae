@@ -7,13 +7,13 @@
 // became "オーナー" (the owner).
 // In this repo: the gate is dist/claude-code/hooks/hearsay-guard.mts and the entry is dist/claude-code/hooks/dispatch.mts. Every MAYNAE_*
 // and CLAUDE_* name is taken out of the environment and the language is fixed to Japanese. The one setting the checks need from the
-// plugin they came from (the qm session counted as an outside source) is set here by its name, MAYNAE_HEARSAY_SOURCES.
+// plugin they came from (the ops session counted as an outside source) is set here by its name, MAYNAE_HEARSAY_SOURCES.
 // hearsay-guard の検査。最初にこれを持っていた plugin から写した（そこでは契約試験から移していた、2026-11-09）。節: 外部を引いた記録、形4（一部だけ
 // 走らせて全体が通ったと書く）、形2 と門の本体（切られた出力を全体と読む・伝聞・形3）、BashOutput、体と親、worktree、分母、形5、門の文の言語、英語の語。
 // **門は子の process で起こす**（node で起こし、標準入力から入れ、標準出力から出す。Claude Code と同じ）。門は main を export していない。
 // どの呼び出しでも stderr が空であることも求める。名前は元のまま。ただし名前の中の人の名前は「オーナー」に替えた。
 // この repo では: 門は dist/claude-code/hooks/hearsay-guard.mts、入口は dist/claude-code/hooks/dispatch.mts。環境から MAYNAE_*・CLAUDE_* を外し、
-// 言語を日本語に固定する。写し元の plugin から要る設定 1 つ（qm の会話を外の出どころに数える）は、名前 MAYNAE_HEARSAY_SOURCES でここで置く。
+// 言語を日本語に固定する。写し元の plugin から要る設定 1 つ（ops の会話を外の出どころに数える）は、名前 MAYNAE_HEARSAY_SOURCES でここで置く。
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -46,17 +46,17 @@ BASE.CLAUDE_CODE_ENTRYPOINT = "sdk-cli";
 //   on; the tell-only tests at the end leave it off / TELL_ONLY の 3 つの形は既定で知らせるだけ（2026-11-18）。下の検査は止める判定そのものを
 //   見るので止めを戻す。末尾の「知らせるだけ」の試験は外す
 BASE.MAYNAE_HEARSAY_STOP = "1";
-//   The plugin these checks came from counts the qm session as an outside source (it set this in its entry's defaults); the hearsay checks
-//   below use that name / 写し元の plugin は qm の会話を外の出どころに数える（入口の既定で置いていた）。下の伝聞の検査はその名を使う
-BASE.MAYNAE_HEARSAY_SOURCES = "qm";
+//   The plugin these checks came from counts the ops session as an outside source (it set this in its entry's defaults); the hearsay checks
+//   below use that name / 写し元の plugin は ops の会話を外の出どころに数える（入口の既定で置いていた）。下の伝聞の検査はその名を使う
+BASE.MAYNAE_HEARSAY_SOURCES = "ops";
 BASE.HOME = join(wk, "home");
 mkdirSync(BASE.HOME, { recursive: true });
 
-/** A fresh place for the state and the ledger (the ledger is left out when `log` is false: then the gate writes ratchet/guard.jsonl) /
- *  状態と台帳の、新しい置き場（`log` が false なら台帳を指さない。門は ratchet/guard.jsonl に書く） */
+/** A fresh place for the state and the ledger (the ledger is left out when `log` is false: then the gate writes maynae/guard.jsonl) /
+ *  状態と台帳の、新しい置き場（`log` が false なら台帳を指さない。門は maynae/guard.jsonl に書く） */
 function place(log = true): { dir: string; env: NodeJS.ProcessEnv } {
   const dir = mkdtempSync(join(wk, "st-"));
-  const env: NodeJS.ProcessEnv = { ...BASE, XDG_STATE_HOME: dir, MAYNAE_STATE_DIR: join(dir, "ratchet"), MAYNAE_GATE_DIR: join(dir, "gate"),
+  const env: NodeJS.ProcessEnv = { ...BASE, XDG_STATE_HOME: dir, MAYNAE_STATE_DIR: join(dir, "maynae"), MAYNAE_GATE_DIR: join(dir, "gate"),
     MAYNAE_BLIND_DIR: join(dir, "blind") };
   if (log) env.MAYNAE_GUARD_LOG = join(dir, "g.jsonl");
   return { dir, env };
@@ -64,7 +64,7 @@ function place(log = true): { dir: string; env: NodeJS.ProcessEnv } {
 
 /** The ledger the gate writes to under `env`, the same order as lib/gate.mts's logPath / `env` の下で門が書く台帳（lib/gate.mts の logPath と同じ順） */
 const ledgerOf = (env: NodeJS.ProcessEnv): string => env.MAYNAE_GUARD_LOG
-  || join(env.MAYNAE_STATE_DIR || join(env.XDG_STATE_HOME || join(env.HOME ?? "", ".local", "state"), "ratchet"), "guard.jsonl");
+  || join(env.MAYNAE_STATE_DIR || join(env.XDG_STATE_HOME || join(env.HOME ?? "", ".local", "state"), "maynae"), "guard.jsonl");
 const ledgerLines = (log: string): string[] => existsSync(log) ? readFileSync(log, "utf-8").split("\n").filter(Boolean) : [];
 
 /** Start the gate as Claude Code does; what it printed. Anything on stderr fails the test, and so does a crash row this call left in the
@@ -127,7 +127,7 @@ function h4(msg: string, cmds: string[], cwd = H4_REPO): boolean {
   for (const c of cmds) gate(env, { ...base, hook_event_name: "PostToolUse", tool_name: "Bash", tool_input: { command: c } });
   return gate(env, { ...base, hook_event_name: "Stop", last_assistant_message: msg }).out.includes("block");
 }
-const TWO = ["python3 plugins/vicara/tests/test_contract.py", "python3 plugins/vicara/skills/ratchet-tools/tests/test_exit_codes.py"];
+const TWO = ["python3 plugins/vicara/tests/test_contract.py", "python3 plugins/vicara/skills/tools/tests/test_exit_codes.py"];
 const ALL = ["python3 x/test_contract.py", "python3 x/test_evals.py", "python3 x/test_harness.py", "python3 x/test_exit_codes.py",
   "python3 x/test_python_floor.py", "python3 x/test_platform_profiles.py", "python3 x/test_validate_master.py", "node x/test_identity.js"];
 test("hearsay-guard: 形4: **2本だけ走らせて「失敗 0」と書いたら止める**", () => {
@@ -179,9 +179,9 @@ test("hearsay-guard: hooks/hearsay-guard.mts がある", () => {
   assert.ok(existsSync(GATE));
 });
 const S1 = place();
-mkdirSync(join(S1.dir, "ratchet", "verify"), { recursive: true });
+mkdirSync(join(S1.dir, "maynae", "verify"), { recursive: true });
 const S1LOG = join(S1.dir, "g.jsonl");
-const TURN = join(S1.dir, "ratchet", "hearsay", turnKey("T-s1|/tmp/t.jsonl") + ".json");
+const TURN = join(S1.dir, "maynae", "hearsay", turnKey("T-s1|/tmp/t.jsonl") + ".json");
 type Run = { c: string; o?: string };
 const clearTurn = () => { if (existsSync(TURN)) unlinkSync(TURN); };
 const s1post = (x: Run, env = S1.env) => gate(env, { hook_event_name: "PostToolUse", session_id: "T-s1", transcript_path: "/tmp/t.jsonl",
@@ -208,9 +208,9 @@ const MAIN: [string, Run[], boolean, string][] = [
   ["確かめました。突き合わせている試験は0件です", CUT, true,
     "hearsay: **実際に何かをする命令でない出力を切って網羅を主張したら止める**"],
   ["この範囲では0件でした。ただし出力を切られているので言い切れません", CUT, false, "hearsay: **断ってあれば通す**（切られた旨を書いている）"],
-  ["qm からの指摘のとおりでした。tools を空にするのが安全です", [], true, "hearsay: **伝聞を実行なしで断定したら止める**"],
-  ["qm によると、この方式で正しいです", [], true, "hearsay: 「によると」の形も拾う"],
-  ["qm からの指摘のとおりでした。確かめたら正しいです", RUN, false, "hearsay: **実行していれば通す**（偽陽性を出さない）"],
+  ["ops からの指摘のとおりでした。tools を空にするのが安全です", [], true, "hearsay: **伝聞を実行なしで断定したら止める**"],
+  ["ops によると、この方式で正しいです", [], true, "hearsay: 「によると」の形も拾う"],
+  ["ops からの指摘のとおりでした。確かめたら正しいです", RUN, false, "hearsay: **実行していれば通す**（偽陽性を出さない）"],
   ["今日は事例を3件作りました", RUN, false, "hearsay: 伝聞でも網羅でもなければ通す"],
   //   **Shape 3.** Without a cutting tool the searched range itself can be narrow (a part of a shop list taken as the whole / the L0 control / "no measurement" after one session: **3 times**)
   //   **形3。** 切る道具を使わなくても、探索範囲そのものが狭いことがある（店の一覧の一部を全体と読んだ / L0 の対照 / 1セッションだけ見て「実測が無い」の**3回**）
@@ -432,9 +432,9 @@ test("hearsay-guard: **道（plugins/vicara・~/handoff・/tmp/x・hooks/run-gua
   const got = Object.fromEntries(paths.map((p) => [p.slice(0, 16), hg(p + "付け替え漏れは無いです。", SEARCH).includes("block")]));
   assert.ok(!Object.values(got).some(Boolean), JSON.stringify(got));
 });
-//   **A path that ends in "/" before a space is a scope too** (2026-12-09; ratchetreview found it before 10-01: "hooks/ の下を探しました。"
+//   **A path that ends in "/" before a space is a scope too** (2026-12-09; the reviewer found it before 10-01: "hooks/ の下を探しました。"
 //   matched no SCOPE form, since each wanted a character after the "/"). A short label before it (v1/ , CI/ ) is still not a path
-//   **「/」の後ろが空白で終わる道も範囲と読む**（2026-12-09。10-01 より前に ratchetreview が見つけた。「hooks/ の下を探しました。」は、
+//   **「/」の後ろが空白で終わる道も範囲と読む**（2026-12-09。10-01 より前に the reviewer が見つけた。「hooks/ の下を探しました。」は、
 //   どの SCOPE の形も「/」の後ろに字を求めるので当たらなかった）。前が短い札（v1/ ・CI/ ）なら、今までどおり道と読まない
 test("hearsay-guard: **「/」の後ろが空白の道（hooks/ ・plugins/vicara/ ）は範囲と読み、短い札（v1/ ・CI/ ）は読まない**", () => {
   const paths = ["hooks/ の下を探しました。", "plugins/vicara/ を探しました。", "探したのは hooks/"];
@@ -606,7 +606,7 @@ test("hearsay-guard: hearsay: **BashOutput も走らせた記録に数える**",
   const { dir, env } = place();
   gate(env, { hook_event_name: "PostToolUse", session_id: "T-sB", transcript_path: "/tmp/b.jsonl", tool_name: "BashOutput",
     tool_input: { command: "grep -rn x ." } });
-  assert.ok(existsSync(join(dir, "ratchet", "hearsay", turnKey("T-sB|/tmp/b.jsonl") + ".json")), "Bash だけにしても緑だった（変異25）");
+  assert.ok(existsSync(join(dir, "maynae", "hearsay", turnKey("T-sB|/tmp/b.jsonl") + ".json")), "Bash だけにしても緑だった（変異25）");
 });
 
 // ---- **A body's text is checked too** (2026-08-20). **A body and its parent share session_id and transcript_path** (measured 2026-08-21);
@@ -626,10 +626,10 @@ function bodyRan(): { dir: string; env: NodeJS.ProcessEnv } {
   return bodyPlace;
 }
 test("hearsay-guard: hearsay: 体の記録は**体の帳面**に入る（agent_id で分ける）", () => {
-  assert.ok(existsSync(join(bodyRan().dir, "ratchet", "hearsay", turnKey(`${SID}|${TP}|body-1`) + ".json")));
+  assert.ok(existsSync(join(bodyRan().dir, "maynae", "hearsay", turnKey(`${SID}|${TP}|body-1`) + ".json")));
 });
 test("hearsay-guard: hearsay: **親の帳面には入らない**（同じ session/transcript でも混ざらない）", () => {
-  assert.ok(!existsSync(join(bodyRan().dir, "ratchet", "hearsay", turnKey(`${SID}|${TP}`) + ".json")));
+  assert.ok(!existsSync(join(bodyRan().dir, "maynae", "hearsay", turnKey(`${SID}|${TP}`) + ".json")));
 });
 //   **The parent is not stopped by the body's cut** (the form actually stepped on) / **親は、体の切り取りでは止められない**（実際に踏んだ形）
 test("hearsay-guard: **親は、体が走らせた切り取りでは止められない**", () => {
@@ -676,13 +676,13 @@ test("hearsay-guard: **worktree（`.git` がファイル）でも、リポジト
 //   **通した段が見えないと、0件を読めない。** 旧名: hearsay_hedged＝（pass, hedged）、hearsay_no_message＝（skip, no_message）、hearsay_ok＝（pass, ok） ----
 const OLD_NAMES: Record<string, string> = { "pass/hedged": "hearsay_hedged", "skip/no_message": "hearsay_no_message", "pass/ok": "hearsay_ok" };
 const decided = new Map<string, string[]>();
-/** Call `hearsay-guard` once and return **the decisions left in the ledger** (the default ledger, ratchet/guard.jsonl), by their old names /
- *  `hearsay-guard` を1回叩いて、**台帳に残った決定**を旧名で返す（既定の台帳 ratchet/guard.jsonl） */
+/** Call `hearsay-guard` once and return **the decisions left in the ledger** (the default ledger, maynae/guard.jsonl), by their old names /
+ *  `hearsay-guard` を1回叩いて、**台帳に残った決定**を旧名で返す（既定の台帳 maynae/guard.jsonl） */
 function hgDecisions(message: string): string[] {
   if (!decided.has(message)) {
     const { dir, env } = place(false);
     gate(env, { hook_event_name: "Stop", session_id: "T-hedge", cwd: PLUGIN, last_assistant_message: message });
-    decided.set(message, rows(join(dir, "ratchet", "guard.jsonl"))
+    decided.set(message, rows(join(dir, "maynae", "guard.jsonl"))
       .map((x) => x.hook === "hearsay-guard" ? (OLD_NAMES[`${x.decision}/${x.rule}`] ?? String(x.decision)) : String(x.decision)));
   }
   return decided.get(message)!;
@@ -770,7 +770,7 @@ test("hearsay-guard: **門の文の言語: MAYNAE_LANG → LANG → 英語の順
 //   表の英語の例文が通ること・止めた文が英語であることも見る ----
 /** One PostToolUse with `cmd`, then a Stop with `msg`, in a fresh turn of its own place / 自分の置き場で、`cmd` の PostToolUse を 1 回、`msg` の Stop を 1 回 */
 function oneTurn(p: { dir: string; env: NodeJS.ProcessEnv }, sid: string, tp: string, msg: string, cmd: string): string {
-  const turn = join(p.dir, "ratchet", "hearsay", turnKey(`${sid}|${tp}`) + ".json");
+  const turn = join(p.dir, "maynae", "hearsay", turnKey(`${sid}|${tp}`) + ".json");
   if (existsSync(turn)) unlinkSync(turn);
   gate(p.env, { hook_event_name: "PostToolUse", session_id: sid, transcript_path: tp, tool_name: "Bash", tool_input: { command: cmd } });
   return gate(p.env, { hook_event_name: "Stop", session_id: sid, transcript_path: tp, last_assistant_message: msg }).out;
@@ -797,9 +797,9 @@ test("hearsay-guard: **範囲の言い切りの門は英語も判じる: 英語�
 });
 
 // ---- **The scope gate does not count English words inside a Japanese answer, and splits English sentences at ". "** (2026-10-02, English
-//   side by side 2c-5b). ratchetreview's advice: English words only when the answer is English, so a `None` (a code value) or `truncated`
+//   side by side 2c-5b). the reviewer's advice: English words only when the answer is English, so a `None` (a code value) or `truncated`
 //   (talk of a tool) in a Japanese answer brings no new claim or hedge. Unsplit, "did not look" and "files" in different sentences read as one
-//   **範囲の門は、日本語の返事の中の英語の語を数えず、英語の文は「. 」で区切る**（2026-10-02、英語の併用 その 2c-5b）。ratchetreview の勧め: 英語の語は
+//   **範囲の門は、日本語の返事の中の英語の語を数えず、英語の文は「. 」で区切る**（2026-10-02、英語の併用 その 2c-5b）。the reviewer の勧め: 英語の語は
 //   返事が英語のときだけ当てる。日本語の返事の `None`（コードの値）や `truncated`（道具の話）で、言い切り・断り書きが新しく出ないように。あわせて、
 //   英語の文を「. 」で区切る（区切らないと、別の文の「did not look」と「files」を同じ文と読む） ----
 test("hearsay-guard: **範囲の門は、日本語の返事の中の英語の語を数えず、英語の文は「. 」で区切る**", () => {
@@ -853,7 +853,7 @@ for (const [rule, msg, cmds, cwd] of [
   });
 }
 test("hearsay-guard: **TELL_ONLY でない形（伝聞）は既定でも止める**", () => {
-  const r = tellOnly("qm からの指摘のとおりでした。tools を空にするのが安全です", []);
+  const r = tellOnly("ops からの指摘のとおりでした。tools を空にするのが安全です", []);
   assert.ok(r.out.includes('"block"') && r.row.decision === "deny" && r.row.rule === "unverified_hearsay", JSON.stringify(r.row).slice(0, 200));
 });
 test("hearsay-guard: **一部の試験だけの形を知らせても、同じ返事の代理指標の形は止める**", () => {

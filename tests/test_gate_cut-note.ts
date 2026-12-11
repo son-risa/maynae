@@ -42,7 +42,7 @@ for (const k of Object.keys(process.env)) if (/^(MAYNAE_|CLAUDE_)/u.test(k) || k
 const wk = mkdtempSync(join(tmpdir(), "cn-wk-"));
 process.env.CLAUDE_PLUGIN_ROOT = PLUGIN;
 process.env.XDG_STATE_HOME = wk;
-process.env.MAYNAE_STATE_DIR = join(wk, "ratchet");
+process.env.MAYNAE_STATE_DIR = join(wk, "maynae");
 process.env.MAYNAE_GUARD_LOG = join(wk, "g.jsonl");
 process.env.MAYNAE_GATE_DIR = join(wk, "gate");
 process.env.MAYNAE_LANG = "ja";

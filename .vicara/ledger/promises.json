@@ -317,7 +317,7 @@
    "D-30"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "5746c12",
    "date": "2026-10-14",
    "subject": "push-guard: 下書きの PR だけなら終了点で止めない。オーナーの決め（10-14: 手元 CI を待つ間に 1 日で 10 回以上止めていた）"
@@ -334,7 +334,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "009ce7d",
    "date": "2026-10-15",
    "subject": "範囲の断りの門 段 2。オーナーの指摘（断りが長すぎて読まれない）と amate の分析（止めた 201 回の見本で誤報 17/33）"
@@ -352,7 +352,7 @@
    "D-06"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "03bec80",
    "date": "2026-10-15",
    "subject": "範囲の断りの門 段 2 の査読の直し 2。PRM-83 の後継（除く場合を文に書いた。オーナーの allow PROMISE）"
@@ -369,7 +369,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "8f9cf24",
    "date": "2026-10-17",
    "subject": "作法は測っていない数を「見込み」と書かせるのに、探した後の「全部で 5 件の見込み」を門が止めていた（maynaereview の査読、10-16）。オーナーの判断: 目的を完遂していないときの見込みだけを許す"
@@ -386,7 +386,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "cff0303",
    "date": "2026-10-18",
    "subject": "amate の試し（--permission-mode default）: cut-note が包んだ命令の { … ; } を Claude Code の命令の検査が読めず、-p では断られて命令そのものが走らなかった（開発版も OSS 版も）"
@@ -403,7 +403,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "83fa9c3",
    "date": "2026-10-18",
    "subject": "amate の試し（OSS 版 0.2.1）: 止めた行に文の長さが無く、止める前の答えは claude -p の結果に残らないので、注記が効いたかを数えられなかった"
@@ -420,7 +420,7 @@
    "D-32"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "d415b83",
    "date": "2026-10-18",
    "subject": "amate: 「FOLLOWS: <鍵> <指摘 id>」の形で書いた課題文 4 本を門が読めず、前の巡の助言を見ないまま巡の数えが素通りした"
@@ -437,7 +437,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "cd31798",
    "date": "2026-10-18",
    "subject": "10-17: 別の repo（maynae-oss）の枝で commit したのに、このセッションの repo が main だったので止めた"
@@ -454,7 +454,7 @@
    "D-32"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "adf67de",
    "date": "2026-10-18",
    "subject": "amate: 主のセッションの cwd が amate-dev で、rust-idp の PR #68 の 2 巡目の門番が other_tree で起こせなかった"
@@ -471,7 +471,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "1ce6484",
    "date": "2026-10-19",
    "subject": "トークン削減のため自動圧縮を 20 万で起こす設定を入れた。圧縮で細部が落ちるので、仕事の状態を便に残して圧縮後に読み直させる（hooks.json は変えず registry.json の配線だけで効く形）"
@@ -489,7 +489,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "acf70a0",
    "date": "2026-10-19",
    "subject": "止めた 173 回のうち本物は約 3 回。網羅の語にただの「ない」が入り、範囲の節を読まないため、書き直しの余分なターンが全体のトークンの約 7% を使っていた（オーナーの allow PROMISE、案 1）"
@@ -506,7 +506,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "acf70a0",
    "date": "2026-10-19",
    "subject": "「58 段すべて通りました（落ちた段 0）」のように分母を書いた報告も止めていた（オーナーの allow PROMISE、案 2）"
@@ -523,7 +523,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "80a6cc5",
    "date": "2026-10-20",
    "subject": "同じ maynae を入れた amate の会話では、進み具合の表と残り分数が出なかった（この Mac はメモリの決まりで出していた。skill は読むかどうかが会話の判断に任される）。オーナー「このしくみは非常に有益です」"
@@ -540,7 +540,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "80a6cc5",
    "date": "2026-10-20",
    "subject": "差し込む根拠は利用者自身の問いだけ。自動の知らせや貼り付けた文の語で差し込むと、頼まれていない進み具合の表を返すことになる"
@@ -557,7 +557,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "80a6cc5",
    "date": "2026-10-20",
    "subject": "先回りは知らせるだけの仕組み。UserPromptSubmit で落ちて止めると、利用者の発言そのものが通らなくなる（止めるのは Stop の門 progress-guard の役目）"
@@ -574,7 +574,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "80a6cc5",
    "date": "2026-10-20",
    "subject": "オーナーの決め（2026-10-20）: 先回りは差し込むだけで、返事がその形になったかを見ない。進み具合を聞かれたのに表と残り分数の無い返事は、何を待てばよいか分からない"
@@ -591,7 +591,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "80a6cc5",
    "date": "2026-10-20",
    "subject": "止め続けると会話が終われない（hearsay-guard と同じく 2 回目は判定しない）。頼まれていないターンで表を求めると、余計な往復でトークンを使う"
@@ -608,7 +608,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "66e95a7",
    "date": "2026-10-20",
    "subject": "査読の指摘: 終わった返事には待つものが無いのに、1 行目と残り分数の表を求めて止め、余計な書き直しをさせていた"
@@ -625,7 +625,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "66e95a7",
    "date": "2026-10-20",
    "subject": "査読の指摘: 印を残すと、利用者の新しい発言なしに来た次の Stop（自分で再開した回など）を、前のターンの問いで止めていた"
@@ -642,7 +642,7 @@
    "D-23"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "729e422",
    "date": "2026-10-20",
    "subject": "オーナー: まず記録だけで誤った当たりと見逃しを測ってから止める門に上げる（範囲の断りの門は止めた 173 回のうち本物が約 3 回だった）"
@@ -659,7 +659,7 @@
    "D-23"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "729e422",
    "date": "2026-10-20",
    "subject": "plain-note の査読: 文面の相談と読んだ発言の頭 80 字を台帳に残していた"
@@ -676,7 +676,7 @@
    "D-32"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "c4faca6",
    "date": "2026-10-22",
    "subject": "amate の依頼（オーナー承認）: 課題文に最初に見る file が無い・diff を貼る・長すぎるなら NO_LAUNCH に"
@@ -693,7 +693,7 @@
    "D-32"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "e80d430",
    "date": "2026-10-22",
    "subject": "PRM-132 の後継（allow ROUND の部分を PRM-196 へ分けた残り。元の由来は 2d1f19b、2026-10-11）"
@@ -710,7 +710,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "95c969a",
    "date": "2026-10-17",
    "subject": "PRM-155 の後継（2026-10-22、amate: 対話の画面でまるごとの書き直しを頼むと同じ答えが 2 回出て会話が倍になり、圧縮が早まった。元の由来は 95c969a の amate の試し）"
@@ -727,7 +727,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "60b441c",
    "date": "2026-10-25",
    "subject": "推奨を 30 万に（PRM-164 の後継）。両機の自動圧縮の窓を 30 万にしたオーナーの決め。両機の会話の記録で、1 応答あたりの枠は窓の大きさでほぼ変わらず、12 万では約 15% 高かった"
@@ -744,7 +744,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "60b441c",
    "date": "2026-10-25",
    "subject": "知らせ始めを 25 万に（PRM-165 の後継）。窓が 30 万のとき 15 万からの知らせは、圧縮の間隔を 60 分もたせる狙いと逆に手での早い圧縮へ誘う"
@@ -761,7 +761,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "c3d2d87",
    "date": "2026-11-01",
    "subject": "PRM-204 の後継。体の文脈の上限を 25 万に（amate の頼み、オーナーの allow PROMISE）。課題文の上限 250k と揃え、15 万で止められた子の体 6 回と、便を書けない査読者の途中の判定を減らす"
@@ -779,7 +779,7 @@
    "D-06"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "6414ff5",
    "date": "2026-11-19",
    "subject": "Exit Zero 3 の D: 30 日から抜いた 30 件の空振り 26 件の形を直す（30 日の 2,107 件の流し直しで、3 つの形の止めが 232 → 182。ほかの判定の変化 0、見本の本物 4 件は 4 件とも止める）"
@@ -797,7 +797,7 @@
    "D-06"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "6414ff5",
    "date": "2026-11-19",
    "subject": "Exit Zero 3 の D: 3 つの形の知らせが画面に「Stop says」として出るのを、記録だけに替える（オーナーの選択 2。成績表は記録から数える）。PRM-229 の後継"
@@ -814,7 +814,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "13b066f",
    "date": "2026-11-21",
    "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
@@ -831,7 +831,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "13b066f",
    "date": "2026-11-21",
    "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
@@ -848,7 +848,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "13b066f",
    "date": "2026-11-21",
    "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
@@ -865,7 +865,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "13b066f",
    "date": "2026-11-21",
    "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
@@ -882,7 +882,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "13b066f",
    "date": "2026-11-21",
    "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
@@ -899,7 +899,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "13b066f",
    "date": "2026-11-21",
    "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
@@ -916,7 +916,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "13b066f",
    "date": "2026-11-21",
    "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
@@ -933,7 +933,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "13b066f",
    "date": "2026-11-21",
    "subject": "amate の 2 人目の判じ（11-20）: secret-guard の止め 30 件のうち空振り 29 件。探す語・除く glob にあるだけ 9 件、名前が似たソース 6 件（heredoc の本文の 13 件は、オーナーの選択で今のまま止める）"
@@ -951,7 +951,7 @@
    "D-06"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "f8401e6",
    "date": "2026-11-21",
    "subject": "amate の 2 人目の判じ（11-20）: push-guard の止め 30 件のうち空振り 22 件。宛先を refspec で名指す push 11 件、変数の dir 7 件、heredoc の本文 2 件、CI を先に取り消すか待つ形 2 件"
@@ -969,7 +969,7 @@
    "D-06"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "f8401e6",
    "date": "2026-11-21",
    "subject": "amate の 2 人目の判じ（11-20）: push-guard の止め 30 件のうち空振り 22 件。宛先を refspec で名指す push 11 件、変数の dir 7 件、heredoc の本文 2 件、CI を先に取り消すか待つ形 2 件"
@@ -987,7 +987,7 @@
    "D-06"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "f8401e6",
    "date": "2026-11-21",
    "subject": "amate の 2 人目の判じ（11-20）: push-guard の止め 30 件のうち空振り 22 件。宛先を refspec で名指す push 11 件、変数の dir 7 件、heredoc の本文 2 件、CI を先に取り消すか待つ形 2 件"
@@ -1005,7 +1005,7 @@
    "D-06"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "f8401e6",
    "date": "2026-11-21",
    "subject": "amate の 2 人目の判じ（11-20）: push-guard の止め 30 件のうち空振り 22 件。宛先を refspec で名指す push 11 件、変数の dir 7 件、heredoc の本文 2 件、CI を先に取り消すか待つ形 2 件"
@@ -1023,7 +1023,7 @@
    "D-06"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "f8401e6",
    "date": "2026-11-21",
    "subject": "amate の 2 人目の判じ（11-20）: push-guard の止め 30 件のうち空振り 22 件。宛先を refspec で名指す push 11 件、変数の dir 7 件、heredoc の本文 2 件、CI を先に取り消すか待つ形 2 件"
@@ -1041,7 +1041,7 @@
    "D-06"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "f8401e6",
    "date": "2026-11-21",
    "subject": "push-guard の空振りの直し（PRM-269〜273）への安全の向きの査読（11-21）: 古い門が止めて新しい門が通す形 6 種"
@@ -1059,7 +1059,7 @@
    "D-06"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "f8401e6",
    "date": "2026-11-21",
    "subject": "push-guard の空振りの直し（PRM-269〜273）への安全の向きの査読（11-21）: 古い門が止めて新しい門が通す形 6 種"
@@ -1077,7 +1077,7 @@
    "D-06"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "f8401e6",
    "date": "2026-11-21",
    "subject": "push-guard の空振りの直し（PRM-269〜273）への安全の向きの査読（11-21）: 古い門が止めて新しい門が通す形 6 種"
@@ -1094,7 +1094,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "602cceb",
    "date": "2026-11-23",
    "subject": "オーナー（11-23）: 会話の記録に AI が行を書き足すのを止める門を作ってよい（期限つきの許しを記録の全体から読むようになったため）"
@@ -1111,7 +1111,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "602cceb",
    "date": "2026-11-23",
    "subject": "オーナー（11-23）: 会話の記録に AI が行を書き足すのを止める門を作ってよい（期限つきの許しを記録の全体から読むようになったため）"
@@ -1128,7 +1128,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "602cceb",
    "date": "2026-11-23",
    "subject": "オーナー（11-23）: 会話の記録に AI が行を書き足すのを止める門を作ってよい（期限つきの許しを記録の全体から読むようになったため）"
@@ -1145,7 +1145,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "602cceb",
    "date": "2026-11-23",
    "subject": "オーナー（11-23）: 会話の記録に AI が行を書き足すのを止める門を作ってよい（期限つきの許しを記録の全体から読むようになったため）"
@@ -1162,7 +1162,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "602cceb",
    "date": "2026-11-23",
    "subject": "査読（11-23）: 記録に書かせない門が、殻の -c・包む命令の後ろ・folder の差し替え・置き場を指すリンクを見逃していた"
@@ -1179,7 +1179,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "602cceb",
    "date": "2026-11-23",
    "subject": "査読（11-23）: 記録に書かせない門が、殻の -c・包む命令の後ろ・folder の差し替え・置き場を指すリンクを見逃していた"
@@ -1196,7 +1196,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "7d1d2f7",
    "date": "2026-11-23",
    "subject": "両機の過去の会話の記録の Bash の命令（約 20 万本）を secret-guard に掛け直した: 止めた 2,067 本のうち 1,115 本が credential の語で、ほぼ全部が空振り"
@@ -1213,7 +1213,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "7d1d2f7",
    "date": "2026-11-23",
    "subject": "両機の過去の会話の記録の Bash の命令（約 20 万本）を secret-guard に掛け直した: 止めた 2,067 本のうち 1,115 本が credential の語で、ほぼ全部が空振り"
@@ -1230,7 +1230,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "7d1d2f7",
    "date": "2026-11-23",
    "subject": "両機の過去の会話の記録の Bash の命令（約 20 万本）を secret-guard に掛け直した: 止めた 2,067 本のうち 1,115 本が credential の語で、ほぼ全部が空振り"
@@ -1247,7 +1247,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "7d1d2f7",
    "date": "2026-11-23",
    "subject": "両機の過去の会話の記録の Bash の命令（約 20 万本）を secret-guard に掛け直した: 止めた 2,067 本のうち 1,115 本が credential の語で、ほぼ全部が空振り"
@@ -1264,7 +1264,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "36c5757",
    "date": "2026-11-23",
    "subject": "#338 の 3 回目の安全の向きの査読: 末尾が「/」の dir を grep -r・cp -r・tar で読む形が通る。オーナーの決めで中間の案"
@@ -1282,7 +1282,7 @@
    "D-06"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "36c5757",
    "date": "2026-11-23",
    "subject": "オーナーの決め（2026-11-23、rust-idp の調べと相談ののち）: npm の待ちはふだん 3 日・安全の直しは 2 日。PRM-208 の後継（日数を 7 から 3 へ）"
@@ -1300,7 +1300,7 @@
    "D-06"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "36c5757",
    "date": "2026-11-23",
    "subject": "オーナーの決め（2026-11-23、rust-idp の調べと相談ののち）: npm の待ちはふだん 3 日・安全の直しは 2 日。PRM-209 の後継（日数を 7 から 3 へ）"
@@ -1317,7 +1317,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "f9b8324",
    "date": "2026-11-25",
    "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
@@ -1334,7 +1334,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "f9b8324",
    "date": "2026-11-25",
    "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
@@ -1351,7 +1351,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "f9b8324",
    "date": "2026-11-25",
    "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
@@ -1368,7 +1368,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "f9b8324",
    "date": "2026-11-25",
    "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
@@ -1385,7 +1385,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "f9b8324",
    "date": "2026-11-25",
    "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
@@ -1402,7 +1402,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "f9b8324",
    "date": "2026-11-25",
    "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
@@ -1419,7 +1419,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "f9b8324",
    "date": "2026-11-25",
    "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
@@ -1436,7 +1436,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "f9b8324",
    "date": "2026-11-25",
    "subject": "オーナー（11-25、rust-idp を通した頼み）: amate の家の設定の重い build・試験の門を、どこでも走る maynae の plugin に入れて配る（cargo test の 3 本同時で負荷 33・空き 2 GB）"
@@ -1453,7 +1453,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "f9b8324",
    "date": "2026-11-25",
    "subject": "子の体の査読（2026-11-25、重 1・中 4・軽 7）: ループや if の中・コマンド置換の中の cargo を通していた・pgrep の失敗を「走っていない」と読んでいた・cargo を止める道筋を試験が通っていなかった"
@@ -1470,7 +1470,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "f9b8324",
    "date": "2026-11-25",
    "subject": "子の体の査読（2026-11-25、重 1・中 4・軽 7）: ループや if の中・コマンド置換の中の cargo を通していた・pgrep の失敗を「走っていない」と読んでいた・cargo を止める道筋を試験が通っていなかった"
@@ -1487,7 +1487,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "46a6ff3",
    "date": "2026-11-25",
    "subject": "2026-11-24 に curl -s \"$B/credentials?pageSize=300\"（passkey の公開鍵の集まり）を止めた: 変数が scheme を隠し、「?」を glob と読んだ。オーナーの決め 案 A（URL として読んで通す。credential(s) の語の枝だけ）"
@@ -1504,7 +1504,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "46a6ff3",
    "date": "2026-11-25",
    "subject": "2026-11-24 に curl -s \"$B/credentials?pageSize=300\"（passkey の公開鍵の集まり）を止めた: 変数が scheme を隠し、「?」を glob と読んだ。オーナーの決め 案 A（URL として読んで通す。credential(s) の語の枝だけ）"
@@ -1521,7 +1521,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "46a6ff3",
    "date": "2026-11-25",
    "subject": "2026-11-24 に curl -s \"$B/credentials?pageSize=300\"（passkey の公開鍵の集まり）を止めた: 変数が scheme を隠し、「?」を glob と読んだ。オーナーの決め 案 A（URL として読んで通す。credential(s) の語の枝だけ）"
@@ -1538,7 +1538,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "46a6ff3",
    "date": "2026-11-25",
    "subject": "#343 前の安全の向きの査読 5 件（2026-11-25）: httpie・xh の位置のずれ、curl の --proto-default・-K・設定の file、curl の URL の glob と file:、問いの例外が殻の展開を素通りさせる形"
@@ -1555,7 +1555,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "46a6ff3",
    "date": "2026-11-25",
    "subject": "#343 前の安全の向きの査読 5 件（2026-11-25）: httpie・xh の位置のずれ、curl の --proto-default・-K・設定の file、curl の URL の glob と file:、問いの例外が殻の展開を素通りさせる形"
@@ -1572,7 +1572,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "46a6ff3",
    "date": "2026-11-25",
    "subject": "#343 前の安全の向きの査読 5 件（2026-11-25）: httpie・xh の位置のずれ、curl の --proto-default・-K・設定の file、curl の URL の glob と file:、問いの例外が殻の展開を素通りさせる形"
@@ -1589,7 +1589,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "46a6ff3",
    "date": "2026-11-25",
    "subject": "#343 前の安全の向きの査読 5 件（2026-11-25）: httpie・xh の位置のずれ、curl の --proto-default・-K・設定の file、curl の URL の glob と file:、問いの例外が殻の展開を素通りさせる形"
@@ -1606,7 +1606,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "46a6ff3",
    "date": "2026-11-25",
    "subject": "#343 前の安全の向きの査読 2 回目 3 件（2026-11-25）: 引用した向け替えの記号の次の旗、curl の設定の file の -K の行、問いの語の | ^ +、curl の -g と --next・-:"
@@ -1623,7 +1623,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "46a6ff3",
    "date": "2026-11-25",
    "subject": "#343 前の安全の向きの査読 2 回目 3 件（2026-11-25）: 引用した向け替えの記号の次の旗、curl の設定の file の -K の行、問いの語の | ^ +、curl の -g と --next・-:"
@@ -1640,7 +1640,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "46a6ff3",
    "date": "2026-11-25",
    "subject": "#343 前の安全の向きの査読 2 回目 3 件（2026-11-25）: 引用した向け替えの記号の次の旗、curl の設定の file の -K の行、問いの語の | ^ +、curl の -g と --next・-:"
@@ -1657,7 +1657,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "46a6ff3",
    "date": "2026-11-25",
    "subject": "#343 前の安全の向きの査読 2 回目 3 件（2026-11-25）: 引用した向け替えの記号の次の旗、curl の設定の file の -K の行、問いの語の | ^ +、curl の -g と --next・-:"
@@ -1674,7 +1674,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "46a6ff3",
    "date": "2026-11-25",
    "subject": "#343 前の安全の向きの査読 3 回目 2 件（2026-11-25）: 表に無い旗が次の旗を値として食う形、問いの値の ? * が正規表現の量指定になる形"
@@ -1691,7 +1691,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "46a6ff3",
    "date": "2026-11-25",
    "subject": "#343 前の安全の向きの査読 3 回目 2 件（2026-11-25）: 表に無い旗が次の旗を値として食う形、問いの値の ? * が正規表現の量指定になる形"
@@ -1708,7 +1708,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "46a6ff3",
    "date": "2026-11-25",
    "subject": "#343 前の安全の向きの査読 4 回目 2 件（2026-11-25）: 値の -- を旗の終わりと読み直す形、読み直した -g が glob を切る形"
@@ -1726,7 +1726,7 @@
    "D-06"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "53e6fdb",
    "date": "2026-11-25",
    "subject": "bell-guard の止めた 61 件の目隠しの判定（2026-11-25）: 空振り 19 件のうち 12 件が子の体から親への報告"
@@ -1744,7 +1744,7 @@
    "D-06"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "53e6fdb",
    "date": "2026-11-25",
    "subject": "bell-guard の止めた 61 件の目隠しの判定（2026-11-25）: 空振り 2 件は便の最後の行だけを貼った・尾の記号が落ちた"
@@ -1761,7 +1761,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "6300ba1",
    "date": "2026-11-27",
    "subject": "rust-idp の secret の空振り 3 形（2026-11-27、オーナーの決め: 語の一覧でなく形で通す。安全の向きの査読 2 体の抜けを受けて狭めた）"
@@ -1778,7 +1778,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "6300ba1",
    "date": "2026-11-27",
    "subject": "rust-idp の secret の空振り 3 形（2026-11-27、オーナーの決め: 語の一覧でなく形で通す。安全の向きの査読 2 体の抜けを受けて狭めた）"
@@ -1795,7 +1795,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "6300ba1",
    "date": "2026-11-27",
    "subject": "rust-idp の secret の空振り 3 形（2026-11-27、オーナーの決め: 語の一覧でなく形で通す。安全の向きの査読 2 体の抜けを受けて狭めた）"
@@ -1812,10 +1812,10 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "4cd3095",
    "date": "2026-11-28",
-   "subject": "secret-api の安全の向きの査読と ratchetreview の査読 ⑥ が見つけた secret-guard の抜け（2026-11-28、オーナーの指示: secret-guard の残りを早く片づける）"
+   "subject": "secret-api の安全の向きの査読と 査読役 の査読 ⑥ が見つけた secret-guard の抜け（2026-11-28、オーナーの指示: secret-guard の残りを早く片づける）"
   },
   "check": "TS の試験 test_gate_secret.ts: secret-guard: sed の台本を `--expression=` で渡したら、最初の語は file として止める"
  },
@@ -1829,10 +1829,10 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "4cd3095",
    "date": "2026-11-28",
-   "subject": "secret-api の安全の向きの査読と ratchetreview の査読 ⑥ が見つけた secret-guard の抜け（2026-11-28、オーナーの指示: secret-guard の残りを早く片づける）"
+   "subject": "secret-api の安全の向きの査読と 査読役 の査読 ⑥ が見つけた secret-guard の抜け（2026-11-28、オーナーの指示: secret-guard の残りを早く片づける）"
   },
   "check": "TS の試験 test_gate_secret.ts: secret-guard: `cat ./.en*` は殻が秘密の file に広げるので止める"
  },
@@ -1846,7 +1846,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "1a7457f",
    "date": "2026-11-28",
    "subject": "hearsay の知らせに research-manners の名指しを足す（2026-11-28、オーナーの決め）"
@@ -1863,7 +1863,7 @@
    "D-09"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "de31d39",
    "date": "2026-11-29",
    "subject": "TODO 段3-5 の査読の (1): dispatch の行は時刻として読まれていなかった（この Mac の台帳で 1,088 行）"
@@ -1880,7 +1880,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "e539c6d",
    "date": "2026-12-02",
    "subject": "オーナー（12-02）:「Claude Code の側の見張りの段 0 を、「数えるだけ（止めない）」から始めてよいです」。正本は OSS の maynae（b53fde1）"
@@ -1897,7 +1897,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "e539c6d",
    "date": "2026-12-02",
    "subject": "オーナー（12-02）:「Claude Code の側の見張りの段 0 を、「数えるだけ（止めない）」から始めてよいです」。正本は OSS の maynae（b53fde1）"
@@ -1914,7 +1914,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "e539c6d",
    "date": "2026-12-02",
    "subject": "オーナー（12-02）:「Claude Code の側の見張りの段 0 を、「数えるだけ（止めない）」から始めてよいです」。正本は OSS の maynae（b53fde1）"
@@ -1931,7 +1931,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "4c5b88f",
    "date": "2026-12-02",
    "subject": "本物の台帳で読めない行が 4 つ（; でつないだ行）。正本は OSS の maynae #1（27daf32）"
@@ -1948,7 +1948,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "4c5b88f",
    "date": "2026-12-02",
    "subject": "オーナー（12-02）:「承認の要らない部分から手を付けてください」。設計の便の順 4（自動で行を足す所）。正本は OSS の maynae #2（7bb8de2）"
@@ -1965,7 +1965,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "91a5784",
    "date": "2026-12-11",
    "subject": "maynae 0.31.0（75b364d）を取り込んだ。オーナーと決めた短縮案（P4 の決め）を、短くする方法を聞かれた回に AI が思い出せず、長い計画で見積もり直した。決めは正本に在ったが、聞かれた瞬間に読み直す仕組みが無かった"
@@ -1982,7 +1982,7 @@
    "D-22"
   ],
   "origin": {
-   "repo": "ratchet",
+   "repo": "vicara",
    "commit": "91a5784",
    "date": "2026-12-11",
    "subject": "maynae 0.31.0（75b364d）を取り込んだ。圧縮の後に読み直す便は 2,000 字で切られ、決めた案が便の後ろにあると読まれない。圧縮をまたいで決めを忘れないよう、決めを頭の近くに置く"
