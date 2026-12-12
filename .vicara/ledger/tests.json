@@ -2090,5 +2090,17 @@
  "TST-1917": {
   "name": "rc-guard: **名指しの観測の旗: 日付までは名指しの門だけ止めず、止めたはずの回を残す。ほかの門は止める**",
   "runner": "node"
+ },
+ "TST-1918": {
+  "name": "undefined internal names: hit, except with a parenthetical, paths, file names, env vars and code blocks",
+  "runner": "node"
+ },
+ "TST-1919": {
+  "name": "writer's history and questions without choices",
+  "runner": "node"
+ },
+ "TST-1920": {
+  "name": "wording that shifts the meaning: nominalized verbs, machines that notice, 効く in a verdict",
+  "runner": "node"
  }
 }

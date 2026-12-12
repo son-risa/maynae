@@ -2648,5 +2648,39 @@
    "subject": "オーナー: モデルが良くなり要らなくなった門・単純にできる門を洗い出す。止めない門は記録だけにして確かめる（ア: 戻せる門だけ）。全部の門をまとめて切り替える旗しか無かった"
   },
   "check": "TS の試験 test_gate_rc.ts: rc-guard: 名指しの観測の旗: 日付までは名指しの門だけ止めず、止めたはずの回を残す。ほかの門は止める"
+ },
+ "PRM-123": {
+  "text": "文書の中の、機械で見つけられる分かりにくさ（定義の無い内部の名前・書き手の経緯・選択肢の無い問い・動詞を名詞にした言い回し・機械に「気づく」・判定に「効く」）を、種類に分けて行ごとに挙げる。当ててはいけない形（言い直しつき・道・コードの中・人が気づく・判定でない文）は当てない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "plain",
+  "spec": [
+   "D-23"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "5ac598f",
+   "date": "2026-10-10",
+   "subject": "G8-1: 分かりやすさの点検器 plain-lint（機械で見つけられる分かりにくさを族ごとに挙げる。依存なしの node）"
+  },
+  "check": "TS の試験 test_plain_lint.ts: undefined internal names: hit, except with a parenthetical, paths, file names, env vars and code blocks"
+ },
+ "PRM-125": {
+  "text": "分かりやすさの点検器は、環境変数（大文字だけの名前）、「」で引いて話題にしている語、仕組みの中の「前回」（書き手の前の文書を指さない形）を当てない。「」の外の語と、書き手の前の文書を指す「前回の」は当てる",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "plain",
+  "spec": [
+   "D-23"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "47a6e4c",
+   "date": "2026-10-10",
+   "subject": "G4-2: 点検器の「前回の」を書き手の文書を指す形に絞る（amate の外れ）、当てない形の試験を 1 本にまとめる"
+  },
+  "check": "TS の試験 test_plain_lint.ts: writer's history and questions without choices"
  }
 }
