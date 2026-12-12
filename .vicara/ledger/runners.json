@@ -1,11 +1,19 @@
 {
  "_why": [
   "node: rebuild dist/claude-code, then run every test under tests/ and print tap (.vicara/node-tap.sh). A failed build prints no tap summary, which the runner reads as died, kept apart from red.",
-  "node: dist/claude-code を組み立て直し、tests/ の試験を全部走らせて tap で出す。組み立てが落ちた回は tap の集計が出ず、走らせ役は died と読む（赤と分ける）。"
+  "node: dist/claude-code を組み立て直し、tests/ の試験を全部走らせて tap で出す。組み立てが落ちた回は tap の集計が出ず、走らせ役は died と読む（赤と分ける）。",
+  "slice (2026-12-12): the short script. From the baseline's whole output it finds the test files holding the target's test and runs only those (one file instead of 34). A target not red there is hit again whole by the runner.",
+  "slice（2026-12-12）: 短い台本。土台の丸ごとの出力から、的の試験を持つ試験の file を探し、その file だけを走らせる（34 本でなく 1 本）。そこで赤くならない的は、走らせ役が丸ごとで当て直す。"
  ],
  "node": {
   "cmd": ["bash", ".vicara/node-tap.sh"],
   "timeout_s": 600,
-  "output": "tap"
+  "output": "tap",
+  "slice": {
+   "cmd": ["bash", ".vicara/node-tap.sh", "--plan", "{{name}}", "--base", ".vicara/_base_node.txt", "--out", ".vicara/_slice_node.json"],
+   "run": ["bash", ".vicara/node-tap.sh", "--from", ".vicara/_slice_node.json"],
+   "base_out": ".vicara/_base_node.txt",
+   "files": [".vicara/_slice_node.json"]
+  }
  }
 }

@@ -1458,5 +1458,213 @@
  "TST-1799": {
   "name": "compact-note: 計画の file に並べた正本の決めの節を、便の頭の近く（触れた便の前）に載せる（2026-12-11）",
   "runner": "node"
+ },
+ "TST-914": {
+  "name": "review-recorder: **審査を起こす経路が、どれも判定の記録に載る**",
+  "runner": "node"
+ },
+ "TST-1041": {
+  "name": "pr-guard: **短旗が cwd の `origin` と同じなら通す",
+  "runner": "node"
+ },
+ "TST-1042": {
+  "name": "pr-guard: **止めた場所の鍵が、`-R` の値と衝突しない",
+  "runner": "node"
+ },
+ "TST-1043": {
+  "name": "pr-guard: **PR を立てない命令は止めない**",
+  "runner": "node"
+ },
+ "TST-1044": {
+  "name": "pr-guard: **短旗を2回渡したら止める",
+  "runner": "node"
+ },
+ "TST-1045": {
+  "name": "pr-guard: **散文の中の `-R` を旗と読まない",
+  "runner": "node"
+ },
+ "TST-1046": {
+  "name": "pr-guard: **日本語の本文が `-R` で始まっても旗と読まない",
+  "runner": "node"
+ },
+ "TST-1047": {
+  "name": "pr-guard: **値の位置に在る `-R` を旗と読まない",
+  "runner": "node"
+ },
+ "TST-1048": {
+  "name": "pr-guard: **未知の旗の後ろの `-R` も旗と読む",
+  "runner": "node"
+ },
+ "TST-1049": {
+  "name": "pr-guard: **`pr \\<改行>create` と割った命令も止める",
+  "runner": "node"
+ },
+ "TST-1050": {
+  "name": "pr-guard: **木の外から `-R 他所` で立てる形も止める",
+  "runner": "node"
+ },
+ "TST-1051": {
+  "name": "pr-guard: **`bash -c '…'` の中の命令も止める",
+  "runner": "node"
+ },
+ "TST-1052": {
+  "name": "pr-guard: **`bash -c` の中身が読めなければ、伏せずに生の綴りで当てて止める",
+  "runner": "node"
+ },
+ "TST-1054": {
+  "name": "pr-guard: **`notes` に足した2人目の数を判定の記録に写す",
+  "runner": "node"
+ },
+ "TST-1056": {
+  "name": "pr-guard: **記録が無ければ ready は止める",
+  "runner": "node"
+ },
+ "TST-1057": {
+  "name": "pr-guard: **記録が無くても `--draft` は通す",
+  "runner": "node"
+ },
+ "TST-1058": {
+  "name": "pr-guard: **部分レビューの記録を `x_partial=True`",
+  "runner": "node"
+ },
+ "TST-1059": {
+  "name": "pr-guard: **top が部分でも、note に全体レビューが在れば `x_partial_all`",
+  "runner": "node"
+ },
+ "TST-1060": {
+  "name": "pr-guard: **`--draft=false` は下書きでない",
+  "runner": "node"
+ },
+ "TST-718": {
+  "name": "返事の言語の門: **英語ばかりの返事は止め",
+  "runner": "node"
+ },
+ "TST-719": {
+  "name": "返事の言語の門: **コードの塊は数えない**",
+  "runner": "node"
+ },
+ "TST-720": {
+  "name": "返事の言語の門: **`allow LANG` と書けば通す**",
+  "runner": "node"
+ },
+ "TST-721": {
+  "name": "返事の言語の門: **`MAYNAE_REPLY_LANG=ja` が無ければ働かず",
+  "runner": "node"
+ },
+ "TST-722": {
+  "name": "返事の言語の門: **そのターンの合間の文が英語なら",
+  "runner": "node"
+ },
+ "TST-723": {
+  "name": "返事の言語の門: **区切りは前の Stop の位置**",
+  "runner": "node"
+ },
+ "TST-724": {
+  "name": "返事の言語の門: **短い英語の文はターンでまとめて数え",
+  "runner": "node"
+ },
+ "TST-1070": {
+  "name": "**pr-guard: 今の木の査読の記録に kind: repair が残っていれば着地させない。allow REPAIR（引用の外）で通す",
+  "runner": "node"
+ },
+ "TST-1071": {
+  "name": "**pr-guard: repair の無い新しい形の記録は通し、判定の記録に巡・助言・種類ごとの数を写す",
+  "runner": "node"
+ },
+ "TST-1072": {
+  "name": "**pr-guard: 巡を数える道具が落ちても着地は止めず、判定の記録に落ちた印を残す",
+  "runner": "node"
+ },
+ "TST-1073": {
+  "name": "**pr-guard: allow NOREVIEW で repair の残る記録を通っても、repair の id を判定の記録に残す",
+  "runner": "node"
+ },
+ "TST-1074": {
+  "name": "**pr-guard: findings が list でない記録は止めずに通し、判定の記録に malformed の印を写す",
+  "runner": "node"
+ },
+ "TST-1076": {
+  "name": "**pr-guard: findings の欄が無い古い形の記録は止めずに通し、判定の記録の x_findings を空にする",
+  "runner": "node"
+ },
+ "TST-1084": {
+  "name": "pr-guard: **着地（merge・ready）は PR の HEAD の中身で記録を引く**（木が別の枝でも取り違えない。PR の HEAD がこの clone に無ければ止め、PR が読めなければ木の中身で引く）",
+  "runner": "node"
+ },
+ "TST-1085": {
+  "name": "pr-guard: **着地の PR は `--repo` の repo から引き、symlink のある PR でも HEAD の中身の指紋は木と同じ数え方になる**（上流の同じ番号を引かない。symlink を「clone に無い」と読まない）",
+  "runner": "node"
+ },
+ "TST-673": {
+  "name": "門の口: 止める文を表から出し、判定の記録に Python の門と同じ形の行を残す。ほかの命令は skip",
+  "runner": "node"
+ },
+ "TST-766": {
+  "name": "返事の言語の門: **道具の説明が英語なら、道具の前に止めずに知らせる**",
+  "runner": "node"
+ },
+ "TST-767": {
+  "name": "返事の言語の門: **道具の後、前に見た後の合間の文が英語なら知らせ、見た所は 2 度知らせない",
+  "runner": "node"
+ },
+ "TST-768": {
+  "name": "返事の言語の門: **数えるだけの摘みは終わりの日付まで。過ぎたら止め、日付の無い「1」は 0.65 の間だけ知らせて通す。判定の記録に英語と判じた塊の頭を残す**",
+  "runner": "node"
+ },
+ "TST-773": {
+  "name": "返事の言語の門: **道具の後の知らせは、子の体の道具では読まず",
+  "runner": "node"
+ },
+ "TST-774": {
+  "name": "返事の言語の門: **判定の記録の頭は鍵や token を伏せ",
+  "runner": "node"
+ },
+ "TST-776": {
+  "name": "返事の言語の門: **判定の記録の頭は、秘密の名前の後・字と数字の混ざった語・全角・16 字以上・`=` の値を、それぞれ伏せる**",
+  "runner": "node"
+ },
+ "TST-1758": {
+  "name": "返事の言語の門: **合間の文が英語なら、次の道具を 1 回だけ止め、2 回目は通す**（子の体の道具・日本語・allow LANG では止めず、ターンの終わりの後へ持ち越さない）",
+  "runner": "node"
+ },
+ "TST-779": {
+  "name": "pr-guard: **中身が空の記録 `{}` は、記録が無いのと同じく unreviewed で止める**（中身のある記録は unreviewed で止めない）",
+  "runner": "node"
+ },
+ "TST-1783": {
+  "name": "pr-guard: **木の外から `gh pr ready`・`gh pr merge` に `-R 他所` を付けた形も止める**（-R を create の段でしか読んでいなかった）",
+  "runner": "node"
+ },
+ "TST-1784": {
+  "name": "pr-guard: **まだ無い folder へ cd してから着地する形は、管轄外で通さず止める**（12-10 の 1 行の形。clone の先は判定のときに無い）",
+  "runner": "node"
+ },
+ "TST-1785": {
+  "name": "pr-guard: **着地より前の cd は順に全部読み、最後に在る木で判じる**（最初の cd だけ読むと木の外と取り違える）。着地の後ろの cd は読まない",
+  "runner": "node"
+ },
+ "TST-1786": {
+  "name": "pr-guard: **巡を数える道具は設定で指せる**（project からの道を先に、次に hooks の上からの道か絶対の道）",
+  "runner": "node"
+ },
+ "TST-1807": {
+  "name": "(L1) a negative control: an item on the list passes, the same write with an unlisted item stops / 一覧に在るものは通し、無いものは止める",
+  "runner": "node"
+ },
+ "TST-1808": {
+  "name": "(L2) an Edit that adds an unlisted item stops; one that keeps an existing unlisted item passes / 増やす Edit だけを止める",
+  "runner": "node"
+ },
+ "TST-1809": {
+  "name": "(L3) a negative control: any write to the list itself stops, by every tool that writes / 一覧そのものへの書き込みは止める",
+  "runner": "node"
+ },
+ "TST-1810": {
+  "name": "(L4) no list: idle; an unreadable list: told, not stopped / 一覧が無ければ寝る・読めなければ知らせて止めない",
+  "runner": "node"
+ },
+ "TST-1811": {
+  "name": "push-guard: **中身の鍵ごとの印（ci-local/<鍵>.json）を先に読み、共有の印が別の repo のものでも押せる**（落ちた鍵ごとの印では止める）",
+  "runner": "node"
  }
 }

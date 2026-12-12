@@ -67,3 +67,14 @@ test("引いた file: **表と門の頁が引く packages/・adapters/・tests/ 
     }
   assert.deepEqual([...new Set(missing)], []);
 });
+
+test("約束の台帳: **registry の門はどれも、生きた約束に結んだ的を 1 本以上持つ**（門を足して台帳に載せ忘れると、点検がその門を一度も確かめない）", () => {
+  const reg = JSON.parse(readFileSync(join(ROOT, "adapters", "claude-code", "hooks", "registry.json"), "utf-8"));
+  const scripts = new Set<string>(Object.entries(reg).filter(([k]) => k !== "_why").flatMap(([, v]) => (v as any[]).map((g) => g.script)));
+  const ledger = join(ROOT, ".vicara", "ledger");
+  const promises = JSON.parse(readFileSync(join(ledger, "promises.json"), "utf-8"));
+  const targets: any[] = JSON.parse(readFileSync(join(ledger, "mutations.json"), "utf-8"));
+  const bare = [...scripts].sort().filter((s) => !targets.some((t) => t.file === `packages/core/hooks/${s}` && promises[t.promise]?.state === "active"));
+  assert.ok(scripts.size >= 20, `registry の門が ${scripts.size} 本しか読めない`);
+  assert.deepEqual(bare, [], "この門は台帳に約束と的が無い。.vicara/ledger/ の promises.json と mutations.json に足す");
+});
