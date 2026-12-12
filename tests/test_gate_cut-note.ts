@@ -285,3 +285,27 @@ test("**cut-note: 受け口を通しても、書き換えは 1 行の JSON で�
   const [o, n] = outOf(r.stdout || "");
   assert.ok(n === 1 && JSON.stringify(o ?? {}).includes("T=$(mktemp)"), `出力の行数=${n} ／ 中身=${JSON.stringify((r.stdout || "").slice(0, 160))}`);
 });
+
+//   A failed tool (PostToolUseFailure) given to the entry still runs the after-tool gate: the note comes back under PostToolUseFailure,
+//   the entry's row says "translated", and cut-note's rows carry the original event (moved from vicara's checks, 2026-12-12) /
+//   道具が失敗した回（PostToolUseFailure）を受け口に渡しても、道具の後の門が走る。注記は PostToolUseFailure の名前で返り、受け口の行は translated、
+//   cut-note の行は元の出来事の名前を持つ（vicara の検査から移した、2026-12-12）
+test("**cut-note: 道具が失敗した（PostToolUseFailure）ときも、受け口を通して門が走り、注記が元の出来事の名前で返る**", () => {
+  const p = place();
+  const r = spawnSync("node", [ENTRY], {
+    input: JSON.stringify({ hook_event_name: "PostToolUseFailure", tool_name: "Bash", session_id: "T-hp-probe", cwd: p.w,
+      tool_input: { command: "ls zz_missing_qq | cut -c1-5", description: "probe" },
+      error: "Exit code 1\nls: zz_missing_qq: No such file or directory", is_interrupt: false }),
+    encoding: "utf-8", env: { ...process.env, MAYNAE_STATE_DIR: p.w, MAYNAE_GUARD_LOG: p.log }, timeout: 60_000,
+  });
+  const rows = existsSync(p.log) ? readFileSync(p.log, "utf-8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l) as Row) : [];
+  rmSync(p.w, { recursive: true, force: true });
+  let o: Row = {};
+  try { o = ((JSON.parse(r.stdout || "{}") as Row).hookSpecificOutput ?? {}) as Row; } catch { o = {}; }
+  const disp = rows.filter((x) => x.hook === "dispatch");
+  const cut = rows.filter((x) => x.hook === "cut-note");
+  assert.ok(r.status === 0 && o.hookEventName === "PostToolUseFailure" && String(o.additionalContext ?? "").trim()
+    && disp.some((x) => x.event === "PostToolUseFailure" && x.rule === "translated")
+    && cut.length > 0 && cut.every((x) => x.event === "PostToolUseFailure"),
+  `rc=${r.status} ／ 出力=${(r.stdout || "").slice(0, 160)} ／ 受け口の行=${JSON.stringify(disp.map((x) => [x.event, x.rule]))} ／ cut-note の行の出来事=${JSON.stringify(cut.map((x) => x.event))}`);
+});

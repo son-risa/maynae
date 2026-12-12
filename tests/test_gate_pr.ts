@@ -1051,3 +1051,20 @@ test("pr-guard: **巡を数える道具は設定で指せる**（project から�
   assert.equal(roundsCore({ CLAUDE_PROJECT_DIR: wk, MAYNAE_ROUNDS_CORE: join("no", "such.ts") }), null);
   assert.equal(roundsCore({ CLAUDE_PROJECT_DIR: wk }), null);
 });
+
+//   The wait of the round-counting tool in pr-guard and peer-guard is shorter than the seconds the entry cuts each gate at (a cut gate
+//   counts as not stopping) (moved from vicara's wiring test, 2026-12-12) /
+//   pr-guard・peer-guard が巡を数える道具を待つ秒は、受け口が門ごとに切る秒より短い（切られた門は止めない扱いになる）（vicara の配線の試験から移した、2026-12-12）
+test("pr-guard: **pr-guard・peer-guard: 巡を数える道具の待ちは、dispatch が本体ごとに切る秒より短い**", () => {
+  const H = join(PLUGIN, "hooks");
+  const dm = readFileSync(join(H, "dispatch.mts"), "utf-8").match(/^export const PER_GUARD_TIMEOUT_MS = ([\d_]+)/m);
+  const disp = dm ? Math.floor(Number(dm[1].replaceAll("_", "")) / 1000) : null;
+  const body = (src: string, head: string) => { const i = src.indexOf(head); return i < 0 ? "" : src.slice(i, src.indexOf("\n}\n", i)); };
+  const pgfn = body(readFileSync(join(H, "pr-guard.mts"), "utf-8"), "export function roundInfo(");
+  const prfn = body(readFileSync(join(H, "peer-guard.mts"), "utf-8"), "export function reviewRound(");
+  const waits: Record<string, number[]> = {
+    "peer-guard": [...prfn.matchAll(/runText\(\["node", core[\s\S]*?\], (\d+)/g)].map((m) => Number(m[1])),
+    "pr-guard": [...pgfn.matchAll(/spawnSync\("node"[\s\S]*?timeout: (\d+)/g)].map((m) => Number(m[1]) / 1000),
+  };
+  assert.ok(disp && Object.values(waits).every((w) => w.length && Math.max(...w) < disp), `dispatch=${disp} ／ 待ち=${JSON.stringify(waits)}`);
+});

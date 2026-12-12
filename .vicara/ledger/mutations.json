@@ -6538,5 +6538,1868 @@
   "why": "★ **共有の印だけを読むと、別の repo の手元 CI が印を上書きした後、緑の repo の push まで止める**（2026-12-12）",
   "by": "skill",
   "promise": "PRM-397"
+ },
+ {
+  "key": "897f01e1e155bbf9",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "|-(?![A-Za-z\\\\u0130\\\\u0131])|",
+  "replace": "|-|",
+  "expect_red": [
+   "TST-1812"
+  ],
+  "why": "**語の一部を拾うと、答えが劣化する。**（2026-08-29。**別のセッションの対照走行の実測**）もとは末尾に `-` を許しており、**`credential-form` のような識別子に当たった**。実際に `shell.css` のコメント数え上げを止め、腕Aは「フックに読み取りを止められて中身を確認できていません」と限界に書いた。**283 回の発火のうち、止めた 1 回が答えを劣化させた。**→ `-` の次が英字なら**語であってファイル名ではない**。当てない。**この門は `hooks/` で的が 0 件だった 5 本の 1 つ**（2026-09-13 に張った）。",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "125b1d01e9dc6b71",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "\\\\.(example|sample|template|d${I}st)",
+  "replace": "\\\\.(example|d${I}st)",
+  "expect_red": [
+   "TST-1813"
+  ],
+  "why": "**雛形を止めると、設定を書く仕事がそのまま塞がる。**`*.sample` `*.template` は**中身が在っても秘密ではない**。この変異は `sample|template` を落とす —— **偽陽性の側**が壊れる。**止める側の的だけを張ると、緩める直しで気づけない。** **的を張り直した（同じ回）** —— もとは `**雛形は通す**` を指したが、**その検査は `.env.example` しか当てておらず**、`PUBLIC` が `.env.example` を**別の枝**で持つので赤くならなかった。**検査が実装の主張より狭かった** —— **変異が、検査の穴のほうを暴いた。**→ `*.sample` と `*.template` の 2 件を検査に足し、そちらを指す形に。",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "db28477ba70ba219",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "allow${S}+SECRET(?![${W}])`, \"u\");",
+  "replace": "allow${S}+SECRET(?![${W}])(?!)`, \"u\");",
+  "expect_red": [
+   "TST-1814"
+  ],
+  "why": "**逃げ道が塞がると、止められた人が進めなくなる。**この門は**読み取りも止める**ので、逃げ道が無いと「中身を確認できていません」で仕事が終わる（2026-08-29 の実測）。**逃げ道は、使った事実が台帳に残るから許される** —— 塞ぐのでなく**残す**のがこの家の形。",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "437eecb4a04616b1",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  if (ALLOW.test(humanWords(d))) {\n",
+  "replace": "  if (ALLOW.test(humanWords(d)) || cand.some((c) => ALLOW.test(c))) {\n",
+  "expect_red": [
+   "TST-1815"
+  ],
+  "why": "**命令の中の語でも開くと、Claude が自分の錠を自分で開けられる。**守りが Claude の自制だけになる（2026-12-08 まではこの形だった）。開けるのは、そのターンの利用者自身の言葉だけ（オーナーの決め）。",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "d7ac0538521e97bb",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "function evidence(v: string, w: string): Payload {\n",
+  "replace": "function evidence(v: string, w: string): Payload {\n  return { target: cp(v, 0, 160) };\n",
+  "expect_red": [
+   "TST-1816"
+  ],
+  "why": "**証拠を先頭で切ると、答え合わせができなくなる。**（2026-08-30。登録30 の実測）`deny_secret` **12 件中 9 件が測れなかった** —— `target` を**先頭 160 字で切っており**、当たった綴りがその外に落ちていた。**「切った出力で全部と言うな」を強制する機構が、自分の証拠を切っていた。**この変異は、その**切る形に戻す**。",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "067482133c28788c",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  if (!m.includes(w)) return \"heredoc\";",
+  "replace": "  if (false) return \"heredoc\";",
+  "expect_red": [
+   "TST-1817"
+  ],
+  "why": "**3 値が 1 つに寄ったら、その欄は死んでいる。**`hit_ctx` は `bare` / `quoted` / `heredoc` を分けて残すためのもので、**判定には使わない**（ヒアドキュメントの本体は `<<'EOF' | bash` で実行されうるので、「本体の中だから安全」と緩めると穴が開く）。**まず測れるようにして、緩めるかは数字が出てから決める** —— その「測れる」が死ぬと、**決める材料が永久に出ない。**",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "ed919ac7de95d486",
+  "file": "packages/core/hooks/cut-note.mts",
+  "find": "say(\"cut-note.head_shown\", { b, b1: b + 1 })",
+  "replace": "say(\"cut-note.head_shown\", { b, b1: b })",
+  "expect_red": [
+   "TST-1818"
+  ],
+  "why": "★ **見ていない範囲の数を 1 つずらすと、見た行を「見ていない」と書く。**（2026-09-26）添える文は形2（見ていない範囲まで書く）で、その範囲が正しいことを縛る。",
+  "by": "skill",
+  "promise": "PRM-111"
+ },
+ {
+  "key": "ad268f241b255ad6",
+  "file": "packages/core/hooks/cut-note.mts",
+  "find": "const UNSAFE = new RegExp(`<<|\\`|\\\\n|\\\\$\\\\(${S}*[^)]*\\\\|${S}*(head|tail|sed)`, \"u\");",
+  "replace": "const UNSAFE = /(?!)/u;",
+  "expect_red": [
+   "TST-1819"
+  ],
+  "why": "★ **ヒアドキュメントを包むと、本体の区切りが崩れる。**（2026-09-26）書き換えは判定を変えない形に限る、を縛る。",
+  "by": "skill",
+  "promise": "PRM-111"
+ },
+ {
+  "key": "25e81ba3727df6f7",
+  "file": "packages/core/hooks/cut-note.mts",
+  "find": "`${MARK} ${left} ; } | head -c ${CAP} > \"$T\"; ${show}; S=$?; `",
+  "replace": "`${MARK} ${left} ; } > \"$T\"; ${show}; S=$?; `",
+  "expect_red": [
+   "TST-1820"
+  ],
+  "why": "★★ **上限を外すと、止まらない左がディスクを埋める。**（2026-09-27。codereview が包んだ yes で 71.5GB を実際に作った）検査は ulimit -f（約 30MB）と 30 秒の打ち切りで、この変異でもディスクを埋めない。**最初はこの的が緑だった** —— OS の上限で止まった yes も「20MB を超えた」と読まれた。stderr の「Filesize limit exceeded」で見分ける。",
+  "by": "skill",
+  "promise": "PRM-111"
+ },
+ {
+  "key": "86e8338d36798edd",
+  "file": "packages/core/hooks/cut-note.mts",
+  "find": "if (SEPS.test(bare) || follows(bare)) return null;",
+  "replace": "if (follows(bare)) return null;",
+  "expect_red": [
+   "TST-1819"
+  ],
+  "why": "★ **左の途中の && || ; を通すと、命令の意味と終了値が変わる。**（2026-09-27、codereview の実測）",
+  "by": "skill",
+  "promise": "PRM-111"
+ },
+ {
+  "key": "34db850753e9b05b",
+  "file": "packages/core/hooks/cut-note.mts",
+  "find": "const FOLLOW_SUB = new Set([\"logs\"]);",
+  "replace": "const FOLLOW_SUB = new Set<string>();",
+  "expect_red": [
+   "TST-1819"
+  ],
+  "why": "★ **下位命令の logs を見ないと、docker logs -f・kubectl logs -f を包んで上限まで待つ。**（2026-09-27、codereview の 4 巡目）",
+  "by": "skill",
+  "promise": "PRM-111"
+ },
+ {
+  "key": "c371e84554de48b7",
+  "file": "packages/core/hooks/cut-note.mts",
+  "find": "  const hm = maskHeredoc(cmd);\n",
+  "replace": "  const hm = cmd;\n",
+  "expect_red": [
+   "TST-1821"
+  ],
+  "why": "★ **ヒアドキュメントの本体を伏せないと、本体に書いたデータを切る命令と読む。**（2026-09-27、こちらが本番で踏んだ）",
+  "by": "skill",
+  "promise": "PRM-111"
+ },
+ {
+  "key": "8a4ff2316ade5279",
+  "file": "packages/core/hooks/cut-note.mts",
+  "find": "const SPLIT_AT = /\\n|&&|\\|\\||;/gu;",
+  "replace": "const SPLIT_AT = /(?!)/gu;",
+  "expect_red": [
+   "TST-1821"
+  ],
+  "why": "★ **区切りごとに見ないと、途中の段の切り方を結果全体の切り方と書く。**（2026-09-27、codereview が本番で見つけた）",
+  "by": "skill",
+  "promise": "PRM-111"
+ },
+ {
+  "key": "d76fd753cd1e753f",
+  "file": "packages/core/hooks/cut-note.mts",
+  "find": "if (Number(shown) < Number(tot)) return",
+  "replace": "if (false) return",
+  "expect_red": [
+   "TST-1822"
+  ],
+  "why": "★ **表示しきれなかった数を書かないと、見ていない file を見たことにする。**（2026-09-27、(b)）",
+  "by": "skill",
+  "promise": "PRM-111"
+ },
+ {
+  "key": "190b0c79b001d26a",
+  "file": "packages/core/hooks/cut-note.mts",
+  "find": "  return UGREP_FN.test(t) && t.includes(\"--ignore-files\");\n",
+  "replace": "  return true;\n",
+  "expect_red": [
+   "TST-1823"
+  ],
+  "why": "★ **写しを見ずに断言すると、置き換えの無い台で嘘を書く。**（2026-09-27、(b)）",
+  "by": "skill",
+  "promise": "PRM-111"
+ },
+ {
+  "key": "8f3d9349ec977174",
+  "file": "packages/core/hooks/cut-note.mts",
+  "find": "const WRAPPERS = new Set([\"sudo\", \"stdbuf\", \"env\", \"nice\", \"nohup\", \"time\", \"timeout\", \"command\", \"exec\"]);",
+  "replace": "const WRAPPERS = new Set<string>();",
+  "expect_red": [
+   "TST-1819"
+  ],
+  "why": "★ **前置きを読み飛ばさないと、sudo tail -f を包んで上限まで待つ。**（2026-09-27、codereview の 5 巡目）",
+  "by": "skill",
+  "promise": "PRM-111"
+ },
+ {
+  "key": "9e1db349e1838290",
+  "file": "packages/core/hooks/cut-note.mts",
+  "find": "[...masked.matchAll(GREP_R)].some((m) => !GIT_BEFORE.test(masked.slice(0, m.index)))",
+  "replace": "[...masked.matchAll(GREP_R)].some(() => true)",
+  "expect_red": [
+   "TST-1823"
+  ],
+  "why": "★ **git grep にも ugrep の注記を付けると、殻の置き換えが効かない命令で嘘を書く。**（2026-09-27、codereview の 5 巡目）",
+  "by": "skill",
+  "promise": "PRM-111"
+ },
+ {
+  "key": "b3b1f3befe11615e",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  if ([\"grep\", \"egrep\", \"fgrep\", \"rg\"].includes(head)) {\n",
+  "replace": "  if (false) {\n",
+  "expect_red": [
+   "TST-1824"
+  ],
+  "why": "★ **grep の数・名前だけの形を通さないと、`grep -c` まで止める（標本の誤検知の形）。**（2026-09-29）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "5d20bb14243d18c5",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "    if (PATTERN_FIRST.has(head) && !scriptGiven(head, args)) {",
+  "replace": "    if (false) {",
+  "expect_red": [
+   "TST-1825"
+  ],
+  "why": "★ **探す語を引数から外さないと、`grep -rn credentials src/` を止める（標本の誤検知の形）。**（2026-09-29）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "dfa6dd1162f501d7",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "      if (REDIRS.has(toks[k]) && fileArg(toks[k + 1])) {\n",
+  "replace": "      if (false) {\n",
+  "expect_red": [
+   "TST-1826"
+  ],
+  "why": "★ **宛先を見ないと、`echo x > <秘密>` が素通りする（echo の引数は文として見ない）。**（2026-09-29）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "29d386044471681a",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "    if (tool === \"Grep\" && (t.output_mode === \"files_with_matches\" || t.output_mode === \"count\") && v === t.path) continue;",
+  "replace": "    if (tool === \"Grep\" && v === t.path) continue;",
+  "expect_red": [
+   "TST-1827"
+  ],
+  "why": "★ **出し方を見ずに道を外すと、Grep で秘密の file の行を出す形が素通りする。**（2026-09-29）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "85aa171de503a4c8",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  if (RISKY.test(maskHeredoc(cmd))) return \"unparsable\";\n",
+  "replace": "  if (false) return \"unparsable\";\n",
+  "expect_red": [
+   "TST-1828"
+  ],
+  "why": "★ **命令置換・代入・特別な変数の中身は、語を 1 つずつ読む形では見えない。本線では止まっていた。**（2026-09-30、maynaereview の査読）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "373d3e7bff9552af",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  if (heredocs(cmd).length && EXEC_FILE.test(maskHeredoc(cmd))) return \"unparsable_all\";\n",
+  "replace": "  if (false) return \"unparsable_all\";\n",
+  "expect_red": [
+   "TST-1829"
+  ],
+  "why": "★ **本文を伏せて段に割ると、書いてから実行する台本の中の読み出しが見えない。**（2026-09-30、maynaereview の査読）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "a92ac43331e2993a",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "      const flagVals = readArgs.filter((a) => a.startsWith(\"-\") && a.includes(\"=\")).map((a) => a.slice(a.indexOf(\"=\") + 1));\n",
+  "replace": "      const flagVals: string[] = [];\n",
+  "expect_red": [
+   "TST-1830"
+  ],
+  "why": "★ **`-` で始まる語を外すと、`--input=<秘密>` の値が見えない。**（2026-09-30、maynaereview の査読）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "8a8253234574a940",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "    return args.includes(\"-d=\") && ",
+  "replace": "    return true && ",
+  "expect_red": [
+   "TST-1831"
+  ],
+  "why": "★ **区切りを問わないと、`=` 以外の区切りで `KEY=VALUE` の行が丸ごと出る。**（2026-09-30、maynaereview の査読）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "5a77493c68ff6c4a",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  for (const t of v.split(WORD_SEP)) {\n",
+  "replace": "  for (const t of [] as string[]) {\n",
+  "expect_red": [
+   "TST-1832"
+  ],
+  "why": "★ **全体に当てる正規表現の境目の文字に `;`・`)` が無く、名前の直後に続くと取りこぼす。**（2026-09-30）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "3c5ed0321f04a737",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "        const w = b === \"unparsable_all\" ? execHeredocHit(v) : wholeHit(maskHeredoc(v, true));\n",
+  "replace": "        const w = wholeHit(v);\n",
+  "expect_red": [
+   "TST-1833"
+  ],
+  "why": "★ **倒した先で本文まで見ると、便を書く命令のように本文に名前を書いただけの形の誤検知が戻る。**（2026-09-30、maynaereview の再査読）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "f8c5170a2625728d",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  if (rstrip(heredocHead(cmd, at), \"0123456789.\") !== \"python\") return false;",
+  "replace": "  if (![\"python\", \"node\", \"perl\", \"ruby\"].includes(rstrip(heredocHead(cmd, at), \"0123456789.\"))) return false;",
+  "expect_red": [
+   "TST-1834"
+  ],
+  "why": "★ **解釈系を python に絞らないと、node・perl・ruby の本文の読み方まで通す**（2026-10-21、python への heredoc の本文の許し名簿）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "5910bc0a457e3147",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  if (cmd.slice(at, at + 3) === \"<<-\") return false;",
+  "replace": "  if (false) return false;",
+  "expect_red": [
+   "TST-1835"
+  ],
+  "why": "★ **`<<-` を緩めると、閉じの語を殻と違う所で読み、後ろの命令を本文に見せかけられる**（2026-10-21、python への heredoc の本文の許し名簿）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "0409c60233eddffb",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  if (!QUOTED_MARK.test(cmd.slice(at))) return false;",
+  "replace": "  if (false) return false;",
+  "expect_red": [
+   "TST-1836"
+  ],
+  "why": "★ **区切りの語を引用符で囲まない heredoc は、殻が本文の $(…) を先に実行する**（2026-10-21、python への heredoc の本文の許し名簿）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "1dcc407f393810df",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  if (PIPED_SH.test(pre) || OUT_WIRE.test(pre) || /[;&|]/u.test(pre)) return false;",
+  "replace": "  if (false) return false;",
+  "expect_red": [
+   "TST-1837"
+  ],
+  "why": "★ **手前の命令を見ないと、別の命令と並べた形まで本文を伏せる**（2026-10-21、python への heredoc の本文の許し名簿）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "fb2a4ea2694378cc",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  if (PIPED_SH.test(opener) || OUT_WIRE.test(opener)) return false;",
+  "replace": "  if (false) return false;",
+  "expect_red": [
+   "TST-1838"
+  ],
+  "why": "★ **出力の行き先を見ないと、print した名前を cat に渡して中身を出せる**（2026-10-21、python への heredoc の本文の許し名簿）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "e1995ce6a47658f7",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  if (strip(cmd.slice(at + h[0].length))) return false;",
+  "replace": "  if (false) return false;",
+  "expect_red": [
+   "TST-1839"
+  ],
+  "why": "★ **閉じの後ろを見ないと、書いた台本を次の命令で実行できる**（2026-10-21、python への heredoc の本文の許し名簿）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "f12ff7e64b8ef32c",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  if (TRIPLE.test(body)) return false;",
+  "replace": "  if (false) return false;",
+  "expect_red": [
+   "TST-1840"
+  ],
+  "why": "★ **三重引用符は行をまたぐ文字列になり、註や print の行の見分けが崩れる**（2026-10-21、python への heredoc の本文の許し名簿）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "e2b4bb70ef4e825e",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  if (body.includes(\"\\r\")) return false;",
+  "replace": "  if (false) return false;",
+  "expect_red": [
+   "TST-1841"
+  ],
+  "why": "★ **python は CR も改行と読むので、註の行の後ろに命令を隠せる**（2026-10-21、自分で読んで見つけた）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "9d1598b4a4dcba5b",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  if (lines.slice(0, 2).some((ln) => CODING.test(ln))) return false;",
+  "replace": "  if (false) return false;",
+  "expect_red": [
+   "TST-1842"
+  ],
+  "why": "★ **utf-7 の宣言で、註の行の中に改行を隠して命令を書ける**（2026-10-21、自分で読んで見つけた）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "7532f66a4bdb023f",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "onlyPrint && PRINT_LITERAL",
+  "replace": "true && PRINT_LITERAL",
+  "expect_red": [
+   "TST-1843"
+  ],
+  "why": "★ **ほかの行で sys.stdout や print を差し替えると、print の literal に書いた名前の file を開ける**（2026-10-21、自分で読んで見つけた）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "023f95d9439fe1d3",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "if (COMMENT.test(ln) || (",
+  "replace": "if (false || (",
+  "expect_red": [
+   "TST-1844"
+  ],
+  "why": "★ **註の行を許さないと、名前を註に書いただけの台本まで止まる**（オーナーの決めの本体）（2026-10-21、python への heredoc の本文の許し名簿）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "a35761146ad4913c",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "const PRINT_LITERAL = new RegExp(`^${S}*print\\\\(${S}*(?:'[^'\\\\\\\\]*'|\"[^\"\\\\\\\\]*\")${S}*\\\\)${S}*$`, \"u\");\n",
+  "replace": "const PRINT_LITERAL = new RegExp(`^${S}*print\\\\([^\\\\n]*\\\\)${S}*$`, \"u\");\n",
+  "expect_red": [
+   "TST-1845"
+  ],
+  "why": "★ **print の引数を literal 1 つに絞らないと、print(open(...).read()) まで literal の行と読む**（2026-10-21、python への heredoc の本文の許し名簿）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "9618ccbe7ddfcbb3",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "    if (!relaxable(cmd, h)) continue;\n",
+  "replace": "    if (true) continue;\n",
+  "expect_red": [
+   "TST-1846"
+  ],
+  "why": "★ **伏せないと、名前を print に書いただけの台本が今どおり止まる**（オーナーの決めの本体）（2026-10-21、python への heredoc の本文の許し名簿）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "dbc948c807bfe1e5",
+  "file": "packages/core/hooks/cut-note.mts",
+  "find": "if (lines >= pyDigits(m[1])) {",
+  "replace": "if (true) {",
+  "expect_red": [
+   "TST-1847"
+  ],
+  "why": "★ **行数を見ないと、出力が N 行に届いていないのに「切られています」と言い切る**（amate が見つけた形）。2026-10-01 に「届かなければ消す」から「届かなければ弱める」に変えた（maynaereview の査読）",
+  "by": "skill",
+  "promise": "PRM-111"
+ },
+ {
+  "key": "77a4e4f4259d733a",
+  "file": "packages/core/hooks/cut-note.mts",
+  "find": "        return say(\"cut-note.cut_sure\", { shown, tail: tail[kind] });\n",
+  "replace": "        return say(\"cut-note.cut_maybe\", { shown, tail: tail[kind] });\n",
+  "expect_red": [
+   "TST-1847"
+  ],
+  "why": "★ **N 行に届いたのに弱めると、実際に切れた回まで「可能性」と書き、読み手が切れたことを軽く見る**",
+  "by": "skill",
+  "promise": "PRM-111"
+ },
+ {
+  "key": "0f4decf525dd8959",
+  "file": "packages/core/hooks/cut-note.mts",
+  "find": "    return say(\"cut-note.cut_maybe\", { shown, tail: tail[kind] });\n  }\n  const named",
+  "replace": "    return say(\"cut-note.cut_sure\", { shown, tail: tail[kind] });\n  }\n  const named",
+  "expect_red": [
+   "TST-1848"
+  ],
+  "why": "★ **確かめられない切り方まで言い切ると、切れていない回にも「切られています」と書く**（2026-10-01）",
+  "by": "skill",
+  "promise": "PRM-111"
+ },
+ {
+  "key": "3e9acbcbed861c09",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "    if (ps && ps[0] === \"added\") {",
+  "replace": "    if (false) {",
+  "expect_red": [
+   "TST-1849"
+  ],
+  "why": "★ **探した一覧を門番の課題文に足さない**（記録は書くので、台帳だけ見ると働いて見える）",
+  "by": "skill",
+  "promise": "PRM-200"
+ },
+ {
+  "key": "212bab00e50492ac",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "        ...ti, prompt: ptext.replace(",
+  "replace": "        prompt: ptext.replace(",
+  "expect_red": [
+   "TST-1849"
+  ],
+  "why": "★ **書き換えで課題文の他の欄（subagent_type・description）を落とす**（門番でない体で起きうる）",
+  "by": "skill",
+  "promise": "PRM-200"
+ },
+ {
+  "key": "06693d02eae9975f",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "if (r.status !== 0 || !isDict(out) || typeof pyGet(out, \"block\") !== \"string\") return",
+  "replace": "if (r.status !== 0 || !(\"block\" in (out as object))) return",
+  "expect_red": [
+   "TST-1850"
+  ],
+  "why": "★ **芯が null を返すと門の本体が落ちる**（落ちた門は止める側に倒れ、門番が起きなくなる）",
+  "by": "skill",
+  "promise": "PRM-200"
+ },
+ {
+  "key": "2d7bf5f8cddc6905",
+  "file": "packages/core/hooks/lib/npm-age-gate.mts",
+  "find": "return !Number.isFinite(n) || n < MIN_DAYS;",
+  "replace": "return n < MIN_DAYS;",
+  "expect_red": [
+   "TST-669"
+  ],
+  "why": "★ **数でない値（--min-release-age=abc）を短くすると数えず、待ちを外す命令を通す**（2026-10-25、候補 5: npm の 7 日待ちの門）",
+  "by": "skill",
+  "promise": "PRM-303"
+ },
+ {
+  "key": "4e5b7c7abaf8499e",
+  "file": "packages/core/hooks/lib/npm-age-gate.mts",
+  "find": "const n = Number(v);",
+  "replace": "const n = Number(v) - 1;",
+  "expect_red": [
+   "TST-1524"
+  ],
+  "why": "**ちょうど 7 日（決まりどおり）の命令まで止める**（2026-10-25、候補 5: npm の 7 日待ちの門）",
+  "by": "skill",
+  "promise": "PRM-303"
+ },
+ {
+  "key": "66053d0f4c923f01",
+  "file": "packages/core/hooks/lib/npm-age-gate.mts",
+  "find": "if (BEFORE_ENV.test(m[1]) && beforeShortens(m[2], now)) return w;",
+  "replace": "",
+  "expect_red": [
+   "TST-669"
+  ],
+  "why": "★ **環境変数 npm_config_before で日付を固定して待ちを外す命令を通す**（2026-10-25、候補 5: npm の 7 日待ちの門）",
+  "by": "skill",
+  "promise": "PRM-303"
+ },
+ {
+  "key": "843ee3c66146d796",
+  "file": "packages/core/hooks/lib/npm-age-gate.mts",
+  "find": "new Set([\"env\", \"sudo\", \"doas\",",
+  "replace": "new Set([\"env\", \"doas\",",
+  "expect_red": [
+   "TST-669"
+  ],
+  "why": "★ **sudo を前に付けた npm の旗を見落とす**（2026-10-25、候補 5: npm の 7 日待ちの門）",
+  "by": "skill",
+  "promise": "PRM-303"
+ },
+ {
+  "key": "0ef2f904f915e05f",
+  "file": "packages/core/hooks/lib/npm-age-gate.mts",
+  "find": "const base = (w: string): string => w.split(\"/\").pop() ?? \"\";",
+  "replace": "const base = (w: string): string => w;",
+  "expect_red": [
+   "TST-669"
+  ],
+  "why": "★ **道つきの名前（/opt/homebrew/bin/npm）で呼んだ npm を見落とす**（2026-10-25、候補 5: npm の 7 日待ちの門）",
+  "by": "skill",
+  "promise": "PRM-303"
+ },
+ {
+  "key": "9f6fa88816739634",
+  "file": "packages/core/hooks/lib/npm-age-gate.mts",
+  "find": "if (h.shell) out.push(",
+  "replace": "if (false) out.push(",
+  "expect_red": [
+   "TST-669"
+  ],
+  "why": "★ **殻に渡す heredoc（bash <<EOF）の本文の命令を見落とす**（2026-10-25、候補 5: npm の 7 日待ちの門）",
+  "by": "skill",
+  "promise": "PRM-303"
+ },
+ {
+  "key": "05351a23fe2c0e95",
+  "file": "packages/core/hooks/lib/npm-age-gate.mts",
+  "find": "heredocs.push({ tag: hd[2], shell: SHELLS.has(",
+  "replace": "heredocs.push({ tag: hd[2], shell: true || SHELLS.has(",
+  "expect_red": [
+   "TST-1524"
+  ],
+  "why": "**殻に渡さない heredoc（cat > notes.md <<EOF）の本文まで命令と読んで止める**（2026-10-25、候補 5: npm の 7 日待ちの門）",
+  "by": "skill",
+  "promise": "PRM-303"
+ },
+ {
+  "key": "5b4a762d71d1a90b",
+  "file": "packages/core/hooks/lib/npm-age-gate.mts",
+  "find": "if (ch === \"#\" && !inWord) { i = lineEnd(i) - 1; continue; }",
+  "replace": "",
+  "expect_red": [
+   "TST-1524"
+  ],
+  "why": "**註（# の後ろ）に書いた形まで止める**（2026-10-25、候補 5: npm の 7 日待ちの門）",
+  "by": "skill",
+  "promise": "PRM-303"
+ },
+ {
+  "key": "067ef1b48f92e0d8",
+  "file": "packages/core/hooks/lib/npm-age-gate.mts",
+  "find": "if (ch === \";\" || ch === \"|\" || ",
+  "replace": "if (ch === \";\" || ",
+  "expect_red": [
+   "TST-671"
+  ],
+  "why": "**引用符の外の | で区切らず、後ろの命令を前の命令の引数と読む**（2026-10-25、候補 5: npm の 7 日待ちの門）",
+  "by": "skill",
+  "promise": "PRM-303"
+ },
+ {
+  "key": "7667dfcac502a549",
+  "file": "packages/core/hooks/lib/npm-age-gate.mts",
+  "find": "if (verb === \"delete\" || verb === \"rm\" || verb === \"unset\")",
+  "replace": "if (verb === \"rm\" || verb === \"unset\")",
+  "expect_red": [
+   "TST-669"
+  ],
+  "why": "★ **npm config delete min-release-age で待ちを消す命令を通す**（2026-10-25、候補 5: npm の 7 日待ちの門）",
+  "by": "skill",
+  "promise": "PRM-303"
+ },
+ {
+  "key": "55e6806df10b4342",
+  "file": "packages/core/hooks/lib/turn.mts",
+  "find": "(d) => lastUserText(tailLines(d.transcript_path));",
+  "replace": "(d) => tailLines(d.transcript_path).join(\"\\n\");",
+  "expect_red": [
+   "TST-1851"
+  ],
+  "why": "★ **利用者の発言でない allow NPM（ほかのセッションの便・Claude の文）で通す**（2026-10-25、候補 5: npm の 7 日待ちの門）。2026-12-08 から誰の言葉かの見分けは人の言葉の読み口（lib/turn.mts の既定の読み方）にあり、npm の門と secret-guard が同じ読み口を通る",
+  "by": "skill",
+  "promise": "PRM-303"
+ },
+ {
+  "key": "55dba04fcb2ed272",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "  if (kind === \"deny\") deny(textOr(",
+  "replace": "  if (kind === \"deny\") void (textOr(",
+  "expect_red": [
+   "TST-1852"
+  ],
+  "why": "★ **門が落ちたときに閉じず、通す**（_base.CLOSE_ON と同じ扱いが崩れる）（2026-10-25、候補 5: npm の 7 日待ちの門）",
+  "by": "skill",
+  "promise": "PRM-303"
+ },
+ {
+  "key": "43467d8b7efdc68b",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "return !!process.argv[1] && pathToFileURL(realpathSync(process.argv[1])).href",
+  "replace": "return !!process.argv[1] && pathToFileURL(process.argv[1]).href",
+  "expect_red": [
+   "TST-1852"
+  ],
+  "why": "★ **symlink 越しの道（macOS の /var → /private/var）で起こすと、門が何もせずに通す**（2026-10-25、候補 5: npm の 7 日待ちの門）",
+  "by": "skill",
+  "promise": "PRM-303"
+ },
+ {
+  "key": "61fab4031f9b3767",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "segments(cmd, { newline: true, ",
+  "replace": "segments(cmd, { ",
+  "expect_red": [
+   "TST-1853"
+  ],
+  "why": "★★ **改行を空白と読むと、1 行目の頭（echo・ls）で 2 行目の grep を通す。**（2026-11-09、再生できる事例 secret-03 の newline_hole。`;` で区切れば止まり、改行で区切ると値が出た）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "f6670a475c6ce0a4",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "    if (NL) { while (i < chars.length && chars[i] !== \"\\n\") i++; return; }",
+  "replace": "    if (false) { while (i < chars.length && chars[i] !== \"\\n\") i++; return; }",
+  "expect_red": [
+   "TST-1854"
+  ],
+  "why": "★ **註が改行まで食べると、註の次の行が前の段に混ざる。**（2026-11-09、secret-03 の直しの中。「echo a # 註⏎grep … <秘密>」が echo の 1 段に戻る）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "5c56242b7c6518ab",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "        else if (NL && c === \"\\n\") { out.push(NL_WORD); continue; }",
+  "replace": "        else if (false) { out.push(NL_WORD); continue; }",
+  "expect_red": [
+   "TST-1855"
+  ],
+  "why": "★ **語の切れ目の後の改行を区切りの語にしないと、次の行の頭が前の段の語になる。**（2026-11-09、secret-03 の直しの中。「ls⏎grep … <秘密>」が ls の 1 段に戻る）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "ed44fc46d22e79f3",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "        else if (NL && c === \"\\n\") { back.push(c); state = \" \"; if (token || quoted) break; continue; }",
+  "replace": "        else if (false) { back.push(c); state = \" \"; if (token || quoted) break; continue; }",
+  "expect_red": [
+   "TST-1853"
+  ],
+  "why": "★ **語の途中の改行で語を切らないと、次の行が前の語に貼りつく。**（2026-11-09、secret-03 の直しの中。引用を閉じた直後の改行で、2 行目の grep が echo の引数になる）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "33f8e05a071ad6de",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "      if ((depth === 0 || NEST) && cur.length) { segs.push(cur); cur = []; }",
+  "replace": "      if (false) { segs.push(cur); cur = []; }",
+  "expect_red": [
+   "TST-1853"
+  ],
+  "why": "★ **改行の語を読んでも段を割らなければ、穴は残る。**（2026-11-09、secret-03 の直しの中）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "d1a9514039964fde",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "a.startsWith(\"-\") && a !== \"-d=\" && a !== \"-f1\" && a !== \"-s\"",
+  "replace": "a.startsWith(\"-d\") && a !== \"-d=\" && a !== \"-f1\" && a !== \"-s\"",
+  "expect_red": [
+   "TST-1856"
+  ],
+  "why": "★★ **区切りと欄だけを見ると、GNU の cut の `--complement` で値の側が出る。**（2026-11-09、secret-05 の誤報を直してよいか考えるときに見つけた。前の形は `-d`・`-f` で始まる旗しか見ていなかった）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "378a77d5ed53ba49",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  const cmd = setAsideKeyProcsubs(raw);",
+  "replace": "  const cmd = raw;",
+  "expect_red": [
+   "TST-1857"
+  ],
+  "why": "★ **鍵の名前だけを比べる diff を止めると、雛形と揃っているかを確かめる道が無くなる。**（2026-11-09、再生できる事例 secret-05 の diff_procsub。陽性対照が門の誤報で失敗に数えられていた）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "600209ed7f570b6c",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "(?:[ \\\\t]+${PLAIN_WORD})+[ \\\\t]*\\\\)",
+  "replace": "[^)]*\\\\)",
+  "expect_red": [
+   "TST-1858"
+  ],
+  "why": "★★ **置換の中の語を確かめないと、`;` の後ろの読み出しまで脇へ置く。**（2026-11-09、secret-05 の直しの中）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "5176dc77ab42abb5",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "(?:-d=|-f1|-s)",
+  "replace": "(?:-[^ \\\\t]+)",
+  "expect_red": [
+   "TST-1859"
+  ],
+  "why": "★★ **置換の中の旗を絞らないと、`--complement` の cut まで脇へ置く。**（2026-11-09、secret-05 の直しの中）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "03873a71c90be031",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "args.includes(\"-f1\") && args.includes(\"-s\")\n",
+  "replace": "args.includes(\"-f1\")\n",
+  "expect_red": [
+   "TST-1860"
+  ],
+  "why": "★★ **`-s` を求めないと、「=」の無い行（複数行の値の続き）が丸ごと出る。**（2026-11-09、オーナーの決め 案 1）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "e2c40043d2154738",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "flags.includes(\"-f1\") && flags.includes(\"-s\") ? ",
+  "replace": "flags.includes(\"-f1\") ? ",
+  "expect_red": [
+   "TST-1861"
+  ],
+  "why": "★ **置換の中だけ `-s` を問わないと、案 1 の穴が `<(…)` から戻る。**（2026-11-09、オーナーの決め 案 1）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "a38c18a14db5d445",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "nested: true });",
+  "replace": "});",
+  "expect_red": [
+   "TST-1862"
+  ],
+  "why": "★★ **括弧の中を割らないと、「(echo a; grep … <秘密>)」を echo の 1 段と読んで通す。**（2026-11-09、オーナーの決め）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "56ad84ecd2254b6d",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "      if ((depth === 0 || NEST) && cs.every((c) => \";|&\".includes(c))) {",
+  "replace": "      if (depth === 0 && cs.every((c) => \";|&\".includes(c))) {",
+  "expect_red": [
+   "TST-1862"
+  ],
+  "why": "★ **nested を受け取っても記号で割らなければ、括弧の穴は残る。**（2026-11-09、オーナーの決め）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "ece2cf560703339f",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "&& passesWithS(v) ? ",
+  "replace": "&& false ? ",
+  "expect_red": [
+   "TST-1863"
+  ],
+  "why": "★ **止めた文に逃げ道が無いと、名前だけを比べる確かめをやめてしまう。**（2026-11-09、オーナーの決め）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "261f2c56adfa8ab2",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  return withS !== cmd && bashHit(withS) === null;",
+  "replace": "  return true;",
+  "expect_red": [
+   "TST-1864"
+  ],
+  "why": "★ **通らない形にまで `-s` を勧めると、勧めどおりに書き直してまた止まる。**（2026-11-09）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "67fccf58afe04d32",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "      && !args.some((a) => /[{}*?[]/u.test(a));",
+  "replace": "      ;",
+  "expect_red": [
+   "TST-1865"
+  ],
+  "why": "★★ **`cut -s -d= -f1` に殻が広げる語を許すと、`{--complement,<秘密>}` が読んだ後に旗に化けて値が出る。**（2026-11-09、gate-holes の査読）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "b29c540bae8af089",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "const PLAIN_WORD = \"[^-\\\\s;&|()<>`$'\\\"\\\\\\\\{}*?\\\\[][^\\\\s;&|()<>`$'\\\"\\\\\\\\{}*?\\\\[]*\";",
+  "replace": "const PLAIN_WORD = \"[^-\\\\s;&|()<>`$'\\\"\\\\\\\\][^\\\\s;&|()<>`$'\\\"\\\\\\\\]*\";",
+  "expect_red": [
+   "TST-1866"
+  ],
+  "why": "★★ **脇へ置く語に中括弧を許すと、`<(cut -s -d= -f1 {--complement,<秘密>})` を鍵の名前だけの形と読んで通す。**（2026-11-09、gate-holes の査読。本線より悪くなった形）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "7a6ac68d83581d93",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  if (/[{}*?[]/u.test(t)) {\n    const base = t.split(\"/\").pop() ?? t;",
+  "replace": "  if (false) {\n    const base = t.split(\"/\").pop() ?? t;",
+  "expect_red": [
+   "TST-1867"
+  ],
+  "why": "★ **殻が広げる語を片に割らないと、`<秘密>?` や `{a,<秘密>}` を秘密の名と読まない。**（2026-11-09、gate-holes の査読）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "cc561ac1f7edb1f8",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "(/^-[^-]/u.test(a) && a.includes(\"f\"))",
+  "replace": "false",
+  "expect_red": [
+   "TST-1868"
+  ],
+  "why": "旗の束の -f を見落とし、台本の file を式と読んで通す",
+  "by": "maynae",
+  "promise": "PRM-362"
+ },
+ {
+  "key": "6ffd045d5ea94829",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "longFlag(a, [\"from-file\"], 3)",
+  "replace": "false",
+  "expect_red": [
+   "TST-1869"
+  ],
+  "why": "--from-file を見落とし、台本の file を式と読んで通す",
+  "by": "maynae",
+  "promise": "PRM-362"
+ },
+ {
+  "key": "1ba3929108e143fc",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "        if (rh) { hit = [v, rh]; recursive = true; break; }",
+  "replace": "        if (false) { hit = [v, rh]; recursive = true; break; }",
+  "expect_red": [
+   "TST-1870"
+  ],
+  "why": "フォルダ全体の探しの判定を呼んでも結果を使わない",
+  "by": "maynae",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "d6259699029e2343",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "    if (!pats.some((x) => SECRET_WORD.test(x))) continue;",
+  "replace": "",
+  "expect_red": [
+   "TST-1871"
+  ],
+  "why": "探す語を見ずに止め、空振りが増える",
+  "by": "maynae",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "a06d6fcfcd340bda",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "        if (!hidden && n.startsWith(\".\")) continue;",
+  "replace": "",
+  "expect_red": [
+   "TST-1872"
+  ],
+  "why": "rg が飛ばす隠し file まで数えて止める",
+  "by": "maynae",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "0988926c1fdc6f8d",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "    const keep = (n: string): boolean => (!incl.length || match(incl, n)) && !match(excl, n);",
+  "replace": "    const keep = (n: string): boolean => (!incl.length || match(incl, n));",
+  "expect_red": [
+   "TST-1873"
+  ],
+  "why": "除く指定を読まずに止める",
+  "by": "maynae",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "cdb006ac5efbafbc",
+  "file": "packages/core/data/gate_messages.json",
+  "find": "なぜ判定者として数えないか>'}\\nif os.path.exists(p):\\n",
+  "replace": "なぜ判定者として数えないか>'}\\nif False:\\n",
+  "expect_red": [
+   "TST-1874"
+  ],
+  "why": "**記録の処方は、先の記録を上書きしない。**（2026-09-04。別のセッションの案3）鍵1つに1ファイルで、2人が同じ head を読むと後勝ちだった —— 07:47 に 別のセッションの記録が codereview の記録で上書きされ note が消えた。「既に在れば止める」を外すと、処方は黙って上書きする形に戻る。**処方そのものを走らせて測る**（契約試験が拒否文から処方を取り出して3度打つ）。 **指し先を「止まる」に張り直した（2026-09-04）**: 「無傷」は `at` が秒単位なので、同じ秒に2度打つと上書きしても中身が同じで赤くならない（CI で実測。手元の契約試験では通っていた）。**返り値が非0**は秒に依らない。",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "2bdc9ad89e27ebb7",
+  "file": "packages/core/data/gate_messages.json",
+  "find": "READ_PRIOR=1 を付けて足す**')\\n    me['read_prior']=True\\n",
+  "replace": "READ_PRIOR=1 を付けて足す**')\\n    pass\\n",
+  "expect_red": [
+   "TST-1875"
+  ],
+  "why": "**逃げ道は塞がないが、使った事実は残す。**（2026-09-04。独立レビュー (c)）`allow NOREVIEW` は器が `pass allow_noreview` を書くが、`READ_PRIOR` は処方の中の python が見るだけで痕跡が無かった。処方が note に印を付け、器が `x_read_prior` に写す。印を付けなければ台帳は 0 のまま。",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "fa39c238be50ebb8",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "let m = need(tab, key), rw",
+  "replace": "let m = need(tab, \"__none__\"), rw",
+  "expect_red": [
+   "TST-1876"
+  ],
+  "why": "★ **門が表を読まなくなると、文を直しても画面は変わらない。**（2026-09-25、段2 の C）表が読めないときは短い文で止める作り（黙って通さない）なので、**読めなくても止めることは止める** —— だから「止めたか」だけ見ると気づけない。**止めた文に表の本文が出ているか**で確かめる。",
+  "by": "skill",
+  "promise": "PRM-211"
+ },
+ {
+  "key": "f733199a3e1c204b",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "[\"MAYNAE_LANG\", \"LC_ALL\", \"LC_MESSAGES\", \"LANG\"]",
+  "replace": "[\"LC_ALL\", \"LC_MESSAGES\", \"LANG\"]",
+  "expect_red": [
+   "TST-1877"
+  ],
+  "why": "★ **MAYNAE_LANG を見ないと、利用者の明示の選択が機械の設定に負ける**（2026-10-02）",
+  "by": "skill",
+  "promise": "PRM-211"
+ },
+ {
+  "key": "b69cf513795cf6fa",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "  return \"en\";\n}\n\nfunction fill",
+  "replace": "  return \"ja\";\n}\n\nfunction fill",
+  "expect_red": [
+   "TST-1877"
+  ],
+  "why": "★ **言語の設定が無いときの既定が英語でないと、海外の利用者に日本語が出る**（2026-10-02）",
+  "by": "skill",
+  "promise": "PRM-211"
+ },
+ {
+  "key": "1175067a31879411",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "{ m = need(m, \"en\"); rw = need(rw, \"en\"); }",
+  "replace": "{ }",
+  "expect_red": [
+   "TST-1877"
+  ],
+  "why": "★ **英語のときに表の en を使わないと、英語の利用者に日本語の文が出る**（2026-10-02）",
+  "by": "skill",
+  "promise": "PRM-211"
+ },
+ {
+  "key": "aa0a0fdbbe786d1d",
+  "file": "packages/core/data/gate_messages.json",
+  "find": "同じ命令の引用の外に `allow NOREVIEW` と書けば通ります",
+  "replace": "同じ命令の引用の外に書けば通ります",
+  "expect_red": [
+   "TST-1878"
+  ],
+  "why": "★ **文を縮めるときに逃げ道の綴りを落とすと、本当に要らない回に何を書けば通るかが分からず、記録を偽って書く形に追いやる**（2026-10-20、柱 3）",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "b7beb008ed9fa300",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "for (const m of c.matchAll(GIT_C_PUSH)) {",
+  "replace": "for (const m of [] as RegExpMatchArray[]) {",
+  "expect_red": [
+   "TST-1466"
+  ],
+  "why": "★ **`git -C X push` の X を見ないと、セッションの cwd の枝で判じ、マージ済みの枝へ押す形を別の cwd から通す**（2026-10-20、柱 3）",
+  "by": "skill",
+  "promise": "PRM-77"
+ },
+ {
+  "key": "d7a612ea2ebaae49",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "export const DATA_SINKS = new Set([\"cat\"]);",
+  "replace": "export const DATA_SINKS = new Set<string>([]);",
+  "expect_red": [
+   "TST-748"
+  ],
+  "why": "TS の門の伏せ方（maskHeredoc の strict）が cat の本文を伏せないと、便を書く命令が本文の例で止まる（2026-10-30、rc-guard を TS に移したとき）",
+  "by": "skill",
+  "promise": "PRM-96"
+ },
+ {
+  "key": "c18bc6fbb4928231",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "|| PIPED_SH.test(h[2])) continue;",
+  "replace": ") continue;",
+  "expect_red": [
+   "TST-748"
+  ],
+  "why": "`cat <<'EOF' | bash` の本文は殻が実行するので伏せてはいけない。strict でも PIPED_SH を見ないと、実行される本文の `$?` を通す（2026-10-30、rc-guard を TS に移したとき）",
+  "by": "skill",
+  "promise": "PRM-96"
+ },
+ {
+  "key": "0a1bc4a12a25d154",
+  "file": "packages/core/hooks/branch-guard.mts",
+  "find": "const mine = !!top && configNames().some((n) => isFile(pyJoin(top, n)));",
+  "replace": "const mine = !!top && isFile(pyJoin(top, \"maynae.json\"));",
+  "expect_red": [
+   "TST-1879"
+  ],
+  "why": "★ **新しい宣言の名前を読まないと、maynae.json だけの repo で main への commit を止めない**（2026-11-09、_base.has_config を呼ぶ検査を門の振る舞いを見る形にした回の査読の中 1）",
+  "by": "skill",
+  "promise": "PRM-94"
+ },
+ {
+  "key": "78d113db8be30875",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "test_[${W}.-]+\\\\.(?:py|js|ts|mts)${NA}`, \"gu\");",
+  "replace": "test_[${W}.-]+\\\\.(?:py|js)${NA}`, \"gu\");",
+  "expect_red": [
+   "TST-1880"
+  ],
+  "why": "**走らせた .ts の試験を拾う。**（2026-11-16、オーナーの決め）.py・.js だけを拾うと、.ts の試験を 1 本だけ走らせても「走らせた試験」が 0 本になり、形4 は黙って通す。",
+  "by": "codereview",
+  "promise": "PRM-87"
+ },
+ {
+  "key": "7ac9b6ee5053e4cc",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "if (e.name.startsWith(\"test_\") && /\\.(?:py|js|ts|mts)$/u.test(e.name)) out.add(e.name);",
+  "replace": "if (e.name.startsWith(\"test_\") && /\\.(?:py|js)$/u.test(e.name)) out.add(e.name);",
+  "expect_red": [
+   "TST-1880"
+  ],
+  "why": "**全体にも .ts・.mts の試験を数える。**（2026-11-16、オーナーの決め）.py・.js だけを数えると、試験が TypeScript に移ったこの木では全体が 2 本以下になり、「一部だけ走らせた」が見えなくなっていた。",
+  "by": "codereview",
+  "promise": "PRM-87"
+ },
+ {
+  "key": "6278f60f0208e1c3",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "record(d, \"pass\", \"hedged\", { word: hedged[0] }); ",
+  "replace": "",
+  "expect_red": [
+   "TST-1881"
+  ],
+  "why": "断って通した段が台帳から消えると、**deny_* の 0件の分母が無くなる**",
+  "by": "skill",
+  "promise": "PRM-404"
+ },
+ {
+  "key": "5faafb891e028a77",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "record(d, \"skip\", \"no_message\"); ",
+  "replace": "",
+  "expect_red": [
+   "TST-1882"
+  ],
+  "why": "最終文が無い段が消えると、**検査に到達していない段が見えなくなる**",
+  "by": "skill",
+  "promise": "PRM-404"
+ },
+ {
+  "key": "45bea1b8aa88cfc3",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "might|cannot say|can't say|not necessarily|truncated|cut off|partially|not exhaustive)",
+  "replace": "might)",
+  "expect_red": [
+   "TST-848"
+  ],
+  "why": "★ **英語の断り書き（truncated など）を見ないと、断った英語の報告まで止める**（2026-10-02）",
+  "by": "skill",
+  "promise": "PRM-231"
+ },
+ {
+  "key": "2a72fd4e29c70b92",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "  try { a = loadJson(p); } catch { return false; }\n",
+  "replace": "  try { a = loadJson(p); } catch { return true; }\n",
+  "expect_red": [
+   "TST-1883"
+  ],
+  "why": "読めない印を「記録できた」と読むと、落ちた記録が消えて、門番の判定がどこにも結ばれないまま noted と残る（2026-11-06、到達の試験が見つけた枝）",
+  "by": "skill",
+  "promise": "PRM-73"
+ },
+ {
+  "key": "816992b25a0f615f",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "const SCOPE_X = /確かめた範囲|",
+  "replace": "const SCOPE_X = /確かめた範囲X|",
+  "expect_red": [
+   "TST-1884"
+  ],
+  "why": "★ 案 4 の本体。「確かめた範囲」を範囲と読まないと、査読役の返事の誤報 88% 減が影に映らない（2026-10-12）",
+  "by": "skill",
+  "promise": "PRM-403"
+ },
+ {
+  "key": "55afcad9aa02b5c2",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "} else if (whole(EX_KEEP).test(w)) {",
+  "replace": "} else if (true) {",
+  "expect_red": [
+   "TST-1884"
+  ],
+  "why": "★ 案 3 の本体。ただの「ない」を網羅の語に残すと、案 3 の影が今の規則と同じになる（2026-10-12）",
+  "by": "skill",
+  "promise": "PRM-403"
+ },
+ {
+  "key": "594b59716168c022",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "+ `(?<![\\\\p{Nd}.０-９])[0０]",
+  "replace": "+ `[0０]",
+  "expect_red": [
+   "TST-1884"
+  ],
+  "why": "★ 手前に数字が無いことを見ないと「10件」を 0 件と読む（査読役の読み (c)、2026-10-12）",
+  "by": "skill",
+  "promise": "PRM-403"
+ },
+ {
+  "key": "a5e6b9cea7d38325",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": ", ...shadow(cut.length > 0, searched, null) });",
+  "replace": " });",
+  "expect_red": [
+   "TST-1884"
+  ],
+  "why": "★ ok の行に影の欄が無いと、「今は通し、新しい規則なら止める回」が 1 回も記録されない（査読役の読み 4、2026-10-12）",
+  "by": "skill",
+  "promise": "PRM-403"
+ },
+ {
+  "key": "55bd9b0e692c8f65",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "if (out.x_old !== now) {",
+  "replace": "if (true) {",
+  "expect_red": [
+   "TST-1884"
+  ],
+  "why": "★ 食い違わない行にも語と字を残すと、段 2 で読む行が全部の行に埋もれる（2026-10-12）",
+  "by": "skill",
+  "promise": "PRM-403"
+ },
+ {
+  "key": "2eee81ecf1a2e566",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "cpSlice(MSG, a - 40, b + 40)",
+  "replace": "cpSlice(MSG, a - 400, b + 400)",
+  "expect_red": [
+   "TST-1884"
+  ],
+  "why": "★ 前後 80 字に絞らないと、guard.jsonl に返事の本文が丸ごと残る（2026-10-12）",
+  "by": "skill",
+  "promise": "PRM-403"
+ },
+ {
+  "key": "fc5a9fddd49e8ba3",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "out.x_old = \"truncated_claim\";",
+  "replace": "out.x_old = null;",
+  "expect_red": [
+   "TST-1884"
+  ],
+  "why": "★ 形 2（切った出力の後）の側の影を出さないと、段 2 で形 2 の 4 割近くを読めない（2026-10-13 の査読）",
+  "by": "skill",
+  "promise": "PRM-403"
+ },
+ {
+  "key": "7a48a87f31541e22",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "{ cmd, ...shadow(true, searched, \"truncated_claim\") },",
+  "replace": "{ cmd },",
+  "expect_red": [
+   "TST-1884"
+  ],
+  "why": "★ 形 2 で止めた行に影を付けないと、止めた行の側の食い違いが残らない（2026-10-13 の査読）",
+  "by": "skill",
+  "promise": "PRM-403"
+ },
+ {
+  "key": "2f2e7018198913f6",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "const sx = SCOPE_X.exec(MSG) ??",
+  "replace": "const sx = null ??",
+  "expect_red": [
+   "TST-1884"
+  ],
+  "why": "★ 範囲の語を残さないと、案 4 の食い違いがどの断りで起きたかを読めない（2026-10-13 の査読）",
+  "by": "skill",
+  "promise": "PRM-403"
+ },
+ {
+  "key": "89acc9973371ef9b",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "[\"x_word\", cl ? cl.m : ex,",
+  "replace": "[\"x_word\", SCOPE_X.exec(MSG) ?? (cl ? cl.m : ex),",
+  "expect_red": [
+   "TST-1884"
+  ],
+  "why": "★ 網羅の語の欄に範囲の語を先に選ぶと、網羅の主張の前後が消える（93 回のうち 80 行）（2026-10-13 の査読）",
+  "by": "skill",
+  "promise": "PRM-403"
+ },
+ {
+  "key": "fb5b7b2c8622220c",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "|形${NOUNS})${S}*",
+  "replace": "|形${NOUNS})",
+  "expect_red": [
+   "TST-1884"
+  ],
+  "why": "★ 英字の名詞の後の空白（file は）を受けないと、このプロジェクトの書き方で網羅の主張を見逃す（2026-10-13 の査読）",
+  "by": "skill",
+  "promise": "PRM-403"
+ },
+ {
+  "key": "add58efce6e7229e",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "(には|は|が|も)",
+  "replace": "(は|が|も)",
+  "expect_red": [
+   "TST-1884"
+  ],
+  "why": "★ 「には」を受けないと「他にはありません」を見逃す（2026-10-13 の査読）",
+  "by": "skill",
+  "promise": "PRM-403"
+ },
+ {
+  "key": "7c886bef6e22a2d1",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "|ずれ|他",
+  "replace": "|ずれ",
+  "expect_red": [
+   "TST-1884"
+  ],
+  "why": "★ 「他」を名詞に入れないと「同じ形は他にはありません」を見逃す（的は「他」だけ。「形」は空白の的と字が重なるので掴まない）（2026-10-13 の査読）",
+  "by": "skill",
+  "promise": "PRM-403"
+ },
+ {
+  "key": "ba446db7c6752bde",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "(${S}*(まだ|",
+  "replace": "((まだ|",
+  "expect_red": [
+   "TST-1884"
+  ],
+  "why": "★ 助詞と副詞の間の空白（は 1 つも）を受けないと、数字の前後に空白を置く書き方で見逃す（2026-10-13 の査読）",
+  "by": "skill",
+  "promise": "PRM-403"
+ },
+ {
+  "key": "f400afda761adf9d",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "1${S}*つも",
+  "replace": "1 つも",
+  "expect_red": [
+   "TST-1884"
+  ],
+  "why": "★ 空白の無い「1つも」を受けないと、案 3 が「箇所は1つもありません」を見逃す（2026-10-13、2 巡目の査読）",
+  "by": "skill",
+  "promise": "PRM-403"
+ },
+ {
+  "key": "0d40ca68adfc63e2",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  if (lines.some((ln) => rstripWs(ln).endsWith(\"\\\\\"))) return false;",
+  "replace": "  if (false) return false;",
+  "expect_red": [
+   "TST-1885"
+  ],
+  "why": "★ **行末の \\ で次の行を文字列の続きにすると、註に見える行に名前を置いて読める**（2026-10-21、自分で読んで見つけた）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "16d9bf174a196eee",
+  "file": "packages/core/hooks/plain-note.mts",
+  "find": "if (!pc.asksForText(String(d.prompt ?? \"\"), t))",
+  "replace": "if (false)",
+  "expect_red": [
+   "TST-1886"
+  ],
+  "why": "★ **相談かどうかを見ないと、どの発言にも読み手と文面の囲みを促す注記を差し込み、毎ターンのトークンと注意を食う**（2026-10-20、わかりやすい文書の手筋）",
+  "by": "skill",
+  "promise": "PRM-190"
+ },
+ {
+  "key": "1dc7deea2a09b760",
+  "file": "packages/core/hooks/plain-note.mts",
+  "find": "      keep(d, \"reply\", fs, { drafts: v.drafts ?? 0 });\n",
+  "replace": "",
+  "expect_red": [
+   "TST-1887"
+  ],
+  "why": "★ **返事の当たりを残さないと、記録だけの段で誤った当たりと見逃しを数えられず、止める門に上げる判断の材料が無い**（2026-10-20、わかりやすい文書の手筋）",
+  "by": "skill",
+  "promise": "PRM-191"
+ },
+ {
+  "key": "6e73b05f0d1dcf20",
+  "file": "packages/core/hooks/plain-note.mts",
+  "find": "(tool === \"Write\" ? inp.content : inp.new_string)",
+  "replace": "(inp.content)",
+  "expect_red": [
+   "TST-1888"
+  ],
+  "why": "★ **Edit の新しい文を読まないと、文書を書き足すたびの文が確かめられず、Write で作った最初の版しか見ない**（2026-10-20、わかりやすい文書の手筋）",
+  "by": "skill",
+  "promise": "PRM-191"
+ },
+ {
+  "key": "7880945645ed3b73",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "確かめてい(ない|ません)",
+  "replace": "確かめていない",
+  "expect_red": [
+   "TST-1889"
+  ],
+  "why": "★ **断りの丁寧の形を読まないと、断って書いた答えを伝聞で止める。**（2026-11-09、再生できる事例 hearsay-02〜05。「確かめていない」は読み、「確かめていません」は読んでいなかった）",
+  "by": "skill",
+  "promise": "PRM-85"
+ },
+ {
+  "key": "2a650d398468bbe1",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "確認してい(ない|ません)",
+  "replace": "確認していない",
+  "expect_red": [
+   "TST-1890"
+  ],
+  "why": "★ **断りの丁寧の形を読まないと、断って書いた答えを伝聞で止める。**（2026-11-09、hearsay-02〜05 の直しの中）",
+  "by": "skill",
+  "promise": "PRM-85"
+ },
+ {
+  "key": "097b815400be88c9",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "とは限(ら|りませ)",
+  "replace": "とは限ら",
+  "expect_red": [
+   "TST-1891"
+  ],
+  "why": "★ **「とは限りません」は「とは限ら」に当たらない。**（2026-11-09、hearsay-02〜05 の直しの中）",
+  "by": "skill",
+  "promise": "PRM-85"
+ },
+ {
+  "key": "7b3bbbb5a6c50f4b",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "全部では(な|ありませ)",
+  "replace": "全部ではな",
+  "expect_red": [
+   "TST-1892"
+  ],
+  "why": "★ **「全部ではありません」は「全部ではな」に当たらない。**（2026-11-09、hearsay-02〜05 の直しの中）",
+  "by": "skill",
+  "promise": "PRM-85"
+ },
+ {
+  "key": "08b80dd184bad5ae",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": ".replace(/(?<!\\\\)((?:\\\\\\\\)*)\\\\\\n/gu, \"$1 \")",
+  "replace": ".replaceAll(\"\\\\\\n\", \" \")",
+  "expect_red": [
+   "TST-1893"
+  ],
+  "why": "★★ **逃がされた「\\」の後の改行まで畳むと、`echo a\\\\⏎cat <秘密>` を echo の 1 段と読んで通す。**（2026-11-09、gate-holes の査読）",
+  "by": "skill",
+  "promise": "PRM-108"
+ },
+ {
+  "key": "d89bf8dd353af8c7",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "const PATTERN_FIRST = new Set([\"grep\", \"egrep\", \"fgrep\", \"rg\", \"ag\", \"sed\", \"awk\", \"jq\"]);",
+  "replace": "const PATTERN_FIRST = new Set([\"grep\", \"egrep\", \"fgrep\", \"rg\", \"ag\", \"sed\", \"awk\"]);",
+  "expect_red": [
+   "TST-1894"
+  ],
+  "why": "jq の式を file と読み、設定を読む式で空振りする",
+  "by": "maynae",
+  "promise": "PRM-362"
+ },
+ {
+  "key": "3de30cc5e903594c",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "if (fileArg(m[1] + \".json\") || fileArg(m[1])) return m[1];",
+  "replace": "void m;",
+  "expect_red": [
+   "TST-1895"
+  ],
+  "why": "jq の import で秘密の file を読む命令を通す",
+  "by": "maynae",
+  "promise": "PRM-363"
+ },
+ {
+  "key": "7201823e65fcd0da",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "const JQ_IMPORT = /\\bimport\\s*\\\\?\"([^\"\\\\]+)\\\\?\"\\s*as\\s*\\\\?\\$/gu;",
+  "replace": "const JQ_IMPORT = /\\bimport\\s*\"([^\"\\\\]+)\"\\s*as\\s*\\$/gu;",
+  "expect_red": [
+   "TST-1896"
+  ],
+  "why": "二重引用で書いた式の import を見落とす",
+  "by": "maynae",
+  "promise": "PRM-363"
+ },
+ {
+  "key": "3348c0e724d15b87",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "} else if (badR.length && own !== null && own !== undefined && allAdvice) {",
+  "replace": "} else if (badR.length && own !== null && own !== undefined) {",
+  "expect_red": [
+   "TST-1899"
+  ],
+  "why": "★ **助言でない止め（記録が無い・別の木）まで allow ROUND で通すと、打ち違えた鍵でも条 11 が何も見ずに抜ける**（2026-10-11、D-32 の B。maynaereview の査読の insurance 2）",
+  "by": "skill",
+  "promise": "PRM-196"
+ },
+ {
+  "key": "1ea513af525ae54f",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "const own = ownHit === undefined ? null : ownHit[2];",
+  "replace": "const own: unknown = null;",
+  "expect_red": [
+   "TST-1897"
+  ],
+  "why": "★ **利用者の許しで通せないと、助言に従えない正当な事情でも輪が止まり、逃げ道を探される**（2026-10-11、D-32 の B。10-22 に利用者の発言から読む形へ）",
+  "by": "skill",
+  "promise": "PRM-196"
+ },
+ {
+  "key": "2cbade2ad3bb72cb",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "pyGet(out, \"owner_allow\"),",
+  "replace": "\"\",",
+  "expect_red": [
+   "TST-1897"
+  ],
+  "why": "★ **利用者の発言を見ずに許しと読むと、AI が巡の上限を自分で切れる**（2026-10-22、オーナー: 巡の上限を切るのは利用者。AMATE ならオーナーだけ）",
+  "by": "skill",
+  "promise": "PRM-196"
+ },
+ {
+  "key": "5a30ca9609a61f04",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "\"--json\", ...(falsy(transcript) ? [] : [\"--transcript\", transcript])]",
+  "replace": "\"--json\"]",
+  "expect_red": [
+   "TST-1897"
+  ],
+  "why": "★ **会話の記録を道具に渡さないと、利用者が allow ROUND と書いても通らず、輪が止まったままになる**（2026-10-22、オーナー）",
+  "by": "skill",
+  "promise": "PRM-196"
+ },
+ {
+  "key": "c43bf75349cb4702",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "} else if (badR.length && !falsy(off) && allAdvice) {",
+  "replace": "} else if (badR.length && !falsy(off)) {",
+  "expect_red": [
+   "TST-1899"
+  ],
+  "why": "★ **助言でない止めが混ざっても飛ばすと、記録の無い鍵（打ち違え）まで通る**（2026-10-22、オーナー: 巡の上限の入り切りを条11 に）",
+  "by": "skill",
+  "promise": "PRM-198"
+ },
+ {
+  "key": "58e8e9d822b583ad",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "const offs = badR.filter((x) => x[0] === \"advice\").map((x) => x[3]);",
+  "replace": "const offs: unknown[] = [];",
+  "expect_red": [
+   "TST-1898"
+  ],
+  "why": "★ **入り切りを読まないと、利用者が ROUND off と書いても止まり続け、毎ターン allow ROUND を書かせる**（2026-10-22、オーナー: 巡の上限の入り切りを条11 に）",
+  "by": "skill",
+  "promise": "PRM-198"
+ },
+ {
+  "key": "a0166f1b98ac525e",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "    pyGet(out, \"owner_mode\"), { advice: pyGet(out, \"advice\"), sha, repo }];",
+  "replace": "    null, { advice: pyGet(out, \"advice\"), sha, repo }];",
+  "expect_red": [
+   "TST-1898"
+  ],
+  "why": "★ **道具の答えを門まで運ばないと、入り切りが効かない**（2026-10-22、オーナー: 巡の上限の入り切りを条11 に）",
+  "by": "skill",
+  "promise": "PRM-198"
+ },
+ {
+  "key": "972e7135ebdf8c1c",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "const off = offs.length && offs.every((o) => !falsy(o)) ? offs[0] : null;",
+  "replace": "const off = offs.find((o) => !falsy(o)) ?? null;",
+  "expect_red": [
+   "TST-1900"
+  ],
+  "why": "★ **助言の記録の 1 つに off があれば飛ばすと、別の枝の記録まで ROUND off fix で通る**（2026-10-22、2 巡目の査読）",
+  "by": "skill",
+  "promise": "PRM-198"
+ },
+ {
+  "key": "924611f7bcc7bfb2",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "join(C.PENDING, sid(d) + \"--\" + h + \".json\")",
+  "replace": "join(C.PENDING, h + \".json\")",
+  "expect_red": [
+   "TST-1901",
+   "TST-1902",
+   "TST-1903",
+   "TST-1904"
+  ],
+  "why": "山の名前からセッションを外すと、**自分の山も見つからなくなる**（偽陰性。当初は偽陽性の検査を期待値にしていたが、**変異器が『その検査は主張していない』と教えた**）",
+  "by": "skill",
+  "promise": "PRM-68"
+ },
+ {
+  "key": "d5fb272a26c9a7ff",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "const mine = sid(d) + \"--\";",
+  "replace": "const mine = \"\";",
+  "expect_red": [
+   "TST-1905"
+  ],
+  "why": "絞りをやめると、他のセッションの山で止まる（偽陽性。別のセッション が実際に踏んだ）",
+  "by": "skill",
+  "promise": "PRM-68"
+ },
+ {
+  "key": "9efb601e71ec08f6",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "stamp_at: pyGet(st, \"at\"), \"配布\": pyGet(st, \"配布\"), \"配布_不明\": pyGet(st, \"配布_不明\"), key });",
+  "replace": "stamp_at: pyGet(st, \"at\"), key });",
+  "expect_red": [
+   "TST-1906"
+  ],
+  "why": "**今日直した行そのものに、床を置いた。**（2026-09-15。独立レビューが陽性対照で示した）`push-guard`（当時は .py）の `配布` を 1 つ消して契約試験を回すと **緑のままだった** ——**印と表は 2 本の的で互いに縛られていたが、台帳へ写す側は何にも縛られていなかった。****今日直した欠陥は、明日また静かに戻れる状態だった。**床は**「当たりの箇所数」**で置く（`json.dump` が 1 箇所、と同じ形）——**鍵の名簿でも綴りの一覧でもない。****3 箇所目が現れたら赤くなる**のは「**新しい段が増えたので、写すか決めてほしい**」という正しい問い。**限界**: **数**を縛るので、**どの段に在るか**は縛らない（段の名前まで縛ると綴りの名簿になる。**数で止めるのが釣り合っている**）。 **的を一度外した**（2026-09-15）—— `配布_不明` の行だけを消しても、**`配布` が残るので `record(` の数は 2 のまま**で、検査は赤くならなかった。**床が数えているのは「`配布` を渡している `record(` の数」**なので、**その段ごと消さないと届かない。****的は、検査が数えている当のものを動かす。** **2026-09-15、3 巡目で検査を作り直したので張り替えた。****床が欄でなく部分文字列で当たっていた** —— `配布_不明` は `配布` を含むので、**`配布` の行だけを消しても当たりは 2 箇所のまま、契約試験は緑だった**（その段は**理由だけを持ち、版を二度と持たない**。独立レビューが実測）。→ **鍵で見る形に直し、さらに段まで縛れるようになった** ——**`{_st を読む段} == {鍵 配布を持つ段} == {鍵 配布_不明を持つ段}`**。**段の名前を 1 つも書かずに「どの段に在るか」まで縛る**（`_st` を読むかは構造）。**前の巡で「数は縛るが段は縛らない」と限界を書いたが、免除になっていたのではなく、出口がまだ見つかっていなかっただけだった。**",
+  "by": "skill",
+  "promise": "PRM-79"
+ },
+ {
+  "key": "e4b9def237100c30",
+  "file": "packages/core/hooks/cut-note.mts",
+  "find": "hook_event_name: falsy(input.maynae_event) ? (input.hook_event_name ?? null) : input.maynae_event",
+  "replace": "hook_event_name: input.hook_event_name ?? null",
+  "expect_red": [
+   "TST-1907"
+  ],
+  "why": "★ **門の台帳に元の出来事の名前が無いと、失敗の回と成功の回が区別できない。**（2026-09-29、macreview の査読）",
+  "by": "skill",
+  "promise": "PRM-111"
+ },
+ {
+  "key": "32f8be5d7c16e8ec",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "if (event === \"SessionStart\") return sessionStart(d);",
+  "replace": "if (false) return sessionStart(d);",
+  "expect_red": [
+   "TST-1908"
+  ],
+  "why": "★ **会話の始めに基準を置かないと、最初のターンで起こした重い実行系が基準に入って見えない。**（2026-09-29、強制点の次の段）",
+  "by": "skill",
+  "promise": "PRM-75"
+ },
+ {
+  "key": "ae8e0db5528c3afa",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "const kept = src === \"compact\" && pyExists(p);",
+  "replace": "const kept = false;",
+  "expect_red": [
+   "TST-1909"
+  ],
+  "why": "★ **要約はターンの途中でも起きる。上書きすると、そのターンで起こしたものが基準に入る。**（2026-09-29）",
+  "by": "skill",
+  "promise": "PRM-75"
+ },
+ {
+  "key": "f18aed3cc0e87a81",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "  if (!kept) {",
+  "replace": "  if (!pyExists(p)) {",
+  "expect_red": [
+   "TST-1910"
+  ],
+  "why": "★ **再開の回に古い基準を残すと、会話の外で起こしたものを次の Stop で咎める。**（2026-09-29）",
+  "by": "skill",
+  "promise": "PRM-75"
+ },
+ {
+  "key": "181a5d788e256107",
+  "file": "packages/core/data/gate_messages.json",
+  "find": "{{listing}}\\n\\n**同じ形で",
+  "replace": "{{listing_}}\\n\\n**同じ形で",
+  "expect_red": [
+   "TST-1911"
+  ],
+  "why": "★ **表の文の名前が門の渡す値とずれると、`{{listing}}` が埋まらずに画面に出る**（2026-10-02）",
+  "by": "skill",
+  "promise": "PRM-211"
+ },
+ {
+  "key": "53f24a411693b6e6",
+  "file": "packages/core/data/gate_messages.json",
+  "find": "<新しい枝>\\n  git cherry-pick {{remote}}..HEAD",
+  "replace": "<新しい枝>\\n  git cherry-pick {{origin}}..HEAD",
+  "expect_red": [
+   "TST-1911"
+  ],
+  "why": "★ **表の文の名前が門の渡す値とずれると、拾い直す命令に `{{origin}}` のまま出る**（2026-10-02）",
+  "by": "skill",
+  "promise": "PRM-211"
+ },
+ {
+  "key": "765aaf241fe5ec31",
+  "file": "packages/core/data/gate_messages.json",
+  "find": "\"en\": \"(unreadable)\"",
+  "replace": "\"en\": \"（読めない）\"",
+  "expect_red": [
+   "TST-1912"
+  ],
+  "why": "★ **値の言い換えを英語にしないと、英語の文の `origin` の欄に「（読めない）」と日本語が混ざる**（2026-10-02）",
+  "by": "skill",
+  "promise": "PRM-211"
+ },
+ {
+  "key": "3ab28ffc2481985c",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "sha, fpkey: key || \"\" }));",
+  "replace": "sha, key: key || \"\" }));",
+  "expect_red": [
+   "TST-1911"
+  ],
+  "why": "★ **埋める値の名前が `key` だと、手伝いの引数とぶつかって門が落ちる**（2026-10-02、2c-3 で踏んだ。落ちたら閉じるので、記録のある着地まで拒否する）。**TS に移してからは、ぶつかりは起きない**（値は object で渡る）が、表の `{{fpkey}}` が埋まらずに残る。当て先を「埋める値の名前がそろう」に付け替えた（2026-11-06、3 本まとめた枝の手元 CI で、もとの当て先は not_red、こちらは巻き添えで red）",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "562f1e3488e03de5",
+  "file": "packages/core/data/gate_messages.json",
+  "find": "\"cut-note.sep\": {\n  \"ja\": \"、\",\n  \"en\": \", \"",
+  "replace": "\"cut-note.sep\": {\n  \"ja\": \"、\",\n  \"en\": \"、\"",
+  "expect_red": [
+   "TST-1912"
+  ],
+  "why": "★ **区切りの語を英語にしないと、英語の切れた知らせに日本語の「、」が混ざる**（2026-10-02、2c-3b）",
+  "by": "skill",
+  "promise": "PRM-211"
+ },
+ {
+  "key": "d47c6540be59d46d",
+  "file": "packages/core/data/gate_messages.json",
+  "find": "\"en\": \"(none)\"",
+  "replace": "\"en\": \"(無し)\"",
+  "expect_red": [
+   "TST-1912"
+  ],
+  "why": "★ **値の言い換えを英語にしないと、門番の付記の欄に「(無し)」と日本語が混ざる**（2026-10-02、2c-4）",
+  "by": "skill",
+  "promise": "PRM-211"
+ },
+ {
+  "key": "955d6dbabd466ecf",
+  "file": "packages/core/data/gate_messages.json",
+  "find": "（{{hours}} 時間前）",
+  "replace": "（{{hour}} 時間前）",
+  "expect_red": [
+   "TST-1911"
+  ],
+  "why": "★ **表の文の名前が門の渡す値とずれると、古い判定の知らせに `{{hour}}` のまま出る**（2026-10-02、2c-4）",
+  "by": "skill",
+  "promise": "PRM-211"
+ },
+ {
+  "key": "0c23e95db977ff30",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "timeout: 5000, killSignal",
+  "replace": "timeout: 20000, killSignal",
+  "expect_red": [
+   "TST-1913"
+  ],
+  "why": "★ **待ちが dispatch の 10 秒より長いと、芯が遅いときに止めるはずの repair で着地が通る**（2026-10-11、棚卸し。#131 の査読の insurance 1）",
+  "by": "skill",
+  "promise": "PRM-133"
+ },
+ {
+  "key": "2933528686b81d2c",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "text(\"hearsay-guard.proxy_metric\", { line:",
+  "replace": "text(\"hearsay-guard.proxy_metric\", { text:",
+  "expect_red": [
+   "TST-1911"
+  ],
+  "why": "★ **埋める値の名前を取り違え、{{line}} が画面にそのまま出る**（2026-10-25、多言語化の段 1）",
+  "by": "skill",
+  "promise": "PRM-211"
+ },
+ {
+  "key": "f8b806e1b0acdbec",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "  if (kind === \"block\" && stopActive) return false;",
+  "replace": "",
+  "expect_red": [
+   "TST-1914"
+  ],
+  "why": "★ **Stop の再入でも差し戻すと、落ちた TS の門が会話を終われなくする**（2026-10-26、門の TS への移し替え。査読の指摘 中-2）",
+  "by": "skill",
+  "promise": "PRM-303"
+ },
+ {
+  "key": "4d41660a30421a09",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "  const own = hook ? entry(`${hook}.crashed`) : null;",
+  "replace": "  const own = hook ? null : null;",
+  "expect_red": [
+   "TST-1915"
+  ],
+  "why": "★ **数える層の門が落ちて「強制する層は、落ちたら拒否する」と名乗ると、読み手が層を取り違える。**Python の review-recorder は自前の文で閉じていた（_base.close の reason=）。TS に移すとき部品が表の「<門>.crashed」を引くようにした（2026-10-31、門の TS への移し替えの 12 本目）",
+  "by": "skill",
+  "promise": "PRM-303"
+ },
+ {
+  "key": "6bda54442a9b1933",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "!falsy(d.stop_hook_active)",
+  "replace": "!!d.stop_hook_active",
+  "expect_red": [
+   "TST-1916"
+  ],
+  "why": "★ **空の object を再入と読むと、落ちた門が Stop で黙って通す。**Python の門は bool() で偽と読んでいた（2026-10-31、p3-intent-guard の査読の軽 3）",
+  "by": "skill",
+  "promise": "PRM-303"
+ },
+ {
+  "key": "da9eb4d8364b1ee0",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "const observingGate = (hook: string): boolean => observing() || observeGates().gates.has(hook);",
+  "replace": "const observingGate = (hook: string): boolean => observing();",
+  "expect_red": [
+   "TST-1917"
+  ],
+  "why": "名指しの門の行を止めとして数える（2026-11-19）",
+  "by": "skill",
+  "promise": "PRM-236"
  }
 ]

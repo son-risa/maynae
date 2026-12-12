@@ -15,6 +15,7 @@
 //   「不在が成功に見える」の一種。綴りで判るので機構にできる。
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -129,4 +130,34 @@ test("rc-guard: **通した／逃げ道で通した／止めた を、判定の�
     try { const x = JSON.parse(l); return x.hook === "rc-guard" ? `${x.decision}/${x.rule}` : ""; } catch { return ""; }
   }));
   assert.ok(["pass/ok", "pass/escaped", "deny/after_pipe"].every((k) => ks.has(k)), [...ks].sort().join(", "));
+});
+
+// ---- The observe flag for named gates, through the entry (moved from vicara's entry checks, 2026-12-12) /
+//   名指しの門だけの観測の旗を受け口で（vicara の受け口の検査から移した、2026-12-12）。日付まで名指しの門だけ止めず、止めたはずの回を残す。
+//   名指しでない門は止める。日付は 5 日先（31 日より先は受けない）
+test("rc-guard: **名指しの観測の旗: 日付までは名指しの門だけ止めず、止めたはずの回を残す。ほかの門は止める**", () => {
+  const SOON = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);
+  const BAD = "x=$(ls" + " | hea" + "d -3); echo \"rc=$" + "?\"";
+  const go = (knob: string): [string, Record<string, unknown>[]] => {
+    const d = mkdtempSync(join(tmpdir(), "rc-obs-"));
+    const lg = join(d, "g.jsonl");
+    const r = spawnSync(process.execPath, [join(PLUGIN, "hooks", "dispatch.mts")], {
+      input: JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Bash", stop_hook_active: false, session_id: "T-obsg", cwd: d,
+        tool_input: { command: BAD } }),
+      encoding: "utf-8", env: { ...process.env, MAYNAE_STATE_DIR: d, MAYNAE_GUARD_LOG: lg, MAYNAE_OBSERVE_GATES: knob }, timeout: 60_000,
+    });
+    let rows: Record<string, unknown>[] = [];
+    try { rows = readFileSync(lg, "utf-8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l)); } catch { rows = []; }
+    rmSync(d, { recursive: true, force: true });
+    return [r.stdout ?? "", rows];
+  };
+  const [outN, rowsN] = go(`${SOON}:rc-guard`);
+  assert.equal(outN.trim(), "", `名指しの門で止めた: ${outN.slice(0, 160)}`);
+  const disp = rowsN.filter((r) => r.hook === "dispatch");
+  assert.ok(disp.some((r) => r.rule === "observe_gate_pass" && JSON.stringify(r.would_block).includes("rc-guard")),
+    JSON.stringify(disp.map((r) => [r.rule, r.would_block])));
+  const rc = rowsN.filter((r) => r.hook === "rc-guard");
+  assert.ok(rc.length > 0 && rc.every((r) => r.observe === true), JSON.stringify(rc.map((r) => [r.decision, r.observe])));
+  const [outO] = go(`${SOON}:secret-guard`);
+  assert.ok(outO.includes("deny"), `名指しでない rc-guard が止めなかった: ${outO.slice(0, 120)}`);
 });

@@ -2148,5 +2148,505 @@
    "subject": "push-guard: 手元 CI の印を中身の鍵ごとに読む"
   },
   "check": "push-guard: **中身の鍵ごとの印（ci-local/<鍵>.json）を先に読み、共有の印が別の repo のものでも押せる**（落ちた鍵ごとの印では止める）"
+ },
+ "PRM-108": {
+  "text": "秘密の在る場所を読ませない・書かせない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "secret-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "secret-guard/秘密の在る場所を読ませない・書かせない",
+  "check": "secret-guard: 秘密鍵を読ませない"
+ },
+ "PRM-111": {
+  "text": "切った結果に、全体の行数と見ていない範囲を添える",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "cut-note",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "80e0faa",
+   "date": "2026-09-27",
+   "subject": "切る道具の結果に、全体の行数と見ていない範囲を添える（cut-note。門から機構への 1 歩目）"
+  },
+  "legacy_id": "cut-note/切った結果に、全体の行数と見ていない範囲を添える",
+  "check": "cut-note: 単純な `head` は、数えてから切り、全体の行数と見ていない範囲を添える"
+ },
+ "PRM-200": {
+  "text": "門番の起動の前に、課題文の TASK の中の鍵（commit の sha・#PR の番号・file の名前）で、便の置き場（~/handoff）・査読の記録・作業の木の commit の題の最近の分を機械で探し、当たった行を TASK の外に足して門番に渡す。足す行は印（<<< と >>>）を作れない形に崩し、会話の記録の置き場は読まない。鍵が無い・探す道具が無い・落ちたときは課題文を書き換えずに通し、台帳に残す。門番でない体の課題文は書き換えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "1a9f22b",
+   "date": "2026-10-24",
+   "subject": "門番の機械化の 2 段目（門番 309 体で Grep・Glob・Read 3,966 回の集計から）。オーナーの了承"
+  },
+  "check": "条13: 門番の起動の課題文に鍵（sha・#PR・file の名前）があれば、便と査読の記録を探し、当たった行を TASK の外に足す"
+ },
+ "PRM-362": {
+  "text": "secret-guard は、jq の最初の引数を式として読み、file と読まない（-f・--from-file か f を含む旗の束のときは file として読む）。2 つ目からの語の秘密の file は止める",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "b9e4f64",
+   "date": "2026-11-28",
+   "subject": "測り直しで、jq の式の .env[] を file と読んで止めた空振り"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: jq の最初の引数は式で、file と読まない（設定の説明の `.env[]` を読む式。測り直しで空振り）"
+ },
+ "PRM-211": {
+  "text": "門が人に見せる文（止める文・知らせ・フックが落ちたときの文）は表 data/gate_messages.json から引き、表の項目は日本語と英語の両方を持つ。言語は MAYNAE_LANG →LC_ALL・LC_MESSAGES・LANG → 英語で選ぶ。表の部品が無い写しでも、落ちたときは元の日本語で閉じる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "hearsay-guard",
+  "spec": [
+   "D-22",
+   "D-28"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "3e07aaf",
+   "date": "2026-10-26",
+   "subject": "PRM-205 の後継。文の中の環境変数の名前を MAYNAE_ に改めた（maynae への改名の段 2、オーナーの了承）"
+  },
+  "check": "門の文の表: 門が引く項目は日本語と英語の対で、英語なら英語の文を出し、落ちたときの文も表を通す"
+ },
+ "PRM-94": {
+  "text": "本流の上で commit しない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "branch-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "branch-guard/本流の上で commit しない",
+  "check": "本流の上で commit しようとしたら止める"
+ },
+ "PRM-403": {
+  "text": "範囲の断りの門（hearsay-guard）は、今の規則のほかに影の規則（0.24 までの規則と、範囲の読み方を変えた案）でも同じ文を判じ、通した行にも止めた行にも影の判定を残す。今の判定と食い違った行にだけ、判じた語と前後 80 字を残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "hearsay-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "7ae0bc5",
+   "date": "2026-12-12",
+   "subject": "約束に結んでいなかった影の規則の的 15 本に、約束を作る（オーナーの決め）"
+  },
+  "check": "hearsay-guard: hearsay: 影の規則は、0.24 までの規則ならどの枝で止めたかを止めた行にも通した行にも残す"
+ },
+ "PRM-404": {
+  "text": "範囲の断りの門（hearsay-guard）は、判じたどの段も台帳に 1 行残す。断って通した段も、判じる最終文が無い段も残し、止めた数の分母と、検査まで届かなかった段が見えるようにする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "hearsay-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "7ae0bc5",
+   "date": "2026-12-12",
+   "subject": "約束に結んでいなかった、通した段を台帳に残す的 2 本に、約束を作る（オーナーの決め）"
+  },
+  "check": "hearsay-guard: 断って通した段も、最終文が無い段も、台帳に残る"
+ },
+ "PRM-85": {
+  "text": "確かめていない根拠で断定しない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "hearsay-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "hearsay-guard/確かめていない根拠で断定しない",
+  "check": "伝聞を実行なしで断定したら止める"
+ },
+ "PRM-190": {
+  "text": "わかりやすい文書の手筋の機構（plain-note）は、利用者自身の発言が人に渡す文（手紙・メール・メッセージ・案内など）の相談なら、返事の前に、読み手と使い道を確かめ（分からなければ選択肢で 1 回だけ聞く）、渡す文面を印の囲み（```文面:<使い道>）に入れるよう促す。「書いて」だけの発言と、ハーネスやほかの会話が入れた知らせの中の語では促さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "plain-note",
+  "spec": [
+   "D-23"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "729e422",
+   "date": "2026-10-20",
+   "subject": "オーナー: 人に渡す文はたいてい会話の中で書かれ、手書きの手紙・スマホのメッセージ・Word へ写されるので、file を書く所だけを起点にすると抜ける"
+  },
+  "check": "plain-note: 利用者自身の発言が人に渡す文の相談なら、読み手と使い道を確かめ、文面を印の囲みに入れるよう促す（「書いて」だけ・知らせの中の語では促さない）"
+ },
+ "PRM-191": {
+  "text": "plain-note は、返事の後に、文面の囲みの中はその使い道の手筋（手書き・メッセージは記号や箇条書きを使わない・手書きは 1 行 40 字まで・メールは件名と結び）で、残りの会話の文は共通の手筋（長い 1 文・内部の番号や記号・動詞を名詞にした言い回し）だけで確かめ、人に渡す文書の file を書いた後も同じ手筋で確かめて、当たりを状態の置き場に記録する。判定は 1 つの芯（packages/core/src/plain-check.ts と手筋の表 plain-rules.json）が持つ",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "plain-note",
+  "spec": [
+   "D-23"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "729e422",
+   "date": "2026-10-20",
+   "subject": "オーナー: 起点を Write と Edit だけにせず、相談の頭・返事の後・file を書いた後に同じ判定を当てる。まず記録だけで 1〜2 日測る"
+  },
+  "check": "plain-note: 返事の後に、文面の囲みは使い道の手筋で、会話の文は共通の手筋だけで確かめ、当たりを記録する（止めない。会話の文の略語は見ない）"
+ },
+ "PRM-363": {
+  "text": "secret-guard は、jq の式の中の `import \"<名>\" as $x`（データの取り込み）の名を file として読み、<名> か <名>.json が秘密の file なら止める。式を二重引用で書いた形も同じ。定義の取り込み（$ の無い import と include）は止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "2e53ead",
+   "date": "2026-11-28",
+   "subject": "#360 の安全の向きの査読で見つけた、jq の import で秘密の file を読む前からの抜け道"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: jq の式の `import \"<名>\" as $x` は `<名>.json` を読むので、秘密の名なら止める"
+ },
+ "PRM-196": {
+  "text": "査読の巡の助言の止め（条11）を抜けられるのは利用者だけ。そのターンの頭の利用者自身の発言に allow ROUND があるときだけ通し、後ろの文を理由として台帳に残す。課題文・便・道具の出力・他のセッションや自動の知らせの中の語では通さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "e80d430",
+   "date": "2026-10-22",
+   "subject": "オーナーの決め: 査読の巡の上限を切るのは AI でなく利用者（AMATE ならオーナーだけ）"
+  },
+  "check": "条11: allow ROUND は利用者自身の発言からだけ読み、助言で止めたときだけ通す（課題文の行・他のセッションや自動の知らせの語では通さない）"
+ },
+ "PRM-198": {
+  "text": "利用者自身がターンの頭の発言の行の頭に ROUND off と書いた枝では、ROUND on まで、ターンをまたいで条11 の助言の止めを飛ばし、そのたびに台帳に残す。対象は枝の名前か #PR、無ければすべての枝。他の枝・行の途中・利用者でない頭の語・助言でない止めが混ざるときは飛ばさない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "5169730",
+   "date": "2026-10-22",
+   "subject": "オーナーの承認: 巡の上限の入り切りを maynae の門（peer-guard の条11）に入れてよい"
+  },
+  "check": "条11: 利用者自身がターンの頭の行に `ROUND off` と書いたら、この枝ではターンをまたいで助言の止めを飛ばす"
+ },
+ "PRM-66": {
+  "text": "name を渡させない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "peer-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "peer-guard/条1 name を渡させない",
+  "check": "未定義の体でも接頭辞で弾く",
+  "no_target": "門の条を狙う的がまだ無い（2026-10-08、G1 段3 で門の条を約束にして見つけた。的を足すのは TODO）"
+ },
+ "PRM-67": {
+  "text": "門番を通していない起動を止める",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "peer-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "peer-guard/条2 門番を通していない起動を止める",
+  "check": "条2: 門番を通す前は弾く",
+  "no_target": "門の条を狙う的がまだ無い（2026-10-08、G1 段3 で門の条を約束にして見つけた。的を足すのは TODO）"
+ },
+ "PRM-68": {
+  "text": "突き合わせを、自分でさせない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "peer-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "peer-guard/条3 突き合わせを、自分でさせない",
+  "check": "条3: 同じ問いで2体returned なら止める"
+ },
+ "PRM-69": {
+  "text": "起動を2体で打ち切る",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "peer-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "peer-guard/条4 起動を2体で打ち切る",
+  "check": "条4: 3体目は弾く",
+  "no_target": "門の条を狙う的がまだ無い（2026-10-08、G1 段3 で門の条を約束にして見つけた。的を足すのは TODO）"
+ },
+ "PRM-70": {
+  "text": "起動する前に、門番をもう一度通す",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "peer-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "peer-guard/条5 起動する前に、門番をもう一度通す",
+  "check": "条5: 門番1回では起動できない",
+  "no_target": "門の条を狙う的がまだ無い（2026-10-08、G1 段3 で門の条を約束にして見つけた。的を足すのは TODO）"
+ },
+ "PRM-71": {
+  "text": "古い判定を使わせない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "peer-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "peer-guard/条6 古い判定を使わせない",
+  "check": "条6: 古い判定は使わせない",
+  "no_target": "門の条を狙う的がまだ無い（2026-10-08、G1 段3 で門の条を約束にして見つけた。的を足すのは TODO）"
+ },
+ "PRM-72": {
+  "text": "材料の由来を照合する",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "peer-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "peer-guard/条7 材料の由来を照合する",
+  "check": "条7: 別の問いの材料は弾く",
+  "no_target": "門の条を狙う的がまだ無い（2026-10-08、G1 段3 で門の条を約束にして見つけた。的を足すのは TODO）"
+ },
+ "PRM-75": {
+  "text": "起こした実行系を、止めずに終わらせない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "peer-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "peer-guard/条10 起こした実行系を、止めずに終わらせない",
+  "check": "K-30: 始めに無かったものが走っていたら止める"
+ },
+ "PRM-79": {
+  "text": "手元で CI と同じものを通してから押す",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "push-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "push-guard/手元で CI と同じものを通してから押す",
+  "check": "印が無ければ押させない"
+ },
+ "PRM-97": {
+  "text": "在らない旗を既定値で覆わない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "rc-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "rc-guard/在らない旗を既定値で覆わない",
+  "check": "在らない旗を既定値で覆ったら止める",
+  "no_target": "門の条を狙う的がまだ無い（2026-10-08、G1 段3 で門の条を約束にして見つけた。的を足すのは TODO）"
+ },
+ "PRM-100": {
+  "text": "目隠しの体に、答えを読ませない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "body-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "body-guard/目隠しの体に、答えを読ませない",
+  "check": "目隠しの読み手は、道具を1つも使えない",
+  "no_target": "門の条を狙う的がまだ無い（2026-10-08、G1 段3 で門の条を約束にして見つけた。的を足すのは TODO）"
+ },
+ "PRM-101": {
+  "text": "体に会話の記録を読ませない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "body-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "body-guard/体に会話の記録を読ませない",
+  "check": "会話履歴は読ませない（絶対パス）",
+  "no_target": "門の条を狙う的がまだ無い（2026-10-08、G1 段3 で門の条を約束にして見つけた。的を足すのは TODO）"
+ },
+ "PRM-236": {
+  "text": "門の受け口は、MAYNAE_OBSERVE_GATES=終わりの日付:門,門 で名指しした門だけを、その日付まで止めず、止めたはずの回を台帳に observe_gate_pass として残す。名指しの門の行は observe: true、ほかの門はふつうに止める。日付が無い・形が違う・日付を過ぎたときは、どの門も止め、Stop で台帳に 1 行残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "c9e0bcc",
+   "date": "2026-11-19",
+   "subject": "オーナー: モデルが良くなり要らなくなった門・単純にできる門を洗い出す。止めない門は記録だけにして確かめる（ア: 戻せる門だけ）。全部の門をまとめて切り替える旗しか無かった"
+  },
+  "check": "TS の試験 test_gate_rc.ts: rc-guard: 名指しの観測の旗: 日付までは名指しの門だけ止めず、止めたはずの回を残す。ほかの門は止める"
  }
 }
