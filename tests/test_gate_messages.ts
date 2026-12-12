@@ -89,3 +89,19 @@ test("the message table check itself goes red on a wrong name, a missing key, a 
   assert.equal(disagreements("t", 'text("g.b", { x: 1 })', table).length, 1);
   assert.equal(disagreements("t", 'text("g.a", { ...rest })', table).length, 1);
 });
+
+//   No Japanese letters in the English texts of the table (moved from vicara's checks, 2026-12-12). Scope: the table's texts only; the
+//   values a gate builds and passes are not read / 表の英語の文に日本語の文字が混ざっていない（vicara の検査から移した、2026-12-12）。
+//   範囲は表の文だけ。門のコードが組み立てて渡す値は見ていない
+test("the message table: no Japanese letters in the English texts", () => {
+  const jp = /[　-〿぀-ヿ㐀-鿿！-～]/g;
+  const ens: [string, string][] = [];
+  for (const [k, e] of Object.entries(TABLE)) {
+    if (k.startsWith("_") || !e || typeof e !== "object" || Array.isArray(e)) continue;
+    const v = (e as Record<string, unknown>).en;
+    if (typeof v === "string") ens.push([k, v]);
+    else for (const x of Object.values((v as Record<string, unknown>) ?? {})) if (typeof x === "string") ens.push([k, x]);
+  }
+  const bad = ens.filter(([, v]) => (v.match(jp) ?? []).length).map(([k, v]) => [k, (v.match(jp) ?? []).slice(0, 4)]);
+  assert.ok(ens.length >= 20 && bad.length === 0, `English texts: ${ens.length} (20 or more expected) / with Japanese letters: ${JSON.stringify(bad)}`);
+});

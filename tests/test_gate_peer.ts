@@ -22,10 +22,12 @@
 // 「TS の試験 test_gate_peer.ts: …」として数える
 //
 // In this plugin: the bodies (agents/) and the round counter are made up inside the test (neither is shipped), body-guard's tool row is
-// written by hand, and the checks of `allow ROUND` / `ROUND off` (read by the round counter, not by the gate) are left out. The verdict
-// line, the registry and 条10 came from the wiring test.
+// written by hand. For `allow ROUND` / `ROUND off` only the gate side is checked: the made-up counter hands the gate owner_allow /
+// owner_mode (reading them from the transcript is the counter's job, not shipped here). The verdict line, the registry and 条10 came
+// from the wiring test; 条3 across sessions and 条10 at compact and resume came from vicara on 2026-12-12.
 // この plugin では: 体（agents/）と巡を数える道具は試験の中で作り物を置く（どちらも配っていない）。body-guard の道具の行は手で書く。
-// `allow ROUND`・`ROUND off` の検査（読むのは巡を数える道具で、門ではない）は外した。判定の行・registry・条10 は配線の試験から移した。
+// `allow ROUND`・`ROUND off` は門の側だけを確かめる（作り物の道具が owner_allow・owner_mode を渡す。会話の記録から読むのは道具の仕事で、ここでは配らない）。
+// 判定の行・registry・条10 は配線の試験から、セッションをまたぐ条3 と要約・再開の回の条10 は 2026-12-12 に vicara から移した。
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -65,7 +67,12 @@ mkdirSync(join(FAKE, "packages", "core", "bin"), { recursive: true });
 writeFileSync(join(FAKE, CORE_REL), 'import { readFileSync } from "node:fs"; import { join } from "node:path";\n'
   + 'const k = process.argv[process.argv.indexOf("--key") + 1];\n'
   + 'const r = JSON.parse(readFileSync(join(process.env.MAYNAE_REVIEW_DIR, k + ".json"), "utf8"));\n'
-  + 'process.stdout.write(JSON.stringify(r.fake));\n');
+  //   A record whose fake has `needs_transcript` hands back owner_allow / owner_mode only when the gate passed --transcript (the real
+  //   counter reads the owner's words from it) / `needs_transcript` の記録は、門が --transcript を渡したときだけ owner_allow・owner_mode を返す
+  + 'const f = r.fake ?? {};\n'
+  + 'if (f.needs_transcript && !process.argv.includes("--transcript")) { delete f.owner_allow; delete f.owner_mode; }\n'
+  + 'delete f.needs_transcript;\n'
+  + 'process.stdout.write(JSON.stringify(r.fake === undefined ? undefined : f));\n');
 writeFileSync(join(FAKE, "packages", "core", "bin", "gate-presearch.ts"), 'import { readFileSync } from "node:fs";\n'
   + 'const t = readFileSync(0, "utf8");\n'
   + 'process.stdout.write(JSON.stringify({ block: /#\\d+/u.test(t) ? "PRESEARCH\\nletter.md:2: PR #4242 の答えは a.py:3 に書いた" : "" }));\n');
@@ -914,10 +921,40 @@ test("peer-guard: **条11: `CAUSE: ci` が無ければ閉じた巡は今まで�
   assert.ok(plain.out.includes("advises not to go on") && plain.out.includes("closed") && notClosed.out.includes("advises not to go on")
     && notClosed.out.includes("stop_stocktake"), `無し=${plain.out.slice(0, 120)} ／ 閉じていない=${notClosed.out.slice(0, 120)}`);
 });
-//   **Left out**: the checks of `allow ROUND` and `ROUND off` (the round counter reads them from the transcript and hands the gate
-//   owner_allow / owner_mode; the counter is not shipped, so a made-up one would only test itself) /
-//   **外したもの**: `allow ROUND` と `ROUND off` の検査（会話の記録から読むのは巡を数える道具で、門は owner_allow・owner_mode を受け取るだけ。
-//   道具を配っていないので、作り物で試すと作り物を試すだけになる）
+//   `allow ROUND` and `ROUND off`: the round counter reads the owner's words from the transcript and hands the gate owner_allow /
+//   owner_mode. Reading the transcript is the counter's job and is not tried here; what the gate does with the two fields is (it hands
+//   the counter the transcript, passes only an advice stop, and only when every stopped round carries the owner's word) /
+//   `allow ROUND` と `ROUND off`: 会話の記録から利用者の語を読むのは巡を数える道具で、門は owner_allow・owner_mode を受け取る。記録を読む所はここでは
+//   試さない。試すのは門の側（道具に会話の記録を渡す・助言の止めだけを通す・止めた巡がすべて利用者の語を持つときだけ通す）
+const KA = "a7".repeat(8), KO = "b8".repeat(8);
+const setupOwn = once(() => {
+  const { b } = setup11();
+  const s2 = git(W11, "rev-parse", "fix");
+  for (const [k, fake] of [
+    [KA, { advice: "stop_stocktake", round: 2, owner_allow: "棚卸しに回すと 1 週間止まるため", needs_transcript: true }],
+    [KO, { advice: "stop_stocktake", round: 2, owner_mode: { target: "fix" }, needs_transcript: true }],
+  ] as [string, unknown][]) writeFileSync(join(RD, k + ".json"), JSON.stringify({ sha: s2, key: k, base: b, follows: [{ key: K1, finding: "f1" }], findings: [], fake }));
+});
+const own11 = (prompt: string): { out: string; rows: Row[] } => { setupOwn(); return r11n(prompt, "進めてください"); };
+test("peer-guard: **条11: 道具が利用者の `allow ROUND` を返せば、助言の止めを通し、理由を判定の記録に残す**（門は道具に会話の記録を渡す）", () => {
+  const { out, rows } = own11("FOLLOWS: " + KA);
+  assert.ok(!out.includes("deny"), out.slice(0, 160));
+  assert.ok(rows.some((r) => isRow(r, "pass", "allow_round") && String(r.why).includes("棚卸しに回すと 1 週間止まるため")), JSON.stringify(rows).slice(0, 300));
+});
+test("peer-guard: **条11: 道具が利用者の `ROUND off` を返せば、助言の止めを飛ばし、判定の記録に残す**", () => {
+  const { out, rows } = own11("FOLLOWS: " + KO);
+  assert.ok(!out.includes("deny") && rows.some((r) => isRow(r, "pass", "round_off")), `${out.slice(0, 160)} ／ ${JSON.stringify(rows).slice(0, 300)}`);
+});
+test("peer-guard: **条11: 利用者の語があっても、助言でない止め（記録が無いなど）が混ざれば通さない**", () => {
+  const a = own11("FOLLOWS: " + KA + "\nFOLLOWS: " + KNONE);
+  const o = own11("FOLLOWS: " + KO + "\nFOLLOWS: " + KNONE);
+  assert.ok(a.out.includes("deny") && !a.rows.some((r) => isRow(r, "pass", "allow_round")), `allow=${a.out.slice(0, 160)}`);
+  assert.ok(o.out.includes("deny") && !o.rows.some((r) => isRow(r, "pass", "round_off")), `off=${o.out.slice(0, 160)}`);
+});
+test("peer-guard: **条11: `ROUND off` は、止めた巡のすべてが持つときだけ飛ばす**（1 つでも持たない巡があれば止める）", () => {
+  const { out } = own11("FOLLOWS: " + KO + "\nFOLLOWS: " + K2);
+  assert.ok(out.includes("advises not to go on"), out.slice(0, 160));
+});
 //   A core that fails (rc not 0, or empty) is not read as advice / 芯が落ちたら（rc が 0 でない・出力が空）、助言と読まずに止める
 const C11 = join(R11, "brokencore");
 const core11 = (js: string): void => {
@@ -1219,6 +1256,52 @@ test("peer-guard: 条10: **始めに無かったものが走っていたら止�
 test("peer-guard: 条10: **`allow VM` と書けば通る**（判定の記録に残る）", () => {
   const v = vmCase([], "続けます。allow VM");
   assert.ok(!v.blocked && !v.crashed && v.rules.includes("pass_allow_vm"), JSON.stringify(v));
+});
+//   SessionStart sets the baseline by its source, then one Stop: at compact the baseline already there is kept (compact happens mid-turn),
+//   at resume it is set again (moved from vicara's K-30 checks, 2026-12-12) /
+//   会話の始めの種類ごとに基準を置き、続けて Stop を 1 回。要約の回は在る基準を残し（要約はターンの途中でも起きる）、再開の回は置き直す
+//   （vicara の K-30 の検査から移した、2026-12-12）
+function vmStart(source: string, prev: unknown[] | null): { blocked: boolean; crashed: number } {
+  const d = tmp("wr-vms");
+  if (prev !== null) { mkdirSync(join(d, "vm"), { recursive: true }); writeFileSync(join(d, "vm", "T-vmS_.json"), JSON.stringify(prev)); }
+  const lg = join(d, "g.jsonl");
+  const env: Env = { MAYNAE_STATE_DIR: d, MAYNAE_GUARD_LOG: lg, MAYNAE_GATE_DIR: undefined, MAYNAE_VM_FAKE: "maynae-test-vm" };
+  child(GATE, { hook_event_name: "SessionStart", source, session_id: "T-vmS", cwd: wk }, env);
+  const r = child(GATE, { hook_event_name: "Stop", stop_hook_active: false, session_id: "T-vmS", cwd: wk, last_assistant_message: "" }, env);
+  return { blocked: r.stdout.includes("block"), crashed: rowsOf(lg).filter((x) => x.rule === "hook_crashed").length };
+}
+test("peer-guard: 条10: **要約の回は在る基準を残す**（ターンの途中で起こしたものを基準に入れない）", () => {
+  const v = vmStart("compact", []);
+  assert.ok(v.blocked && !v.crashed, JSON.stringify(v));
+});
+test("peer-guard: 条10: **再開の回は基準を置き直す**（会話の外で起こしたものを、次の Stop で咎めない）", () => {
+  const v = vmStart("resume", []);
+  assert.ok(!v.blocked && !v.crashed, JSON.stringify(v));
+});
+
+// ---- 条3 across sessions (moved from vicara's wiring test, 2026-12-12) / 条3 のセッションの分け（vicara の配線の試験から移した） ----
+//   Two sessions share one state folder; A launches two reviewers on one task, B launches none. B's Stop must not block, and must not
+//   clear A's pile / 2 つのセッションが同じ状態の置き場を使う。A は同じ問いで 2 体、B は 0 体。B の Stop は止めず、A の山も消さない
+const piles = once(() => {
+  const ps = tmp("wr-ps");
+  const env: Env = { XDG_STATE_HOME: ps, MAYNAE_STATE_DIR: join(ps, "state"), CLAUDE_PLUGIN_ROOT: PLUGIN, MAYNAE_GUARD_LOG: join(ps, "g.jsonl"),
+    MAYNAE_GATE_DIR: undefined };
+  const TX = "<<<TASK 同時走行の分離 TASK>>>";
+  const launch = (s: string) => child(GATE, { hook_event_name: "PostToolUse", tool_name: "Agent", session_id: s, transcript_path: "/dev/null",
+    cwd: PLUGIN, tool_input: { subagent_type: "maynae:peer", prompt: TX } }, env);
+  const stop = (s: string) => child(GATE, { hook_event_name: "Stop", session_id: s, transcript_path: "/dev/null", cwd: PLUGIN }, env);
+  launch("T-sessA"); launch("T-sessA");
+  const rB = stop("T-sessB");
+  const rA = stop("T-sessA");
+  return { rA, rB, crashed: rowsOf(join(ps, "g.jsonl")).filter((x) => x.rule === "hook_crashed").length };
+});
+test("peer-guard: 条3: **他のセッションの山では止めない**", () => {
+  const { rB, crashed } = piles();
+  assert.ok(!rB.stdout.includes("block") && !crashed, `B は 1 体も起動していないのに止まった ／ 落ちた行 ${crashed}`);
+});
+test("peer-guard: 条3: **山を積んだ本人は止まる**（他のセッションの Stop に山を消されない）", () => {
+  const { rA, crashed } = piles();
+  assert.ok(rA.stdout.includes("block") && !crashed, `A で止まらなかった ／ 落ちた行 ${crashed}`);
 });
 
 // ---- the settings a product passes (new with the move to this plugin) / 製品が渡す設定（この plugin に移したときに足した） ----

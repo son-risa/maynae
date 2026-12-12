@@ -684,3 +684,22 @@ test("pushTargets: **押さない・消すだけ・cd・-C・同じ命令で作�
   assert.deepEqual(pushTargets(`git -C ${r} push origin other`, wk).targets, [[r, "other"]]);
   assert.deepEqual(pushTargets("git switch -c made && git push -u origin HEAD", r).targets?.map(([, b]) => b), ["made"]);
 });
+
+//   Every ledger row that read the stamp copies the installed version and why it is unknown (moved from vicara's local CI checks,
+//   2026-12-12). A key counts with its quotes and colon ("配布_不明": does not hold "配布":) /
+//   印を読んだ段の台帳の行は、必ず配布物の版と、その不明の理由を写す（vicara の手元 CI の検査から移した、2026-12-12）。鍵は引用符と : ごと
+test("push-guard: **印を読んだ段は、必ず配布物の版と、その不明の理由を写す**（段の名前を書かずに縛る）", () => {
+  const recs: [number, string][] = [];
+  for (const m of SRC.matchAll(/\brecord\(d, /gu)) {
+    let dep = 0, i = m.index! + "record".length;
+    for (; i < SRC.length; i++) {
+      dep += SRC[i] === "(" ? 1 : SRC[i] === ")" ? -1 : 0;
+      if (dep === 0) break;
+    }
+    recs.push([SRC.slice(0, m.index!).split("\n").length, SRC.slice(m.index!, i + 1)]);
+  }
+  const reads = recs.filter(([, b]) => b.includes("pyGet(st, ") && !b.includes("st === null")).map(([n]) => n);
+  assert.ok(reads.length > 0, "印を読む段が 0");
+  assert.deepEqual(reads, recs.filter(([, b]) => b.includes('"配布":')).map(([n]) => n));
+  assert.deepEqual(reads, recs.filter(([, b]) => b.includes('"配布_不明":')).map(([n]) => n));
+});
