@@ -1,0 +1,70 @@
+{
+ "_why": [
+  "Branches of the gates (record() call sites) that the tests do not pass, each with why. Read by tests/test_reachability.ts.",
+  "unreached: not passed anywhere (red both ways: a new unpassed branch, and a listed one that is now passed). state: a test can make it; the work is to empty it. env: the gate splits on the platform, so it cannot pass on every machine.",
+  "Taken over from vicara's list on 2026-12-13, with the branches maynae's own tests did not pass then.",
+  "試験が通さない門の枝（record() の呼び出し地点）と、その理由。tests/test_reachability.ts が読む。",
+  "unreached: どこでも通らない（両方向に赤: 新しく通らない枝と、通るようになった名簿の枝）。state: 試験で作れる（空にするのが仕事）。env: 門が platform で分かれるので、どの機械でも通るわけではない。",
+  "2026-12-13 に vicara の名簿から引き取り、そのとき maynae の試験が通さなかった枝を足した。"
+ ],
+ "unreached": [
+  {
+   "file": "discard-guard.mts",
+   "decision": "pass",
+   "rule": "unknown",
+   "why": "捨てる対象を判じきれない場面。試験は判じられる入力しか渡していない"
+  },
+  {
+   "file": "peer-guard.mts",
+   "decision": "skip",
+   "rule": "vm_undecidable",
+   "why": "仮想機の有無を判じられない場面。式② の引き 10 件にも入っている（`VBoxHeadless` `vfkit`）"
+  },
+  {
+   "file": "push-guard.mts",
+   "decision": "pass",
+   "rule": "fast_stamp",
+   "why": "手元 CI の印が fast 版だった場面"
+  },
+  {
+   "file": "push-guard.mts",
+   "decision": "pass",
+   "rule": "runs_unknown",
+   "why": "走行の一覧を引けない場面"
+  },
+  {
+   "file": "push-guard.mts",
+   "decision": "skip",
+   "rule": "no_repo",
+   "why": "git の木でない場所で押そうとする場面"
+  }
+ ],
+ "state": [
+  {
+   "file": "push-guard.mts",
+   "decision": "pass",
+   "rule": "nothing_held",
+   "kind": "depends on the state of the work",
+   "why": "**本物の木では通り、`git archive` の複製では通らなかった**（2026-09-13、実測）。押す保留が 1 つも無い場面で、木の状態に依る。**ubuntu でも通った**（GitHub の CI で確認） **`state` は空にするのが仕事** —— この状態は試験で作れる（偽の木＋押していない commit＋`gh` の代役）。**まだ作っていない。**"
+  },
+  {
+   "file": "push-guard.mts",
+   "decision": "deny",
+   "rule": "held",
+   "kind": "depends on the state of the work",
+   "why": "**手元 CI（2026-09-13 18:04）で通った。** 条件は `push-guard.mts:630` —— 枝の上で **押していない commit が在り**、かつ **その枝の PR が開いている**。**過去 3 回の測定は、どれも「PR がまだ無い」状態だった**ので通らなかっただけ。`nothing_held`（ahead 0）・`held_no_pr`（ahead>0・PR 無し）・`held`（ahead>0・PR 在り）は**同じ道の排他的な 3 枝**で、**どれが出るかは押し具合と PR の有無で決まる** **`state` は空にするのが仕事** —— この状態は試験で作れる（偽の木＋押していない commit＋`gh` の代役）。**まだ作っていない。**"
+  }
+ ],
+ "env": [
+  {
+   "file": "rc-guard.mts",
+   "decision": "deny",
+   "rule": "missing_flag",
+   "kind": "the gate splits on the platform",
+   "why": "**実装が `rc-guard.mts` の `if (process.platform === \"darwin\") {` で囲っている**（2026-10-30 に TS に移した。もとは `rc-guard.py:236` の `if sys.platform == \"darwin\":`）。 `pgrep -c` は macOS に無く Linux に在るので、**ubuntu では原理的に到達しない**。macOS の 2 環境では通り、**ubuntu（GitHub の CI）でのみ通らなかった**（2026-09-13、実測）。**`hooks/` 全数を AST で走査して、platform で囲まれた `record()` の地点はこの 1 件だけ**"
+  }
+ ],
+ "unreached_max": 5,
+ "state_max": 2,
+ "env_max": 1
+}
