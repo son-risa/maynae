@@ -1988,5 +1988,148 @@
    "subject": "maynae 0.31.0（75b364d）を取り込んだ。圧縮の後に読み直す便は 2,000 字で切られ、決めた案が便の後ろにあると読まれない。圧縮をまたいで決めを忘れないよう、決めを頭の近くに置く"
   },
   "check": "TS の試験 test_gate_compact-note.ts: compact-note: 計画の file に並べた正本の決めの節を、便の頭の近く（触れた便の前）に載せる（2026-12-11）"
+ },
+ "PRM-82": {
+  "text": "利用者への返事を、決めた言語で書く",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "lang-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "c9a633e",
+   "date": "2026-09-30",
+   "subject": "日本語の門: 文書の本数（22）・確かめ方 V2・V4・README・rules.json・tally5・配線の本数（43）・錨を #24 に"
+  },
+  "legacy_id": "lang-guard/利用者への返事を、決めた言語で書く",
+  "check": "英語ばかりの返事は止め、日本語の返事は通す"
+ },
+ "PRM-112": {
+  "text": "審査の起動を数える",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "review-recorder",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "38fcd70",
+   "date": "2026-08-31",
+   "subject": "7本を合流する — 名前の統一（宣言169 ＝ 帰属169） (#253)"
+  },
+  "legacy_id": "review-recorder/審査の起動を数える",
+  "check": "数えるものと数えないものが分かれる"
+ },
+ "PRM-113": {
+  "text": "着地の前にレビューを終える",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "pr-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "amate-skills",
+   "commit": "9641ee6",
+   "date": "2026-09-04",
+   "subject": "pr-guard の門を「立てる」から「着地」へ、契約試験の隔離を書き手の印で見る（独立レビュー多数往復） (#264)"
+  },
+  "legacy_id": "pr-guard/着地の前にレビューを終える",
+  "check": "記録が無ければ ready は止める"
+ },
+ "PRM-133": {
+  "text": "今の木の査読の記録が新しい形（findings あり）で kind: repair の指摘が残っていれば、PR を着地させない（引用の外の allow REPAIR で通し、通した repair の id を台帳に残す）。止めるかは記録の JSON だけで決め、巡を数える道具は台帳に巡・助言・種類ごとの数を写すためだけに呼び、落ちても止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "pr-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "54900f3",
+   "date": "2026-10-11",
+   "subject": "査読の輪の枝 3: 便と呼び鈴の輪は門番を起こさないので、着地の門で査読の記録を読む（AMATE の PR #274 の査読が 7 巡かかったのを受けた amate の依頼）"
+  },
+  "legacy_id": "pr-guard/直してからの指摘が残る記録で着地させない",
+  "check": "pr-guard: 今の木の査読の記録に kind: repair が残っていれば着地させない。allow REPAIR（引用の外）で通す"
+ },
+ "PRM-303": {
+  "text": "Bash で npm の 3 日待ち（min-release-age）を外す・3 日より短くする命令（環境変数 npm_config_min_release_age・npm_config_before、npm と npx の旗 --min-release-age・--before、npm config の set と delete）は、そのターンの利用者自身の発言に allow NPM が無ければ止める。Claude の文・ほかのセッションの便・自動の知らせの中の語は数えない。ほかの命令の引数・引用符の中・註・殻に渡さない heredoc の本文は命令と読まない。安全の直しを 2 日で入れるときも、この一言で通す（3 日より短いので）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "npm-age-gate",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "36c5757",
+   "date": "2026-11-23",
+   "subject": "オーナーの決め（2026-11-23、rust-idp の調べと相談ののち）: npm の待ちはふだん 3 日・安全の直しは 2 日。PRM-207 の後継（日数を 7 から 3 へ）"
+  },
+  "check": "判定: 利用者自身の発言の allow NPM だけで通す。Bash 以外・形の無い命令は見ない"
+ },
+ "PRM-394": {
+  "text": "人が選んだ一覧（MAYNAE_LIST）に無い語を、Write・Edit で増やす書き込みは止める。一覧に在る語と、もとから在る語を増やさない書き込みは通す",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "list-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "c937299",
+   "date": "2026-12-12",
+   "subject": "list-guard の約束を台帳に載せる（門の一覧にあって約束と的が無かった）"
+  },
+  "check": "(L1) a negative control: an item on the list passes, the same write with an unlisted item stops / 一覧に在るものは通し、無いものは止める"
+ },
+ "PRM-395": {
+  "text": "一覧そのものへの書き込みは、書くどの道具（Write・Edit・Bash）でも止める。読むのは止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "list-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "c937299",
+   "date": "2026-12-12",
+   "subject": "list-guard の約束を台帳に載せる（門の一覧にあって約束と的が無かった）"
+  },
+  "check": "(L3) a negative control: any write to the list itself stops, by every tool that writes / 一覧そのものへの書き込みは止める"
+ },
+ "PRM-396": {
+  "text": "一覧の設定が無ければ何もしない。設定があるのに読めなければ、知らせて止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "list-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "c937299",
+   "date": "2026-12-12",
+   "subject": "list-guard の約束を台帳に載せる（門の一覧にあって約束と的が無かった）"
+  },
+  "check": "(L4) no list: idle; an unreadable list: told, not stopped / 一覧が無ければ寝る・読めなければ知らせて止めない"
  }
 }

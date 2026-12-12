@@ -5686,5 +5686,845 @@
   "why": "★ 計画の名前と道だけを便に載せると、圧縮の後に決めの中身を読み直さず、決めた案を忘れる（2026-12-11）",
   "by": "skill",
   "promise": "PRM-388"
+ },
+ {
+  "key": "34cf0732f8c9bdae",
+  "file": "packages/core/hooks/review-recorder.mts",
+  "find": "    const slash = SLASH.exec(head);",
+  "replace": "    const slash = SLASH.exec(\"\");",
+  "expect_red": [
+   "TST-914"
+  ],
+  "why": "**組み込みの `/code-review` は `<command-name>` に包まれず素のまま届く。**その形を見ないと、審査を起こしても台帳に1行も載らない —— 2026-09-01 08:10 に実際に踏んだ（同セッションの台帳166行 / review-recorder **0行**）。同じ日の 別のセッション は12件載っている（`Agent:` 経路）。**同じ「審査を起こす」が、経路で数えられたり数えられなかったりする**（候補 N-40）",
+  "by": "skill",
+  "promise": "PRM-112"
+ },
+ {
+  "key": "951bbf86c25d6953",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "    const og = originRepo(cwd);",
+  "replace": "    const og: [string, string] = [\"github.com\", \"\"];",
+  "expect_red": [
+   "TST-1041"
+  ],
+  "why": "**照合を外すと、短旗が素通りになる。**（2026-09-03）`-R` を渡せば、どのリポジトリへも無検査で PR が立つ。**逃げ道を1つ開けたときは、開けすぎていないことを対照で示す。****この器の変異は、これが1本目である** —— 契約試験は 12件在ったが、**変異は0本だった**（実測）。　**2026-09-03 に的を移した。**照合の器を `hooks/_base.py` に1つだけ置いたので（写すと族 I-42）、**同じコミットで的が当たらなくなった。****同じ形は今日5度目である** —— 本体を動かしたら、的も一緒に動かすこと。**照合の材料を空にすると、同じでも通らない。**",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "7a346cfff793fae9",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "dir: reviewDir(),\n    x_dir: top ? cut(",
+  "replace": "dir: reviewDir(),\n    x_repo: top ? cut(",
+  "expect_red": [
+   "TST-1042"
+  ],
+  "why": "**鍵を元に戻すと、同じ鍵に2つの意味が戻る。**（2026-09-03）`other_repo` の `x_repo` は `-R` の値、`unreviewed` の `x_repo` はフォルダ名だった。**別のセッション が前者と読んで誤診し、便を1本書き直した** —— 族 N-42「同じものが、複数の名前を持つ」の**裏返し**（違うものが、同じ名前を持つ）。",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "be158c7a8e3612ee",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "  if (!g) { record(d, \"skip\", \"not_create\"); return; }",
+  "replace": "  if (false) { record(d, \"skip\", \"not_create\"); return; }",
+  "expect_red": [
+   "TST-1043"
+  ],
+  "why": "**生の命令文に戻すと、引用の中の区切りで発火する。**（2026-09-03。別のセッション の実測）`PR_CREATE` の文字クラス `[\\n;&|]` に、引用の中の `|`（正規表現の選択子）が当たる。**通す側は引用の外だけを見るのに、止める側は中も見ていた。**実測で誤発火4通り、止められた回 **5回**（別のセッション 3・この件を報告する便 1・こちら 1）。処置は `rc-guard:140 unquoted()` から借りた。　**2026-09-04 に的を張り直した。**手前の門を `_base.command_hit` に寄せたので、**同じコミットで的が当たらなくなった。今日7度目である。****綴りの的は `command_hit` に寄せたので、**判定の側を狙う形に移した。 **2026-09-04 に的を張り直した（今日13度目）**: 門を着地へ移して `_hit` が `_gate` になった。本体を動かしたら的も動かす。 **2026-09-28 に狙いを向け直した。**変異の写しが空の git だったあいだ、狙いの「読んだ記録が無ければ PR を立てさせない」は写しの都合で赤くなり、測れていなかった（正しい写しで当てたら赤くならなかった）。この変異は判定の門を消して**全部の命令を PR 扱いにする**ので、赤くなるのは偽陽性の検査。",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "16de84670101ba9d",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "    const badList = rfs.filter((x) => { const [h, n] = splitRepo(x); return !(og[1] && h === og[0] && n === og[1]); });",
+  "replace": "    const badList = (() => { const [h, n] = splitRepo(rfs[0]); return og[1] && h === og[0] && n === og[1] ? [] : rfs.slice(0, 1); })();",
+  "expect_red": [
+   "TST-1044"
+  ],
+  "why": "**最初の1つだけ見ると、後勝ちを取り違える。**（2026-09-03。独立レビューの実測）`gh` の旗は後勝ち。`-R こちら -R 他所` で器は `same_repo` と判定し、**`gh` は他所に PR を立てる**。**器と、実際に走らせる道具が、同じ文字列を別々に解釈していた。**この通り抜けは `5c9b6a5` でこちらが開けたもの。　**2026-09-03 に的を移した。**照合の器を `hooks/_base.py` に1つだけ置いたので（写すと族 I-42）、**同じコミットで的が当たらなくなった。****同じ形は今日5度目である** —— 本体を動かしたら、的も一緒に動かすこと。",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "b6225b8675a00a28",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "  let rfs = repoFlags(cmd);",
+  "replace": "  let rfs: string[] | null = [...cmd.matchAll(REPO_FLAG)].map((m) => m[1]); if (!rfs.length) rfs = repoFlags(cmd);",
+  "expect_red": [
+   "TST-1045"
+  ],
+  "why": "**生の綴りに当てると、散文の `-R` を旗と読む。**（2026-09-03）出荷中の器が、便に書いた `-R は`（**助詞**）で実際に拒否した。`23f42aa` は `PR_CREATE` と `CD` を `unquoted()` に通したが、**`REPO_FLAG` だけ生のまま残していた** —— 族 N-51 の同じファイル・同じ日の隣。",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "b6f6ef8ae44ff5b6",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "          if (REPO_SHAPE.test(v)) out.push(v);",
+  "replace": "          if (!new RegExp(`[${PY_WS}]`, \"u\").test(v)) out.push(v);",
+  "expect_red": [
+   "TST-1046"
+  ],
+  "why": "**空白を「散文かどうか」の代理指標にすると、日本語では効かない。**（2026-09-03。独立レビューの実測）**この家の PR 本文は日本語である。**`--body \"-Rを渡すと上流に立つ\"` に空白は無く、旗と読んで止めた —— 族 I-19「代理指標を本物として使う」。**こちらが同じ日に入れた直しの欠陥である。**→ リポジトリの形をしているときだけ読む形（正の検査）に変えた。",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "272c4ee68e67bfba",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "export const VALUE_FLAGS = new Set([\"--title\", \"-t\", \"--body\", \"-b\", ",
+  "replace": "export const VALUE_FLAGS = new Set([\"--title\", \"-t\", ",
+  "expect_red": [
+   "TST-1047"
+  ],
+  "why": "**値の位置に在る語を旗と読むと、次の語を値に取る。**（2026-09-03。独立レビューの実測）`--body \"-R\"` で `-R` を旗と読み、**`--title` を値に取っていた**。`gh pr create` の旗は真偽の10個以外すべて値を取るので、**前の語を見れば分かる。**　**2026-09-03 に的を張り直した。**同じ日に名簿を反転した（真偽の名簿 → 値を取る名簿）ので、**同じコミットで的が当たらなくなった。今日6度目である。**　**2026-09-03 に的を移した（2度目）。**名簿を反転したとき、**隣の変異と同じ行を指してしまい**『組でまとめて当てても全件届く』が落ちた。**的は行ごとに分ける** —— 先に当てた置換が、後の `find` を消す。→ **名簿から `--body` を落とす形**にした。`--body \"-R\"` の `-R` が旗と読まれ、この検査だけが赤くなる",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "26c87b5100631856",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "      if (flags.has(seg[i - 1])) { i++; continue; }",
+  "replace": "      if (seg[i - 1].startsWith(\"-\") && seg[i - 1] !== \"--draft\") { i++; continue; }",
+  "expect_red": [
+   "TST-1048"
+  ],
+  "why": "**名簿の向きを戻すと、未知の旗の既定が「通す側」に戻る。**（2026-09-03。独立レビューの実測）`gh pr create --newbool -R other/evil` で `-R` の語が丸ごと飛ばされ、**検査に入らないまま、この木の記録で別リポジトリの PR が通る**。**引き金は「`gh` が真偽の旗を1つ足す」だけ。**族「決め打つと新しいものを拾えないまま緑になる」（`_FC_RE` の註と同じ形）。**こちらが同じ日に入れた直しの、3つ目の欠陥である。**",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "72554dc736a9c9cd",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "  let hit = commandHit(cmd, [\"gh\", \"pr\", \"create\"]);",
+  "replace": "  let hit: boolean | null = null;",
+  "expect_red": [
+   "TST-1049"
+  ],
+  "why": "**綴りに落とすと、前置きと絶対パスで素通りに戻る。**（2026-09-04。別のセッション が駆動9通りで実測、独立レビューが8通りで追認）`timeout` / `caffeinate` / `env` / `nice` / `command` / 絶対パスの `gh` で **6通りが門を素通り**し、台帳には `skip not_create`（**管轄外**）と残る —— **読む側からは器が働いた回に見える**（族 I-23）。**同じ器の中で段が食い違っていた** —— 旗の側は `shlex` でほどくのに、手前の門は綴りのまま。**この枝が旗の側だけ直したので、食い違いが生まれた。** **2026-09-04 に指し先を張り直した（今日10度目）**: 読めないときの落とし先を `PR_LOOSE`（区切りを問わない）にしたので、`_hit = None` でも前置きの形は落とし先が止める。「ヒアドキュメントの本体を命令と読まない」も指し先にならない（記録が在る木では落とし先が拾っても `-R` は伏せられ、`reviewed` で通る —— -k で実測）。**落とし先の綴り `\\s+` は `\\<改行>` を跨げない**ので、**逆斜線改行の形（④）だけが、ほどく門にしか止められない。** そこを指す（的 #109 と同じ指し先。あちらは畳む行、こちらは門そのもの）。",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "579d102c3a04863b",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "  if (!sha && !rfs.length) {",
+  "replace": "  if (!sha) {",
+  "expect_red": [
+   "TST-1050"
+  ],
+  "why": "**門が2枚在ると、手前が「管轄外」と言った回は奥の穴が見えない。**（2026-09-04。素通り⑥。別のセッション が写しで駆動）`cd /tmp && gh pr create -R 他所 --head main` は git ツリーの外から他所へ立てる形で、`no_repo` で抜けると `-R` の検査に届かない。",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "5e70295eb0541dcd",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "      const got = repoFlags(inner, land);",
+  "replace": "      const got: string[] | null = [];",
+  "expect_red": [
+   "TST-1051"
+  ],
+  "why": "**門と旗は同じ深さまで剥く。**（2026-09-04。素通り⑦）門（`command_hit`）だけが中身を見ると、`bash -c 'gh pr create -R 他所'` は命令として当たるのに `-R` が空のままで、**記録が在れば `reviewed` で通る**（記録ありの木で実測）。旗の側の再帰を切ると同じ穴に戻る。",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "25f0b6e378eac2e8",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "  if (hit === null) hit = PR_LOOSE.test(cmd);",
+  "replace": "  if (hit === null) hit = new RegExp(`(?:^|[\\\\n;&|]${S}*)gh${S}+pr${S}+create${NA}`, \"u\").test(shell);",
+  "expect_red": [
+   "TST-1052"
+  ],
+  "why": "**読めないときは、伏せずに当てる。**（2026-09-04）`bash -c 'gh pr create --title \"x'` は外は読めるが中身の引用が閉じていない。引用を伏せた写し（`_shell`）に落とすと中身ごと伏せられ、`not_create` で通った（記録ありの木で実測）。 **区切り付きの綴りでも足りない** —— `'` の直後の `gh` は `(?:^|[\\n;&|]\\s*)` に当たらない。語が在るだけで止める（`PR_LOOSE`）。",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "cb1b6e3b15218333",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "  let sha = git(cwd, \"rev-parse\", \"HEAD\") || \"\";",
+  "replace": "  let sha = git(cwd, \"rev-parse\", \"HEAD\") as string;",
+  "expect_red": [
+   "TST-1050"
+  ],
+  "why": "**木の外では `git rev-parse` が None を返し、`sha[:12]` で落ちる。**（2026-09-04）fail-closed が deny を出すので「止めた」に見えた —— **落ちるのと判定するのは別**（台帳には `crash hook_crashed` と残る）。契約試験は「別のリポジトリ」の文面まで見る。**的の張り直し2度**: 最初 pr-guard の `_og` 行に張って的 #89（同じ行の接頭辞）と組で食い合い、次に `_base.origin_repo` に張ったが `split_repo('')` は None を返さないので守りが無用だった（届かない的）。真の原因の行に張った。",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "a1455bfaf8a10e05",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "      x_notes: notes.length,",
+  "replace": "      x_notes: 0,",
+  "expect_red": [
+   "TST-1054"
+  ],
+  "why": "**2人目の帰属が台帳に出ないと、記録の器が2人分を持てるようになっても台帳は1人のまま。**（2026-09-04。独立レビュー (d)）`x_by` は top-level だけを読んでいた。0 に倒すと、朝の族（見張る側が2人になった途端、器が1人分）が台帳の側に残る。",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "9d164b9299be6e82",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "  const g = hit ? \"create\" : landingGate(cmd);",
+  "replace": "  const g = hit ? \"create\" : null;",
+  "expect_red": [
+   "TST-1056"
+  ],
+  "why": "**止めるべき点は着地。**（2026-09-04。別のセッション の #52・#53 の実測）門を `gh pr create` から ready／merge へ移した。着地の門を外すと、下書きを ready にする一手が無検査で通る。",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "e89d67b0550bc59e",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "  if (draftFlag(cmd, g)) {",
+  "replace": "  if (false) {",
+  "expect_red": [
+   "TST-1057"
+  ],
+  "why": "**下書きは着地ではない。**（2026-09-04）記録なしで立てられないと、別のセッション の層の規則 #22（push で下書き、ready は検査後）と器が食い違い、レビューの各巡で CI と URL を持てない。旗を読まなければ元の「立てる」門に戻る。",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "dcdb52b05162d470",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "      x_partial: !falsy(pyGet(r, \"partial\")),",
+  "replace": "      x_partial: false,",
+  "expect_red": [
+   "TST-1058"
+  ],
+  "why": "**範囲の欄を潰すと、部分レビューが台帳で全体と見分けられなくなる。**（2026-09-04。独立レビューが本番で発見）#267 で `by` の40字切りが「行の内容は検めていない」を消し、範囲が語順に依存していた。`x_partial` を常に False にすると、部分の記録が全体と同じに読める。判定は変えないので、対照（False/None→False、部分でも止めない）はこの変異でも緑のまま —— **範囲の信号だけが死ぬことを示す**。",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "737bbc3b80a2d794",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "(falsy(pyGet(x, \"partial\")) ? \"0\" : \"1\")",
+  "replace": "(falsy(pyGet(x, \"partial\")) ? \"0\" : \"0\")",
+  "expect_red": [
+   "TST-1059"
+  ],
+  "why": "**各人の範囲を全部0にすると、substance を見た者が居るかが読めなくなる。**（2026-09-04）`x_partial` は top だけなので、top が部分でも note に全体レビューが在るかは `x_partial_all` の 0 でしか分からない（昇格の門が使う信号）。常に 0 にすると mix の記録が `0|0` になり、`1|0`（全体が1人居る）と区別できない。`x_partial`（top）は触らないので、この変異は `x_partial_all` の検査だけを赤にする。",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "cfe228d71fccbece",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "    if (gate === \"create\" && rest.some(draftToken)) return true;",
+  "replace": "    if (gate === \"create\" && rest.some((t) => DRAFT_FLAGS.includes(t) || t.startsWith(\"--draft=\"))) return true;",
+  "expect_red": [
+   "TST-1060"
+  ],
+  "why": "#264 の形に戻す（`--draft=` 始まりを一律に下書きと読む）→ `--draft=false` が記録なしで通る（2026-09-05）",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "2efb2f377c2f700f",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "  return [total >= MIN_CHARS && ja / total < JA_MIN, ja, latin];\n",
+  "replace": "  return [false, ja, latin];\n",
+  "expect_red": [
+   "TST-718"
+  ],
+  "why": "★ **割合で見ないと、英語の返事が通る。**（2026-09-30）",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "916875f3add9eb52",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "  const t = msg.replace(CODE_BLOCK, \" \").replace(INLINE_CODE",
+  "replace": "  const t = msg.replace(INLINE_CODE",
+  "expect_red": [
+   "TST-719"
+  ],
+  "why": "★ **コードを数えると、日本語の返事に英語のコードを貼っただけで止める。**（2026-09-30）",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "3c77f1a9ed536b2f",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "  if (texts.some((t) => ALLOW.test(t))) {\n",
+  "replace": "  if (false) {\n",
+  "expect_red": [
+   "TST-720"
+  ],
+  "why": "★ **逃げ道が効かない門は、じきに無視される。**（2026-09-30）",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "eb6ed2db0076b139",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "  if ((process.env.MAYNAE_REPLY_LANG ?? \"\") !== \"ja\") {\n",
+  "replace": "  if (false) {\n",
+  "expect_red": [
+   "TST-721"
+  ],
+  "why": "★ **有効にする旗を見ないと、日本語でない利用者の返事まで止める。**（2026-09-30）",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "56031381c819e0bd",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "  const texts = turnTexts(d.transcript_path, loadPos(d));\n",
+  "replace": "  const texts: string[] = [];\n",
+  "expect_red": [
+   "TST-722"
+  ],
+  "why": "★ **最後の返事だけを見ると、合間の英語（実測で 400 本中 122 本）を 1 本も止められない。**（2026-09-30）",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "3d8336fb51f312d6",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "  savePos(d);\n",
+  "replace": "",
+  "expect_red": [
+   "TST-723"
+  ],
+  "why": "★ **前の Stop の位置を残さないと、便で動くセッションが古い英語の 1 本で毎ターン止まり続ける。**（2026-09-30、査読役 の査読）",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "564ddcd3123aed49",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "  if (shortAll[1] + shortAll[2] >= MIN_CHARS) long.push(shortAll);\n",
+  "replace": "",
+  "expect_red": [
+   "TST-724"
+  ],
+  "why": "★ **1 本ずつしか見ないと、80 文字に届かない合間の英語を 1 本も数えない。**（2026-09-30、査読役 の査読）",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "75170c844762ff0a",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "    if (rep.length) {",
+  "replace": "    if (false) {",
+  "expect_red": [
+   "TST-1070"
+  ],
+  "why": "★ **repair の残る記録で着地を止めないと、「直してから」が便の文のままで、直さずに合流できる**（2026-10-11、D-32 の枝 3）",
+  "by": "skill",
+  "promise": "PRM-133"
+ },
+ {
+  "key": "2cef506bfed1b542",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "      if (ALLOW_REPAIR.test(bare(cmd))) record(",
+  "replace": "      if (ALLOW_REPAIR.test(cmd)) record(",
+  "expect_red": [
+   "TST-1070"
+  ],
+  "why": "★ **引用の中の allow REPAIR で通すと、PR の本文に綴りが混ざっただけで repair を素通りする**（2026-10-11、D-32 の枝 3）",
+  "by": "skill",
+  "promise": "PRM-133"
+ },
+ {
+  "key": "6780e7aade264edc",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "    const ri: Record<string, unknown> = fnd !== null ? roundInfo(hitKey!, cwd) : {};",
+  "replace": "    const ri: Record<string, unknown> = {};",
+  "expect_red": [
+   "TST-1071"
+  ],
+  "why": "★ **台帳に巡と助言を写さないと、着地ごとの輪の長さを後から数えられない**（2026-10-11、D-32 の枝 3。amate の依頼: 巡の数が見えなかった）",
+  "by": "skill",
+  "promise": "PRM-133"
+ },
+ {
+  "key": "5e465f4595d5f644",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "    if (r.status !== 0 || !adviceIn(out)) throw",
+  "replace": "    if (false) throw",
+  "expect_red": [
+   "TST-1072"
+  ],
+  "why": "★ **道具が落ちたのを巡と読むと、台帳の空の巡が 0 と区別できない**（2026-10-11、D-32 の枝 3。maynaereview の査読）",
+  "by": "skill",
+  "promise": "PRM-133"
+ },
+ {
+  "key": "6be6bcfbaa37d248",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "(fnd || []).filter((x) => isDict(x) && x.kind === \"repair\")",
+  "replace": "(fnd || []).filter((x) => isDict(x) && x.kind !== \"repair\")",
+  "expect_red": [
+   "TST-1071"
+  ],
+  "why": "★ **repair 以外の指摘で止めると、保険と縛られていない指摘だけの記録（着地してよい）まで止まる**（2026-10-11、D-32 の枝 3）",
+  "by": "skill",
+  "promise": "PRM-133"
+ },
+ {
+  "key": "7bd577858b3915a4",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "    const nrf = nr && Array.isArray(nr.findings) ? nr.findings : [];",
+  "replace": "    const nrf: unknown[] = [];",
+  "expect_red": [
+   "TST-1073"
+  ],
+  "why": "★ **NOREVIEW で repair の残る記録を通った回に id を写さないと、記録が無くて逃げた回と台帳で分けられない**（2026-10-11、D-32 の枝 3。maynaereview の査読の insurance 2）",
+  "by": "skill",
+  "promise": "PRM-133"
+ },
+ {
+  "key": "c94e8154618e0bcc",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "    if (Object.hasOwn(r, \"findings\") && fnd === null) kinds.set(\"malformed\", 1);",
+  "replace": "    if (false) kinds.set(\"malformed\", 1);",
+  "expect_red": [
+   "TST-1074"
+  ],
+  "why": "★ **壊れた findings の記録に印を写さないと、台帳で古い形の記録と見分けられない**（2026-10-11、D-32 の枝 3。maynaereview の査読）",
+  "by": "skill",
+  "promise": "PRM-133"
+ },
+ {
+  "key": "5b1082e12be44e51",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "    const fnd = Array.isArray(r.findings) ? r.findings : null;",
+  "replace": "    const fnd = Array.isArray(r.findings) ? r.findings : [];",
+  "expect_red": [
+   "TST-1076"
+  ],
+  "why": "★ **古い形の記録でも道具を呼ぶと、巡の無い記録に巡 1 を写し、新しい形と台帳で分けられない**（2026-10-11、棚卸し。#131 の 2 巡目の査読の unpinned）",
+  "by": "skill",
+  "promise": "PRM-133"
+ },
+ {
+  "key": "4bdd37263f116054",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "    if (ph && ph !== sha) {",
+  "replace": "    if (false) {",
+  "expect_red": [
+   "TST-1084"
+  ],
+  "why": "★ **PR の HEAD を見ないと、本来の clone が別の枝のまま `gh pr merge N` を打ったとき、木の中身の記録で読んでいない PR が着地する**（2026-10-20、柱 3）",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "f8e502cd979dd51f",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "      if (pk === null) {",
+  "replace": "      if (false) {",
+  "expect_red": [
+   "TST-1084"
+  ],
+  "why": "★ **PR の HEAD がこの clone に無いときに止めないと、指紋が取れないまま記録を引き、fetch すれば済む回を記録が無いと読み違える**（2026-10-20、柱 3）",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "451e5578382a27a7",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "...(repo ? [\"-R\", repo] : []), ",
+  "replace": "",
+  "expect_red": [
+   "TST-1085"
+  ],
+  "why": "★ **`gh pr view` に `--repo` を渡さないと、上流の同じ番号の PR の HEAD を引き「clone に無い」で止める**（2026-10-20、amate の #315）",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "e1f1aa553938520d",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "ents.push([row.slice(tab + 1), oid, mode === \"120000\"]);",
+  "replace": "ents.push([row.slice(tab + 1), oid, false]);",
+  "expect_red": [
+   "TST-1085"
+  ],
+  "why": "★ **symlink を指す先で数えないと、commit の指紋が木の指紋と食い違い、読んだ PR の記録を引けない**（2026-10-20、amate の #315）",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "226c49065f222b24",
+  "file": "packages/core/hooks/npm-age-guard.mts",
+  "find": "!/npm|npx/i.test(cmd)",
+  "replace": "!/npx/i.test(cmd)",
+  "expect_red": [
+   "TST-673"
+  ],
+  "why": "★ **npm の命令を芯に渡さず skip で通す**（速く抜ける道の語が足りない）（2026-10-25、候補 5: npm の 7 日待ちの門）",
+  "by": "skill",
+  "promise": "PRM-303"
+ },
+ {
+  "key": "f6466f751296af3d",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "  note(\"PreToolUse\", text(\"lang-guard.description\", { desc: desc.slice(0, 80) }));\n",
+  "replace": "",
+  "expect_red": [
+   "TST-766"
+  ],
+  "why": "★ **説明が英語でも知らせないと、利用者の画面に英語の説明が並び続ける**（2026-11-03、オーナーの決め (b)。再起動の後の 1 ターンで、道具の説明がほぼ全部英語だった）",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "7c96dd8ed56de17c",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "  savePos(d, \".mid\");\n",
+  "replace": "",
+  "expect_red": [
+   "TST-767"
+  ],
+  "why": "★ **見た位置を書かないと、同じ英語の文で道具のたびに知らせ続ける**（2026-11-03、オーナーの決め (a)）",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "fa7e52f2811b75d8",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(v)) return day <= v ? \"on\" : \"expired\";\n",
+  "replace": "  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(v)) return \"on\";\n",
+  "expect_red": [
+   "TST-768"
+  ],
+  "why": "★ **日付を見ないと、摘みが期限を過ぎても数えるだけのまま続く**（2026-11-03、オーナーの決め。amate では「1」のまま 34 日、止めるはずの 112 本を通した）",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "961a854db1062d18",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "  if (v === \"1\") return ver !== null && ver.startsWith(UNDATED_LAST + \".\") ? \"undated\" : \"expired\";\n",
+  "replace": "  if (v === \"1\") return \"undated\";\n",
+  "expect_red": [
+   "TST-768"
+  ],
+  "why": "★ **版を見ないと、日付の無い「1」が次の版でも数えるだけのまま残る**（2026-11-03、オーナーの決め: 日付なしは 1 版だけ知らせ、次から止める）",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "95251f27777f164f",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "  if (!falsy(d.agent_id)) return;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-773"
+  ],
+  "why": "★ #250 の査読（2026-11-04）で、壊しても試験が緑のままだった所・直した所: 子の体の道具の後に親の英語を読み、体へ知らせ親の位置を取る",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "e3645f634d874686",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "  if (ja + latin < MID_MIN) return;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-773"
+  ],
+  "why": "★ #250 の査読（2026-11-04）で、壊しても試験が緑のままだった所・直した所: 短い合間の文も 1 本ずつ判じる（位置を先に進める形は、既存の savePos の的と重なるので、この形で狙う）",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "12897614f45f2df1",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "const since = a === null ? b : b === null ? a : Math.max(a, b);",
+  "replace": "const since = b;",
+  "expect_red": [
+   "TST-773"
+  ],
+  "why": "★ #250 の査読（2026-11-04）で、壊しても試験が緑のままだった所・直した所: 前の Stop より前の英語を、次のターンの道具の後でもう一度知らせる",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "6676d58265f3886b",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "  if (texts.some((t) => ALLOW.test(t))) return;\n  record(d, \"note\", \"english_midturn\"",
+  "replace": "  record(d, \"note\", \"english_midturn\"",
+  "expect_red": [
+   "TST-773"
+  ],
+  "why": "★ #250 の査読（2026-11-04）で、壊しても試験が緑のままだった所・直した所: 合間の allow LANG を見ない",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "eec7e03a257938b8",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": ".map(headOf);",
+  "replace": ".map((t) => t.slice(0, HEAD));",
+  "expect_red": [
+   "TST-774"
+  ],
+  "why": "★ #250 の査読（2026-11-04）で、壊しても試験が緑のままだった所・直した所: 頭に鍵や token が生で残る",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "0da10a96ed90149c",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "  if (shortAll[0] && shortAll[1] + shortAll[2] >= MIN_CHARS) heads.push(",
+  "replace": "  if (false) heads.push(",
+  "expect_red": [
+   "TST-774"
+  ],
+  "why": "★ #250 の査読（2026-11-04）で、壊しても試験が緑のままだった所・直した所: 短い文の束の頭が残らない",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "1025468ac5d6f2ae",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "headOf(texts.filter((_, i) => judged[i][1] + judged[i][2] < MIN_CHARS).join(\" / \"))",
+  "replace": "String(texts.filter((_, i) => judged[i][1] + judged[i][2] < MIN_CHARS).join(\" / \"))",
+  "expect_red": [
+   "TST-774"
+  ],
+  "why": "★ 0.65.1 の査読の中 3（2026-11-04）: 短い文の束の頭が伏せずに残る（束に `=` の値があっても試験が緑だった）",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "200811b3880d1657",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "    .replace(SECRET_NAME, \"$1$2…\")\n",
+  "replace": "",
+  "expect_red": [
+   "TST-776"
+  ],
+  "why": "★ 0.65.1 の査読の中 2（2026-11-04）: `password: hunter` の値が台帳に生で残る",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "3906173da4dcd362",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "[^\\s]+(?:\\s+[^\\s]+)?/giu;",
+  "replace": "[^\\s]+/giu;",
+  "expect_red": [
+   "TST-776"
+  ],
+  "why": "★ 0.65.1 の 2 回目の査読の中 2（2026-11-04）: `Authorization: Bearer x` と `the password is x` で、名前の後の 1 語だけを伏せて値が生で残る",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "a77a2c25dc3f1fbd",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "    .replace(MIXED, (w) => (w.length >= 8 ? \"…\" : w))\n",
+  "replace": "",
+  "expect_red": [
+   "TST-776"
+  ],
+  "why": "★ 0.65.1 の査読の中 2（2026-11-04）: `user:SuperSecret99` のような 16 字未満の字と数字の混ざった語が台帳に生で残る",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "aae38b3b9b413ea0",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "    .replace(WIDE, \"…\")\n",
+  "replace": "",
+  "expect_red": [
+   "TST-776"
+  ],
+  "why": "★ 0.65.1 の査読の中 2（2026-11-04）: 全角で書いた token が台帳に生で残る",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "75bc1b4a415f1f21",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "const LONG_RUN = /[A-Za-z0-9_+/=.-]{16,}/gu;",
+  "replace": "const LONG_RUN = /[A-Za-z0-9_+/=.-]{40,}/gu;",
+  "expect_red": [
+   "TST-776"
+  ],
+  "why": "★ 0.65.1 の査読の中 3（2026-11-04）: 16 字の境目を動かしても試験が緑だった",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "e99f22f5ed072053",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "    .replace(LONG_RUN, \"…\")\n",
+  "replace": "    .replace(LONG_RUN, (w) => (/^[a-z]+$/u.test(w) ? w : \"…\"))\n",
+  "expect_red": [
+   "TST-776"
+  ],
+  "why": "★ 0.65.1 の査読の中 2 の 1 件目（オーナーの決め 2026-11-05）: 小文字だけの 16 字以上の合言葉（correcthorsebatterystaple）が台帳の頭に生で残る",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "c17fb0baf1a8d3e6",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": ".replace(/=[^\\s]+/gu, \"=…\")",
+  "replace": "",
+  "expect_red": [
+   "TST-776"
+  ],
+  "why": "★ 0.65.1 の査読の中 3（2026-11-04）: `=` の値の伏せを外しても試験が緑だった",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "dd63f2600cb343fa",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "    deny(text(\"lang-guard.midturn_held\"));",
+  "replace": "    void 0;",
+  "expect_red": [
+   "TST-1758"
+  ],
+  "why": "★ **道具の後の知らせだけでは、次の文がまた英語になった**（2026-12-06、オーナー「ちょくちょく英語になる」。maynae 0.25.0）",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "9314c26dbd97ea77",
+  "file": "packages/core/hooks/lang-guard.mts",
+  "find": "    state().remove(FOLDER, oweKey(d));\n    record(d, \"deny\", \"midturn_held\"",
+  "replace": "    record(d, \"deny\", \"midturn_held\"",
+  "expect_red": [
+   "TST-1758"
+  ],
+  "why": "★ **止めたときに印を消さないと、書き直しても同じ道具が止まり続ける**（2026-12-06、maynae 0.25.0）",
+  "by": "skill",
+  "promise": "PRM-82"
+ },
+ {
+  "key": "8bd4552aecd3c0c7",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "  if (r && !falsy(r)) {\n",
+  "replace": "  if (r) {\n",
+  "expect_red": [
+   "TST-779"
+  ],
+  "why": "★ ts-pr の査読の中 1（2026-11-06）: TS に移した `if (r)` で、空の記録 `{}` が査読済みとして通った（旧の `if r:` は止めた）",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "c3db0dff547feb93",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "  if (!sha && !rfs.length && g !== \"create\") {\n",
+  "replace": "  if (false) {\n",
+  "expect_red": [
+   "TST-1783"
+  ],
+  "why": "★ **12-10: `cd <scratch> && git clone … aa59 && cd aa59 && … ; gh pr ready 59 -R …` が記録なしで ready を通した（no_repo）。-R を create の段でしか読まず、cd を最初の 1 つしか読んでいなかった**（maynae 0.30.0）。木の外からの ready・merge の -R を読まないと、別の repo の着地が管轄外で通る",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "1122ac9e8211d56d",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "    if (cdMissing) {\n",
+  "replace": "    if (false) {\n",
+  "expect_red": [
+   "TST-1784"
+  ],
+  "why": "★ **12-10: `cd <scratch> && git clone … aa59 && cd aa59 && … ; gh pr ready 59 -R …` が記録なしで ready を通した（no_repo）。-R を create の段でしか読まず、cd を最初の 1 つしか読んでいなかった**（maynae 0.30.0）。まだ無い folder への cd を止めないと、判じる木の無い着地が管轄外で通る",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "208bd0149e7bf5b3",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "{ if (cdMissing) continue; t = pyJoin(cwd, t); }",
+  "replace": "{ t = pyJoin(cwd, t); }",
+  "expect_red": [
+   "TST-1785"
+  ],
+  "why": "★ **12-10: `cd <scratch> && git clone … aa59 && cd aa59 && … ; gh pr ready 59 -R …` が記録なしで ready を通した（no_repo）。-R を create の段でしか読まず、cd を最初の 1 つしか読んでいなかった**（maynae 0.30.0）。まだ無い folder の後の相対の cd を元の場所から辿ると、同じ名前の別の木で判じる",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "575459f7c0c9f605",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "    if (landAt >= 0 && cdm.index! > landAt) break;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-1785"
+  ],
+  "why": "★ **12-10: `cd <scratch> && git clone … aa59 && cd aa59 && … ; gh pr ready 59 -R …` が記録なしで ready を通した（no_repo）。-R を create の段でしか読まず、cd を最初の 1 つしか読んでいなかった**（maynae 0.30.0）。着地の後ろの cd まで読むと、後で作る folder への cd で、着地と関係なく止まる",
+  "by": "skill",
+  "promise": "PRM-113"
+ },
+ {
+  "key": "566fd17191d11262",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "  if (proj && relp && pyIsfile(pyJoin(proj, relp))) return pyJoin(proj, relp);\n",
+  "replace": "",
+  "expect_red": [
+   "TST-1786"
+  ],
+  "why": "★ **12-10: 取り込んだ pr-guard は巡を数える道具を hooks から 3 つ上で探し、1 段深い写しでは道具の無い repo（rust-idp）から見つからず、着地のたびに core_missing を残した（amate の機械で 131 回）**（maynae 0.30.1）。設定を先に読む",
+  "by": "skill",
+  "promise": "PRM-133"
+ },
+ {
+  "key": "a0dab661ace58b63",
+  "file": "packages/core/hooks/list-guard.mts",
+  "find": "  return s.normalize(\"NFKC\").replace(/\\s/gu, \"\");",
+  "replace": "  return s.normalize(\"NFKC\");",
+  "expect_red": [
+   "TST-1807"
+  ],
+  "why": "★ **空白を消さないと、`【 保留 】` のように括弧の中に空白を入れた一覧の語まで「一覧に無い」と読み、正しい書き込みを止める**",
+  "by": "skill",
+  "promise": "PRM-394"
+ },
+ {
+  "key": "fc74078ca4e2bde0",
+  "file": "packages/core/hooks/list-guard.mts",
+  "find": ".filter(([k, n]) => !list.items.has(k) && n > (b.get(k) ?? 0))",
+  "replace": ".filter(([k, n]) => !list.items.has(k) && n > 0)",
+  "expect_red": [
+   "TST-1808"
+  ],
+  "why": "★ **書く前の数と比べないと、もとから在る一覧外の語を残しただけの Edit まで止める**（増やしたときだけ止める約束）",
+  "by": "skill",
+  "promise": "PRM-394"
+ },
+ {
+  "key": "b2c6898773c09057",
+  "file": "packages/core/hooks/list-guard.mts",
+  "find": "      deny(text(\"list-guard.list_readonly\", { file: basename(listPath) }));",
+  "replace": "      void 0;",
+  "expect_red": [
+   "TST-1809"
+  ],
+  "why": "★ **一覧そのものへの書き込みを止めないと、AI が一覧に語を足して門を自分で緩められる**",
+  "by": "skill",
+  "promise": "PRM-395"
+ },
+ {
+  "key": "a6bafb847be91f07",
+  "file": "packages/core/hooks/list-guard.mts",
+  "find": "    emit({ note: { event: \"PreToolUse\", text: text(\"list-guard.list_unreadable\") } });",
+  "replace": "    void 0;",
+  "expect_red": [
+   "TST-1810"
+  ],
+  "why": "★ **読めない一覧を黙って寝ると、設定を壊したことに気づかず、門が効いているつもりで何も止めない**",
+  "by": "skill",
+  "promise": "PRM-396"
  }
 ]
