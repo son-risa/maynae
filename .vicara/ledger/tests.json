@@ -1662,5 +1662,9 @@
  "TST-1810": {
   "name": "(L4) no list: idle; an unreadable list: told, not stopped / 一覧が無ければ寝る・読めなければ知らせて止めない",
   "runner": "node"
+ },
+ "TST-1811": {
+  "name": "push-guard: **中身の鍵ごとの印（ci-local/<鍵>.json）を先に読み、共有の印が別の repo のものでも押せる**（落ちた鍵ごとの印では止める）",
+  "runner": "node"
  }
 }

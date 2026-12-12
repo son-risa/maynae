@@ -974,9 +974,15 @@ function judgePush(d: Payload, where: string, branch: string | null, c: string):
   const cfg = repoConfig(top);
   const hasCi = Object.hasOwn(cfg, "ci");
 
-  const stampPath = pyJoin(stateDir(), "ci-local.json");
   const key = hasCi ? contentKey(where) : null;
   if (key !== null) {
+    //   **A stamp per content key first** (2026-12-12): one shared ci-local.json is overwritten by the next repo's local CI, so a green
+    //   run of one repo stopped the push of another. The key in the name is matched again below, so a stamp of other contents does
+    //   not pass / **中身の鍵ごとの印を先に読む**（2026-12-12）: 共有の ci-local.json は次の repo の手元 CI で上書きされ、
+    //   ある repo の緑が別の repo の押しを止めていた。名前の鍵は下でもう一度照らすので、別の中身の印では通らない
+    const sd = stateDir();
+    const byKey = pyJoin(sd, "ci-local", key + ".json");
+    const stampPath = pyExists(byKey) ? byKey : pyJoin(sd, "ci-local.json");
     let st: unknown = null;
     try {
       if (pyExists(stampPath)) st = pyJsonParse(UTF8.decode(readFileSync(stampPath)));

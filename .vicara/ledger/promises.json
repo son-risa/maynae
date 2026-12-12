@@ -2131,5 +2131,22 @@
    "subject": "list-guard の約束を台帳に載せる（門の一覧にあって約束と的が無かった）"
   },
   "check": "(L4) no list: idle; an unreadable list: told, not stopped / 一覧が無ければ寝る・読めなければ知らせて止めない"
+ },
+ "PRM-397": {
+  "text": "設定 file に \"ci\" が在る repo の push は、その中身の鍵の印（<状態>/ci-local/<鍵>.json、無ければ共有の ci-local.json）が同じ鍵で緑のときだけ通す。ほかの repo の手元 CI が共有の印を上書きしても、鍵ごとの印があれば押せる",
+  "state": "active",
+  "kind": "own",
+  "source": "unrecorded",
+  "module": "push-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "c937299",
+   "date": "2026-12-12",
+   "subject": "push-guard: 手元 CI の印を中身の鍵ごとに読む"
+  },
+  "check": "push-guard: **中身の鍵ごとの印（ci-local/<鍵>.json）を先に読み、共有の印が別の repo のものでも押せる**（落ちた鍵ごとの印では止める）"
  }
 }

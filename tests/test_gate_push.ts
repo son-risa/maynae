@@ -511,10 +511,14 @@ git("-C", CIR, "commit", "-q", "-m", "init");
 git("-C", CIR, "checkout", "-q", "-b", "x");
 let ppN = 0;
 /** Put the stamp (or none) and aim a push at the gate: [stopped, rows] / 印を置いて（無しも）押す手前の門に当てる。[止めたか, 行] */
-function pgPush(stamp: Record<string, unknown> | null): [boolean, Row[]] {
+function pgPush(stamp: Record<string, unknown> | null, byKey?: Record<string, unknown>): [boolean, Row[]] {
   const d = join(wk, `pgp${ppN++}`);
   mkdirSync(d);
   if (stamp !== null) writeFileSync(join(d, "ci-local.json"), JSON.stringify(stamp));
+  if (byKey) {
+    mkdirSync(join(d, "ci-local"));
+    writeFileSync(join(d, "ci-local", `${byKey.key}.json`), JSON.stringify(byKey));
+  }
   const lg = join(d, "g.jsonl");
   const keep = [process.env.MAYNAE_STATE_DIR, process.env.MAYNAE_GUARD_LOG];
   process.env.MAYNAE_STATE_DIR = d;
@@ -546,6 +550,16 @@ test("push-guard: **落ちた印では押させない**", () => {
   assert.ok(stopped && unchecked(rows).length === 1 && String(unchecked(rows)[0].why).startsWith("落ちたまま")
     && unchecked(okRows).length === 0 && okRows.some((x) => dn(x) === "push_checked"),
     `落ちた印=${JSON.stringify(rows.map((x) => [dn(x), x.why]))} ／ 通った印=${JSON.stringify(okRows.map(dn))}`);
+});
+
+test("push-guard: **中身の鍵ごとの印（ci-local/<鍵>.json）を先に読み、共有の印が別の repo のものでも押せる**（落ちた鍵ごとの印では止める）", () => {
+  const key = contentKey(CIR);
+  assert.ok(key, "作り物の repo の鍵が引けない");
+  const other = { key: "別の repo の中身", ok: true };
+  const [stopped, rows] = pgPush(other, { key, ok: true });
+  const [stoppedRed, redRows] = pgPush(other, { key, ok: false, "落ちた": 1 });
+  assert.ok(!stopped && rows.some((x) => dn(x) === "push_checked") && stoppedRed && unchecked(redRows).length === 1,
+    `緑=${JSON.stringify(rows.map(dn))} ／ 赤=${JSON.stringify(redRows.map(dn))}`);
 });
 
 // ---- **The local CI's stamp is looked at only where the settings file has "ci"** (2026-12-02) /

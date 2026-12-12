@@ -6041,7 +6041,7 @@
   "find": "    const ri: Record<string, unknown> = fnd !== null ? roundInfo(hitKey!, cwd) : {};",
   "replace": "    const ri: Record<string, unknown> = {};",
   "expect_red": [
-   "TST-1071"
+   "TST-1072"
   ],
   "why": "★ **台帳に巡と助言を写さないと、着地ごとの輪の長さを後から数えられない**（2026-10-11、D-32 の枝 3。amate の依頼: 巡の数が見えなかった）",
   "by": "skill",
@@ -6101,7 +6101,7 @@
   "find": "    const fnd = Array.isArray(r.findings) ? r.findings : null;",
   "replace": "    const fnd = Array.isArray(r.findings) ? r.findings : [];",
   "expect_red": [
-   "TST-1076"
+   "TST-1074"
   ],
   "why": "★ **古い形の記録でも道具を呼ぶと、巡の無い記録に巡 1 を写し、新しい形と台帳で分けられない**（2026-10-11、棚卸し。#131 の 2 巡目の査読の unpinned）",
   "by": "skill",
@@ -6526,5 +6526,17 @@
   "why": "★ **読めない一覧を黙って寝ると、設定を壊したことに気づかず、門が効いているつもりで何も止めない**",
   "by": "skill",
   "promise": "PRM-396"
+ },
+ {
+  "key": "20f865dc0849795f",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "    const stampPath = pyExists(byKey) ? byKey : pyJoin(sd, \"ci-local.json\");",
+  "replace": "    const stampPath = pyJoin(stateDir(), \"ci-local.json\");",
+  "expect_red": [
+   "TST-1811"
+  ],
+  "why": "★ **共有の印だけを読むと、別の repo の手元 CI が印を上書きした後、緑の repo の push まで止める**（2026-12-12）",
+  "by": "skill",
+  "promise": "PRM-397"
  }
 ]
