@@ -8401,5 +8401,137 @@
   "why": "名指しの門の行を止めとして数える（2026-11-19）",
   "by": "skill",
   "promise": "PRM-236"
+ },
+ {
+  "key": "90fe426f86e47874",
+  "file": "packages/manners/bin/plain-lint.mjs",
+  "find": "      if (/^\\s*[（(]/.test(after)) continue;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-1918"
+  ],
+  "why": "コード片のすぐ後ろの括弧（言い直し）を当てないのを外す",
+  "by": "skill",
+  "promise": "PRM-123"
+ },
+ {
+  "key": "e98760c696477140",
+  "file": "packages/manners/bin/plain-lint.mjs",
+  "find": "      if (FILE_EXT.test(id)) continue;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-1918"
+  ],
+  "why": "file の名前を当てないのを外す",
+  "by": "skill",
+  "promise": "PRM-123"
+ },
+ {
+  "key": "1a411ac44f887c53",
+  "file": "packages/manners/bin/plain-lint.mjs",
+  "find": "      if (!CHOICES.test(near)) add(i, \"unanswerable\", a[1]);",
+  "replace": "      add(i, \"unanswerable\", a[1]);",
+  "expect_red": [
+   "TST-1919"
+  ],
+  "why": "そばに選択肢がある問いも当てる",
+  "by": "skill",
+  "promise": "PRM-123"
+ },
+ {
+  "key": "d828fce3ee57174d",
+  "file": "packages/manners/bin/plain-lint.mjs",
+  "find": "    if (/^\\s*```/.test(raw)) { inCode = !inCode; return; }\n",
+  "replace": "",
+  "expect_red": [
+   "TST-1918"
+  ],
+  "why": "コードの塊の中も読む",
+  "by": "skill",
+  "promise": "PRM-123"
+ },
+ {
+  "key": "0be152faab0d5bfa",
+  "file": "packages/manners/bin/plain-lint.mjs",
+  "find": "      if (MACHINE.test(s) && NOTICE.test(t))",
+  "replace": "      if (NOTICE.test(t))",
+  "expect_red": [
+   "TST-1920"
+  ],
+  "why": "人が気づく文も当てる",
+  "by": "skill",
+  "promise": "PRM-123"
+ },
+ {
+  "key": "29dd4a25cb142088",
+  "file": "packages/manners/bin/plain-lint.mjs",
+  "find": "      if (VERDICT.test(s) && KIKU.test(t))",
+  "replace": "      if (KIKU.test(t))",
+  "expect_red": [
+   "TST-1920"
+  ],
+  "why": "判定でない文の「効く」も当てる",
+  "by": "skill",
+  "promise": "PRM-123"
+ },
+ {
+  "key": "8a8b82780fdd24c9",
+  "file": "packages/manners/bin/plain-lint.mjs",
+  "find": "      if (ENV_VAR.test(id)) continue;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-1918"
+  ],
+  "why": "環境変数を当てないのを外す",
+  "by": "skill",
+  "promise": "PRM-125"
+ },
+ {
+  "key": "1c07f11846230ad7",
+  "file": "packages/manners/bin/plain-lint.mjs",
+  "find": "      const t = s.replace(QUOTED, \"「」\");\n",
+  "replace": "      const t = s;\n",
+  "expect_red": [
+   "TST-1920"
+  ],
+  "why": "「」で引いた「気づく」も当てる",
+  "by": "skill",
+  "promise": "PRM-125"
+ },
+ {
+  "key": "9d3909f3156cc573",
+  "file": "packages/manners/bin/plain-lint.mjs",
+  "find": "    const bare = raw.replace(QUOTED, \"「」\");\n",
+  "replace": "    const bare = raw;\n",
+  "expect_red": [
+   "TST-1920"
+  ],
+  "why": "「」で引いた言い回しも当てる",
+  "by": "skill",
+  "promise": "PRM-125"
+ },
+ {
+  "key": "769f18a8a7f78cab",
+  "file": "packages/manners/bin/plain-lint.mjs",
+  "find": "前回の(版|説明|報告|便|返事|回答|文書|案|資料|話|メール)",
+  "replace": "前回の",
+  "expect_red": [
+   "TST-1919"
+  ],
+  "why": "仕組みの中の「前回の」も当てる",
+  "by": "skill",
+  "promise": "PRM-125"
+ },
+ {
+  "key": "2885a30f303ffd90",
+  "file": "packages/manners/bin/plain-lint.mjs",
+  "find": "|前回お送り|",
+  "replace": "|",
+  "expect_red": [
+   "TST-1919"
+  ],
+  "why": "「前回お送り」を当てない",
+  "by": "skill",
+  "promise": "PRM-125"
  }
 ]
