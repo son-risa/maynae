@@ -3,7 +3,7 @@ name: report-manners
 description: >-
   Steps for returning the results or the current state of work to a person.
   In particular, decides how to answer "how is it going?" or "how many minutes left?" while work is in progress,
-  and a request for the same thing that is already being done; checks against the 11 NG items before replying.
+  and a request for the same thing that is already being done; checks against the 13 NG items before replying.
   Use before writing a report, before going into a wait, and before sending a notice to another conversation.
 egress: none   # nothing leaves; reads only the report being returned and this skill
 purpose: return a report in a form where the reader grasps "what is happening now" from the first line
@@ -11,7 +11,7 @@ goals:
   - for an in-progress question, return in the first line "in progress / stopped" and what is being waited on now
   - for each remaining stage, add "N minutes left" and its basis
   - write briefly only what was checked; long contents go in a separate record
-  - before replying, check against the 11 NG items
+  - before replying, check against the 13 NG items
 constraints: []   # no constraints imposed from outside (laws, terms, customer rules are outside this skill)
 ---
 
@@ -46,8 +46,10 @@ Then a table of done / now / next (minutes left per stage, and the basis):
 
 - If the request is the same as the work in progress, say so ("That is the same as X, which is in progress. Continuing.").
 - If it had stopped, say so in the first line ("It had stopped. The reason was X. Restarted from Y just now."). Write this before the table.
+- "Waiting" is a kind of "in progress": when you are waiting on something you started, the first line still begins with "In progress." and names what you are waiting on.
+- If you need the person's permission or decision, put that question after the table, alone in the last paragraph, so it is the last thing they read.
 
-## 3. Check before replying (11 NG items)
+## 3. Check before replying (13 NG items)
 If one applies, fix it as shown on the right before replying.
 
 | # | NG (do not) | What goes wrong | Do instead |
@@ -56,13 +58,15 @@ If one applies, fix it as shown on the right before replying.
 | 2 | Give the remaining time without splitting it by stage or giving a basis | When several long runs overlap, it is unclear which has how long left, and a "6 min left" can turn into 18 | In the done / now / next table, write minutes left per stage and the basis (last duration of the same stage, count, elapsed so far). Write unmeasured estimates as a range and say what they were inferred from |
 | 3 | Take a request identical to the work in progress as new work | The same work runs twice, or the reader wonders whether the earlier request was dropped | Write "That is the same as X, which is in progress" and return that work's table |
 | 4 | Mention that it had stopped only inside the table or at the end | The reader takes it as still running, and nobody restarts it | If it had stopped, write it in the first line, followed by the reason and where it restarted from |
-| 5 | Report "waiting" and end the turn there | Nothing is watching the end condition; work resumes only when the person speaks again | Before reporting, put a background wait on the end condition (a file appears, the process is gone), with a limit. If the wait misses, decide the next step yourself and proceed |
+| 5 | Report "waiting" and end the turn there | Nothing is watching the end condition; work resumes only when the person speaks again | Before reporting, put a background wait on the end condition (a file appears, the process is gone), with a limit. If the wait misses, decide the next step yourself and proceed. If a watcher is already armed on the end condition, keep it: do not stop it and arm another, and do not call the same foreground wait again after it hit its time limit. One fresh look after the state changed (a new commit, a new notice) is fine |
 | 6 | Say "not yet" while looking at the wrong signal | Watching a pull request's CI (automatic checks) color and saying "waiting for merge", while it was already merged | Look at the signal that matches the question (whether merged: the pull request's state, not the CI color) |
 | 7 | Append long caveats on the checked scope, or apologies, afterwards | Detailed, long caveats go unread when the reader is busy or on a phone | Write only what you checked. For what you did not check, add the one word "estimate" or leave it out. Caveats go in the sentence, in a few words. Breakdowns go in a separate record |
 | 8 | Write scope caveats as bullet points of symbols or internal abbreviations | A reader who does not know the history cannot tell what they mean | In plain sentences, in the order: what you did → where you looked → where you did not → why you write it |
 | 9 | Reply in a different language right after a notice in that language | After an automatic notice in English, the reply switches to English for a Japanese-speaking person | Write from the first line in the language the person uses, even if the input just before was in another language. Check before you start writing |
 | 10 | Write research contents at length in a message to another conversation | Findings get buried in long messages and are found in no record; a long message may also be refused | Create the record before you start writing, and put the contents there. A message is only a short pointer with the record's name |
 | 11 | Tell the other party (another AI) to "read" a place it cannot reach | The other party cannot get there and returns only names | Before writing "read", check that the other party can reach it. If not, put it where they can first. Let the tool's output state numbers and judgments, not the body text |
+| 12 | Put the step only the person can take in the middle or at the end, and announce the other work as "I will look into it" without starting it | The person misses the one thing they must do; the other work does not start until they speak again | Write the step only the person can take in the first line. Start the work that does not need it in the same turn (with a tool call), and report that it has started |
+| 13 | Ask for permission or a decision and then put the progress table after the question | The question sinks into the middle of the reply; the person reads the table last and misses that an answer is needed | Put the table first and the question last, alone in its own paragraph, naming the action and its target |
 
 Items that overlap with research-manners are checked there.
 - Writing an unmeasured length or size → research-manners 6
@@ -76,6 +80,8 @@ Items that overlap with research-manners are checked there.
 
 ## 日本語で返すときの決まり（日本語の文にだけ意味があるので、日本語のまま置く）
 - 1 行目の形: 「進めています。いまは試験の全件の走行を待っています（あと約 25 分）。」
+- 待ちのときも 1 行目は「進めています。いまは○○を待っています（あと約 N 分）。」と書く。「待っています。いまは」で始めない（待ちも進行中に数える）。
+- 許しや決めを頼むときは、表の後ろ、最後の段落に問いだけを置く。
 - 同じ頼みのとき: 「それはいま進めている○○と同じです。続けています」。止まっていたとき: 「止まっていました。理由は○○です。いま△△から再開しました」。
 - 表の見出しは「段・状態・残り・根拠」、状態は「済み／今／これから」。
 - 直前の入力が英語（自動の知らせなど）でも、1 行目から日本語で書く。
