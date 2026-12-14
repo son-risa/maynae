@@ -1136,6 +1136,14 @@ test("pr-guard: **頼みの文に鍵を書いただけ・agent- で始まらな�
   assert.equal(lastRow(authorCase({ recSess: "T-ME", sub: callLine("node bin/review-record.ts --help", `usage ... ${SHA}.json`) })), "deny/author_record");
   //   「書いた」の文面ごと別の道具（cat）が見せても数えない（記録の道具を走らせた呼び出しの出力だけ）/ the whole "wrote" line shown by cat does not count
   assert.equal(lastRow(authorCase({ recSess: "T-ME", sub: callLine("cat run.log", `/state/review/${SHA}.json を書いた（sha ${SHA.slice(0, 8)}・変えた file 1・指摘 0）`) })), "deny/author_record");
+  //   記録が無いときの文が見せる 1 行を、係がそのまま走らせた形も数える（査読 H1）/ the one-liner from the unreviewed message, run by the reviewer
+  {
+    const msgs = JSON.parse(readFileSync(join(REPO, "packages/core/data/gate_messages.json"), "utf-8"));
+    const body: string = msgs["pr-guard.unreviewed"].ja;
+    const one = body.slice(body.indexOf("mkdir -p"), body.indexOf("```", body.indexOf("mkdir -p")));
+    assert.ok(one.includes("を書いた（sha"), "案内の 1 行が「書いた」を出していない");
+    assert.equal(lastRow(authorCase({ recSess: "T-ME", sub: callLine(one, `/state/review/${SHA}.json を書いた（sha ${SHA.slice(0, 8)}）`) })), "pass/reviewed");
+  }
   //   英語の出力の形も数える / the English output counts too
   assert.equal(lastRow(authorCase({ recSess: "T-ME", sub: callLine("node bin/review-record.ts --none", `Wrote /state/review/${SHA}.json (sha 1, 1 changed file(s), 0 finding(s))`) })), "pass/reviewed");
 });

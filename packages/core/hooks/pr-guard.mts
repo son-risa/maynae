@@ -441,7 +441,8 @@ const REVIEW_DEFAULT = false;
  *  that runs review-record counts: a key in a prompt, or shown by another tool (`ls`, `cat`), does not (review 2026-12-15, F2a and G1) /
  *  この会話の記録の中で、記録の道具（review-record）が `<key>.json` を書いたと言った最後の時刻（ms）。無ければ 0。数えるのは review-record を
  *  走らせた Bash の出力だけ。頼みの文の鍵や、別の道具（ls・cat）が見せた鍵は数えない */
-export const RECORD_TOOL = /\breview-record\.(?:ts|mts|js)\b/;
+//   the record tool, or the one-liner the unreviewed message shows (it prints the same "wrote" line) / 記録の道具か、記録が無いときの文が見せる 1 行
+export const RECORD_TOOL = /\breview-record\.(?:ts|mts|js)\b|json\.dump\(r,open\(p,'w'\),ensure_ascii=False\)\s*\n?\s*print\((?:p\+' を書いた（sha '|'Wrote '\+p\+' \(sha ')/;
 export function keyInToolResults(file: string, key: string): number {
   let text = "";
   try { text = readFileSync(file, "utf-8"); } catch { return 0; }
