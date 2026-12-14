@@ -7656,14 +7656,14 @@
   "promise": "PRM-96"
  },
  {
-  "key": "0a1bc4a12a25d154",
+  "key": "7e7882480264ee92",
   "file": "packages/core/hooks/branch-guard.mts",
   "find": "const mine = !!top && configNames().some((n) => isFile(pyJoin(top, n)));",
-  "replace": "const mine = !!top && isFile(pyJoin(top, \"maynae.json\"));",
+  "replace": "const mine = !!top && isFile(pyJoin(top, \"settings.json\"));",
   "expect_red": [
    "TST-1879"
   ],
-  "why": "★ **新しい宣言の名前を読まないと、maynae.json だけの repo で main への commit を止めない**（2026-11-09、_base.has_config を呼ぶ検査を門の振る舞いを見る形にした回の査読の中 1）",
+  "why": "★ **新しい宣言の名前を読まないと、maynae.json だけの repo で main への commit を止めない**（2026-11-09、_base.has_config を呼ぶ検査を門の振る舞いを見る形にした回の査読の中 1）。2026-12-15: 置き換えが maynae.json だけを読む形のままだと、既定の名前が maynae.json になった今は同じ働きになり、的が腐っていた（12-14 の全件の走行で赤にならなかった 2 本の 1 本）。宣言の名前を別の名前にして、maynae.json を読まない形に直した（オーナーの allow PROMISE、12-15）",
   "by": "skill",
   "promise": "PRM-94"
  },
