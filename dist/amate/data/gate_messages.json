@@ -660,5 +660,9 @@
  "peer-guard.round_crash": {
   "ja": "巡を数える道具が動かなかった（{{rec}}: {{detail}}）。node と packages/core が使えるかを確かめること",
   "en": "The round-counting tool did not run ({{rec}}: {{detail}}). Check that node and packages/core are available"
+ },
+ "pr-guard.author_record": {
+  "ja": "**この PR の査読の記録は、書いた本人が書いています**（`gh pr {{gate}}`。記録 `{{rec}}`・by `{{by}}`）。\n  査読の記録は、本人以外が書いたものだけを数えます（オーナーの決め）。\n  本人以外とは、このセッションの子の体（査読の係）か、別のセッションです。\n  査読の係を起こして差分を読ませ、記録は係に書かせてください。\n  本人は記録の file を書き換えたり、別の道で同じ物を作ったりしないこと。\n",
+  "en": "**The review record for this PR was written by its author** (`gh pr {{gate}}`. Record `{{rec}}`, by `{{by}}`).\n  A review record counts only when someone other than the author wrote it (the owner's decision):\n  a subagent of this session (a reviewer) or another session.\n  Start a reviewer, have it read the diff, and let it write the record.\n  Do not edit the record file yourself or make the same thing another way.\n"
  }
 }

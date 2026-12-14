@@ -45,7 +45,7 @@
 // 見つけた所: 別のリポジトリでの実測（2026-08-30）／ 周知の依頼は利用者
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { emit, close, deny, falsy, isEntry, noteCrash, pyShlexSplit, PY_WS, recorder, run, segments, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
@@ -437,29 +437,67 @@ const LANDING_LOOSE = new RegExp(`${NB}gh${S}+pr${S}+(ready|merge)${NA}`, "u");
 //   `"review": {"required": true|false}`、次に `MAYNAE_REVIEW_DEFAULT` の "1"・"0"、最後に REVIEW_DEFAULT。求めないなら止めずに知らせる。
 //   `MAYNAE_REVIEW_DEFAULT`（2026-12-05）は、門を取り込んで既定で止めたい製品のため。最初の摘みと違い、repo の設定 file がこれより先に効く
 const REVIEW_DEFAULT = false;
-/** **Who wrote the record** (2026-12-15, the owner's decision: a review record counts only when someone other than the author wrote it).
- *  "subagent": the record's key appears in a subagent transcript of this session (the parent cannot write into those);
- *  "other_session": the record names another session whose transcript exists on this machine; "author": neither /
- *  **記録を書いたのは誰か**（2026-12-15、オーナーの決め: 査読の記録は本人以外が書いたものだけ数える）。
- *  "subagent": 記録の鍵が、このセッションの子の体の会話の記録に出ている（親はそこへ書けない）。"other_session": 記録が名指す別のセッションの
- *  会話の記録がこの機械に在る。"author": どちらでもない */
-export function authorOf(transcriptPath: string, me: string, recSess: string, key: string): "subagent" | "other_session" | "author" {
-  const SID = /^[\w-]+$/;
-  const proj = dirname(transcriptPath);
-  if (SID.test(me)) {
-    const sub = join(proj, me, "subagents");
-    let names: string[] = [];
-    try { names = readdirSync(sub); } catch { /* no subagents / 子の体が無い */ }
-    for (const f of names) {
-      if (!f.startsWith("agent-") || !f.endsWith(".jsonl")) continue;
-      try { if (readFileSync(join(sub, f), "utf-8").includes(key)) return "subagent"; } catch { /* unreadable / 読めない */ }
-    }
+/** The latest time (ms) a tool's output in one transcript showed `key`, or 0. Only tool results count: a key the parent wrote into
+ *  its request to the subagent sits in a prompt line, not in a tool result (review 2026-12-15, F2a) /
+ *  1 つの会話の記録で、道具の出力（tool_result）に `key` が出た最後の時刻（ms）。無ければ 0。頼みの文に親が書いた鍵は数えない */
+export function keyInToolResults(file: string, key: string): number {
+  let text = "";
+  try { text = readFileSync(file, "utf-8"); } catch { return 0; }
+  if (!text.includes(key)) return 0;
+  let last = 0;
+  for (const ln of text.split("\n")) {
+    if (!ln.includes(key)) continue;
+    let o: unknown;
+    try { o = JSON.parse(ln); } catch { continue; }
+    const m = isDict(o) ? (o as Payload).message : null;
+    const c = isDict(m) ? (m as Payload).content : null;
+    if (!Array.isArray(c)) continue;
+    const hit = c.some((x) => isDict(x) && x.type === "tool_result" && JSON.stringify(x.content ?? "").includes(key));
+    if (!hit) continue;
+    const t = Date.parse(pyStr((o as Payload).timestamp));
+    last = Math.max(last, Number.isFinite(t) ? t : 1);
   }
+  return last;
+}
+
+/** **Who wrote the record** (2026-12-15, the owner's decision: a review record counts only when someone other than the author wrote it).
+ *  "subagent": a tool's output in a subagent transcript of this session showed the record's key; "other_session": a tool's output
+ *  in the transcripts of the session the record names (another one, on this machine) showed it; "author": neither, or the record file
+ *  changed after the last such output (the parent rewrote it; review F2b). The transcripts are ordinary files: a guard that stops
+ *  writes to them is assumed (review F2c). Files older than the record are not read (review F5) /
+ *  **記録を書いたのは誰か**（2026-12-15、オーナーの決め: 査読の記録は本人以外が書いたものだけ数える）。
+ *  "subagent": このセッションの子の体の会話の記録で、道具の出力に記録の鍵が出た。"other_session": 記録が名指す別のセッション（この機械）の
+ *  会話の記録で、道具の出力に鍵が出た。"author": どちらでもない、または最後のその出力より後に記録の file が変わった（親が書き換えた）。
+ *  会話の記録はふつうの file なので、そこへの書き込みを止める門が在る前提。記録より古い file は読まない */
+export function authorOf(transcriptPath: string, me: string, recSess: string, key: string, recMtimeMs: number): "subagent" | "other_session" | "author" {
+  const SID = /^[\w-]+$/;
+  //   A subagent's own transcript path (…/<session>/subagents/agent-*.jsonl) is read as its session's folder (review F6) /
+  //   子の体の会話の記録の道が渡されたら、親のセッションの置き場として読む
+  const parts = transcriptPath.split(/[\\/]/);
+  const si = parts.lastIndexOf("subagents");
+  const proj = si >= 2 ? parts.slice(0, si - 1).join("/") : dirname(transcriptPath);
+  const SLACK = 2000;   // the tool writes the file, then its output is logged / 道具が file を書き、その後に出力が記録される
+  const seen = (files: string[]): boolean => {
+    let last = 0;
+    for (const f of files) {
+      try { if (statSync(f).mtimeMs + SLACK < recMtimeMs) continue; } catch { continue; }
+      last = Math.max(last, keyInToolResults(f, key));
+    }
+    return last > 0 && recMtimeMs <= last + SLACK;
+  };
+  const agents = (root: string, sid: string): string[] => {
+    const sub = join(root, sid, "subagents");
+    try { return readdirSync(sub).filter((f) => f.startsWith("agent-") && f.endsWith(".jsonl")).map((f) => join(sub, f)); } catch { return []; }
+  };
+  if (SID.test(me) && seen(agents(proj, me))) return "subagent";
   if (recSess && recSess !== me && SID.test(recSess)) {
     const root = dirname(proj);
     let projs: string[] = [];
     try { projs = readdirSync(root); } catch { /* none / 無い */ }
-    for (const pr of projs) if (existsSync(join(root, pr, `${recSess}.jsonl`))) return "other_session";
+    for (const pr of projs) {
+      const main = join(root, pr, `${recSess}.jsonl`);
+      if (existsSync(main) && seen([main, ...agents(join(root, pr), recSess)])) return "other_session";
+    }
   }
   return "author";
 }
@@ -700,7 +738,9 @@ function gate(d: Payload, event: unknown): void {
     //   **本人以外が書いた記録だけ**（2026-12-15、オーナーの決め。08-30 からは見せるだけで、本人が書いた `--none` で PR が着地していた）。
     //   ハーネスが渡す会話の記録の道で判じる。transcript_path が無ければ（別のハーネス・試験）判じられないので今までどおり通し、unknown と数える
     const tp = falsy(d.transcript_path) ? "" : pyStr(d.transcript_path);
-    const author = tp && hitKey ? authorOf(tp, me, bySess, hitKey) : "unknown";
+    let recMtime = 0;
+    try { recMtime = hitKey ? statSync(join(reviewDir(), `${hitKey}.json`)).mtimeMs : 0; } catch { /* unreadable: 0 / 読めない */ }
+    const author = tp && hitKey ? authorOf(tp, me, bySess, hitKey, recMtime) : "unknown";
     if (author === "author" && reviewRequired(pyStrip(git(cwd, "rev-parse", "--show-toplevel") || ""))) {
       record(d, "deny", "author_record", { sha: sha.slice(0, 12), key: (key || "").slice(0, 12), x_gate: g, x_same_session: same,
         x_by: byOf(r) });
