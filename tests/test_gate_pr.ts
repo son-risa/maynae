@@ -20,7 +20,7 @@ import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, unlinkSync,
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, unlinkSync, utimesSync,
   writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
@@ -1067,4 +1067,100 @@ test("pr-guard: **pr-guard・peer-guard: 巡を数える道具の待ちは、dis
     "pr-guard": [...pgfn.matchAll(/spawnSync\("node"[\s\S]*?timeout: (\d+)/g)].map((m) => Number(m[1]) / 1000),
   };
   assert.ok(disp && Object.values(waits).every((w) => w.length && Math.max(...w) < disp), `dispatch=${disp} ／ 待ち=${JSON.stringify(waits)}`);
+});
+
+// ---- **A record the author wrote does not land** (2026-12-15, the owner's decision) / **本人が書いた記録では着地させない** ----
+//   会話の記録の置き場を作る: <root>/proj/T-ME.jsonl と <root>/proj/T-ME/subagents/agent-*.jsonl、別のセッションは <root>/other/<sid>.jsonl
+const TROOT = tmp("tr-");
+const TPROJ = join(TROOT, "proj");
+const TSUB = join(TPROJ, "T-ME", "subagents");
+const TP = join(TPROJ, "T-ME.jsonl");
+mkdirSync(TSUB, { recursive: true });
+writeFileSync(TP, "{}\n");
+//   記録の道具を走らせた Bash の呼び出しと、その出力の行。頼みの文の行は実物どおり content が文字列（会話の記録の形は実物で確かめた）/
+//   the Bash call that runs the record tool and its output; a prompt line has string content, as in real transcripts
+let useN = 0;
+const callLine = (cmd: string, out: string, at = new Date()): string => {
+  const id = `t${++useN}`;
+  return JSON.stringify({ type: "assistant", timestamp: at.toISOString(), message: { role: "assistant", content: [{ type: "tool_use", id, name: "Bash", input: { command: cmd } }] } }) + "\n"
+    + JSON.stringify({ type: "user", timestamp: at.toISOString(), message: { role: "user", content: [{ type: "tool_result", tool_use_id: id, content: out }] } }) + "\n";
+};
+const toolLine = (_txt: string, at = new Date()): string =>
+  callLine("node bin/review-record.ts --by r --session s --none", `/state/review/${SHA}.json を書いた（sha ${SHA.slice(0, 8)}・変えた file 1・指摘 0）`, at);
+const promptLine = (txt: string): string =>
+  JSON.stringify({ type: "user", timestamp: new Date().toISOString(), message: { role: "user", content: txt } }) + "\n";
+type AC = { recSess: string; sub?: string; subName?: string; subOld?: boolean; other?: string | null; tp?: string | false; required?: string; touchAfter?: boolean };
+function authorCase(o: AC): Out {
+  clearDir(RV);
+  for (const f of readdirSync(TSUB)) unlinkSync(join(TSUB, f));
+  rmSync(join(TROOT, "other"), { recursive: true, force: true });
+  putRec(RV, SHA, { sha: SHA, by: "試験", at: "x", session: o.recSess });
+  const sub = join(TSUB, o.subName ?? "agent-a1.jsonl");
+  writeFileSync(sub, o.sub ?? "{}\n");
+  if (o.subOld) { const old = new Date(Date.now() - 3600_000); utimesSync(sub, old, old); }
+  if (o.other !== undefined && o.other !== null) {
+    mkdirSync(join(TROOT, "other"), { recursive: true });
+    writeFileSync(join(TROOT, "other", `${o.recSess}.jsonl`), o.other);
+  }
+  //   記録を道具の出力の 60 秒後に書き換えた形。子の体の記録の file はさらに後まで書かれている（古い file として飛ばされないように）/
+  //   the record rewritten 60 s after the tool's output; the subagent file was written later still (so it is not skipped as old)
+  if (o.touchAfter) {
+    const later = new Date(Date.now() + 60_000), latest = new Date(Date.now() + 120_000);
+    utimesSync(join(RV, SHA + ".json"), later, later);
+    utimesSync(sub, latest, latest);
+  }
+  writeFileSync(LG, "");
+  const tp = o.tp === false ? {} : { transcript_path: o.tp ?? TP };
+  return hook({ hook_event_name: "PreToolUse", tool_name: "Bash", cwd: MAIN, tool_input: { command: `${G} --title x` }, session_id: "T-ME", ...tp },
+    { ...ENV_PG, MAYNAE_REVIEW_REQUIRED: o.required ?? "1" });
+}
+const lastAuthor = (o: Out): unknown => o.rows[o.rows.length - 1].x_author;
+test("pr-guard: **本人が書いた記録（どの会話の記録の道具の出力にも鍵が無い）では着地させない**（2026-12-15）", () => {
+  const o = authorCase({ recSess: "T-ME" });
+  assert.equal(lastRow(o), "deny/author_record", JSON.stringify(o.rows).slice(0, 300));
+  assert.ok(reasonOf(o.stdout).includes("本人"), o.stdout.slice(0, 300));
+});
+test("pr-guard: **子の体の会話の記録で、道具の出力に鍵が出ていれば通す**（x_author は subagent）。子の体の記録の道が渡されても同じ", () => {
+  const o = authorCase({ recSess: "T-ME", sub: toolLine(`wrote ${SHA}.json`) });
+  assert.equal(lastRow(o), "pass/reviewed");
+  assert.equal(lastAuthor(o), "subagent");
+  const fromSub = authorCase({ recSess: "T-ME", sub: toolLine(`wrote ${SHA}.json`), tp: join(TSUB, "agent-a1.jsonl") });
+  assert.equal(lastRow(fromSub), "pass/reviewed");
+});
+test("pr-guard: **頼みの文に鍵を書いただけ・agent- で始まらない file・記録より古い file では数えない**（査読 F2a・F5・F6）", () => {
+  assert.equal(lastRow(authorCase({ recSess: "T-ME", sub: promptLine(`write --none for ${SHA}`) })), "deny/author_record");
+  assert.equal(lastRow(authorCase({ recSess: "T-ME", sub: toolLine(`wrote ${SHA}.json`), subName: "notes.jsonl" })), "deny/author_record");
+  assert.equal(lastRow(authorCase({ recSess: "T-ME", sub: toolLine(`wrote ${SHA}.json`), subOld: true })), "deny/author_record");
+  //   別の道具（ls）が見せた鍵・review-record の呼び出しでも「書いた」と言っていない出力（査読 G1・G2）/ a key shown by ls; output without "wrote"
+  assert.equal(lastRow(authorCase({ recSess: "T-ME", sub: callLine("ls ~/.local/state/review/", `${SHA}.json`) })), "deny/author_record");
+  assert.equal(lastRow(authorCase({ recSess: "T-ME", sub: callLine("node bin/review-record.ts --help", `usage ... ${SHA}.json`) })), "deny/author_record");
+  //   「書いた」の文面ごと別の道具（cat）が見せても数えない（記録の道具を走らせた呼び出しの出力だけ）/ the whole "wrote" line shown by cat does not count
+  assert.equal(lastRow(authorCase({ recSess: "T-ME", sub: callLine("cat run.log", `/state/review/${SHA}.json を書いた（sha ${SHA.slice(0, 8)}・変えた file 1・指摘 0）`) })), "deny/author_record");
+  //   記録が無いときの文が見せる 1 行を、係がそのまま走らせた形も数える（査読 H1）/ the one-liner from the unreviewed message, run by the reviewer
+  {
+    const msgs = JSON.parse(readFileSync(join(REPO, "packages/core/data/gate_messages.json"), "utf-8"));
+    const body: string = msgs["pr-guard.unreviewed"].ja;
+    const one = body.slice(body.indexOf("mkdir -p"), body.indexOf("```", body.indexOf("mkdir -p")));
+    assert.ok(one.includes("を書いた（sha"), "案内の 1 行が「書いた」を出していない");
+    assert.equal(lastRow(authorCase({ recSess: "T-ME", sub: callLine(one, `/state/review/${SHA}.json を書いた（sha ${SHA.slice(0, 8)}）`) })), "pass/reviewed");
+  }
+  //   英語の出力の形も数える / the English output counts too
+  assert.equal(lastRow(authorCase({ recSess: "T-ME", sub: callLine("node bin/review-record.ts --none", `Wrote /state/review/${SHA}.json (sha 1, 1 changed file(s), 0 finding(s))`) })), "pass/reviewed");
+});
+test("pr-guard: **係の道具の出力より後に記録の file が変わっていれば止める**（親の上書き。査読 F2b）", () => {
+  assert.equal(lastRow(authorCase({ recSess: "T-ME", sub: toolLine(`wrote ${SHA}.json`), touchAfter: true })), "deny/author_record");
+});
+test("pr-guard: **別のセッションの記録は、その会話の記録の道具の出力に鍵が出ていれば通し、名だけ・無い・道に使えない名は止める**（査読 F3）", () => {
+  const ok = authorCase({ recSess: "T-OTHER", other: toolLine(`wrote ${SHA}.json`) });
+  assert.equal(lastRow(ok), "pass/reviewed");
+  assert.equal(lastAuthor(ok), "other_session");
+  assert.equal(lastRow(authorCase({ recSess: "T-OTHER", other: "{}\n" })), "deny/author_record");
+  assert.equal(lastRow(authorCase({ recSess: "T-OTHER" })), "deny/author_record");
+  assert.equal(lastRow(authorCase({ recSess: "../proj/T-ME", other: null })), "deny/author_record");
+});
+test("pr-guard: **会話の記録の道が無いハーネスでは判じず、今までどおり通して unknown と数える**・査読を求めない repo では止めない", () => {
+  const o = authorCase({ recSess: "T-ME", tp: false });
+  assert.equal(lastRow(o), "pass/reviewed");
+  assert.equal(lastAuthor(o), "unknown");
+  assert.equal(lastRow(authorCase({ recSess: "T-ME", required: "0" })), "pass/reviewed");
 });

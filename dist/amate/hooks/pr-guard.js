@@ -45,7 +45,7 @@
 // 見つけた所: 別のリポジトリでの実測（2026-08-30）／ 周知の依頼は利用者
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { emit, close, deny, falsy, isEntry, noteCrash, pyShlexSplit, PY_WS, recorder, run, segments, stateDir, text, UTF8,              } from "./lib/gate.js";
@@ -123,6 +123,7 @@ export const RULES = [
   "unreviewed",
   "unreviewed_not_required",   // no record where review is not required: told, not stopped (2026-12-02) / 査読を求めない所の記録なし（止めずに知らせる）
   "repair_left",            // the tree's record still has a kind: repair finding (2026-10-11) / repair が残る
+  "author_record",          // the record was written by the author, not a subagent or another session (2026-12-15) / 本人が書いた記録
   "allow_repair",           // landed knowing the repair (allow REPAIR) / repair を承知で着地した
   "head",                   // the PR's HEAD differs from the tree's; the record was looked up by the PR's contents (2026-10-20) / PR の HEAD の中身で引いた
   "head_missing",           // the PR's HEAD is not in this clone (asks for a fetch) / PR の HEAD がこの clone に無い
@@ -436,6 +437,81 @@ const LANDING_LOOSE = new RegExp(`${NB}gh${S}+pr${S}+(ready|merge)${NA}`, "u");
 //   `"review": {"required": true|false}`、次に `MAYNAE_REVIEW_DEFAULT` の "1"・"0"、最後に REVIEW_DEFAULT。求めないなら止めずに知らせる。
 //   `MAYNAE_REVIEW_DEFAULT`（2026-12-05）は、門を取り込んで既定で止めたい製品のため。最初の摘みと違い、repo の設定 file がこれより先に効く
 const REVIEW_DEFAULT = false;
+/** The latest time (ms) the record tool, run in this transcript, said it wrote `<key>.json`, or 0. Only the output of a Bash call
+ *  that runs review-record counts: a key in a prompt, or shown by another tool (`ls`, `cat`), does not (review 2026-12-15, F2a and G1) /
+ *  この会話の記録の中で、記録の道具（review-record）が `<key>.json` を書いたと言った最後の時刻（ms）。無ければ 0。数えるのは review-record を
+ *  走らせた Bash の出力だけ。頼みの文の鍵や、別の道具（ls・cat）が見せた鍵は数えない */
+//   the record tool, or the one-liner the unreviewed message shows (it prints the same "wrote" line) / 記録の道具か、記録が無いときの文が見せる 1 行
+export const RECORD_TOOL = /\breview-record\.(?:ts|mts|js)\b|json\.dump\(r,open\(p,'w'\),ensure_ascii=False\)\s*\n?\s*print\((?:p\+' を書いた（sha '|'Wrote '\+p\+' \(sha ')/;
+export function keyInToolResults(file        , key        )         {
+  let text = "";
+  try { text = readFileSync(file, "utf-8"); } catch { return 0; }
+  if (!text.includes(key)) return 0;
+  const said = new RegExp(`${key}\\.json (?:を書いた（|\\(sha )`);
+  const wrote = (s        )          => said.test(s) || new RegExp(`^Wrote \\S*${key}\\.json \\(`, "m").test(s);
+  const uses = new Set        ();
+  let last = 0;
+  for (const ln of text.split("\n")) {
+    let o         ;
+    try { o = JSON.parse(ln); } catch { continue; }
+    const m = isDict(o) ? (o           ).message : null;
+    const c = isDict(m) ? (m           ).content : null;
+    if (!Array.isArray(c)) continue;
+    for (const x of c) {
+      if (!isDict(x)) continue;
+      if (x.type === "tool_use" && x.name === "Bash" && isDict(x.input) && RECORD_TOOL.test(pyStr((x.input           ).command))) uses.add(pyStr(x.id));
+      if (x.type !== "tool_result" || !uses.has(pyStr(x.tool_use_id))) continue;
+      const out = typeof x.content === "string" ? x.content : JSON.stringify(x.content ?? "");
+      if (!out.includes(key) || !wrote(typeof x.content === "string" ? x.content : out.replace(/\\n/g, "\n"))) continue;
+      const t = Date.parse(pyStr((o           ).timestamp));
+      last = Math.max(last, Number.isFinite(t) ? t : 1);
+    }
+  }
+  return last;
+}
+
+/** **Who wrote the record** (2026-12-15, the owner's decision: a review record counts only when someone other than the author wrote it).
+ *  "subagent": in a subagent transcript of this session, the record tool run by Bash said it wrote the record; "other_session": the same
+ *  in the transcripts of the session the record names (another one, on this machine); "author": neither, or the record file changed after
+ *  the last such output (the parent rewrote it; review F2b). Transcripts are ordinary files and no gate stops a parent appending to them
+ *  yet (premise P-TRANSCRIPTS). Files older than the record are not read (review F5) /
+ *  **記録を書いたのは誰か**（2026-12-15、オーナーの決め: 査読の記録は本人以外が書いたものだけ数える）。
+ *  "subagent": このセッションの子の体の会話の記録で、Bash で走らせた記録の道具が「その記録を書いた」と出力した。"other_session": 記録が
+ *  名指す別のセッション（この機械）の会話の記録で同じことが起きた。"author": どちらでもない、または最後のその出力より後に記録の file が
+ *  変わった（親が書き換えた）。会話の記録はふつうの file で、親の書き足しを止める門はまだ無い（前提 P-TRANSCRIPTS）。記録より古い file は読まない */
+export function authorOf(transcriptPath        , me        , recSess        , key        , recMtimeMs        )                                          {
+  const SID = /^[\w-]+$/;
+  //   A subagent's own transcript path (…/<session>/subagents/agent-*.jsonl) is read as its session's folder (review F6) /
+  //   子の体の会話の記録の道が渡されたら、親のセッションの置き場として読む
+  const parts = transcriptPath.split(/[\\/]/);
+  const si = parts.lastIndexOf("subagents");
+  const proj = si >= 2 ? parts.slice(0, si - 1).join("/") : dirname(transcriptPath);
+  const SLACK = 2000;   // the tool writes the file, then its output is logged / 道具が file を書き、その後に出力が記録される
+  const seen = (files          )          => {
+    let last = 0;
+    for (const f of files) {
+      try { if (statSync(f).mtimeMs + SLACK < recMtimeMs) continue; } catch { continue; }
+      last = Math.max(last, keyInToolResults(f, key));
+    }
+    return last > 0 && recMtimeMs <= last + SLACK;
+  };
+  const agents = (root        , sid        )           => {
+    const sub = join(root, sid, "subagents");
+    try { return readdirSync(sub).filter((f) => f.startsWith("agent-") && f.endsWith(".jsonl")).map((f) => join(sub, f)); } catch { return []; }
+  };
+  if (SID.test(me) && seen(agents(proj, me))) return "subagent";
+  if (recSess && recSess !== me && SID.test(recSess)) {
+    const root = dirname(proj);
+    let projs           = [];
+    try { projs = readdirSync(root); } catch { /* none / 無い */ }
+    for (const pr of projs) {
+      const main = join(root, pr, `${recSess}.jsonl`);
+      if (existsSync(main) && seen([main, ...agents(join(root, pr), recSess)])) return "other_session";
+    }
+  }
+  return "author";
+}
+
 export function reviewRequired(top        )          {
   const e = process.env.MAYNAE_REVIEW_REQUIRED;
   if (e === "1") return true;
@@ -666,7 +742,22 @@ function gate(d         , event         )       {
       }
     }
     const byOf = (x         )         => cut(pyStr(pyGet(x, "by")), 40);
-    record(d, "pass", "reviewed", { sha: sha.slice(0, 12),
+    //   **Only a record someone other than the author wrote** (2026-12-15, the owner's decision; same: on 08-30 it was only shown, and a
+    //   self-written `--none` landed PRs). Judged from the transcripts the harness hands over; without transcript_path (another harness,
+    //   tests) it cannot be judged and passes as before, counted as unknown /
+    //   **本人以外が書いた記録だけ**（2026-12-15、オーナーの決め。08-30 からは見せるだけで、本人が書いた `--none` で PR が着地していた）。
+    //   ハーネスが渡す会話の記録の道で判じる。transcript_path が無ければ（別のハーネス・試験）判じられないので今までどおり通し、unknown と数える
+    const tp = falsy(d.transcript_path) ? "" : pyStr(d.transcript_path);
+    let recMtime = 0;
+    try { recMtime = hitKey ? statSync(join(reviewDir(), `${hitKey}.json`)).mtimeMs : 0; } catch { /* unreadable: 0 / 読めない */ }
+    const author = tp && hitKey ? authorOf(tp, me, bySess, hitKey, recMtime) : "unknown";
+    if (author === "author" && reviewRequired(pyStrip(git(cwd, "rev-parse", "--show-toplevel") || ""))) {
+      record(d, "deny", "author_record", { sha: sha.slice(0, 12), key: (key || "").slice(0, 12), x_gate: g, x_same_session: same,
+        x_by: byOf(r) });
+      deny(text("pr-guard.author_record", { gate: g, rec: cut(hitKey || "", 12), by: byOf(r) }));
+      return;
+    }
+    record(d, "pass", "reviewed", { sha: sha.slice(0, 12), x_author: author,
       x_round: rget("x_round"), x_advice: rget("x_advice"), x_round_error: rget("x_round_error"),
       x_findings: cut([...kinds.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, n]) => `${k}:${n}`).join(","), 80),
       key: (key || "").slice(0, 12),

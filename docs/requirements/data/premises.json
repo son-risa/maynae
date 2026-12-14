@@ -1169,8 +1169,8 @@
     {
       "id": "P-REVIEW-RECORD-TRUSTED",
       "kind": "見える物",
-      "ja": "読んだ記録は file を書ける誰でも書ける。門は在るかだけを見て、誰が書いたか・中身が正しいかは見ない。",
-      "en": "Anyone who can write files can write the review record; the gate checks only that it exists, not who wrote it or what it says.",
+      "ja": "読んだ記録は file を書ける誰でも書ける。中身が正しいかは見ない。誰が書いたかは、会話の記録の道具の出力に鍵が出たかで見る（規則 author_record、2026-12-15）。",
+      "en": "Anyone who can write files can write the review record; the gate does not check what it says. Who wrote it is judged from whether a tool's output in the transcripts showed its key (rule author_record, 2026-12-15).",
       "basis": [
         "code: a comment in the gate that relies on it (not read in Claude Code's documentation)"
       ],
@@ -1180,6 +1180,23 @@
       "if_broken": {
         "ja": "まだ書いていない（門の頁から足した前提。崩れたときの影響は調べていない）",
         "en": "Not written yet (added from the gate pages; what breaks has not been worked out)."
+      }
+    },
+    {
+      "id": "P-TRANSCRIPTS",
+      "kind": "見える物",
+      "ja": "ハーネスは会話の記録の道（transcript_path）を門に渡し、子の体の会話の記録は `<その folder>/<session>/subagents/agent-*.jsonl` に在る。会話の記録はふつうの file なので、親がそこへ書き足すと通れる。止める門はまだ無い。",
+      "en": "The harness hands the gate its transcript path (transcript_path), and subagent transcripts sit at `<that folder>/<session>/subagents/agent-*.jsonl`. Transcripts are ordinary files, so a parent that appends to them gets through; no gate stops that yet.",
+      "basis": [
+        "code: the subagent transcript path is the one body-guard reads (checked on a real session); the rest is not in Claude Code's documentation"
+      ],
+      "relies": [
+        "pr-guard",
+        "body-guard"
+      ],
+      "if_broken": {
+        "ja": "道や形が変わると、子の体が書いた記録も author_record で止まる（止める側に倒れる）。書き込みを止める門が無いと、親が会話の記録に書き足して通れる。",
+        "en": "If the path or format changes, records subagents wrote also stop at author_record (it fails closed). Without a guard on writes, the parent can append to a transcript and pass."
       }
     },
     {
