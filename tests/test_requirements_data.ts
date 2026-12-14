@@ -67,3 +67,17 @@ test("引いた file: **表と門の頁が引く packages/・adapters/・tests/ 
     }
   assert.deepEqual([...new Set(missing)], []);
 });
+
+//   The text of the requirements the cards point to sits beside the ledger (2026-12-15: requirement and promise texts live in each repo).
+//   It holds exactly the numbers some card names, each with English, Japanese and where it was taken from /
+//   カードが指す要件の本文を台帳の隣に置く（2026-12-15、要件・約束の文は各 repo）。どれかのカードが指す番号をちょうど持ち、どれも英語・日本語・出どころを持つ
+test("約束の台帳: **requirements.json は約束カードが指す番号（spec）をちょうど持ち、どれも text・ja・source を持つ**（番号だけで本文の無い要件を残さない）", () => {
+  const ledger = join(ROOT, ".vicara", "ledger");
+  const promises = JSON.parse(readFileSync(join(ledger, "promises.json"), "utf-8"));
+  const req = JSON.parse(readFileSync(join(ledger, "requirements.json"), "utf-8"));
+  const used = [...new Set<string>(Object.entries(promises).filter(([k]) => !k.startsWith("_")).flatMap(([, v]: [string, any]) => v.spec ?? []))].sort();
+  const empty = Object.keys(req).filter((d) => ["text", "ja", "source"].some((f) => !String(req[d]?.[f] ?? "").trim()));
+  assert.ok(used.length > 0, "カードの spec が 1 つも読めない");
+  assert.deepEqual(Object.keys(req).sort(), used, "requirements.json の番号とカードが指す番号が食い違う");
+  assert.deepEqual(empty, [], "欄の欠けた番号");
+});

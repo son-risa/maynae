@@ -1,0 +1,37 @@
+{
+ "D-06": {
+  "text": "The function formulas (check(promise) → check function, check function(subject, state) → judgment) and the 2-layer structure (the doing may be probabilistic, the gate is deterministic)",
+  "ja": "関数の式（検査（約束）→ 検査関数、検査関数（対象，状態）→ 判定）と 2 層の構造（遂行は確率的でよい、門は決定的）",
+  "source": "vicara docs/design/00_index.md D-06"
+ },
+ "D-09": {
+  "text": "Second-kind mutations (breaking the check itself)",
+  "ja": "第 2 の壊し方（検査そのものを壊す）",
+  "source": "vicara docs/design/00_index.md D-09"
+ },
+ "D-22": {
+  "text": "Gates for AI agents (gates at the checkpoints)",
+  "ja": "AI エージェントの門（関所の門）",
+  "source": "vicara docs/design/00_index.md D-22"
+ },
+ "D-23": {
+  "text": "The document port (from our own design document and an earlier outline) and promises about expression",
+  "ja": "文書の口（自社の設計書・以前の骨子から）と表現の約束",
+  "source": "vicara docs/design/00_index.md D-23"
+ },
+ "D-28": {
+  "text": "Forms observable from outside (ledger files, gate display, report output, CI stages)",
+  "ja": "外から観測できる形（台帳の file・門の表示・報告の出力・CI の段）",
+  "source": "vicara docs/design/00_index.md D-28"
+ },
+ "D-30": {
+  "text": "Running the measuring tool (copies, marks, narrowing, parallelism, keys, progress and records, CI stages)",
+  "ja": "測る器の運用（写し・印・絞り・並列・鍵・進捗と記録・CI の段）",
+  "source": "vicara docs/design/00_index.md D-30"
+ },
+ "D-32": {
+  "text": "Records and advice for the review loop (counting rounds with follows, pointing at findings by their text, place by blame, the advice table)",
+  "ja": "査読の輪の記録と助言（follows で巡を数える・指摘は字面で指す・場所は blame・助言の表）",
+  "source": "vicara docs/design/00_index.md D-32"
+ }
+}
