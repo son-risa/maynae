@@ -1,0 +1,143 @@
+// The slot for heavy runs (packages/slot/slot.ts): order, limits, dead tickets and the exit code.
+// 重い走行の枠（packages/slot/slot.ts）: 順番・上限・死んだ札・終わりの rc。
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { hostname, tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { limits, mayStart, tickets, type Ticket } from "../packages/slot/slot.ts";
+
+delete process.env.NODE_TEST_CONTEXT;
+const SLOT = join(dirname(fileURLToPath(import.meta.url)), "..", "packages", "slot", "slot.ts");
+
+function home(max: number | null): string {
+  const d = mkdtempSync(join(tmpdir(), "slot-test-"));
+  mkdirSync(join(d, "slots"));
+  if (max !== null) writeFileSync(join(d, "slots.json"), JSON.stringify({ max, min_free_gb: 0 }));
+  return d;
+}
+
+/** Run one held command: it writes its start and end times (ms) to log, holding the slot for ms / 枠を ms だけ握る命令。始めと終わりの時刻を書く */
+function hold(d: string, tag: string, ms: number, weight = 1): Promise<number> {
+  const log = join(d, "log");
+  const body = `const f=require("fs");f.appendFileSync(${JSON.stringify(log)},"${tag} s "+Date.now()+"\\n");`
+    + `setTimeout(()=>{f.appendFileSync(${JSON.stringify(log)},"${tag} e "+Date.now()+"\\n");process.exit(${tag === "x" ? 7 : 0})},${ms})`;
+  return new Promise((res) => {
+    const p = spawn(process.execPath, [SLOT, "run", "--name", tag, "--weight", String(weight), "--", process.execPath, "-e", body],
+      { env: { ...process.env, MAYNAE_SLOT_DIR: join(d, "slots"), MAYNAE_SLOT_POLL_MS: "50" }, stdio: "ignore" });
+    p.on("close", (c) => res(c ?? -1));
+  });
+}
+
+function spans(d: string): Record<string, [number, number]> {
+  const o: Record<string, [number, number]> = {};
+  for (const l of readFileSync(join(d, "log"), "utf-8").trim().split("\n")) {
+    const [t, k, v] = l.split(" ");
+    (o[t] ||= [0, 0])[k === "s" ? 0 : 1] = Number(v);
+  }
+  return o;
+}
+const overlap = (a: [number, number], b: [number, number]): boolean => a[0] < b[1] && b[0] < a[1];
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+test("slot: **slots.json が無ければ同時に 1 本**: 2 本目は 1 本目が終わってから始まる", async () => {
+  const d = home(null);
+  try {
+    const a = hold(d, "a", 600);
+    await sleep(150);
+    await Promise.all([a, hold(d, "b", 100)]);
+    const s = spans(d);
+    assert.equal(overlap(s.a, s.b), false, JSON.stringify(s));
+    assert.ok(s.b[0] >= s.a[1], JSON.stringify(s));
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test("slot: **max 2 なら 2 本が重なって走り、3 本目は待つ**", async () => {
+  const d = home(2);
+  try {
+    const a = hold(d, "a", 700);
+    await sleep(100);
+    const b = hold(d, "b", 700);
+    await sleep(150);
+    await Promise.all([a, b, hold(d, "c", 100)]);
+    const s = spans(d);
+    assert.equal(overlap(s.a, s.b), true, JSON.stringify(s));
+    assert.ok(s.c[0] >= Math.min(s.a[1], s.b[1]), JSON.stringify(s));
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test("slot: **重さを数える**: max 2 で重さ 2 の走行の横では、重さ 1 も待つ", async () => {
+  const d = home(2);
+  try {
+    const a = hold(d, "a", 600, 2);
+    await sleep(150);
+    await Promise.all([a, hold(d, "b", 100, 1)]);
+    const s = spans(d);
+    assert.equal(overlap(s.a, s.b), false, JSON.stringify(s));
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test("slot: **過程の消えた札は数えず片づける**（殺された走行が枠を握り続けない）", async () => {
+  const d = home(null);
+  try {
+    //   A pid far above any real one on this machine / この機械の本物より遥かに大きい pid
+    const dead = { pid: 2 ** 30, host: hostname(), name: "dead", weight: 1, made: 1, cwd: "/" };
+    writeFileSync(join(d, "slots", "1-dead.json"), JSON.stringify(dead));
+    const t0 = Date.now();
+    assert.equal(await hold(d, "a", 50), 0);
+    assert.ok(Date.now() - t0 < 5000);
+    assert.deepEqual(readdirSync(join(d, "slots")), []);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test("slot: **終わりの rc は命令のもの**、終われば札は残らない", async () => {
+  const d = home(null);
+  try {
+    assert.equal(await hold(d, "x", 30), 7);
+    assert.deepEqual(readdirSync(join(d, "slots")), []);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test("slot: **入れ子の走行は 2 枚目の札を取らない**（上限 1 で外の札が中を永久に待たせない）", async () => {
+  const d = home(null);
+  try {
+    const log = join(d, "log");
+    const env = { ...process.env, MAYNAE_SLOT_DIR: join(d, "slots"), MAYNAE_SLOT_POLL_MS: "50" };
+    delete env.MAYNAE_SLOT_HELD;
+    const body = `require("fs").writeFileSync(${JSON.stringify(log)},String(require("fs").readdirSync(${JSON.stringify(join(d, "slots"))}).length))`;
+    const t0 = Date.now();
+    const rc = await new Promise<number>((res) => {
+      const p = spawn(process.execPath, [SLOT, "run", "--name", "outer", "--", process.execPath, SLOT, "run", "--name", "inner", "--",
+        process.execPath, "-e", body], { env, stdio: "ignore" });
+      const kill = setTimeout(() => p.kill("SIGKILL"), 8000);
+      p.on("close", (c) => { clearTimeout(kill); res(c ?? -1); });
+    });
+    assert.equal(rc, 0, `rc=${rc}（8 秒で殺したなら中が待ち続けた）`);
+    assert.ok(Date.now() - t0 < 8000);
+    assert.equal(readFileSync(log, "utf-8"), "1", "中が走った時の札は外の 1 枚だけ");
+    assert.deepEqual(readdirSync(join(d, "slots")), []);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test("slot: mayStart: 前が空なら max より重くても走る／前があれば記憶の空きも見る", () => {
+  const t = (file: string, weight: number, made: number): Ticket => ({ file, pid: 1, host: "h", name: file, weight, made, cwd: "/" });
+  const a = t("a", 1, 1), b = t("b", 3, 2);
+  assert.equal(mayStart([b], b, { max: 2, min_free_gb: 0 }, null), true);
+  assert.equal(mayStart([a, b], b, { max: 5, min_free_gb: 4 }, 2), false);
+  assert.equal(mayStart([a, b], b, { max: 5, min_free_gb: 4 }, 8), true);
+  assert.equal(mayStart([a, b], b, { max: 5, min_free_gb: 4 }, null), true);
+});
+
+test("slot: limits: 壊れた・小さすぎる slots.json は既定（1 本）に戻る", () => {
+  const d = home(null);
+  try {
+    assert.deepEqual(limits(join(d, "slots")), { max: 1, min_free_gb: 0 });
+    writeFileSync(join(d, "slots.json"), "{");
+    assert.deepEqual(limits(join(d, "slots")), { max: 1, min_free_gb: 0 });
+    writeFileSync(join(d, "slots.json"), JSON.stringify({ max: 0, min_free_gb: -1 }));
+    assert.deepEqual(limits(join(d, "slots")), { max: 1, min_free_gb: 0 });
+    assert.deepEqual(tickets(join(d, "nothing")), []);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
