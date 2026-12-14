@@ -82,3 +82,23 @@
 | [compact-note](compact-note_ja.md) | PreCompact・SessionStart | 圧縮の前に仕事の状態を書き置き、圧縮の後に読み直させます。 |
 | [token-advice](token-advice_ja.md) | SessionStart | 自動圧縮の設定を勧めます。 |
 | [peer-guard](peer-guard_ja.md) | SessionStart | 査読の決まりのための状態を溜めます。 |
+
+## 組で分けた一覧
+
+25 本の門は、守るものによって 6 つの組に分かれます。
+
+| 組 | 門 | 守るもの |
+|---|---|---|
+| 守りの門 | secret-guard・discard-guard・transcript-guard・npm-age-guard・heavy-guard | 秘密の値・捨てたら戻せない作業・会話の記録・入れる部品・機械の余力 |
+| 合流の門 | pr-guard・push-guard・branch-guard | PR の着地・押す時機・枝 |
+| 確かめの門 | hearsay-guard・intent-guard・rc-guard | 見ていないことを「確かめた」と言わない・終わりの状態の読み違え |
+| 伝え方の門 | lang-guard・progress-guard・bell-guard・list-guard | 返事の言語・進み具合の伝え方・呼び鈴の長さ・人の一覧 |
+| 体の門 | body-guard・payload-guard・peer-guard | 子の体（subagent）の道具・課題文・査読の起こし方 |
+| 知らせ（止めない） | compact-note・cut-note・plain-note・progress-note・token-advice・stall-watch・review-recorder | 一言を添える・数える |
+
+門のほかに、作法が 4 つ（plain-writing・report-manners・research-manners・requirements-manners）と、体が 2 組 5 つあります。査読の体（gatekeeper・peer・clusterer）と、確かめの体（replicator・blind-reader）です。
+
+## 試験の言葉
+
+- **稼働試験**: 門・作法・体が、決めたとおりに動くかを試す試験です。`tests/` にあり、誰でも、いつでも走らせられます。
+- **約束試験**: 約束（番号の付いた、守るべき決め）と結んだ稼働試験です。約束は台帳の `promises.json` にあります。

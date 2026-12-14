@@ -82,3 +82,23 @@ A gate that crashes stops the reply instead of letting it through.
 | [compact-note](compact-note.md) | PreCompact, SessionStart | Writes the state of the work before compaction and asks to read it after. |
 | [token-advice](token-advice.md) | SessionStart | Suggests an auto-compact setting. |
 | [peer-guard](peer-guard.md) | SessionStart | Collects state for the review rules. |
+
+## Gates by group
+
+The 25 gates fall into 6 groups by what they protect.
+
+| Group | Gates | What it protects |
+|---|---|---|
+| Guard gates | secret-guard, discard-guard, transcript-guard, npm-age-guard, heavy-guard | secret values, work that cannot be undone, conversation records, packages installed, the machine's headroom |
+| Merge gates | pr-guard, push-guard, branch-guard | landing a PR, when to push, branches |
+| Check gates | hearsay-guard, intent-guard, rc-guard | saying "checked" without having looked, misreading an exit status |
+| Telling gates | lang-guard, progress-guard, bell-guard, list-guard | the reply language, how progress is told, the length of a bell, the person's lists |
+| Body gates | body-guard, payload-guard, peer-guard | a subagent's tools, its task text, how reviewers are started |
+| Notes (never stop) | compact-note, cut-note, plain-note, progress-note, token-advice, stall-watch, review-recorder | adding a line, counting |
+
+Besides the gates there are 4 manners (plain-writing, report-manners, research-manners, requirements-manners) and 5 bodies in 2 groups: review bodies (gatekeeper, peer, clusterer) and checking bodies (replicator, blind-reader).
+
+## Words for tests
+
+- **Operation test**: a test that checks a gate, manner or body works as decided. It lives in `tests/`; anyone can run it at any time.
+- **Promise test**: an operation test bound to a promise (a numbered rule the gate must keep). Promises are in the ledger file `promises.json`.
