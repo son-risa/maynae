@@ -1068,3 +1068,46 @@ test("pr-guard: **pr-guard・peer-guard: 巡を数える道具の待ちは、dis
   };
   assert.ok(disp && Object.values(waits).every((w) => w.length && Math.max(...w) < disp), `dispatch=${disp} ／ 待ち=${JSON.stringify(waits)}`);
 });
+
+// ---- **A record the author wrote does not land** (2026-12-15, the owner's decision) / **本人が書いた記録では着地させない** ----
+//   会話の記録の置き場を作る: <root>/<proj>/<me>.jsonl と <root>/<proj>/<me>/subagents/agent-*.jsonl、別のセッションは <root>/<other>/<sid>.jsonl
+const TROOT = tmp("tr-");
+const TPROJ = join(TROOT, "proj");
+const TP = join(TPROJ, "T-ME.jsonl");
+mkdirSync(join(TPROJ, "T-ME", "subagents"), { recursive: true });
+writeFileSync(TP, "{}\n");
+function authorCase(o: { recSess: string; subMentions?: boolean; otherExists?: boolean; tp?: boolean; required?: string }): Out {
+  clearDir(RV);
+  for (const f of readdirSync(join(TPROJ, "T-ME", "subagents"))) unlinkSync(join(TPROJ, "T-ME", "subagents", f));
+  writeFileSync(join(TPROJ, "T-ME", "subagents", "agent-a1.jsonl"), o.subMentions ? `{"x":"wrote ${SHA}.json"}\n` : "{}\n");
+  rmSync(join(TROOT, "other"), { recursive: true, force: true });
+  if (o.otherExists) { mkdirSync(join(TROOT, "other"), { recursive: true }); writeFileSync(join(TROOT, "other", `${o.recSess}.jsonl`), "{}\n"); }
+  putRec(RV, SHA, { sha: SHA, by: "試験", at: "x", session: o.recSess });
+  writeFileSync(LG, "");
+  return hook({ hook_event_name: "PreToolUse", tool_name: "Bash", cwd: MAIN, tool_input: { command: `${G} --title x` }, session_id: "T-ME",
+    ...(o.tp === false ? {} : { transcript_path: TP }) }, { ...ENV_PG, MAYNAE_REVIEW_REQUIRED: o.required ?? "1" });
+}
+test("pr-guard: **本人が書いた記録（子の体の記録に鍵が無く、別のセッションでもない）では着地させない**（2026-12-15）", () => {
+  const o = authorCase({ recSess: "T-ME" });
+  assert.equal(lastRow(o), "deny/author_record", JSON.stringify(o.rows).slice(0, 300));
+  assert.ok(reasonOf(o.stdout).includes("本人"), o.stdout.slice(0, 300));
+});
+test("pr-guard: **子の体の会話の記録に記録の鍵が出ていれば通す**（x_author は subagent）", () => {
+  const o = authorCase({ recSess: "T-ME", subMentions: true });
+  assert.equal(lastRow(o), "pass/reviewed");
+  assert.equal(o.rows[o.rows.length - 1].x_author, "subagent");
+});
+test("pr-guard: **別のセッションの記録は、その会話の記録がこの機械に在れば通し、無ければ止める**", () => {
+  const ok = authorCase({ recSess: "T-OTHER", otherExists: true });
+  assert.equal(lastRow(ok), "pass/reviewed");
+  assert.equal(ok.rows[ok.rows.length - 1].x_author, "other_session");
+  assert.equal(lastRow(authorCase({ recSess: "T-OTHER" })), "deny/author_record");
+  //   道に使えない session の名は別のセッションと読まない / a session name unusable as a path is not another session
+  assert.equal(lastRow(authorCase({ recSess: "../proj/T-ME" })), "deny/author_record");
+});
+test("pr-guard: **会話の記録の道が無いハーネスでは判じず、今までどおり通して unknown と数える**・査読を求めない repo では止めない", () => {
+  const o = authorCase({ recSess: "T-ME", tp: false });
+  assert.equal(lastRow(o), "pass/reviewed");
+  assert.equal(o.rows[o.rows.length - 1].x_author, "unknown");
+  assert.equal(lastRow(authorCase({ recSess: "T-ME", required: "0" })), "pass/reviewed");
+});

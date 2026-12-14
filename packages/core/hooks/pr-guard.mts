@@ -45,7 +45,7 @@
 // 見つけた所: 別のリポジトリでの実測（2026-08-30）／ 周知の依頼は利用者
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { emit, close, deny, falsy, isEntry, noteCrash, pyShlexSplit, PY_WS, recorder, run, segments, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
@@ -123,6 +123,7 @@ export const RULES = [
   "unreviewed",
   "unreviewed_not_required",   // no record where review is not required: told, not stopped (2026-12-02) / 査読を求めない所の記録なし（止めずに知らせる）
   "repair_left",            // the tree's record still has a kind: repair finding (2026-10-11) / repair が残る
+  "author_record",          // the record was written by the author, not a subagent or another session (2026-12-15) / 本人が書いた記録
   "allow_repair",           // landed knowing the repair (allow REPAIR) / repair を承知で着地した
   "head",                   // the PR's HEAD differs from the tree's; the record was looked up by the PR's contents (2026-10-20) / PR の HEAD の中身で引いた
   "head_missing",           // the PR's HEAD is not in this clone (asks for a fetch) / PR の HEAD がこの clone に無い
@@ -436,6 +437,33 @@ const LANDING_LOOSE = new RegExp(`${NB}gh${S}+pr${S}+(ready|merge)${NA}`, "u");
 //   `"review": {"required": true|false}`、次に `MAYNAE_REVIEW_DEFAULT` の "1"・"0"、最後に REVIEW_DEFAULT。求めないなら止めずに知らせる。
 //   `MAYNAE_REVIEW_DEFAULT`（2026-12-05）は、門を取り込んで既定で止めたい製品のため。最初の摘みと違い、repo の設定 file がこれより先に効く
 const REVIEW_DEFAULT = false;
+/** **Who wrote the record** (2026-12-15, the owner's decision: a review record counts only when someone other than the author wrote it).
+ *  "subagent": the record's key appears in a subagent transcript of this session (the parent cannot write into those);
+ *  "other_session": the record names another session whose transcript exists on this machine; "author": neither /
+ *  **記録を書いたのは誰か**（2026-12-15、オーナーの決め: 査読の記録は本人以外が書いたものだけ数える）。
+ *  "subagent": 記録の鍵が、このセッションの子の体の会話の記録に出ている（親はそこへ書けない）。"other_session": 記録が名指す別のセッションの
+ *  会話の記録がこの機械に在る。"author": どちらでもない */
+export function authorOf(transcriptPath: string, me: string, recSess: string, key: string): "subagent" | "other_session" | "author" {
+  const SID = /^[\w-]+$/;
+  const proj = dirname(transcriptPath);
+  if (SID.test(me)) {
+    const sub = join(proj, me, "subagents");
+    let names: string[] = [];
+    try { names = readdirSync(sub); } catch { /* no subagents / 子の体が無い */ }
+    for (const f of names) {
+      if (!f.startsWith("agent-") || !f.endsWith(".jsonl")) continue;
+      try { if (readFileSync(join(sub, f), "utf-8").includes(key)) return "subagent"; } catch { /* unreadable / 読めない */ }
+    }
+  }
+  if (recSess && recSess !== me && SID.test(recSess)) {
+    const root = dirname(proj);
+    let projs: string[] = [];
+    try { projs = readdirSync(root); } catch { /* none / 無い */ }
+    for (const pr of projs) if (existsSync(join(root, pr, `${recSess}.jsonl`))) return "other_session";
+  }
+  return "author";
+}
+
 export function reviewRequired(top: string): boolean {
   const e = process.env.MAYNAE_REVIEW_REQUIRED;
   if (e === "1") return true;
@@ -666,7 +694,20 @@ function gate(d: Payload, event: unknown): void {
       }
     }
     const byOf = (x: Payload): string => cut(pyStr(pyGet(x, "by")), 40);
-    record(d, "pass", "reviewed", { sha: sha.slice(0, 12),
+    //   **Only a record someone other than the author wrote** (2026-12-15, the owner's decision; same: on 08-30 it was only shown, and a
+    //   self-written `--none` landed PRs). Judged from the transcripts the harness hands over; without transcript_path (another harness,
+    //   tests) it cannot be judged and passes as before, counted as unknown /
+    //   **本人以外が書いた記録だけ**（2026-12-15、オーナーの決め。08-30 からは見せるだけで、本人が書いた `--none` で PR が着地していた）。
+    //   ハーネスが渡す会話の記録の道で判じる。transcript_path が無ければ（別のハーネス・試験）判じられないので今までどおり通し、unknown と数える
+    const tp = falsy(d.transcript_path) ? "" : pyStr(d.transcript_path);
+    const author = tp && hitKey ? authorOf(tp, me, bySess, hitKey) : "unknown";
+    if (author === "author" && reviewRequired(pyStrip(git(cwd, "rev-parse", "--show-toplevel") || ""))) {
+      record(d, "deny", "author_record", { sha: sha.slice(0, 12), key: (key || "").slice(0, 12), x_gate: g, x_same_session: same,
+        x_by: byOf(r) });
+      deny(text("pr-guard.author_record", { gate: g, rec: cut(hitKey || "", 12), by: byOf(r) }));
+      return;
+    }
+    record(d, "pass", "reviewed", { sha: sha.slice(0, 12), x_author: author,
       x_round: rget("x_round"), x_advice: rget("x_advice"), x_round_error: rget("x_round_error"),
       x_findings: cut([...kinds.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, n]) => `${k}:${n}`).join(","), 80),
       key: (key || "").slice(0, 12),
