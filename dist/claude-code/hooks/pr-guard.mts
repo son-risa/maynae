@@ -437,38 +437,47 @@ const LANDING_LOOSE = new RegExp(`${NB}gh${S}+pr${S}+(ready|merge)${NA}`, "u");
 //   `"review": {"required": true|false}`、次に `MAYNAE_REVIEW_DEFAULT` の "1"・"0"、最後に REVIEW_DEFAULT。求めないなら止めずに知らせる。
 //   `MAYNAE_REVIEW_DEFAULT`（2026-12-05）は、門を取り込んで既定で止めたい製品のため。最初の摘みと違い、repo の設定 file がこれより先に効く
 const REVIEW_DEFAULT = false;
-/** The latest time (ms) a tool's output in one transcript showed `key`, or 0. Only tool results count: a key the parent wrote into
- *  its request to the subagent sits in a prompt line, not in a tool result (review 2026-12-15, F2a) /
- *  1 つの会話の記録で、道具の出力（tool_result）に `key` が出た最後の時刻（ms）。無ければ 0。頼みの文に親が書いた鍵は数えない */
+/** The latest time (ms) the record tool, run in this transcript, said it wrote `<key>.json`, or 0. Only the output of a Bash call
+ *  that runs review-record counts: a key in a prompt, or shown by another tool (`ls`, `cat`), does not (review 2026-12-15, F2a and G1) /
+ *  この会話の記録の中で、記録の道具（review-record）が `<key>.json` を書いたと言った最後の時刻（ms）。無ければ 0。数えるのは review-record を
+ *  走らせた Bash の出力だけ。頼みの文の鍵や、別の道具（ls・cat）が見せた鍵は数えない */
+export const RECORD_TOOL = /\breview-record\.(?:ts|mts|js)\b/;
 export function keyInToolResults(file: string, key: string): number {
   let text = "";
   try { text = readFileSync(file, "utf-8"); } catch { return 0; }
   if (!text.includes(key)) return 0;
+  const said = new RegExp(`${key}\\.json (?:を書いた（|\\(sha )`);
+  const wrote = (s: string): boolean => said.test(s) || new RegExp(`^Wrote \\S*${key}\\.json \\(`, "m").test(s);
+  const uses = new Set<string>();
   let last = 0;
   for (const ln of text.split("\n")) {
-    if (!ln.includes(key)) continue;
     let o: unknown;
     try { o = JSON.parse(ln); } catch { continue; }
     const m = isDict(o) ? (o as Payload).message : null;
     const c = isDict(m) ? (m as Payload).content : null;
     if (!Array.isArray(c)) continue;
-    const hit = c.some((x) => isDict(x) && x.type === "tool_result" && JSON.stringify(x.content ?? "").includes(key));
-    if (!hit) continue;
-    const t = Date.parse(pyStr((o as Payload).timestamp));
-    last = Math.max(last, Number.isFinite(t) ? t : 1);
+    for (const x of c) {
+      if (!isDict(x)) continue;
+      if (x.type === "tool_use" && x.name === "Bash" && isDict(x.input) && RECORD_TOOL.test(pyStr((x.input as Payload).command))) uses.add(pyStr(x.id));
+      if (x.type !== "tool_result" || !uses.has(pyStr(x.tool_use_id))) continue;
+      const out = typeof x.content === "string" ? x.content : JSON.stringify(x.content ?? "");
+      if (!out.includes(key) || !wrote(typeof x.content === "string" ? x.content : out.replace(/\\n/g, "\n"))) continue;
+      const t = Date.parse(pyStr((o as Payload).timestamp));
+      last = Math.max(last, Number.isFinite(t) ? t : 1);
+    }
   }
   return last;
 }
 
 /** **Who wrote the record** (2026-12-15, the owner's decision: a review record counts only when someone other than the author wrote it).
- *  "subagent": a tool's output in a subagent transcript of this session showed the record's key; "other_session": a tool's output
- *  in the transcripts of the session the record names (another one, on this machine) showed it; "author": neither, or the record file
- *  changed after the last such output (the parent rewrote it; review F2b). The transcripts are ordinary files: a guard that stops
- *  writes to them is assumed (review F2c). Files older than the record are not read (review F5) /
+ *  "subagent": in a subagent transcript of this session, the record tool run by Bash said it wrote the record; "other_session": the same
+ *  in the transcripts of the session the record names (another one, on this machine); "author": neither, or the record file changed after
+ *  the last such output (the parent rewrote it; review F2b). Transcripts are ordinary files and no gate stops a parent appending to them
+ *  yet (premise P-TRANSCRIPTS). Files older than the record are not read (review F5) /
  *  **記録を書いたのは誰か**（2026-12-15、オーナーの決め: 査読の記録は本人以外が書いたものだけ数える）。
- *  "subagent": このセッションの子の体の会話の記録で、道具の出力に記録の鍵が出た。"other_session": 記録が名指す別のセッション（この機械）の
- *  会話の記録で、道具の出力に鍵が出た。"author": どちらでもない、または最後のその出力より後に記録の file が変わった（親が書き換えた）。
- *  会話の記録はふつうの file なので、そこへの書き込みを止める門が在る前提。記録より古い file は読まない */
+ *  "subagent": このセッションの子の体の会話の記録で、Bash で走らせた記録の道具が「その記録を書いた」と出力した。"other_session": 記録が
+ *  名指す別のセッション（この機械）の会話の記録で同じことが起きた。"author": どちらでもない、または最後のその出力より後に記録の file が
+ *  変わった（親が書き換えた）。会話の記録はふつうの file で、親の書き足しを止める門はまだ無い（前提 P-TRANSCRIPTS）。記録より古い file は読まない */
 export function authorOf(transcriptPath: string, me: string, recSess: string, key: string, recMtimeMs: number): "subagent" | "other_session" | "author" {
   const SID = /^[\w-]+$/;
   //   A subagent's own transcript path (…/<session>/subagents/agent-*.jsonl) is read as its session's folder (review F6) /

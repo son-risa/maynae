@@ -15,7 +15,7 @@ A PR should not land before someone has read its current contents. This gate sto
 - **No review record** (rule `unreviewed`). The record is `<state>/review/<content key>.json`. The content key is a fingerprint of every tracked file. An older record named by the commit sha is also found. The stop message shows how to write the record. A record that cannot be read counts as none.
   - It stops only where review is required. Otherwise it tells and does not stop (rule `unreviewed_not_required`).
 - **A repair left in the record** (rule `repair_left`). When the record lists findings with `kind: repair`, the landing stops until they are fixed.
-- **A record its author wrote** (rule `author_record`, 2026-12-15). A review record counts only when someone other than the author wrote it: a tool's output (not a prompt) in a subagent transcript of this session showed the record's key, or a tool's output in the transcripts of the other session the record names, on this machine. A record file changed after that output (rewritten by the parent) does not count. Otherwise, where review is required, the landing stops; a session on another machine cannot be checked and stops too. Without a transcript path from the harness it cannot be judged and passes as before (counted as `x_author: unknown`).
+- **A record its author wrote** (rule `author_record`, 2026-12-15). A review record counts only when someone other than the author wrote it: in a subagent transcript of this session, the record tool (`review-record`) run by Bash said it wrote the record, or the same in the transcripts of the other session the record names, on this machine. A key in a prompt or shown by another tool does not count. A record file changed after that output (rewritten by the parent) does not count. Otherwise, where review is required, the landing stops; a session on another machine cannot be checked and stops too. Without a transcript path from the harness it cannot be judged and passes as before (counted as `x_author: unknown`).
 - **Another repository** (rule `other_repo`). `gh pr create -R <owner/repo>` (and `ready` or `merge` with `-R`) for a repo other than this tree's `origin` is stopped, because this tree's contents cannot be judged for it.
 - **A `cd` to a folder that is not there yet** (rule `cd_unreadable`). Every `cd` before the landing is read in order. If one goes to a folder the same command makes (a clone, for example) and no tree is left to judge, the landing is stopped instead of passing as outside a tree. Do the clone and the `cd` in a separate command first.
 - **PR head not in this clone** (rule `head_missing`). For `merge` and `ready`, it looks up the record by the PR's own head commit. If that commit is not in the clone, it asks for a `git fetch`.
@@ -52,7 +52,7 @@ The order is: `MAYNAE_REVIEW_REQUIRED`, then `"review": {"required": true|false}
 - seen: `P-HOSTTOOLS` `git` can be run from the hook and reads the same repository the command will touch. (from the code's comments)
 - seen: `P-HOSTTOOLS` `gh` is installed and signed in, so the gate can ask GitHub about runs and PRs. (from the code's comments)
 - seen: `P-REVIEW-RECORD-TRUSTED` Anyone who can write files can write the review record; the gate does not check what it says. Who wrote it is judged from whether a tool's output in the transcripts showed its key (rule author_record, 2026-12-15). (from the code's comments)
-- seen: `P-TRANSCRIPTS` The harness hands the gate its transcript path (transcript_path), and subagent transcripts sit at `<that folder>/<session>/subagents/agent-*.jsonl`. Transcripts are ordinary files, so another gate is assumed to stop writes to them. (from the code's comments)
+- seen: `P-TRANSCRIPTS` The harness hands the gate its transcript path (transcript_path), and subagent transcripts sit at `<that folder>/<session>/subagents/agent-*.jsonl`. Transcripts are ordinary files, so a parent that appends to them gets through; no gate stops that yet. (from the code's comments)
 - on failure: `P-GATETIMEOUT` A gate still running after 10 seconds is cut off and passes; the cut is written as a crash row. (from the code's comments)
 - on failure: `P-GATECRASH` A gate that throws an error stops the call (deny on PreToolUse, block on Stop) instead of letting it through. (from the code's comments)
 - body model: `P-SUBAGENTHOOKS` Tool calls made by subagents go through the same PreToolUse hooks as the main conversation. (not checked)
@@ -61,6 +61,8 @@ The order is: `MAYNAE_REVIEW_REQUIRED`, then `"review": {"required": true|false}
 - Landing from the GitHub web page, another tool, or a person: only `gh pr` in Bash is seen.
 - The GitHub API called directly (`gh api`, `curl`) and MCP tools.
 - Whether the record reflects a real reading: it is not judged.
+- A parent that tells its reviewer which record to write (for example "write --none"): the subagent wrote it, so it counts.
+- Writes to the transcripts themselves: no gate stops the parent from appending to a subagent transcript yet (premise `P-TRANSCRIPTS`).
 
 ## Where it records
 - The decision log `<state>/guard.jsonl`. Stopping rules: `unreviewed`, `repair_left`, `author_record`, `other_repo`, `head_missing`, `cd_unreadable`. Others: `reviewed`, `draft`, `allow_noreview`, `allow_repair`, `allow_in_quotes`, `same_repo`, `head`, `unreviewed_not_required`, `no_repo`, `not_create`.

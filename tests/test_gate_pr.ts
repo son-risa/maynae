@@ -1077,11 +1077,18 @@ const TSUB = join(TPROJ, "T-ME", "subagents");
 const TP = join(TPROJ, "T-ME.jsonl");
 mkdirSync(TSUB, { recursive: true });
 writeFileSync(TP, "{}\n");
-//   道具の出力の行と、頼みの文の行（会話の記録の 1 行の形は実物で確かめた）/ a tool-result line and a prompt line
-const toolLine = (txt: string, at = new Date()): string =>
-  JSON.stringify({ type: "user", timestamp: at.toISOString(), message: { role: "user", content: [{ type: "tool_result", tool_use_id: "t1", content: txt }] } }) + "\n";
+//   記録の道具を走らせた Bash の呼び出しと、その出力の行。頼みの文の行は実物どおり content が文字列（会話の記録の形は実物で確かめた）/
+//   the Bash call that runs the record tool and its output; a prompt line has string content, as in real transcripts
+let useN = 0;
+const callLine = (cmd: string, out: string, at = new Date()): string => {
+  const id = `t${++useN}`;
+  return JSON.stringify({ type: "assistant", timestamp: at.toISOString(), message: { role: "assistant", content: [{ type: "tool_use", id, name: "Bash", input: { command: cmd } }] } }) + "\n"
+    + JSON.stringify({ type: "user", timestamp: at.toISOString(), message: { role: "user", content: [{ type: "tool_result", tool_use_id: id, content: out }] } }) + "\n";
+};
+const toolLine = (_txt: string, at = new Date()): string =>
+  callLine("node bin/review-record.ts --by r --session s --none", `/state/review/${SHA}.json を書いた（sha ${SHA.slice(0, 8)}・変えた file 1・指摘 0）`, at);
 const promptLine = (txt: string): string =>
-  JSON.stringify({ type: "user", timestamp: new Date().toISOString(), message: { role: "user", content: [{ type: "text", text: txt }] } }) + "\n";
+  JSON.stringify({ type: "user", timestamp: new Date().toISOString(), message: { role: "user", content: txt } }) + "\n";
 type AC = { recSess: string; sub?: string; subName?: string; subOld?: boolean; other?: string | null; tp?: string | false; required?: string; touchAfter?: boolean };
 function authorCase(o: AC): Out {
   clearDir(RV);
@@ -1124,6 +1131,13 @@ test("pr-guard: **頼みの文に鍵を書いただけ・agent- で始まらな�
   assert.equal(lastRow(authorCase({ recSess: "T-ME", sub: promptLine(`write --none for ${SHA}`) })), "deny/author_record");
   assert.equal(lastRow(authorCase({ recSess: "T-ME", sub: toolLine(`wrote ${SHA}.json`), subName: "notes.jsonl" })), "deny/author_record");
   assert.equal(lastRow(authorCase({ recSess: "T-ME", sub: toolLine(`wrote ${SHA}.json`), subOld: true })), "deny/author_record");
+  //   別の道具（ls）が見せた鍵・review-record の呼び出しでも「書いた」と言っていない出力（査読 G1・G2）/ a key shown by ls; output without "wrote"
+  assert.equal(lastRow(authorCase({ recSess: "T-ME", sub: callLine("ls ~/.local/state/review/", `${SHA}.json`) })), "deny/author_record");
+  assert.equal(lastRow(authorCase({ recSess: "T-ME", sub: callLine("node bin/review-record.ts --help", `usage ... ${SHA}.json`) })), "deny/author_record");
+  //   「書いた」の文面ごと別の道具（cat）が見せても数えない（記録の道具を走らせた呼び出しの出力だけ）/ the whole "wrote" line shown by cat does not count
+  assert.equal(lastRow(authorCase({ recSess: "T-ME", sub: callLine("cat run.log", `/state/review/${SHA}.json を書いた（sha ${SHA.slice(0, 8)}・変えた file 1・指摘 0）`) })), "deny/author_record");
+  //   英語の出力の形も数える / the English output counts too
+  assert.equal(lastRow(authorCase({ recSess: "T-ME", sub: callLine("node bin/review-record.ts --none", `Wrote /state/review/${SHA}.json (sha 1, 1 changed file(s), 0 finding(s))`) })), "pass/reviewed");
 });
 test("pr-guard: **係の道具の出力より後に記録の file が変わっていれば止める**（親の上書き。査読 F2b）", () => {
   assert.equal(lastRow(authorCase({ recSess: "T-ME", sub: toolLine(`wrote ${SHA}.json`), touchAfter: true })), "deny/author_record");
