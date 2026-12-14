@@ -41,12 +41,21 @@ function spans(d: string): Record<string, [number, number]> {
 }
 const overlap = (a: [number, number], b: [number, number]): boolean => a[0] < b[1] && b[0] < a[1];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Wait until the slot folder holds n tickets (not a fixed sleep: under load a node start can take seconds) /
+ *  置き場の札が n 枚になるまで待つ（決まった秒にしない: 負荷の下では node の起動に数秒かかる） */
+async function tickets_(d: string, n: number): Promise<void> {
+  const t0 = Date.now();
+  while (readdirSync(join(d, "slots")).filter((f) => f.endsWith(".json")).length < n) {
+    if (Date.now() - t0 > 20_000) throw new Error(`札が ${n} 枚にならない`);
+    await sleep(20);
+  }
+}
 
 test("slot: **slots.json が無ければ同時に 1 本**: 2 本目は 1 本目が終わってから始まる", async () => {
   const d = home(null);
   try {
-    const a = hold(d, "a", 600);
-    await sleep(150);
+    const a = hold(d, "a", 1500);
+    await tickets_(d, 1);
     await Promise.all([a, hold(d, "b", 100)]);
     const s = spans(d);
     assert.equal(overlap(s.a, s.b), false, JSON.stringify(s));
@@ -57,10 +66,10 @@ test("slot: **slots.json が無ければ同時に 1 本**: 2 本目は 1 本目�
 test("slot: **max 2 なら 2 本が重なって走り、3 本目は待つ**", async () => {
   const d = home(2);
   try {
-    const a = hold(d, "a", 700);
-    await sleep(100);
-    const b = hold(d, "b", 700);
-    await sleep(150);
+    const a = hold(d, "a", 3000);
+    await tickets_(d, 1);
+    const b = hold(d, "b", 3000);
+    await tickets_(d, 2);
     await Promise.all([a, b, hold(d, "c", 100)]);
     const s = spans(d);
     assert.equal(overlap(s.a, s.b), true, JSON.stringify(s));
@@ -71,8 +80,8 @@ test("slot: **max 2 なら 2 本が重なって走り、3 本目は待つ**", as
 test("slot: **重さを数える**: max 2 で重さ 2 の走行の横では、重さ 1 も待つ", async () => {
   const d = home(2);
   try {
-    const a = hold(d, "a", 600, 2);
-    await sleep(150);
+    const a = hold(d, "a", 1500, 2);
+    await tickets_(d, 1);
     await Promise.all([a, hold(d, "b", 100, 1)]);
     const s = spans(d);
     assert.equal(overlap(s.a, s.b), false, JSON.stringify(s));
