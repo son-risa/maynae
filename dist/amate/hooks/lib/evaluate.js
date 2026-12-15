@@ -29,9 +29,9 @@ import { useHumanWords,                 } from "./turn.js";
 //   門が投げたときは今までどおり閉じる（crashed）。待ちは呼んだ時から数え、列で待つ間も含む。戻らない門があると後の呼び出しも時間切れになり、どれも通る。
 //   切れるのは待っている門だけ。待たずに回り続ける門は process ごと止める（どのハーネスでも同じ）
 export const TIMEOUT_MS = 10_000;
-                                                                                        
-                                                                                  
-                                                        
+
+
+
 
 //   Gate names are file names: letters, digits and "-" only, so a name cannot reach outside hooks/ /
 //   門の名前は file の名前。英小文字・数字・「-」だけ（名前で hooks/ の外を指せないように）

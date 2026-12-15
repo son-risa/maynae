@@ -714,7 +714,7 @@ function gate(d         , event         )       {
     //   **The gate's own refusal text is an escape** (2026-08-30, from two sides): one line against a review round. Not stopped yet;
     //   counted first — the record's session against this session (`unknown` for older records: counted, not blamed) /
     //   **拒否の文面がそのまま抜け道。** まず数える（記録を書いた session と、いま着地させる session を比べる）
-    const me = falsy(d.session_id) ? "" : d.session_id;
+    const me = falsy(d.session_id) ? "" : pyStr(d.session_id);
     const sess = pyGet(r, "session");
     const bySess = falsy(sess) ? "" : pyStr(sess);
     const same = !bySess ? "unknown" : bySess === me ? "same" : "other";

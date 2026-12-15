@@ -188,8 +188,8 @@ const lexists = (p        )          => { try { statSync(p, { throwIfNoEntry: tr
 
 // ---- the settings, read when the gate starts (a broken value crashes and closes, as in Python) /
 //      設定（門の始めに読む。壊れた値は Python と同じく落ちて閉じる） ----
-                                                                                                                                          
-                                                                                                   
+
+
 let C     ;
 const envInt = (k        , dflt        )         => (k in process.env ? pyInt(process.env[k] ) : dflt);
 export function settings()      {
@@ -474,7 +474,7 @@ export function roundsCore(env                    = process.env)                
   return null;
 }
 
-                                                                     
+
 /** subprocess.run(argv, capture_output=True, text=True, timeout=…): Python's words for the failures / Python の文で落ちる */
 function runText(argv           , timeoutSec        , input                = null, env                    = process.env, cwd         )      {
   for (const a of argv) if (typeof a !== "string") throw pyError("TypeError", `expected str, bytes or os.PathLike object, not ${pyType(a)}`);
@@ -516,7 +516,7 @@ function adviceIn(out         )          {
   throw pyError("TypeError", `argument of type '${pyType(out)}' is not iterable`);
 }
 
-                                                                                                     
+
 /** 条11: run the previous round's record through the round counter: continue, advice, problems, no_record, other_tree, crash,
  *  core_missing. With advice, the user's own `allow ROUND` text (third) and `ROUND off` (fourth). **The tool's rc is not the verdict**
  *  (a record with errors gives rc 0; problems decides). **git looks in the working tree**; a sha not in it stops /
@@ -588,7 +588,7 @@ export function ciRedSince(sha        , repo         )                   {
   return ["no_red", `${out.length} runs`];
 }
 
-                             
+
 /** Add one verdict. **Earlier verdicts are kept** (条5 compares with the second) / 判定を 1 つ書き足す（過去の判定を残す） */
 export function gateStore(h        , m       , session         , ts          = null, via = "output")          {
   try {

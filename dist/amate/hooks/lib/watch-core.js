@@ -18,8 +18,8 @@
 
 /** Who has to move a row next. Only "self" rows can be left unattended: the person and a peer each wake the assistant on their own /
  *  次に誰が動くか。放置になりうるのは "self" の行だけ（人と相手の会話は、それぞれ自分で AI を起こす） */
-                                             
-                                                            
+
+
 
 export const WAITS                  = ["self", "human", "peer"];
 
@@ -91,13 +91,13 @@ export function applyPeerMessage(table                   , dir                , 
   }
 }
 
-                       
-                                                                   
-                
-                                                               
-                                               
-               
-  
+
+
+
+
+
+
+
 
 /** **The one judgment.** Stop when a "self" row is left and no background job is running. Words are not looked at.
  *  Alarms (scheduled wake-ups) are not counted in stage 0: a daily reminder would make every turn look attended /

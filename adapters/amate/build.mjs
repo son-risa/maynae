@@ -38,7 +38,10 @@ const REL_MTS = /(["'])(\.\.?\/[^"'\n]*?)\.mts\1/gu;
 
 /** One source file as JavaScript / 正本の 1 file を JavaScript に */
 export function toJs(src) {
-  return stripTypeScriptTypes(src, { mode: "strip" }).replace(REL_MTS, (_m, q, p) => `${q}${p}.js${q}`);
+  //   **Trailing spaces are dropped** (2026-12-15): node 24 and 26 leave a different number of spaces where types were stripped, so the
+  //   output would follow the node version. The sources hold no line that ends in a space (the build test checks the dist byte for byte) /
+  //   **行末の空白を落とす**（2026-12-15）: 型を消した跡に残る空白の数が node 24 と 26 で違い、出力が node の版に依った。正本には空白で終わる行が無い
+  return stripTypeScriptTypes(src, { mode: "strip" }).replace(/[ \t]+$/gmu, "").replace(REL_MTS, (_m, q, p) => `${q}${p}.js${q}`);
 }
 
 /** The files the build writes: package path → bytes / 書く file */

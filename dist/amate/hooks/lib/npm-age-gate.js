@@ -213,7 +213,7 @@ export function bypasses(command        , now         = Date.now())           {
   return hits;
 }
 
-                                                                                                                                      
+
 
 /** The gate's verdict for one tool call / 道具の呼び出し 1 回への門の判定 */
 export function judge(tool        , input                         , words        , now         = Date.now())          {

@@ -25,7 +25,7 @@ import { dirname, isAbsolute, join, resolve } from "node:path";
 
 export class PlansUnreadable extends Error {}
 
-                                                                                              
+
 
 const isFile = (p        )          => { try { return statSync(p).isFile(); } catch { return false; } };
 const isObj = (v         )                               => typeof v === "object" && v !== null && !Array.isArray(v);

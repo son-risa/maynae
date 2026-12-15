@@ -232,7 +232,7 @@ function unwrap(toks          , values = true)           {
 /** A glob word read out of the raw command: `pat` keeps a glob mark only where the shell would read it (outside quotes and not after "\"),
  *  every other character escaped with "\"; `step` is the index of the step it stands in / 元の命令から読んだ glob の語。`pat` は殻が glob と
  *  読む所（引用の外で「\」の後ろでない）の印だけを残し、ほかの字はすべて「\」で逃がす。`step` は立つ段の番号 */
-                                                            
+
 /** The words of the raw command, outside quotes cut at blanks and at `; & | ( ) < > \n`, with their steps; and each step's plain words /
  *  元の命令の語。引用の外の空白と `; & | ( ) < > 改行` で切り、段の番号を付ける。段ごとのふつうの語も返す */
 function scanWords(s        )                                           {
@@ -888,7 +888,7 @@ const ASSIGN_TOKEN = /^[A-Za-z_][A-Za-z0-9_]*=[^\n]*$/u;
 //   file・含める glob・ほかの `--x=値`。表には値を取ると確かな旗だけを置く（表に無い旗は値を取らないと読み、止める側にしか倒れない）。
 //   grep の `-C`・`--context` は置かない（BSD grep では値が省ける）。ag は前の読み方のまま、`--ignore`・`--ignore-dir` の値だけを外す
 //   （ag の `-f` は symlink をたどる旗、`-g` は名前の一覧）。sed と awk は入れない（台本が file を読める: `r`・getline）
-                                                                             
+
 const GREP_SHORT                                           = {
   grep: { e: "pattern", f: "patfile", A: "skip", B: "skip", m: "skip", d: "skip", D: "skip" },
   rg: { e: "pattern", f: "patfile", g: "glob", A: "skip", B: "skip", C: "skip", m: "skip", M: "skip", t: "skip", T: "skip", j: "skip", d: "skip", E: "skip", r: "skip" },

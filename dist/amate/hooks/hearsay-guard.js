@@ -162,7 +162,7 @@ const CUT_LIMIT = new RegExp(`${NB}(?:head|tail)${S}+-n?${S}*(\\p{Nd}+)|${S}-m${
 const PICK_ONE = new RegExp(`[A-Za-z_][A-Za-z0-9_]*=\\$\\([^()]*\\|${S}*(?:head|tail)${S}+-n?${S}*1${S}*\\)`, "gu");
 //   r: the reading tool that made the row (Read limit= …). Only 形2 reads such a row; 形1 counts commands only (2026-12-08) /
 //   r: その行を作った読む道具（Read limit= など）。その行を読むのは形2 だけ。形1 は命令だけを数える（2026-12-08）
-                                                                  
+
 const cOf = (x     )         => {
   if (falsy(x.c)) return "";
   if (typeof x.c !== "string") throw new TypeError("a run's command is not a string");
