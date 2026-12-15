@@ -39,9 +39,9 @@ const REL_MTS = /(["'])(\.\.?\/[^"'\n]*?)\.mts\1/gu;
 /** One source file as JavaScript / 正本の 1 file を JavaScript に */
 export function toJs(src) {
   //   **Trailing spaces are dropped** (2026-12-15): node 24 and 26 leave a different number of spaces where types were stripped, so the
-  //   output would follow the node version. The sources hold no line that ends in a space (the build test checks the dist byte for byte) /
+  //   output would follow the node version. The sources hold no line that ends in any Unicode whitespace; node 24 left lines that only ASCII spaces did not clear (the build test checks the dist byte for byte) /
   //   **行末の空白を落とす**（2026-12-15）: 型を消した跡に残る空白の数が node 24 と 26 で違い、出力が node の版に依った。正本には空白で終わる行が無い
-  return stripTypeScriptTypes(src, { mode: "strip" }).replace(/[ \t]+$/gmu, "").replace(REL_MTS, (_m, q, p) => `${q}${p}.js${q}`);
+  return stripTypeScriptTypes(src, { mode: "strip" }).replace(/[^\S\r\n\u2028\u2029]+$/gmu, "").replace(REL_MTS, (_m, q, p) => `${q}${p}.js${q}`);
 }
 
 /** The files the build writes: package path → bytes / 書く file */
@@ -90,7 +90,8 @@ function main() {
     const a = x.toString("utf8").split("\n"), b = y.toString("utf8").split("\n");
     const i = a.findIndex((l, k) => l !== b[k]);
     const n = i < 0 ? a.length : i;
-    return ` (line ${n + 1}: repo ${JSON.stringify((b[n] ?? "<none>").slice(0, 120))} / build ${JSON.stringify((a[n] ?? "<none>").slice(0, 120))})`;
+    const tail = (l) => [...(l ?? "")].slice(-4).map((c) => "U+" + c.codePointAt(0).toString(16).padStart(4, "0")).join(" ");
+    return ` (line ${n + 1}: repo ${JSON.stringify((b[n] ?? "<none>").slice(0, 120))} [${tail(b[n])}] / build ${JSON.stringify((a[n] ?? "<none>").slice(0, 120))} [${tail(a[n])}])`;
   };
   for (const [at, bytes] of want) if (!have.has(at) || !have.get(at).equals(bytes)) differ.push(have.has(at) ? `changed ${at}${firstDiff(bytes, have.get(at))}` : `missing ${at}`);
   for (const at of have.keys()) if (!want.has(at)) differ.push(`extra ${at}`);
