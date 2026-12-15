@@ -206,7 +206,7 @@ export function minFree(env                                     = process.env)  
   return Number.isFinite(n) && n >= 0 ? n : 10;
 }
 
-                                                                                 
+
 /** The decision for the heavy commands found, given what was seen / 見つけた重い命令と、見えたものからの判定 */
 export function decide(hs                                    , seen      )                                                                                  {
   if (!hs.length) return { decision: "skip", rule: "not_heavy", unseen: [] };

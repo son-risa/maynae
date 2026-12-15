@@ -170,7 +170,7 @@ const CAP = 20_000_000;
 //   The mark of a rewritten command (so that PostToolUse does not add a second note) / 書き換えた命令の印（PostToolUse で二重に注記しないため）
 const MARK = "T=$(mktemp); {";
 
-                                                                                       
+
 
 /** [left, kind, a, b] when it can be rewritten, otherwise null / 書き換えられるなら [左, 種類, a, b]。無理なら null */
 function plan(cmd        )              {

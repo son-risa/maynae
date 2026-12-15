@@ -59,7 +59,7 @@ export const RULES = [
 ]         ;
 export const record = recorder(HOOK, DECISIONS, RULES);
 
-                                                           
+
 
 /** NFKC, then drop whitespace, so a re-spaced or full-width copy is the same thing / NFKC で正規化し空白を落とす（空白や全角の違いを同じものと読む） */
 export function normalize(s        )         {

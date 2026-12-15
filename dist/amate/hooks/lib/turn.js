@@ -71,7 +71,7 @@ export function lastUserText(lines          )         {
 
 /** How the person's words of the current turn are read: from the hook's input, the text the person wrote in this turn, or "" /
  *  そのターンの人の言葉の読み方。門の入力から、人がそのターンに書いた文を返す。無ければ "" */
-                                                
+
 
 /** The default: Claude Code's transcript, read with lastUserText / 既定: Claude Code の会話の記録を lastUserText で読む */
 export const fromTranscript             = (d) => lastUserText(tailLines(d.transcript_path));

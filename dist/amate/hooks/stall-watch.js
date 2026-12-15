@@ -50,7 +50,7 @@ export const RULES = [
 ]         ;
 export const record = recorder(HOOK, DECISIONS, RULES);
 
-                                                                                                                                     
+
 const TAIL = 4 * 1024 * 1024;
 
 /** What the adapter reads from the transcript lines / 口が会話の記録の行から読む物

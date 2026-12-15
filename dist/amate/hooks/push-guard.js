@@ -150,7 +150,7 @@ export const pyType = (v         )         => Array.isArray(v) ? "list" : typeof
   : typeof v === "number" ? (Number.isInteger(v) ? "int" : "float") : v === null || v === undefined ? "NoneType" : "dict";
 export const isDict = (v         )               => typeof v === "object" && v !== null && !Array.isArray(v);
 
-                                                                             
+
 /** An error that reads as Python's ("<name>: <message>" in the crash text); kind says which `except` takes it /
  *  Python と同じに読める例外。kind はどの except が受けるか */
 export function pyError(name        , message        , kind                         = "other", repr         )        {
@@ -299,7 +299,7 @@ export function pyExpanduser(p        )         {
 
 // ---- subprocess / subprocess ----
 
-                                                                         
+
 /** subprocess.run(argv, cwd=…, capture_output=True, timeout=…). Errors as Python raises them: an argument that is not a str or holds
  *  NUL (TypeError / ValueError, before starting), a program or folder that cannot be started (OSError), a timeout (TimeoutExpired, a
  *  SubprocessError), output that is not UTF-8 when text is on (UnicodeDecodeError) /
@@ -469,7 +469,7 @@ export function rerunTarget(cmd        )                                        
 
 /** What the gate needs about a run: its event, branch, start, and how many commits the default branch has after the start (null:
  *  unknown). null when gh cannot answer / 走行の出来事・枝・始まり、既定の枝に始まりより新しい commit が何本あるか */
-export function rerunFacts(cwd        , id        , repo               ) 
+export function rerunFacts(cwd        , id        , repo               )
                                                                                                 {
   const rp = repo || originRepo(cwd).join("/");
   if (!rp || rp === "/" || rp.startsWith("/") || rp.endsWith("/")) return null;
@@ -522,7 +522,7 @@ function rerunGate(d         , cmd        , cwd        )          {
 
 /** One `git … push` in a command: the dir it runs in, the branches it writes (null: the branch checked out there) and the branches it
  *  only deletes / 命令の中の `git … push` 1 つ: 走る dir、書く枝（null は、そこで今いる枝）、消すだけの枝 */
-                                                                                         
+
 
 const ASSIGN = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/su;
 /** `$X`, `${X}` and a leading `~` put in from the values set so far (and HOME); null when anything is left unknown /

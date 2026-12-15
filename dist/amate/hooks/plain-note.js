@@ -71,16 +71,16 @@ export const RULES = [
 ]         ;
 export const record = recorder(HOOK, DECISIONS, RULES);   // exported for the contract test (undeclared names) / 契約試験が宣言に無い名前を払い出すため
 
-                                                    
+
 /** The parts of the core this gate calls (the core may live outside this plugin, so it is not imported for its types) /
  *  この門が呼ぶ芯の部品（芯はこの plugin の外に在りうるので、型のために import しない） */
-                   
-                       
-                                                       
-                                                                                       
-                                   
-                                                                                   
-  
+
+
+
+
+
+
+
 
 /** The core's path: MAYNAE_PLAIN_CORE, a path relative to the plugin folder (the folder that holds hooks/) or an absolute one; by
  *  default ../../packages/core/src/plain-check.ts, three folders up from here (the plugin run as a repo tree). A product that takes this

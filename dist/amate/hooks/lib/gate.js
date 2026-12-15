@@ -62,8 +62,8 @@ export function observeGates(v                     = process.env.MAYNAE_OBSERVE_
 }
 const observingGate = (hook        )          => observing() || observeGates().gates.has(hook);
 
-                                              
-                                              
+
+
 
 const TABLE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "data", "gate_messages.json");
 const TAIL = 4 * 1024 * 1024;
@@ -179,26 +179,26 @@ export function safeKey(key        )         {
 //   file で、置き場も中身も前と同じ。file を共有しない実体で動くハーネス（AMATE は複数で動く）は、データベースの置き場を useState() で置く。
 //   update() は読んで書き戻す 1 手で、データベースなら 1 つの取引にできる。
 //   口の外に file のまま残すもの: 査読の記録と手元 CI の印（門の外の道具が書く）、Node の compile cache
-                          
-                                                                                                                                
-                                                                                               
-                                                   
-                                 
-                                                         
-                                                                     
-                                            
-                                                                                           
-                                                                                       
-                                            
-                                                          
-                                                                                                                                    
-                                                          
-                                                                 
-                                             
-                                 
-                                                       
-                                          
-  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /** The default store: files under stateDir(), the decision log at logPath() / 既定の置き場: stateDir() の下の file、判定の記録は logPath() */
 export const fileState             = {
@@ -359,14 +359,14 @@ const CRASHED                         = {
  *  ほかのハーネスには別の書き出しを足せば、門はそのまま使える（docs/design/harness-neutral_ja.md の段 1）。
  *    deny 走る前の道具を止める（理由つき）／ block エージェントを差し戻す（理由つき）／ note エージェントへの一言（答える行事の名前つき）／
  *    tell 利用者への知らせ／ rewrite 道具への入力の差し替え／ plain そのまま出す文（行末なし） */
-                       
-                
-                 
-                                         
-                
-                                                              
-                 
-  
+
+
+
+
+
+
+
+
 
 /** The verdict as Claude Code reads it: the same bytes the gates printed before the verdict existed (the key order too) /
  *  Claude Code が読む形。判定の形を入れる前に門が出していたのと同じ文字列（鍵の順も） */
@@ -384,7 +384,7 @@ export function toClaudeCode(v         )         {
 //   **Where verdicts go** (docs/design/harness-neutral.md, step 2). By default to stdout in Claude Code's form. A harness that calls a gate
 //   as a function (evaluate.mts) puts a sink here and gets the verdicts themselves /
 //   **判定の行き先**（設計の文書の段 2）。既定は Claude Code の形で標準出力へ。門を関数で呼ぶハーネス（evaluate.mts）は受け口を置き、判定そのものを受け取る
-                                        
+
 const toStdout       = (v) => { process.stdout.write(toClaudeCode(v) + (v.plain !== undefined ? "" : "\n")); };
 let sink       = toStdout;
 /** Put a sink in place; returns the one it replaced / 受け口を差し替える。前の受け口を返す */
