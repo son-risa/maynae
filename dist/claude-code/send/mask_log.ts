@@ -76,6 +76,8 @@ const NAME = /^[A-Za-z0-9_]{1,40}\n?$/;
 const TIME = /^\p{Nd}{4}-\p{Nd}\p{Nd}-\p{Nd}\p{Nd}T\p{Nd}\p{Nd}:\p{Nd}\p{Nd}/u;
 //   A gate version, matched whole (no final newline): a commit's hex, or "v" and a plugin version (2026-12-15)
 //   門の版。全体で合わせる（最後の改行も許さない）: commit の 16 進か、"v" と plugin の版
+//   Digits only, 7 to 40 long (a phone number, a date), also pass as hex. Today's gate_version rows hold only 12 hex or vX.Y.Z
+//   (checked on 300 rows on 2026-12-15) / 数字だけの 7〜40 字（電話番号や日付）も 16 進の形として通る。いまの gate_version の行は 12 字の 16 進か vX.Y.Z だけ（12-15 に 300 行で確かめた）
 const VERSION = /^(?:[0-9a-f]{7,40}|v[0-9]+\.[0-9]+\.[0-9]+)$/;
 const DAY = /^\p{Nd}{4}-\p{Nd}\p{Nd}-\p{Nd}\p{Nd}\n?$/u;
 const PROG = "mask_log.ts";

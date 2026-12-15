@@ -20,7 +20,7 @@ It runs on plain node with no dependencies. Copying only `mask_log.ts` and `fiel
 | A | a fixed word (event names, decisions) | Values on the list are kept; others become `other`. |
 | B | a number | A value that is not a number drops the field. |
 | C | an identifier | A salted hash (a pseudonym). The same value gives the same pseudonym; it cannot be turned back. |
-| ver | a gate version | Written as is when it is a commit (7 to 40 lowercase hex) or `v` and a version such as `v0.32.0`; dropped otherwise. The versions are public, so they tell nothing about the machine. |
+| ver | a gate version | Written as is when it is a commit (7 to 40 lowercase hex) or `v` and a version such as `v0.32.0`; dropped otherwise. A released version is public, but the gate reads HEAD as it is, so the head of a local commit that was never pushed is sent too. |
 | D | free text | Never written. It is on the list only to show it was looked at and left out on purpose. |
 
 ## This machine's own rules
