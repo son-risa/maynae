@@ -20,6 +20,7 @@ It runs on plain node with no dependencies. Copying only `mask_log.ts` and `fiel
 | A | a fixed word (event names, decisions) | Values on the list are kept; others become `other`. |
 | B | a number | A value that is not a number drops the field. |
 | C | an identifier | A salted hash (a pseudonym). The same value gives the same pseudonym; it cannot be turned back. |
+| ver | a gate version | Written as is when it is a commit (7 to 40 lowercase hex) or `v` and a version such as `v0.32.0`; dropped otherwise. The versions are public, so they tell nothing about the machine. |
 | D | free text | Never written. It is on the list only to show it was looked at and left out on purpose. |
 
 ## This machine's own rules
@@ -31,7 +32,7 @@ It runs on plain node with no dependencies. Copying only `mask_log.ts` and `fiel
 ```
 
 - `drop`: do not write these fields.
-- `hash`: turn an A or B field into a pseudonym (C).
+- `hash`: turn an A, B or ver field into a pseudonym (C).
 - **They can only make the output smaller.** Any other key stops the run and writes nothing, so a typo never sends too much.
 
 ## Salt

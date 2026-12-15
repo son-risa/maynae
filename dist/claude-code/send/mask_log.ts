@@ -27,6 +27,9 @@
 //     B     a number (int, float, bool, null)           数。数でない値はその欄ごと落とす
 //     C     an identifier -> salted hash (same in, same out; not reversible)
 //                                                      識別子。塩つきの hash にする
+//     ver   a gate version: a git commit (7 to 40 lower hex) or "v" + major.minor.patch;
+//           written as is, else dropped (a public version tells nothing about this machine)
+//                                                      門の版。commit の頭か "v0.65.129" の形だけ生のまま書く。ほかの形は落とす
 //     D     free text: never written                    自由な文。書かない
 //
 // ## Two lists / 名簿は 2 つ
@@ -37,7 +40,7 @@
 //               受け取る側と別に、この機械が足す決まり。出す量を減らす向きにしか効かない
 //                 {"drop": ["tool"], "hash": ["rule"]}
 //               drop: do not write these fields / この欄を書かない
-//               hash: turn an A or B field into C / A・B の欄を仮名にする
+//               hash: turn an A, B or ver field into C / A・B・ver の欄を仮名にする
 //               Any other key stops the run (exit 2) and writes nothing.
 //               ほかの鍵があれば、何も書かずに止める（書き間違いで送りすぎないように）
 //               Default: $MAYNAE_SEND_CONFIG, else $XDG_CONFIG_HOME/maynae/send.json
@@ -65,12 +68,15 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import { createHmac, randomBytes } from "node:crypto";
 
-const KINDS = ["time", "A", "B", "C", "D"];
+const KINDS = ["time", "A", "B", "C", "ver", "D"];
 const SITE_KEYS = ["drop", "hash"];
 // Python's `$` also matches before one final newline; `\d` is any Unicode digit.
 // Python の `$` は最後の改行 1 つの手前でも当たる。`\d` は Unicode の数字全部。
 const NAME = /^[A-Za-z0-9_]{1,40}\n?$/;
 const TIME = /^\p{Nd}{4}-\p{Nd}\p{Nd}-\p{Nd}\p{Nd}T\p{Nd}\p{Nd}:\p{Nd}\p{Nd}/u;
+//   A gate version, matched whole (no final newline): a commit's hex, or "v" and a plugin version (2026-12-15)
+//   門の版。全体で合わせる（最後の改行も許さない）: commit の 16 進か、"v" と plugin の版
+const VERSION = /^(?:[0-9a-f]{7,40}|v[0-9]+\.[0-9]+\.[0-9]+)$/;
 const DAY = /^\p{Nd}{4}-\p{Nd}\p{Nd}-\p{Nd}\p{Nd}\n?$/u;
 const PROG = "mask_log.ts";
 
@@ -430,7 +436,7 @@ function loadSite(path: string, fields: Map<string, Spec>): [Map<string, Spec>, 
     for (const n of names as string[]) {
       if (!out.has(n)) continue; // 名簿に無い欄は、もとから書かない
       if (key === "drop") out.delete(n);
-      else if (["A", "B"].includes(out.get(n)!.get("kind") as string)) out.set(n, new Map([["kind", "C"]]));
+      else if (["A", "B", "ver"].includes(out.get(n)!.get("kind") as string)) out.set(n, new Map([["kind", "C"]]));
       used[key].push(n);
     }
   }
@@ -453,7 +459,8 @@ function pseudonym(salt: Buffer, value: PyVal): string {
 }
 
 type Counts = { read: number; written: number; not_json: number; other_day: number;
-  dropped: Map<string, number>; other: Map<string, number>; not_number: Map<string, number>; not_time: Map<string, number> };
+  dropped: Map<string, number>; other: Map<string, number>; not_number: Map<string, number>; not_time: Map<string, number>;
+  not_version: Map<string, number> };
 
 function bump(m: Map<string, number>, k: string, by = 1): void { m.set(k, (m.get(k) || 0) + by); }
 
@@ -487,6 +494,11 @@ function maskRow(row: Map<string, PyVal>, fields: Map<string, Spec>, salt: Buffe
       else bump(n.not_number, name);
     } else if (kind === "C") {
       out.set(name, value === null ? null : pseudonym(salt, value));
+    } else if (kind === "ver") {
+      // Only a version's shape is kept; anything else is dropped and counted (as time)
+      // 版の形だけ残す。ほかの値は欄ごと落として数える（時刻と同じ）
+      if (value === null || (typeof value === "string" && VERSION.test(value))) out.set(name, value);
+      else bump(n.not_version, name);
     }
   }
   return out;
@@ -577,7 +589,7 @@ function main(argv: string[]): number {
     return 2;
   }
   const n: Counts = { read: 0, written: 0, not_json: 0, other_day: 0,
-    dropped: new Map(), other: new Map(), not_number: new Map(), not_time: new Map() };
+    dropped: new Map(), other: new Map(), not_number: new Map(), not_time: new Map(), not_version: new Map() };
   const lines = eachLine(a.src); // invalid UTF-8 -> U+FFFD (errors="replace")
   const first = lines.next(); // opens src before tmp, as Python does / src を tmp より先に開く
   const tmp = a.dst + ".part";
@@ -620,7 +632,7 @@ function main(argv: string[]): number {
   // json.dumps(..., sort_keys=True): the keys below are already in sorted order.
   process.stdout.write("{" + [
     `"dropped": ${counter(n.dropped)}`, `"not_json": ${n.not_json}`, `"not_number": ${counter(n.not_number)}`,
-    `"not_time": ${counter(n.not_time)}`, `"other": ${counter(n.other)}`, `"other_day": ${n.other_day}`,
+    `"not_time": ${counter(n.not_time)}`, `"not_version": ${counter(n.not_version)}`, `"other": ${counter(n.other)}`, `"other_day": ${n.other_day}`,
     `"read": ${n.read}`, `"site": {"drop": ${list(used.drop)}, "hash": ${list(used.hash)}}`,
     `"written": ${n.written}`,
   ].join(", ") + "}\n");

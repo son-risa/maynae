@@ -66,7 +66,7 @@ What each gate decides, which hook events it runs at, and which properties of Cl
 
 ## Filtering an audit log before forwarding it
 
-`send/mask_log.ts` filters sensitive information out of the gates' audit log (the decision log) for forwarding. It writes a copy of the decision log with only the fields on a list. Fixed words outside the list become `other`, identifiers become salted hashes, free text is never written, and timestamps keep only the minute. Your own rules in `~/.config/maynae/send.json` (`{"drop": [...], "hash": [...]}`) can only make the copy smaller; any other key stops the run and writes nothing. It prints counts only, never values.
+`send/mask_log.ts` filters sensitive information out of the gates' audit log (the decision log) for forwarding. It writes a copy of the decision log with only the fields on a list. Fixed words outside the list become `other`, identifiers become salted hashes, gate versions (public) are kept as is, free text is never written, and timestamps keep only the minute. Your own rules in `~/.config/maynae/send.json` (`{"drop": [...], "hash": [...]}`) can only make the copy smaller; any other key stops the run and writes nothing. It prints counts only, never values.
 
 ```
 node packages/send/mask_log.ts IN OUT [--day YYYY-MM-DD]
