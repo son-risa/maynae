@@ -10,6 +10,9 @@ import { fileURLToPath } from "node:url";
 import { limits, mayStart, tickets, type Ticket } from "../packages/slot/slot.ts";
 
 delete process.env.NODE_TEST_CONTEXT;
+// A run under a live ticket (e.g. vicara's local CI) passes MAYNAE_SLOT_HELD; the children here must take their own tickets /
+// 生きた札の下の走行（vicara の手元 CI など）は MAYNAE_SLOT_HELD を渡す。ここの子は自分の札を取らねばならない
+delete process.env.MAYNAE_SLOT_HELD;
 const SLOT = join(dirname(fileURLToPath(import.meta.url)), "..", "packages", "slot", "slot.ts");
 
 function home(max: number | null): string {
