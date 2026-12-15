@@ -420,6 +420,25 @@ test("(k) site rules drop or hash; any other key stops and writes nothing / こ�
   });
 });
 
+//   2026-12-15: the gate version (version, prev of gate_version) is public, so it goes raw in its two shapes; anything else is dropped
+//   2026-12-15: 門の版は公開の情報なので、2 つの形だけ生のまま送る。ほかの値は欄ごと落とす
+test("(o) a gate version goes as is in its two shapes; any other value is dropped and counted / 門の版は 2 つの形だけ生のまま、ほかは落として数える", () => withDir((s) => {
+  const good = ["0123456789ab", "abc1234", "0123456789abcdef0123456789abcdef01234567", "v0.32.0", "v10.200.3000"];
+  const bad = ["0123456789AB", "abc123", "0123456789abcdef0123456789abcdef012345678", "v0.32", "0.32.0", "v0.32.0\n", "v0.32.0-rc1",
+    "V0.32.0", "abc1234 ", "v０.32.0", 123, true, ["abc1234"], ...SECRETS];
+  const rows: Row[] = [...good.map((v) => ({ version: v, prev: null })), ...bad.map((v) => ({ version: v, prev: v }))];
+  const { rc, said, out } = mask(s, rows);
+  assert.ok(rc === 0 && out, said);
+  const got = out!.split("\n").filter(Boolean).map((l) => JSON.parse(l) as Row);
+  assert.deepEqual(got.slice(0, good.length), good.map((v) => ({ version: v, prev: null })));
+  for (const r of got.slice(good.length)) assert.deepEqual(r, {}, JSON.stringify(r));
+  assert.equal((JSON.parse(said) as { not_version: Row }).not_version.version, bad.length, said);
+  for (const x of SECRETS) assert.ok(!out!.includes(x) && !said.includes(x), x);
+  //   A site rule can still hash it (it only narrows) / この機械の決まりで仮名にもできる（減らす向き）
+  const h = JSON.parse(mask(s, [{ version: "v0.32.0" }], { hash: ["version"] }).out!) as Row;
+  assert.ok(typeof h.version === "string" && /^[0-9a-f]{16}$/u.test(h.version) && h.version !== "v0.32.0", JSON.stringify(h));
+}));
+
 test("(n) --day writes only that day's rows; a malformed day stops / 1 日分だけ書く。日の形が違えば止める", () => withDir((s) => {
   const rows = [{ at: "2026-10-17T23:59:00+0900", rule: "ok" }, { at: "2026-10-18T00:01:00+0900", rule: "ok" }, { rule: "ok" }];
   const src = join(s, "in.jsonl"), dst = join(s, "out.jsonl");

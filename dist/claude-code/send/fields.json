@@ -2,10 +2,10 @@
  "_why": [
   "Fields the receiver accepts from the gates in this plugin. Anything not listed is not written.",
   "受け取る欄の名簿（この plugin の門の分）。載っていない欄は書かない。",
-  "kind: time=分まで / A=決まった語（values に無い値は other）/ B=数 / C=塩つきの hash / D=書かない",
+  "kind: time=分まで / A=決まった語（values に無い値は other）/ B=数 / C=塩つきの hash / ver=門の版の形だけ生のまま / D=書かない",
   "D is listed only to say it was looked at and left out on purpose. / D は「見て、わざと外した」ことを示すために載せる",
   "tool: MCP の道具の名は接続の種類が分かるので values に入れない（other になる）",
-  "version・prev: 門の版。値の幅が決まらないので C（同じ版は同じ仮名）",
+  "version・prev: 門の版（commit の頭か v0.32.0 の形）。公開の版なので生のまま送る ver（2026-12-15）。ほかの形は落とす",
   "rule の values は、門の RULES と食い違わないことを tests/test_smoke.ts が確かめる"
  ],
  "fields": {
@@ -201,10 +201,10 @@
    "kind": "C"
   },
   "version": {
-   "kind": "C"
+   "kind": "ver"
   },
   "prev": {
-   "kind": "C"
+   "kind": "ver"
   },
   "cmd": {
    "kind": "D"
