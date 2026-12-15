@@ -1,8 +1,8 @@
 // Each gate, given an input outside what it watches, lets it through and says so in the ledger (2026-12-13).
-// These branches (mostly `skip`) were passed only by vicara's tests until maynae took over the reachability check (tests/test_reachability.ts).
+// These branches (mostly `skip`) were passed only by vicara's tests until then. vicara counts which branches maynae's tests pass.
 // Each gate is started as its own process, so the ledger row's writer is the gate itself.
 // どの門も、見張る範囲の外の入力を受けたら通し、台帳にそう書く（2026-12-13）。
-// この枝（ほとんど skip）は、maynae が到達の検査（tests/test_reachability.ts）を引き取るまで、vicara の試験だけが通していた。
+// この枝（ほとんど skip）は、それまで vicara の試験だけが通していた。maynae の試験がどの枝を通すかは vicara が数える。
 // 門はそれぞれ自分の process で起こすので、台帳の行の書き手は門そのもの。
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
