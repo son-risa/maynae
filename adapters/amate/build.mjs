@@ -84,7 +84,15 @@ function main() {
   let have = new Map();
   try { have = new Map(walk(OUT).map((p) => [relative(OUT, p).split("\\").join("/"), readFileSync(p)])); } catch { /* no output yet / まだ無い */ }
   const differ = [];
-  for (const [at, bytes] of want) if (!have.has(at) || !have.get(at).equals(bytes)) differ.push(have.has(at) ? `changed ${at}` : `missing ${at}`);
+  //   A changed file names its first differing line, so a red check on another machine shows where (2026-12-15) /
+  //   違った file は最初に違う行を出す。別の機械で赤になったときに場所が分かる（2026-12-15）
+  const firstDiff = (x, y) => {
+    const a = x.toString("utf8").split("\n"), b = y.toString("utf8").split("\n");
+    const i = a.findIndex((l, k) => l !== b[k]);
+    const n = i < 0 ? a.length : i;
+    return ` (line ${n + 1}: repo ${JSON.stringify((b[n] ?? "<none>").slice(0, 120))} / build ${JSON.stringify((a[n] ?? "<none>").slice(0, 120))})`;
+  };
+  for (const [at, bytes] of want) if (!have.has(at) || !have.get(at).equals(bytes)) differ.push(have.has(at) ? `changed ${at}${firstDiff(bytes, have.get(at))}` : `missing ${at}`);
   for (const at of have.keys()) if (!want.has(at)) differ.push(`extra ${at}`);
   if (check) {
     if (differ.length) {
