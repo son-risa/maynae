@@ -9,7 +9,7 @@
 // 名前は契約試験の名前のまま。契約試験はこの file を走らせ、「TS の試験 test_gate_progress.ts: …」として数える
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -202,4 +202,45 @@ test("progress: **ハーネスが置いた状態の置き場で印を書いて�
   const dir = join(wk, "st", "progress-note");
   assert.ok(!existsSync(dir) || !readdirSync(dir).some((n) => n.includes(sid)), "no mark file / 印の file は無い");
   assert.equal(existsSync(LOG) ? readFileSync(LOG, "utf-8") : "", logBefore, "no row in the decision log file / 判定の記録の file に行は無い");
+});
+
+//   The slot for a product's judge (2026-12-16): a judge mark in progress-judge/ decides instead of the word mark, a pending one is waited
+//   for, and its fallback decides when it is not decided in time / 製品の判定の口（2026-12-16）: progress-judge/ の印が語の印の代わりに決める。
+//   まだ決めている印は待ち、間に合わなければ fallback で決める
+test("**progress-guard: 製品の判定の印（progress-judge）が在れば語の印の代わりに使い、決めている途中の印は決まるまで待ち、間に合わなければ fallback で決める。どちらで決めたか（by）と語の答え（word_asked）を毎回記録に並べる**", async () => {
+  const lib = await import(join(HOOKS, "lib", "gate.mts")) as typeof import("../dist/claude-code/hooks/lib/gate.mts");
+  const { JUDGE_FOLDER } = await import(GATE) as { JUDGE_FOLDER: string };
+  const rowOf = (sid: string) => readFileSync(LOG, "utf-8").split("\n").filter(Boolean).map((l) => JSON.parse(l))
+    .filter((x) => x.hook === "progress-guard" && x.session === sid).pop();
+  const judgeTurn = (prompt: string, mark: Record<string, unknown>, sid: string) => {
+    const base = { session_id: sid, transcript_path: join(wk, sid + ".jsonl"), cwd: wk };
+    call(note, { ...base, hook_event_name: "UserPromptSubmit", prompt });
+    lib.state().write(JUDGE_FOLDER, lib.turnKey(base), JSON.stringify(mark));
+    const r = call(guard, { ...base, hook_event_name: "Stop", last_assistant_message: "承知しました。" });
+    return { r, row: rowOf(sid), left: lib.state().read(JUDGE_FOLDER, lib.turnKey(base)) };
+  };
+  //   No word, the judge says asked: stops / 語は無いが判定は聞いた: 止める
+  const a = judgeTurn("今どうなっていますか", { asked: true, by: "clf" }, "T-pj1");
+  assert.ok(reason(a.r.out), "judge yes stops / 判定が yes なら止める");
+  assert.equal(a.row.by, "clf"); assert.equal(a.row.word_asked, false); assert.equal(a.left, null, "the judge mark is removed / 判定の印は消す");
+  //   A word, the judge says not asked: passes / 語は在るが判定は聞いていない: 通す
+  const b = judgeTurn("進捗の門の仕組みを教えて", { asked: false, by: "haiku" }, "T-pj2");
+  assert.ok(quiet(b.r)); assert.equal(b.row.rule, "not_asked"); assert.equal(b.row.by, "haiku"); assert.equal(b.row.word_asked, true);
+  //   Pending past its time: the fallback decides / 時間を過ぎても決めている途中: fallback で決める
+  const c = judgeTurn("ありがとう", { pending: true, until: Date.now() - 1, fallback: true, by: "haiku" }, "T-pj3");
+  assert.ok(reason(c.r.out)); assert.equal(c.row.by, "haiku_fallback");
+  //   Pending, decided by another process while the gate waits / 決めている途中で、門が待つ間に別の過程が決める
+  const sid = "T-pj4", base = { session_id: sid, transcript_path: join(wk, sid + ".jsonl"), cwd: wk };
+  call(note, { ...base, hook_event_name: "UserPromptSubmit", prompt: "進捗は？" });
+  const path = join(process.env.MAYNAE_STATE_DIR!, JUDGE_FOLDER, lib.turnKey(base));
+  lib.state().write(JUDGE_FOLDER, lib.turnKey(base), JSON.stringify({ pending: true, until: Date.now() + 5000, fallback: true, by: "haiku" }));
+  assert.ok(existsSync(path), `the mark file is where the writer below writes / 印の file の道: ${path}`);
+  const t0 = Date.now();
+  spawn(process.execPath, ["-e", `setTimeout(() => require("fs").writeFileSync(${JSON.stringify(path)}, JSON.stringify({asked: false, by: "haiku"})), 300)`], { stdio: "ignore" });
+  const r = call(guard, { ...base, hook_event_name: "Stop", last_assistant_message: "承知しました。" });
+  const took = Date.now() - t0;
+  assert.ok(quiet(r), r.out); assert.equal(rowOf(sid).by, "haiku"); assert.ok(took >= 250 && took < 4000, `waited ${took} ms`);
+  //   A broken judge mark: the word mark decides as before / 壊れた判定の印: これまでどおり語の印で決める
+  const e = judgeTurn("進捗は？", { asked: "yes" }, "T-pj5");
+  assert.ok(reason(e.r.out)); assert.equal(e.row.by, "word");
 });

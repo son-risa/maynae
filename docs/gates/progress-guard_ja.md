@@ -47,3 +47,4 @@
 ## 記録の置き場
 - 判定の記録 `<state>/guard.jsonl`。枝: `off_form`（止めた）、`form_ok`・`no_work`（通した）、`not_asked`・`no_turn`・`second_stop`・`check_failed`。
 - `<state>/progress-note/<…>.json` を読み、読んだら消します。
+- 製品が自分の判定の印 `<state>/progress-judge/<同じ鍵>.json` を書いていれば（`{"asked": true|false, "by": "…"}`。モデルがまだ決めている間は `{"pending": true, "until": <epoch ms>, "fallback": true|false, "by": "…"}`）、語の印の代わりにそれを使います。決めている途中の印は 8 秒まで待ち、決まらなければ `fallback` で決めます。どの行にも `by`（決めたもの: `word`・判定の名前・`<名前>_fallback`）と `word_asked`（語の答え）を残すので、判定を語と比べ続けられます。この印も読んだら消します。

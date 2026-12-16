@@ -185,6 +185,47 @@ const FOLDER = "progress-note";   // the folder progress-note writes in / progre
 
 function forget(d         )       {
   try { state().remove(FOLDER, turnKey(d)); } catch { /* no mark to remove / 消す印が無い */ }
+  try { state().remove(JUDGE_FOLDER, turnKey(d)); } catch { /* no mark to remove / 消す印が無い */ }
+}
+
+//   **The slot for a product's own judge** (2026-12-16). The word list of progress-note misses questions with no word in it ("今どうなって
+//   いますか") and catches words that are not a question ("進捗の門の仕組みを教えて"). A product that judges better (a classifier, a small
+//   model) writes its answer for the turn in `<state>/progress-judge/<the same key>.json`, and this gate uses it instead of the word mark:
+//     {"asked": true|false, "by": "<who decided>"}                                      decided
+//     {"pending": true, "until": <epoch ms>, "fallback": true|false, "by": "..."}       still deciding (a model call in the background)
+//   A pending mark is read again every 100 ms until it is decided or until `until` (at most JUDGE_WAIT_MS from now: the entry stops a gate
+//   at 10 seconds), and then `fallback` decides. With no judge mark, or one that cannot be read, the word mark decides as before.
+//   maynae itself writes no judge mark; the rule `by` in the decision log says which one decided.
+//   **製品の判定を差し込む口**（2026-12-16）。progress-note の語の一覧は、語の無い問い（「今どうなっていますか」）を逃し、問いでない語
+//   （「進捗の門の仕組みを教えて」）に当たる。よく見分ける製品（分類器・小さいモデル）は、そのターンの答えを `<状態の置き場>/progress-judge/<同じ鍵>.json`
+//   に書く。この門は語の印の代わりにそれを使う（決まった形と、まだ決めている形は上のとおり）。まだ決めている印は、決まるか `until`
+//   （今から JUDGE_WAIT_MS まで。入口は門を 10 秒で止める）まで 100 ms ごとに読み直し、決まらなければ `fallback` で決める。
+//   判定の印が無い・読めないときは、これまでどおり語の印で決める。maynae 自身は判定の印を書かない。判定の記録の `by` が、どちらで決めたかを言う
+export const JUDGE_FOLDER = "progress-judge";
+export const JUDGE_WAIT_MS = 8_000;
+
+/** Sleep in this thread (Stop gates are not async) / この thread で眠る（Stop の門は async でない） */
+function sleep(ms        )       { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); }
+
+/** The judge mark of the turn, waited for while pending: [asked, by], or null when there is none / 判定の印。まだなら待つ。無ければ null */
+export function judged(d         , now               = Date.now)                           {
+  const read = ()                                 => {
+    try {
+      const v          = JSON.parse(state().read(JUDGE_FOLDER, turnKey(d)) ?? "");
+      return v && typeof v === "object" && !Array.isArray(v) ? v                            : null;
+    } catch { return null; }
+  };
+  let j = read();
+  if (!j) return null;
+  const by = typeof j.by === "string" && j.by ? j.by : "judge";
+  if (j.pending === true) {
+    const until = Math.min(typeof j.until === "number" ? j.until : 0, now() + JUDGE_WAIT_MS);
+    while (j && j.pending === true && now() < until) { sleep(100); j = read(); }
+    if (!j) return null;
+    if (j.pending === true) return [j.fallback === true, `${by}_fallback`];
+  }
+  if (typeof j.asked !== "boolean") return null;
+  return [j.asked, typeof j.by === "string" && j.by ? j.by : by];
 }
 
 /** Python's len(): a string counts code points; a number or a boolean throws, as len(5) did / Python の len()。数・真偽は落ちる */
@@ -216,6 +257,7 @@ function main(d         )       {
     return;
   }
   let word         ;
+  let by                          = {};
   let miss          ;
   let reason        ;
   try {
@@ -223,21 +265,27 @@ function main(d         )       {
     try {
       turn = JSON.parse(state().read(FOLDER, turnKey(d)) ?? "");
     } catch { /* no mark, or it cannot be read / 印が無い・読めない */ }
-    if (!turn || typeof turn !== "object" || Array.isArray(turn)) {
+    const mark = turn && typeof turn === "object" && !Array.isArray(turn) ? turn                            : null;
+    const judge = judged(d);
+    if (!mark && !judge) {
       record(d, "idle", "no_turn");
       return;
     }
     forget(d);
-    const t = turn                           ;
+    const t = mark ?? {};
     word = t.word ?? null;
-    if (falsy(t.asked)) {
-      record(d, "skip", "not_asked");
+    //   Who decided, and what the word mark said, side by side in every row (to keep measuring the judge against the words) /
+    //   どちらで決めたかと、語の印の答えを毎回並べて残す（判定を語と比べ続けるため）
+    const asked = judge ? judge[0] : !falsy(t.asked);
+    by = { by: judge ? judge[1] : "word", word_asked: !falsy(t.asked) };
+    if (!asked) {
+      record(d, "skip", "not_asked", by);
       return;
     }
     const msg = reply(d);
     miss = lacks(msg);
     if (!miss.length) {
-      record(d, "pass", stateOf(msg) === "none" ? "no_work" : "form_ok", { word });
+      record(d, "pass", stateOf(msg) === "none" ? "no_work" : "form_ok", { word, ...by });
       return;
     }
     reason = text("progress-guard.rewrite", {
@@ -249,7 +297,7 @@ function main(d         )       {
     record(d, "crash", "check_failed", { why: why.slice(0, 200) });
     return;
   }
-  record(d, "deny", "off_form", { word, missing: miss });
+  record(d, "deny", "off_form", { word, missing: miss, ...by });
   emit({ block: reason });
 }
 

@@ -47,3 +47,4 @@ None of its own.
 ## Where it records
 - Decision log `<state>/guard.jsonl`. Rules: `off_form` (stopped), `form_ok`, `no_work` (passed), `not_asked`, `no_turn`, `second_stop`, `check_failed`.
 - It reads and then removes `<state>/progress-note/<…>.json`.
+- When a product writes its own judge mark `<state>/progress-judge/<the same key>.json` (`{"asked": true|false, "by": "…"}`, or `{"pending": true, "until": <epoch ms>, "fallback": true|false, "by": "…"}` while a model is still deciding), the gate uses it instead of the word mark. A pending mark is waited for up to 8 seconds; then `fallback` decides. Every row carries `by` (who decided: `word`, the judge's name, or `<name>_fallback`) and `word_asked` (what the words said), so the judge can be measured against the words. It removes that mark too.

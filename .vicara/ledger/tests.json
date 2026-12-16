@@ -2110,5 +2110,9 @@
  "TST-1922": {
   "name": "**progress-guard: 1 行目が「いま実施している作業はありません」（全部終わった場合も含む）の返事は、表が無くても止めない**",
   "runner": "node"
+ },
+ "TST-1923": {
+  "name": "**progress-guard: 製品の判定の印（progress-judge）が在れば語の印の代わりに使い、決めている途中の印は決まるまで待ち、間に合わなければ fallback で決める。どちらで決めたか（by）と語の答え（word_asked）を毎回記録に並べる**",
+  "runner": "node"
  }
 }
