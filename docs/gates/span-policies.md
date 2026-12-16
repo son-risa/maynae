@@ -36,7 +36,7 @@ None of its own. The span book is kept under the state folder (`spans/`), one fi
 
 ## The watcher woken by the clock (span-watch)
 `hooks/span-watch.mts` is a script a clock (launchd, cron) runs every few minutes; maynae does not register it with any clock. It reads every span book and wakes, for one turn, the conversation of a span left open past its limit (30 minutes for S3) with `claude --resume <session> -p <short text>`. Four guards:
-- Not while the conversation moves (the transcript's last line or the file is newer than 2 minutes, or a claude process names the conversation on its command line or runs in its folder. claude processes are found by the head of the `ps` command line: lsof shows them under their version number); nothing is marked.
+- Not while the conversation moves (the transcript's last line or the file is newer than 2 minutes, or a claude process names the conversation on its command line or runs in its folder. claude processes are found by the head of the `ps` command line (for npm's install, node running `@anthropic-ai/claude-code/cli.js`): lsof shows them under their version number); nothing is marked.
 - Once per limit (the `overdue` mark is written before waking).
 - The waking is kept: the `overdue` mark in the book and one row in the decision log (`span_woke`).
 - While the weekly limit notice is in the transcript's last 20 lines it does not wake; a `woke=false` mark and a `span_limited` row only count it.

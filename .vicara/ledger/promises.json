@@ -2988,5 +2988,56 @@
    "subject": "スパンの雛形 S3 の査読の巡 1 の直し: 見張りの守り 1 を ps で・見張りの文・2 回目の Stop・承認の読み方と外す問い"
   },
   "check": "TS の試験 test_gate_span-policies.ts: span-policies: 案の名・条件・順の指示は承認だけでない。push・合流・削除の問いは外す。残りが無いと書いた返事は開かない"
+ },
+ "PRM-458": {
+  "text": "「結果を待つものはありません」と「残りの N 件は明日やると決めた分」の返事は、黙る止まりと読まない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の査読の巡 2 の直し: 承認の読み方・待ちと残りの否定・npm の claude"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies: 案の名・条件・順の指示は承認だけでない。push・合流・削除の問いは外す。残りが無いと書いた返事は開かない"
+ },
+ "PRM-459": {
+  "text": "番号での選び（2番目）・「も足して」などの追加・「分けて」・明日などの日の指示は承認だけと読まない。「それでもいい」「おすすめのA案で」は承認だけと読む",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の査読の巡 2 の直し: 承認の読み方・待ちと残りの否定・npm の claude"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies: 案の名・条件・順の指示は承認だけでない。push・合流・削除の問いは外す。残りが無いと書いた返事は開かない"
+ },
+ "PRM-460": {
+  "text": "npm で入れた claude（node が @anthropic-ai/claude-code/cli.js を走らせる）も claude の過程として数え、命令の行の会話の id を読む",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の査読の巡 2 の直し: 承認の読み方・待ちと残りの否定・npm の claude"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: 見張り: 守り 1 の過程は ps の命令の行の頭で探す（lsof の名前は版の番号）。会話の id が命令の行にあれば動いている"
  }
 }

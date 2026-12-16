@@ -9136,5 +9136,65 @@
   "why": "止まりでない 1 回目の Stop の印を置かない",
   "by": "maynae",
   "promise": "PRM-446"
+ },
+ {
+  "key": "76ecb74e37c47d9b",
+  "file": "packages/core/hooks/span-watch.mts",
+  "find": "    if (head === \"node\" && NPM_CLI.test(args)) { pids.push(Number(m[1])); named ||= session !== null && args.split(/\\s+/u).includes(session); continue; }",
+  "replace": "",
+  "expect_red": [
+   "TST-2026"
+  ],
+  "why": "npm の claude を数えない",
+  "by": "maynae",
+  "promise": "PRM-460"
+ },
+ {
+  "key": "83c13e704701ce62",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "MORE_WORDS.test(t.replace(SET_PHRASE, \"\"))",
+  "replace": "MORE_WORDS.test(t)",
+  "expect_red": [
+   "TST-2025"
+  ],
+  "why": "承認の決まり文句を外さずに読む",
+  "by": "maynae",
+  "promise": "PRM-459"
+ },
+ {
+  "key": "55dc01979dd2415c",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "|分けて|明日|あした|来週|後日|今夜|\\d+\\s*番目|[一二三四五]番目|も(?:足|直|追加|書|入れ|作|見|確か)|",
+  "replace": "|",
+  "expect_red": [
+   "TST-2025"
+  ],
+  "why": "番号・追加・日の指示を承認だけと読む",
+  "by": "maynae",
+  "promise": "PRM-459"
+ },
+ {
+  "key": "c10e72eda2f59092",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "つ(?![^\\n。]{0,8}(?:ありません|無い|ない|ございません)))",
+  "replace": "つ)",
+  "expect_red": [
+   "TST-2025"
+  ],
+  "why": "「待つものはありません」で開く",
+  "by": "maynae",
+  "promise": "PRM-458"
+ },
+ {
+  "key": "686bc9466a7caf19",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "(?![^\\n]{0,20}(?:明日|来週|後日)(?:に回|やる|と決め))",
+  "replace": "",
+  "expect_red": [
+   "TST-2025"
+  ],
+  "why": "明日と決めた残りで開く",
+  "by": "maynae",
+  "promise": "PRM-458"
  }
 ]

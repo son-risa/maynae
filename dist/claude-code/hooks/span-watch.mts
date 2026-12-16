@@ -66,6 +66,8 @@ export type Probe = {
   wake(session: string, cwd: string | null, prompt: string): void;
 };
 
+const NPM_CLI = /[\\/]@anthropic-ai[\\/]claude-code[\\/]cli\.m?js(?:\s|$)/u;
+
 /**
  * Read `ps -axo pid=,command=`: the claude processes, and whether one names the session on its command line.
  * lsof shows a claude process under its version (2.1.346), not "claude", so the name is read from the command line /
@@ -81,6 +83,8 @@ export function claudeProcesses(ps: string, session: string | null): { pids: num
     const head = m[2]!.split("/").pop();
     const args = m[3] ?? "";
     //   The browser bridge runs no conversation / ブラウザーの橋は会話を走らせない
+    //   npm's install runs as node with the package's cli.js / npm で入れた物は node が包みの cli.js を走らせる
+    if (head === "node" && NPM_CLI.test(args)) { pids.push(Number(m[1])); named ||= session !== null && args.split(/\s+/u).includes(session); continue; }
     if (head !== "claude" || /--chrome-native-host\b/u.test(args)) continue;
     pids.push(Number(m[1]));
     if (session && args.split(/\s+/u).includes(session)) named = true;

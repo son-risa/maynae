@@ -36,7 +36,7 @@
 
 ## 時計で起きる見張り（span-watch）
 `hooks/span-watch.mts` は、時計（launchd・cron）が数分ごとに走らせる台本です。maynae は時計への登録を作りません。帳面を全部読み、期限（S3 は 30 分）を過ぎて開いたままの区間の会話を `claude --resume <会話> -p <短い文>` で 1 ターン起こします。守りは次の 4 つです。
-- 会話が動いている間（記録の最後の行か file が 2 分以内に新しい、命令の行にその会話の id がある claude、またはその folder で claude が走っている。claude の過程は `ps` の命令の行の頭で探します。lsof は claude の過程を版の番号で出すためです）は起こさず、印も置きません。
+- 会話が動いている間（記録の最後の行か file が 2 分以内に新しい、命令の行にその会話の id がある claude、またはその folder で claude が走っている。claude の過程は `ps` の命令の行の頭で探します（npm で入れた物は、node が `@anthropic-ai/claude-code/cli.js` を走らせる行）。lsof は claude の過程を版の番号で出すためです）は起こさず、印も置きません。
 - 1 つの期限につき 1 回だけです（起こす前に `overdue` の印を書きます）。
 - 起こしたことを、帳面の `overdue` の印と判定の記録の 1 行（`span_woke`）に残します。
 - 週の上限の知らせが記録の最後の 20 行にある間は起こさず、`woke=false` の印と `span_limited` の行で数えるだけにします。

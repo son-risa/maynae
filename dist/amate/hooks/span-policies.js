@@ -110,9 +110,10 @@ const GOES_ON = /あと(?:約|およそ)?\s*\d+\s*分|これから.{0,30}(?:し�
 //   Work the reply itself lists as left and not started / 返事が自分で「残っている・まだ始めていない」と書いた仕事
 //   Waiting for work to finish with nothing running (2026-12-16: a teammate had already sent idle_notification, and the reply said it
 //   still ran) / 何も走っていないのに作業の終わりを待つと書く（2026-12-16: 仲間はもう idle_notification を出していたのに、返事は走っていると書いた）
-const WAITS = /(?:終わり|返り|結果|完了)を待(?:ちます|っています|つ)|\bwait(?:ing)? for (?:it|them|the (?:job|run|agent|teammate)s?) to (?:finish|return)/u;
+//   "Nothing to wait for" is no wait (2026-12-16, review round 2) / 「待つものはありません」は待ちでない（2026-12-16、査読の巡 2）
+const WAITS = /(?:終わり|返り|結果|完了)を待(?:ちます|っています|つ(?![^\n。]{0,8}(?:ありません|無い|ない|ございません)))|\bwait(?:ing)? for (?:it|them|the (?:job|run|agent|teammate)s?) to (?:finish|return)/u;
 //   "No work is left" is not a list of work left (2026-12-16, review) / 「残っている仕事はありません」は残りの一覧ではない（2026-12-16、査読）
-const LEFT_LISTED = /残っている仕事(?![^\n。]{0,6}(?:ありません|無い|ない|ございません))|残りの\s*\d+\s*(?:本|件|つ)|まだ始めていません|まだ手を付けていません|\bremaining work\b|\bnot started yet\b/iu;
+const LEFT_LISTED = /残っている仕事(?![^\n。]{0,6}(?:ありません|無い|ない|ございません))|残りの\s*\d+\s*(?:本|件|つ)(?![^\n]{0,20}(?:明日|来週|後日)(?:に回|やる|と決め))|まだ始めていません|まだ手を付けていません|\bremaining work\b|\bnot started yet\b/iu;
 
 
 
@@ -147,7 +148,11 @@ const APPROVE = /おすすめ|すすめて|進めて|続けて|つづけて|そ�
 //   A new choice, a new fact or a permission word makes it more than an approval / 選び直し・新しい事実・許しの語があれば承認だけではない
 //   A condition or another option too (2026-12-16, review: "go with plan B", "fix the README first, then go on", "yes, but CI first") /
 //   条件や別案も（2026-12-16、査読:「B案で進めて」「README も直してから進めて」「はい、でも先に CI を」）
-const MORE = /[?？]|\ballow [A-Z]|ではなく|でなく|じゃなく|代わりに|ただし|けど|でも|てから|先に(?!進)|あとで|追加|別の|(?<!おすすめ|推奨)(?:[A-Za-zＡ-Ｚ0-9０-９]|[一二三四五])\s*案|instead|\bbut\b|\bexcept\b|\bfirst\b|\bthen\b|\bplan [A-Z0-9]\b|\boption [A-Z0-9]\b/iu;
+const MORE_WORDS = /[?？]|\ballow [A-Z]|ではなく|でなく|じゃなく|代わりに|ただし|分けて|明日|あした|来週|後日|今夜|\d+\s*番目|[一二三四五]番目|も(?:足|直|追加|書|入れ|作|見|確か)|けど|でも|てから|先に(?!進)|あとで|追加|別の|(?<!おすすめ|推奨)(?:[A-Za-zＡ-Ｚ0-9０-９]|[一二三四五])\s*案|instead|\bbut\b|\bexcept\b|\bfirst\b|\bthen\b|\bplan [A-Z0-9]\b|\boption [A-Z0-9]\b/iu;
+//   Set phrases of approval are taken out before reading for more (2026-12-16, review round 2:「それでもいいです」「おすすめのA案で」) /
+//   承認の決まり文句は、承認だけかを読む前に外す（2026-12-16、査読の巡 2）
+const SET_PHRASE = /それでも(?=いい|よい|OK|大丈夫)|(?<=おすすめ|推奨)の/gu;
+const MORE = { test: (t        )          => MORE_WORDS.test(t.replace(SET_PHRASE, "")) };
 
 //   After a silent stop, asking how it goes also adds nothing: the person only restarted it (2026-12-16: two of the four checked spans
 //   closed with "progress?"). After a question it does not count: the question is still unanswered (the 11-18 control)

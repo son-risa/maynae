@@ -234,14 +234,18 @@ test("span-policies: 見張りが起こした文（日本語・英語）は、�
 });
 
 test("span-policies: 案の名・条件・順の指示は承認だけでない。push・合流・削除の問いは外す。残りが無いと書いた返事は開かない", () => {
-  for (const p of ["B案で進めて", "READMEも直してから進めて", "はい、でも先にCIを", "go with plan B", "yes, run the tests first"]) assert.equal(gate.approvesOnly(p), false, p);
-  for (const p of ["おすすめ案で進めて", "先に進めてください"]) assert.equal(gate.approvesOnly(p), true, p);
+  for (const p of ["B案で進めて", "READMEも直してから進めて", "はい、でも先にCIを", "go with plan B", "yes, run the tests first", "2番目でお願いします", "それでいいです、テストも足してください", "進めて。PRは分けて", "了解、明日やって"]) assert.equal(gate.approvesOnly(p), false, p);
+  for (const p of ["おすすめ案で進めて", "先に進めてください", "おすすめのA案で進めて", "それでもいいです"]) assert.equal(gate.approvesOnly(p), true, p);
   const none = { self: 0, running: 0, crons: 0 };
   for (const q of ["CIが緑です。mainへpushしてよいですか？ おすすめ: push", "古い枝を削除してよいですか？おすすめ: 削除", "PR #12 をマージしてよいですか？"]) {
     assert.equal(gate.stallOf(q, none)?.excluded, true, q);
     assert.equal(gate.stallOf(q, none)?.would_stop, false, q);
   }
   assert.equal(gate.stallOf("待つものはありません。残っている仕事はありません。", none), null);
+  //   Review round 2: nothing to wait for, and the rest decided for tomorrow / 査読の巡 2: 待つ物が無い・残りは明日と決めた分
+  assert.equal(gate.stallOf("作業は全部終わりました。結果を待つものはありません。", none), null);
+  assert.equal(gate.stallOf("済みました。残りの 2 件は明日やると決めた分で、今日の仕事はありません。", none), null);
+  assert.equal(gate.stallOf("結果を待ちます。", none)?.form, "waits_none");
 });
 
 test("見張り: 守り 1 の過程は ps の命令の行の頭で探す（lsof の名前は版の番号）。会話の id が命令の行にあれば動いている", () => {
@@ -258,12 +262,15 @@ test("見張り: 守り 1 の過程は ps の命令の行の頭で探す（lsof 
     "  107 /opt/homebrew/bin/node /Users/u/.claude/plugins/x/claude",
     "  108 2.1.346",
     "  109 /Users/u/.local/bin/claude -r work",
+    "  110 /usr/local/bin/node /usr/local/lib/node_modules/@anthropic-ai/claude-code/cli.js -r 0a1b2c3d-0000-4000-8000-000000000002",
+    "  111 node /Users/u/tool/cli.js",
     "",
   ].join("\n");
-  assert.deepEqual(watcher.claudeProcesses(ps, null), { pids: [101, 102, 103, 105, 109], named: false });
+  assert.deepEqual(watcher.claudeProcesses(ps, null), { pids: [101, 102, 103, 105, 109, 110], named: false });
   assert.equal(watcher.claudeProcesses(ps, "0a1b2c3d-0000-4000-8000-000000000001").named, true);
   assert.equal(watcher.claudeProcesses(ps, "0a1b2c3d-0000-4000-8000-000000000009").named, false, "only a claude command line names it / claude の命令の行だけ");
   assert.equal(watcher.claudeProcesses(ps, "amate").named, true);
+  assert.equal(watcher.claudeProcesses(ps, "0a1b2c3d-0000-4000-8000-000000000002").named, true, "npm's node cli.js / npm の node cli.js");
   assert.deepEqual(watcher.claudeProcesses("", "s"), { pids: [], named: false });
 });
 
