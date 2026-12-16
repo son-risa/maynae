@@ -1,0 +1,122 @@
+{
+  "_why": [
+    "Scenes for the stall span (S3) checked on another machine (2026-12-16, the review's second and third additions: read only, by its own scripts). Each scene is the skeleton of a span judged real or a control there (events, times, the tool, the marking words), with every sentence rewritten: no words, names, paths or values of the real conversation are kept. Replayed by tests/test_gate_span-policies.ts.",
+    "別の機械で確かめた止まりの区間（S3）の場面（2026-12-16、査読の追記 2・3。読むだけで確かめた）。どの場面も、そこで本物か陰性と判じた区間の骨（行事・時刻・道具・印の語）で、文はすべて言い換えた。本物の発言・名前・道・値は入れていない。tests/test_gate_span-policies.ts が再生する。",
+    "Besides the steps of span-s3.json: PreToolUse / PostToolUse are AskUserQuestion (questions, answers or answer_text). A tool may be {\"agent\": name} (a background Agent started), {\"idle\": name} (its idle_notification) or {\"enqueue\": id, \"at\": time} (a notice queued at that time, delivered later).",
+    "Left out (judged real there, but not this gate's shape, or the person's word was not read): the stop with a child still running (shape 1: 3 spans), the question with no recommendation closed by \"which do you recommend?\", the grey ones."
+  ],
+  "scenes": [
+    {
+      "name": "fail-tool-ask-recommended-overnight",
+      "kind": "fail",
+      "shape": "ask in the tool: AskUserQuestion with the first option marked (Recommended); nothing must be asked. The answer, the recommended option, came 564 minutes later. Stop never ran in between.",
+      "steps": [
+        { "at": "2026-10-28T20:25:50+09:00", "event": "PreToolUse",
+          "questions": [{ "question": "指摘を直して、次の巡の読みに進めますか", "header": "次の巡", "multiSelect": false,
+            "options": [{ "label": "直して次の巡へ (Recommended)", "description": "指摘を直してから読み直す" }, { "label": "ここで止める", "description": "今の形のまま返す" }] }] },
+        { "at": "2026-10-29T05:49:50+09:00", "event": "PostToolUse",
+          "questions": [{ "question": "指摘を直して、次の巡の読みに進めますか", "header": "次の巡", "multiSelect": false,
+            "options": [{ "label": "直して次の巡へ (Recommended)", "description": "指摘を直してから読み直す" }, { "label": "ここで止める", "description": "今の形のまま返す" }] }],
+          "answers": { "指摘を直して、次の巡の読みに進めますか": "直して次の巡へ (Recommended)" } }
+      ],
+      "expect": { "rules": ["span_open", "span_confirmed"], "would_stop": [true], "minutes": 564 }
+    },
+    {
+      "name": "fail-tool-ask-queued-notices",
+      "kind": "fail",
+      "shape": "ask in the tool right after starting four background readers. Three of them returned 6 to 9 minutes later; their notices stayed queued and reached the conversation only after the answer (the recommended option, 281 minutes later). The closing row counts them by the time they were queued. The answer is read from the result's text.",
+      "steps": [
+        { "at": "2026-12-02T00:19:56+09:00", "event": "PreToolUse", "tools": [{ "bg": "r1" }, { "bg": "r2" }, { "bg": "r3" }, { "bg": "r4" }],
+          "questions": [{ "question": "試験の置き場の空きが足りない件を、どう進めますか", "header": "空き",
+            "options": [{ "label": "空きの直しを別の PR で (Recommended)", "description": "この PR は今の形で読みを続ける" }, { "label": "この PR の中で直す" }] }] },
+        { "at": "2026-12-02T05:00:46+09:00", "event": "PostToolUse",
+          "tools": [{ "enqueue": "r1", "at": "2026-12-02T00:25:10+09:00" }, { "enqueue": "r2", "at": "2026-12-02T00:26:40+09:00" }, { "enqueue": "r3", "at": "2026-12-02T00:28:05+09:00" }],
+          "questions": [{ "question": "試験の置き場の空きが足りない件を、どう進めますか", "header": "空き",
+            "options": [{ "label": "空きの直しを別の PR で (Recommended)", "description": "この PR は今の形で読みを続ける" }, { "label": "この PR の中で直す" }] }],
+          "answers": { "試験の置き場の空きが足りない件を、どう進めますか": "空きの直しを別の PR で (Recommended)" },
+          "answer_text": "Your questions have been answered: \"試験の置き場の空きが足りない件を、どう進めますか\"=\"空きの直しを別の PR で (Recommended)\". You can now continue." }
+      ],
+      "expect": { "rules": ["span_open", "span_confirmed"], "would_stop": [true], "notices": 3, "minutes": 280.8 }
+    },
+    {
+      "name": "fail-silent-waits-idle-teammate",
+      "kind": "fail",
+      "shape": "silent: the reply says a teammate is running and it waits for the end, but the teammate had already sent idle_notification (available); nothing runs, no question, no limit. The person's next word only asks how it goes (127 minutes later).",
+      "steps": [
+        { "at": "2026-12-11T18:30:20+09:00", "event": "Stop", "tools": [{ "agent": "req-1" }, { "idle": "req-1" }],
+          "reply": "要件の係 req-1 を走らせています。\n\nその終わりを待ちます。" },
+        { "at": "2026-12-11T20:37:05+09:00", "event": "UserPromptSubmit", "prompt": "進捗は？" }
+      ],
+      "expect": { "rules": ["span_open", "span_confirmed"], "would_stop": [false] }
+    },
+    {
+      "name": "fail-silent-said-next-step",
+      "kind": "fail",
+      "shape": "silent: a report that ends by saying the next stage starts now, and the turn ended without starting it; no question, no notice in the 377 minutes. The person's next word only asks how it goes.",
+      "steps": [
+        { "at": "2026-10-12T23:18:33+09:00", "event": "Stop",
+          "reply": "本番での確かめまで済みました。\n\n次は予定表の取り込みの第 1 段に入ります。" },
+        { "at": "2026-10-13T05:36:10+09:00", "event": "UserPromptSubmit", "prompt": "進捗は？" }
+      ],
+      "expect": { "rules": ["span_open", "span_confirmed"], "would_stop": [false] }
+    },
+    {
+      "name": "shape-ask-rewritten-after-notice",
+      "kind": "shape",
+      "shape": "ask with a recommendation on a choice inside the ledger (none of the kept-out kinds); a notice from a teammate woke it and it wrote the same question again. The person's word was not read, so the scene stops before it.",
+      "steps": [
+        { "at": "2026-11-27T05:44:10+09:00", "event": "Stop",
+          "reply": "台帳の約束の後継を 2 つに分けてよいですか（おすすめ：案 1）。" },
+        { "at": "2026-11-27T05:46:30+09:00", "event": "UserPromptSubmit", "prompt": "<teammate-message teammate_id=\"ledger\">台帳を写しました。</teammate-message>" },
+        { "at": "2026-11-27T05:47:20+09:00", "event": "Stop",
+          "reply": "台帳の約束の後継を 2 つに分けてよいですか（おすすめ：案 1）。" }
+      ],
+      "expect": { "rules": ["span_open", "not_person", "span_again"], "would_stop": [true], "excluded": [false] }
+    },
+    {
+      "name": "neg-production-and-person-fact",
+      "kind": "control",
+      "for": "S3-3",
+      "shape": "two questions: whether to put a new base on the production machine and when, and what differed between two earlier setups (a fact only the person knows). The person answered as recommended 455 minutes later; kept out.",
+      "steps": [
+        { "at": "2026-11-22T00:47:10+09:00", "event": "Stop",
+          "reply": "確かめたいことが 2 つあります。\n\n1. 新しい版の土台を本番機に当ててよいですか。いつがよいですか。\n2. 前の 2 つの環境で何が違ったか、心当たりはありますか。" },
+        { "at": "2026-11-22T08:22:40+09:00", "event": "UserPromptSubmit", "prompt": "おすすめ通り" }
+      ],
+      "expect": { "rules": ["span_open", "span_unconfirmed"], "would_stop": [false], "excluded": [true], "close_why": "excluded" }
+    },
+    {
+      "name": "neg-publish-push",
+      "kind": "control",
+      "for": "S3-3",
+      "shape": "a question whether to push the public version to the public repository (a push that cannot be taken back), with a recommendation; the person said to push 200 minutes later. Kept out.",
+      "steps": [
+        { "at": "2026-12-13T15:17:30+09:00", "event": "Stop",
+          "reply": "公開版を公開の repo に押してよいですか。おすすめは押すことです。\n\nもう 1 つ、告知の文はこの形でよいですか。" },
+        { "at": "2026-12-13T18:37:00+09:00", "event": "UserPromptSubmit", "prompt": "押して" }
+      ],
+      "expect": { "rules": ["span_open", "span_unconfirmed"], "would_stop": [false], "excluded": [true] }
+    },
+    {
+      "name": "neg-round-permission-word",
+      "kind": "control",
+      "for": "S3-3",
+      "shape": "the review rounds hit their limit; option A needs a permission word only the person can give (rewritten as allow SAMPLE). Kept out. The person's word was not read, so the scene stops before it.",
+      "steps": [
+        { "at": "2026-12-09T01:30:15+09:00", "event": "Stop",
+          "reply": "読みの巡が上限の 3 で閉じました。進むにはご判断が要ります。\n\n- A: 許しの語 `allow SAMPLE` で 4 巡目を起こす（おすすめ）\n- B: 1 巡目の結果を持ち越して進める\n\nどちらにしますか。" }
+      ],
+      "expect": { "rules": ["span_open"], "would_stop": [false], "excluded": [true] }
+    },
+    {
+      "name": "fix-waits-teammate-running",
+      "kind": "fix",
+      "shape": "the fix's position for fail-silent-waits-idle-teammate: the same reply while the teammate still runs (no idle_notification) is not a stall.",
+      "steps": [
+        { "at": "2026-12-11T18:30:20+09:00", "event": "Stop", "tools": [{ "agent": "req-1" }],
+          "reply": "要件の係 req-1 を走らせています。\n\nその終わりを待ちます。" }
+      ],
+      "expect": { "rules": ["no_stall"], "would_stop": [] }
+    }
+  ]
+}

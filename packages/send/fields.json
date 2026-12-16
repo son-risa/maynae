@@ -524,7 +524,9 @@
     "owner_wait",
     "work_left",
     "left_listed",
-    "goes_on"
+    "goes_on",
+    "ask_tool",
+    "waits_none"
    ]
   },
   "close_why": {
@@ -554,6 +556,24 @@
    "kind": "B"
   },
   "stalls": {
+   "kind": "B"
+  },
+  "notices": {
+   "kind": "B"
+  },
+  "woke": {
+   "kind": "B"
+  },
+  "family": {
+   "kind": "A",
+   "values": [
+    "S3"
+   ]
+  },
+  "overdue_min": {
+   "kind": "B"
+  },
+  "limit_min": {
    "kind": "B"
   }
  }

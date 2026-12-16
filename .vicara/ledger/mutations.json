@@ -8701,5 +8701,248 @@
   "why": "帳面が差し替えた時計を読まない",
   "by": "maynae",
   "promise": "PRM-445"
+ },
+ {
+  "key": "e5bd88f040267ff7",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "  const mustAsk = excluded || asks.some((l) => MUST_ASK.test(l));",
+  "replace": "  const mustAsk = excluded;",
+  "expect_red": [
+   "TST-2012",
+   "TST-2013",
+   "TST-2016"
+  ],
+  "why": "本番・公開・人しか知らない事実の問いを外さない",
+  "by": "maynae",
+  "promise": "PRM-448"
+ },
+ {
+  "key": "c0f3d5e218d76a3a",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "  const excluded = PERMIT.test(all) || asked.some((l) => MONEY_LAW_DATA.test(l) || NO_UNDO.test(l) || MUST_ASK.test(l));",
+  "replace": "  const excluded = PERMIT.test(all);",
+  "expect_red": [
+   "TST-2017"
+  ],
+  "why": "AskUserQuestion の外す問いを許しの語でしか見ない",
+  "by": "maynae",
+  "promise": "PRM-448"
+ },
+ {
+  "key": "f2dd74140740947a",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "    else if (d.hook_event_name === \"PreToolUse\" && d.tool_name === \"AskUserQuestion\") onAsk(d);",
+  "replace": "",
+  "expect_red": [
+   "TST-2007",
+   "TST-2008",
+   "TST-2016",
+   "TST-2023"
+  ],
+  "why": "AskUserQuestion の問いで区間を開かない",
+  "by": "maynae",
+  "promise": "PRM-447"
+ },
+ {
+  "key": "559e4a4e955b6a30",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "  const approved = qs.length > 0 && qs.every((q) => { const r = recommendedOf(q); return r !== null && got.get(str(q.question)) === r; });",
+  "replace": "  const approved = qs.length > 0;",
+  "expect_red": [
+   "TST-2023"
+  ],
+  "why": "おすすめでない答えも確定にする",
+  "by": "maynae",
+  "promise": "PRM-447"
+ },
+ {
+  "key": "1fb5afb9769ec75c",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "  const notices = noticesBetween(transcriptOf(d)?.read ?? null, cur.open.ms, end);",
+  "replace": "  const notices = 0;",
+  "expect_red": [
+   "TST-2008"
+  ],
+  "why": "区間の間の知らせを数えない",
+  "by": "maynae",
+  "promise": "PRM-449"
+ },
+ {
+  "key": "81e4f65cf2765578",
+  "file": "packages/core/hooks/lib/span-transcript.mts",
+  "find": "      if (j.operation === \"enqueue\" && typeof j.content === \"string\" && at !== null && !queued.has(j.content)) { queued.add(j.content); note(j.content, at); }",
+  "replace": "      if (j.operation === \"enqueue\" && typeof j.content === \"string\" && at !== null && !queued.has(j.content)) { queued.add(j.content); }",
+  "expect_red": [
+   "TST-2008",
+   "TST-2020"
+  ],
+  "why": "積まれた知らせを届くまで数えない",
+  "by": "maynae",
+  "promise": "PRM-449"
+ },
+ {
+  "key": "859628b8e8fea852",
+  "file": "packages/core/hooks/lib/span-transcript.mts",
+  "find": "    if (k === \"idle\") { const f = /\"from\"\\s*:\\s*\"([^\"]+)\"/u.exec(t)?.[1]; if (f) endedName.add(f); }",
+  "replace": "",
+  "expect_red": [
+   "TST-2009",
+   "TST-2016",
+   "TST-2020"
+  ],
+  "why": "仲間の idle_notification を終わりとして読まない",
+  "by": "maynae",
+  "promise": "PRM-450"
+ },
+ {
+  "key": "0f281efaa34b2278",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "  if (ls.slice(-3).some((l) => WAITS.test(l))) return",
+  "replace": "  if (false) return",
+  "expect_red": [
+   "TST-2009",
+   "TST-2016",
+   "TST-2019"
+  ],
+  "why": "何も走っていないのに終わりを待つ返事を見ない",
+  "by": "maynae",
+  "promise": "PRM-450"
+ },
+ {
+  "key": "0093ee5145de1c29",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "    open = { self: judge(t.open, tr.read.running).left.length, running: tr.read.running, crons: tr.read.crons };",
+  "replace": "    open = { self: judge(t.open, t.running).left.length, running: t.running, crons: t.crons };",
+  "expect_red": [
+   "TST-2009",
+   "TST-2016"
+  ],
+  "why": "走っている物を stall-watch の読み方で数える（idle_notification を見ない）",
+  "by": "maynae",
+  "promise": "PRM-450"
+ },
+ {
+  "key": "e881b28bda8b7246",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "  atEvent(tr?.read.lastMs ?? null);",
+  "replace": "",
+  "expect_red": [
+   "TST-1990",
+   "TST-1991",
+   "TST-1992",
+   "TST-1993",
+   "TST-1994",
+   "TST-1995",
+   "TST-1996",
+   "TST-1997",
+   "TST-1998",
+   "TST-2009",
+   "TST-2010",
+   "TST-2012",
+   "TST-2013"
+  ],
+  "why": "Stop の印が記録の時刻でなく時計を読む",
+  "by": "maynae",
+  "promise": "PRM-451"
+ },
+ {
+  "key": "eb1a8fb4edfb2ef0",
+  "file": "packages/core/hooks/lib/span-book.mts",
+  "find": "export const now = (): number => eventMs ?? clock();",
+  "replace": "export const now = (): number => clock();",
+  "expect_red": [
+   "TST-1990",
+   "TST-1991",
+   "TST-1992",
+   "TST-1993",
+   "TST-1994",
+   "TST-1995",
+   "TST-1996",
+   "TST-1997",
+   "TST-1998",
+   "TST-2007",
+   "TST-2008",
+   "TST-2009",
+   "TST-2010",
+   "TST-2012",
+   "TST-2013"
+  ],
+  "why": "帳面が行事の時刻を読まない",
+  "by": "maynae",
+  "promise": "PRM-451"
+ },
+ {
+  "key": "61ce76da86958693",
+  "file": "packages/core/hooks/span-watch.mts",
+  "find": "        if (!s || s.after.some((m) => m.kind === \"overdue\")) continue;",
+  "replace": "        if (!s) continue;",
+  "expect_red": [
+   "TST-2021",
+   "TST-2022"
+  ],
+  "why": "1 つの期限に何度も起こす",
+  "by": "maynae",
+  "promise": "PRM-452"
+ },
+ {
+  "key": "b3d952d967264cb3",
+  "file": "packages/core/hooks/span-watch.mts",
+  "find": "        if ((last !== null && now() - last < MOVING_MS) || probe.busy(transcript, cwd)) { out.busy.push(book); continue; }",
+  "replace": "        if (probe.busy(transcript, cwd)) { out.busy.push(book); continue; }",
+  "expect_red": [
+   "TST-2022"
+  ],
+  "why": "記録の最後の行が新しい会話も起こす",
+  "by": "maynae",
+  "promise": "PRM-452"
+ },
+ {
+  "key": "949254f1c8fccc24",
+  "file": "packages/core/hooks/span-watch.mts",
+  "find": "        if (probe.limited(lines)) {",
+  "replace": "        if (false) {",
+  "expect_red": [
+   "TST-2022"
+  ],
+  "why": "週の上限の知らせの間も起こす",
+  "by": "maynae",
+  "promise": "PRM-452"
+ },
+ {
+  "key": "2f36dc998ffad1eb",
+  "file": "packages/core/hooks/span-watch.mts",
+  "find": "        put(book, family, \"overdue\", { woke: true, ...info });",
+  "replace": "",
+  "expect_red": [
+   "TST-2021",
+   "TST-2023"
+  ],
+  "why": "起こす前に印を書かない",
+  "by": "maynae",
+  "promise": "PRM-452"
+ },
+ {
+  "key": "e92ff0185b8e5e70",
+  "file": "packages/core/hooks/span-watch.mts",
+  "find": "        if (late <= minutes * 60_000) continue;",
+  "replace": "",
+  "expect_red": [
+   "TST-2021"
+  ],
+  "why": "期限の前に起こす",
+  "by": "maynae",
+  "promise": "PRM-452"
+ },
+ {
+  "key": "0449914d1df02359",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "  const woke = cur.after.some((m) => m.kind === \"overdue\" && m.woke === true);",
+  "replace": "  const woke = false;",
+  "expect_red": [
+   "TST-2023"
+  ],
+  "why": "閉じる行に見張りが起こしたかを書かない",
+  "by": "maynae",
+  "promise": "PRM-452"
  }
 ]

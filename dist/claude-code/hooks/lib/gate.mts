@@ -280,6 +280,7 @@ export const TOOLS: Readonly<Record<string, { input: readonly string[]; response
   Agent: { input: ["subagent_type", "prompt", "description", "name", "run_in_background"], response: ["content", "outputFile"] },
   Skill: { input: ["skill", "args"], response: [] },
   SendMessage: { input: ["to", "message"], response: [] },
+  AskUserQuestion: { input: ["questions"], response: ["answers", "questions"] },
 };
 
 export function logPath(env: Env = process.env): string {

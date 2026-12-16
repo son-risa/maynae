@@ -13,10 +13,16 @@
 //   会話ごとに帳面 1 つ、1 行に JSON 1 つ。state() を通して置く（folder は "spans"）。帳面には会話の言葉を入れない。時刻・種類・数・短い鍵
 //   （問いの hash）だけなので、判定の記録と同じように送って残せる。
 //
-//   **The clock can be replaced** (useClock): a span is judged by its length, so a test and the span replay put the transcript's own times
-//   in. The gates' decision log keeps the real time in "at"; the gate writes the clock's time as span_at.
-//   **時計は差し替えられる**（useClock）: 区間は長さで判じるので、試験と区間の再生は会話の記録の時刻を入れる。門の判定の記録の "at" は
-//   実の時刻のまま。門は時計の時刻を span_at として書く。
+//   **The time of a mark is the event's time, not the run's** (2026-12-16, review): a gate that has the transcript takes the timestamp of its
+//   last line (atEvent), so the span replay plays a recorded span with no clock put in. Only where the person has just acted and the
+//   transcript does not hold it yet (UserPromptSubmit, the answer to AskUserQuestion) and in the watcher woken by the clock is the
+//   clock read; a test may replace it (useClock). The gates' decision log keeps the real time in "at"; the gate writes the mark's
+//   time as span_at.
+//   **印の時刻は行事の時刻で、走らせた時刻ではない**（2026-12-16、査読）: 会話の記録を持つ門は、最後の行の timestamp を取る（atEvent）。
+//   だから区間の再生は、時計を差し込まずに記録の区間を流せる。時計を読むのは、人が今動いて記録にまだ無いとき（UserPromptSubmit・
+//   AskUserQuestion の答え）と、時計で起きる見張りだけ。試験は時計を差し替えられる（useClock）。門の判定の記録の "at" は実の時刻のまま。
+//   門は印の時刻を span_at として書く。
+//   The book is a file, so it survives compaction (some days compact about 30 times) / 帳面は file なので圧縮をまたいで残る（1 日に約 30 回圧縮する日がある）
 import { createHash } from "node:crypto";
 import { safeKey, state, stamp } from "./gate.js";
 
@@ -24,7 +30,11 @@ export const FOLDER = "spans";
 
 let clock               = () => Date.now();
 /** The time the books and the span gates read, in ms / 帳面と区間の門が読む時刻（ms） */
-export const now = ()         => clock();
+export const now = ()         => eventMs ?? clock();
+let eventMs                = null;
+/** Set the event's time (the transcript's last timestamp), or null to read the clock; returns the old one /
+ *  行事の時刻（会話の記録の最後の timestamp）を置く。null なら時計を読む。前の値を返す */
+export function atEvent(ms               )                { const old = eventMs; eventMs = ms; return old; }
 /** Put a clock in place; returns the one it replaced / 時計を差し替える。前の時計を返す */
 export function useClock(f              )               { const old = clock; clock = f; return old; }
 

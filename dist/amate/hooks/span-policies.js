@@ -26,11 +26,24 @@
 //       unconfirmed. A notice from a task or another session is not the person's word and leaves the span open.
 //       区間が開いていれば、人の一言で閉じる。承認だけの一言（「おすすめどおり」「進めて」「続けて」。新しい事実・選び直し・許しの語が無い）
 //       なら確定として、長さと書き直しの数とともに閉じる。ほかは確定にせず閉じる。作業やほかの会話からの知らせは人の一言でないので、閉じない。
+//   PreToolUse / PostToolUse (AskUserQuestion, added 2026-12-16)
+//       A question asked with the AskUserQuestion tool waits inside the tool: the turn does not end and Stop never runs (one wait lasted
+//       564 minutes). So the question opens the span at PreToolUse (form ask_tool; the recommendation is an option's label or description),
+//       and the answer closes it at PostToolUse: confirmed when every answer is the recommended option. While it waits, the notices of
+//       background work stay queued, so the closing row counts the notices by the time they were queued (lib/span-transcript.mts).
+//       AskUserQuestion の道具で聞いた問いは、道具の中で待つ。ターンが終わらず Stop が走らない（564 分待った例がある）。だから問いは
+//       PreToolUse で区間を開き（形は ask_tool。おすすめは選択肢の label か description）、答えは PostToolUse で閉じる。答えが全部おすすめの
+//       選択肢なら確定。待つ間、裏の作業の知らせは待ち行列に溜まるので、閉じる行は知らせを積まれた時刻で数える（lib/span-transcript.mts）。
+//   Times: a mark takes the transcript's last timestamp (atEvent), so a recorded span replays with no clock put in; the person's word and
+//   the answer are not in the transcript yet when the gate runs, so those two read the clock.
+//   時刻: 印は会話の記録の最後の timestamp を取る（atEvent）ので、記録した区間を時計を差し込まずに再生できる。人の一言と答えは、門が走る
+//   ときまだ記録に無いので、この 2 つだけ時計を読む。
 //   S3-3 (stopping) is not built: the Stop row says would_stop (a policy could have chosen, nothing excluded) so the rate can be read,
 //   30 rows a type, before the owner decides (12-10).
 //   S3-3（止める）は作らない。Stop の行に would_stop（方針で選べた・外す問いが無い）を書き、オーナーが決める前に型ごとに 30 件を読めるようにする（12-10）。
 import { falsy, isEntry, PY_WS, recorder, run, tailLines,              } from "./lib/gate.js";
-import { gistKey, now, openSpan, put } from "./lib/span-book.js";
+import { atEvent, gistKey, now, openSpan, put } from "./lib/span-book.js";
+import { readSpanTranscript,           } from "./lib/span-transcript.js";
 import { judge } from "./lib/watch-core.js";
 import { readTranscript } from "./stall-watch.js";
 
@@ -56,6 +69,7 @@ export const RULES = [
   "second_stop",        // the second Stop of a turn (recorded only) / 同じターンの 2 回目の Stop（記録だけ）
   "check_failed",       // the check failed (does not stop) / 確かめが落ちた（止めない）
   "not_applicable",     // another event / 行事が違う
+  "no_question",        // PreToolUse(AskUserQuestion): no question text / 問いの文が無い
   "undeclared",
   "decision_undeclared",
   "hook_crashed",
@@ -82,12 +96,18 @@ const OWNER_WAIT = /(?:さん|オーナー|あなた)(?:の|から)(?:返事|返
 //   you" is not such a question (2026-12-16) / 聞くべき問い（族から外す）: 許しの語（人にしか出せない、12-08）・戻せない一手・お金・法務・
 //   データ。問いの行と形の行だけを読む:「戻せない一手が出てきたらお知らせします」はその問いではない（2026-12-16）
 const PERMIT = /\ballow [A-Z][A-Z_]+\b|許しの語/u;
+//   Also kept out (2026-12-16, the checked spans on another machine): production, publishing, and a fact only the person knows /
+//   これも外す（2026-12-16、別の機械で確かめた区間）: 本番・公開・人しか知らない事実
+const MUST_ASK = /本番|公開|リリース|パスワード|ご存じ|覚えていますか|教えてください|何が違った|心当たり|\b(?:production|publish|release|password|do you (?:know|remember))\b/iu;
 const MONEY_LAW_DATA = /お金|費用|料金|課金|支払|請求|購入|契約|法務|法的|規約|個人情報|データを(?:消|削除)|\b(?:money|cost|billing|payment|legal|license|personal data)\b/iu;
 
 //   A promise of more work at the end of the reply, with nothing running, is a silent stop (the reply said work goes on and the turn
 //   ended) / 返事の終わりで仕事を続けると約束し、走っている物が無いのは、黙った止まり（続けると書いてターンが終わった）
 const GOES_ON = /あと(?:約|およそ)?\s*\d+\s*分|これから.{0,30}(?:します|始めます|進めます)|(?:進め|始め|取りかかり|続け|入り)ます[。.]?$|\bI(?:'ll| will) (?:now )?(?:start|continue|go on|proceed)/u;
 //   Work the reply itself lists as left and not started / 返事が自分で「残っている・まだ始めていない」と書いた仕事
+//   Waiting for work to finish with nothing running (2026-12-16: a teammate had already sent idle_notification, and the reply said it
+//   still ran) / 何も走っていないのに作業の終わりを待つと書く（2026-12-16: 仲間はもう idle_notification を出していたのに、返事は走っていると書いた）
+const WAITS = /(?:終わり|返り|結果|完了)を待(?:ちます|っています|つ)|\bwait(?:ing)? for (?:it|them|the (?:job|run|agent|teammate)s?) to (?:finish|return)/u;
 const LEFT_LISTED = /残っている仕事|残りの\s*\d+\s*(?:本|件|つ)|まだ始めていません|まだ手を付けていません|\bremaining work\b|\bnot started yet\b/iu;
 
 
@@ -99,18 +119,20 @@ export function stallOf(msg        , open                                       
   const near = ls.join("\n").slice(-1500);
   const asks = ls.filter((l) => QLINE.test(l) || ASK.test(l) || FORM.decide.test(l) || FORM.undo.test(l));
   const excluded = PERMIT.test(near) || asks.some((l) => MONEY_LAW_DATA.test(l) || NO_UNDO.test(l));
+  const mustAsk = excluded || asks.some((l) => MUST_ASK.test(l));
   let form = "";
   if (ls.some((l) => FORM.decide.test(l)) && ls.some((l) => FORM.recommend.test(l))) form = "ask_form";
   else if (ASK.test(tail)) form = RECOMMEND.test(near) ? "ask_off_form" : "ask_permission";
   else if (OWNER_WAIT.test(tail)) form = "owner_wait";
   else if (ls.some((l) => QLINE.test(l)) && ls.some((l) => FORM.recommend.test(l))) form = "ask_off_form";
   const left = open?.self ?? 0;
-  if (form) return { type: "ask", form, gist: gistKey(tail), excluded, would_stop: form !== "ask_permission" && form !== "owner_wait" && !excluded, self_left: left };
+  if (form) return { type: "ask", form, gist: gistKey(tail), excluded: mustAsk, would_stop: form !== "ask_permission" && form !== "owner_wait" && !mustAsk, self_left: left };
   //   Silent: only when nothing runs and no clock job was made (a cron may wake it) / 黙る型: 走っている物も cron も無いときだけ
   if (!open || open.running > 0 || open.crons > 0) return null;
   if (left > 0) return { type: "silent", form: "work_left", gist: "work_left", excluded: false, would_stop: false, self_left: left };
   if (LEFT_LISTED.test(near)) return { type: "silent", form: "left_listed", gist: "left_listed", excluded: false, would_stop: false, self_left: left };
   if ([...ls.slice(0, 2), ...ls.slice(-3)].some((l) => GOES_ON.test(l))) return { type: "silent", form: "goes_on", gist: "goes_on", excluded: false, would_stop: false, self_left: left };
+  if (ls.slice(-3).some((l) => WAITS.test(l))) return { type: "silent", form: "waits_none", gist: "waits_none", excluded: false, would_stop: false, self_left: left };
   return null;
 }
 
@@ -140,22 +162,26 @@ export function approvesOnly(prompt        )          {
 
 // ---- the gate / 門 ----
 
-function onStop(d         )       {
-  const raw = falsy(d.last_assistant_message) ? "" : d.last_assistant_message;
-  if (typeof raw !== "string") throw new TypeError(`last_assistant_message is ${Array.isArray(raw) ? "array" : typeof raw}, not a string`);
-  const session = typeof d.session_id === "string" ? d.session_id : "";
-  let open                                                          = null;
+/** The transcript as the span gates read it, or null when there is none / 区間の門が読む会話の記録。無ければ null */
+function transcriptOf(d         )                                         {
   const tl = tailLines(falsy(d.transcript_path) ? "" : d.transcript_path);
-  if (tl.length) {
-    const t = readTranscript(tl);
-    open = { self: judge(t.open, t.running).left.length, running: t.running, crons: t.crons };
-  }
-  const s = stallOf(raw, open);
-  if (!s) { record(d, "note", "no_stall", { span_at: now() }); return; }
+  return tl.length ? { lines: tl, read: readSpanTranscript(tl) } : null;
+}
+
+/** The notices queued between two times (a notice held while the conversation waited counts when it was queued) /
+ *  2 つの時刻の間に積まれた知らせの数（会話が待つ間に溜まった知らせは、積まれた時刻で数える） */
+const noticesBetween = (r             , from        , to        )         => r ? r.notices.filter((x) => x.ms >= from && x.ms <= to).length : 0;
+
+/** Open a span, or mark a stall while one is open; the book also keeps the transcript's path and the working folder for the watcher
+ *  (lib/span-watch.mts), the decision log does not / 区間を開くか、開いている間の止まりを印す。帳面には見張りのために会話の記録の道と
+ *  作業の folder も置く（判定の記録には書かない） */
+function opens(d         , s                    )       {
+  const session = typeof d.session_id === "string" ? d.session_id : "";
   const cur = openSpan(session, FAMILY);
   const info = { stall_type: s.type, stall_form: s.form, gist: s.gist, excluded: s.excluded, would_stop: s.would_stop, self_left: s.self_left };
+  const where = { session, transcript: typeof d.transcript_path === "string" ? d.transcript_path : null, cwd: typeof d.cwd === "string" ? d.cwd : null };
   if (!cur) {
-    const m = put(session, FAMILY, "open", info);
+    const m = put(session, FAMILY, "open", { ...info, ...where });
     record(d, "note", "span_open", { ...info, span_at: m.at });
     return;
   }
@@ -164,21 +190,111 @@ function onStop(d         )       {
   record(d, "note", "span_again", { ...info, same, span_at: m.at });
 }
 
+function onStop(d         )       {
+  const raw = falsy(d.last_assistant_message) ? "" : d.last_assistant_message;
+  if (typeof raw !== "string") throw new TypeError(`last_assistant_message is ${Array.isArray(raw) ? "array" : typeof raw}, not a string`);
+  let open                                                          = null;
+  const tr = transcriptOf(d);
+  atEvent(tr?.read.lastMs ?? null);
+  if (tr) {
+    //   Running jobs and clock jobs from the shared reader (an idle_notification ends a teammate); the rows of its own work left from
+    //   stall-watch's table, as one clue / 走っている物と時計の仕事は共通の読み口から（idle_notification で仲間は終わり）。自分の仕事の残りの行は
+    //   stall-watch の表から、手掛かりの 1 つとして
+    const t = readTranscript(tr.lines);
+    open = { self: judge(t.open, tr.read.running).left.length, running: tr.read.running, crons: tr.read.crons };
+  }
+  const s = stallOf(raw, open);
+  if (!s) { record(d, "note", "no_stall", { span_at: now() }); return; }
+  opens(d, s);
+}
+
+
+
+const str = (v         )         => typeof v === "string" ? v : "";
+const questionsOf = (input         )             => {
+  const q = input && typeof input === "object" ? (input                           ).questions : null;
+  return Array.isArray(q) ? q.filter((x)                => !!x && typeof x === "object") : [];
+};
+const optionsOf = (q          )           => Array.isArray(q.options) ? q.options.filter((x)              => !!x && typeof x === "object") : [];
+/** The recommended option's label of a question, or null / 問いのおすすめの選択肢の label。無ければ null */
+const recommendedOf = (q          )                => optionsOf(q).find((o) => RECOMMEND.test(str(o.label)) || RECOMMEND.test(str(o.description)))?.label           ?? null;
+
+/** The stall of an AskUserQuestion call (PreToolUse) / AskUserQuestion の呼び出しの止まり（PreToolUse） */
+export function askStall(input         )        {
+  const qs = questionsOf(input);
+  const asked = qs.map((q) => [str(q.header), str(q.question)].filter((x) => x).join("\n")).filter((x) => x);
+  if (!asked.length) return null;
+  const all = qs.map((q) => [str(q.header), str(q.question), ...optionsOf(q).flatMap((o) => [str(o.label), str(o.description)])].join("\n")).join("\n");
+  //   A permission word anywhere (it is often in an option); the other kept-out questions in the question text only /
+  //   許しの語はどこでも（選択肢に書かれることが多い）。ほかの外す問いは問いの文だけで読む
+  const excluded = PERMIT.test(all) || asked.some((l) => MONEY_LAW_DATA.test(l) || NO_UNDO.test(l) || MUST_ASK.test(l));
+  const recommended = qs.some((q) => recommendedOf(q) !== null);
+  return { type: "ask", form: "ask_tool", gist: gistKey(asked.join("\n")), excluded, would_stop: recommended && !excluded, self_left: 0 };
+}
+
+/** The answers of an AskUserQuestion result, question -> label: the response's "answers" when it has them, else read from the text
+ *  ("question"="label") / AskUserQuestion の結果の答え（問い -> label）。応答に "answers" があればそれ、無ければ文から読む */
+export function answersOf(response         )                      {
+  const out = new Map                ();
+  const a = response && typeof response === "object" ? (response                         ).answers : null;
+  if (a && typeof a === "object" && !Array.isArray(a)) {
+    for (const [k, v] of Object.entries(a                           )) if (typeof v === "string") out.set(k, v);
+    if (out.size) return out;
+  }
+  //   The strings of the response, two levels deep (the result's text may be a string or a block's text) / 応答の文字列（2 段まで）
+  const texts           = [];
+  const walk = (v         , depth        )       => {
+    if (typeof v === "string") texts.push(v);
+    else if (v && typeof v === "object" && depth < 3) for (const x of Object.values(v                           )) walk(x, depth + 1);
+  };
+  walk(response, 0);
+  for (const t of texts) for (const m of t.matchAll(/"((?:[^"\\]|\\.)*)"="((?:[^"\\]|\\.)*)"/gu)) out.set(m[1], m[2]);
+  return out;
+}
+
+function onAsk(d         )       {
+  const s = askStall(d.tool_input);
+  if (!s) { record(d, "skip", "no_question"); return; }
+  atEvent(transcriptOf(d)?.read.lastMs ?? null);
+  opens(d, s);
+}
+
+/** The answer closes the span: confirmed when every question got its recommended option (the person added nothing) /
+ *  答えで区間を閉じる。どの問いもおすすめの選択肢で答えたら確定（人は何も足していない） */
+function onAnswer(d         )       {
+  const session = typeof d.session_id === "string" ? d.session_id : "";
+  atEvent(null);
+  const cur = openSpan(session, FAMILY);
+  if (!cur) { record(d, "skip", "no_span"); return; }
+  const qs = questionsOf(d.tool_input);
+  const got = answersOf(d.tool_response);
+  const approved = qs.length > 0 && qs.every((q) => { const r = recommendedOf(q); return r !== null && got.get(str(q.question)) === r; });
+  closes(d, session, cur, approved);
+}
+
 function onPrompt(d         )       {
   const session = typeof d.session_id === "string" ? d.session_id : "";
+  atEvent(null);
   const cur = openSpan(session, FAMILY);
   if (!cur) { record(d, "skip", "no_span"); return; }
   const prompt = typeof d.prompt === "string" ? d.prompt : "";
   if (NOTICE.test(prompt)) { record(d, "skip", "not_person"); return; }
+  const approved = cur.open.stall_type === "silent" ? restartsOnly(prompt) : approvesOnly(prompt);
+  closes(d, session, cur, approved);
+}
+
+function closes(d         , session        , cur                                          , approved         )       {
   const rewrites = cur.after.filter((m) => m.kind === "again" && m.same === true).length;
   const stalls = cur.after.filter((m) => m.kind === "again").length;
-  const minutes = Math.round((now() - cur.open.ms) / 6000) / 10;
-  const approved = cur.open.stall_type === "silent" ? restartsOnly(prompt) : approvesOnly(prompt);
+  const end = now();
+  const minutes = Math.round((end - cur.open.ms) / 6000) / 10;
   const confirmed = approved && cur.open.excluded !== true;
   const why = confirmed ? "approved" : approved ? "excluded" : "more_than_approval";
-  const m = put(session, FAMILY, "close", { confirmed, close_why: why, minutes, rewrites });
+  const notices = noticesBetween(transcriptOf(d)?.read ?? null, cur.open.ms, end);
+  const woke = cur.after.some((m) => m.kind === "overdue" && m.woke === true);
+  const m = put(session, FAMILY, "close", { confirmed, close_why: why, minutes, rewrites, notices });
   record(d, "note", confirmed ? "span_confirmed" : "span_unconfirmed",
-    { stall_type: cur.open.stall_type, stall_form: cur.open.stall_form, close_why: why, minutes, rewrites, stalls, opened: cur.open.at, span_at: m.at });
+    { stall_type: cur.open.stall_type, stall_form: cur.open.stall_form, close_why: why, minutes, rewrites, stalls, notices, woke, opened: cur.open.at, span_at: m.at });
 }
 
 /** **Never stops, a crash included** (a Stop gate's crash closes with a block in run(), so it is caught here) /
@@ -189,10 +305,12 @@ function main(d         )       {
       if (!falsy(d.stop_hook_active)) { record(d, "skip", "second_stop"); return; }
       onStop(d);
     } else if (d.hook_event_name === "UserPromptSubmit") onPrompt(d);
+    else if (d.hook_event_name === "PreToolUse" && d.tool_name === "AskUserQuestion") onAsk(d);
+    else if (d.hook_event_name === "PostToolUse" && d.tool_name === "AskUserQuestion") onAnswer(d);
     else record(d, "skip", "not_applicable");
   } catch (e) {
     record(d, "crash", "check_failed", { why: (e instanceof Error ? `${e.name}: ${e.message}` : String(e)).slice(0, 200) });
-  }
+  } finally { atEvent(null); }
 }
 export { main };
 

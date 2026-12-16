@@ -1702,7 +1702,7 @@
    "gate": "lang-guard",
    "event": "Stop",
    "reg": [
-    "adapters/claude-code/hooks/registry.json:158"
+    "adapters/claude-code/hooks/registry.json:168"
    ],
    "group": {
     "ja": "返事の言語 × ターンを終える",
@@ -1733,7 +1733,7 @@
    "gate": "lang-guard",
    "event": "Stop",
    "reg": [
-    "adapters/claude-code/hooks/registry.json:158"
+    "adapters/claude-code/hooks/registry.json:168"
    ],
    "group": {
     "ja": "返事の言語 × ターンを終える",
@@ -2512,7 +2512,7 @@
    "gate": "span-policies",
    "event": "Stop",
    "reg": [
-    "adapters/claude-code/hooks/registry.json:158"
+    "adapters/claude-code/hooks/registry.json:168"
    ],
    "group": {
     "ja": "止まりの区間 × 数える",
@@ -2528,8 +2528,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/span-policies.mts:159",
-   "why": "span-policies.mts の註「Counts only; it never stops」と 159 の note を読んだ",
+   "at": "packages/core/hooks/span-policies.mts:185",
+   "why": "span-policies.mts の註「Counts only; it never stops」と 185 の note を読んだ",
    "doubt": null
   },
   {
@@ -2537,7 +2537,7 @@
    "gate": "span-policies",
    "event": "UserPromptSubmit",
    "reg": [
-    "adapters/claude-code/hooks/registry.json:210"
+    "adapters/claude-code/hooks/registry.json:220"
    ],
    "group": {
     "ja": "止まりの区間 × 数える",
@@ -2553,8 +2553,58 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/span-policies.mts:180",
-   "why": "span-policies.mts の 180 の note（span_confirmed / span_unconfirmed）を読んだ",
+   "at": "packages/core/hooks/span-policies.mts:296",
+   "why": "span-policies.mts の 296 の note（span_confirmed / span_unconfirmed）を読んだ",
+   "doubt": null
+  },
+  {
+   "id": "R-096",
+   "gate": "span-policies",
+   "event": "PreToolUse",
+   "reg": [
+    "adapters/claude-code/hooks/registry.json:98"
+   ],
+   "group": {
+    "ja": "止まりの区間 × 数える",
+    "en": "Stall span x count"
+   },
+   "when": {
+    "ja": "AskUserQuestion で問いを出すとき、帳面に区間の始まりの印（問いを出した時刻・おすすめの有無・外す問いか）を書き、1 行残す。許しの語・本番・公開・人しか知らない事実・戻せない一手・お金の問いは外す問いとして数える。何も刷らず、止めない。",
+    "en": "When a question is asked with AskUserQuestion, a span's opening mark (the time it was asked, whether an option is recommended, whether it must be asked) goes into the span book and one row is left. Questions on a permission word, production, publishing, a fact only the person knows, a step that cannot be undone or money are counted as ones that must be asked. Nothing is printed and nothing is stopped."
+   },
+   "decision": "記録だけ",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "packages/core/hooks/span-policies.mts:185",
+   "why": "span-policies.mts の onAsk と 185 の note（span_open）を読んだ",
+   "doubt": null
+  },
+  {
+   "id": "R-097",
+   "gate": "span-policies",
+   "event": "PostToolUse",
+   "reg": [
+    "adapters/claude-code/hooks/registry.json:142"
+   ],
+   "group": {
+    "ja": "止まりの区間 × 数える",
+    "en": "Stall span x count"
+   },
+   "when": {
+    "ja": "AskUserQuestion に答えが返ると、どの問いもおすすめの選択肢で答えたなら族の確定として、長さと、待つ間に積まれた知らせの数とともに 1 行残す。何も刷らず、止めない。",
+    "en": "When AskUserQuestion is answered, an answer that picks the recommended option for every question closes the span as a case of the family, with its length and the number of notices queued while it waited, in one row. Nothing is printed and nothing is stopped."
+   },
+   "decision": "記録だけ",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "packages/core/hooks/span-policies.mts:296",
+   "why": "span-policies.mts の onAnswer と 296 の note（span_confirmed / span_unconfirmed）を読んだ",
    "doubt": null
   }
  ]

@@ -652,8 +652,9 @@ test("(v5) the tool names in registry.json and in the gates are all in TOOLS / r
     "WebFetch", "WebSearch", "Skill", "SendMessage", "TodoWrite", "TaskStop", "TaskOutput", "CronCreate", "CronDelete", "Monitor",
     "ExitPlanMode", "EnterPlanMode", "AskUserQuestion", "ToolSearch"];
   const fromGates = new Set<string>();
+  //   lib/span-transcript.mts is the span gates' record reader (like stall-watch) / lib/span-transcript.mts は区間の門の記録の読み口（stall-watch と同じ）
   const files = [...readdirSync(HOOKS).filter((n) => n.endsWith(".mts") && n !== "stall-watch.mts" && n !== "compact-note.mts").map((n) => join(HOOKS, n)),
-    ...readdirSync(join(HOOKS, "lib")).filter((n) => n.endsWith(".mts") && n !== "gate.mts").map((n) => join(HOOKS, "lib", n))];
+    ...readdirSync(join(HOOKS, "lib")).filter((n) => n.endsWith(".mts") && n !== "gate.mts" && n !== "span-transcript.mts").map((n) => join(HOOKS, "lib", n))];
   for (const p of files) {
     const src = readFileSync(p, "utf8");
     for (const n of CC) if (src.includes(`"${n}"`)) fromGates.add(n);

@@ -2190,5 +2190,73 @@
  "TST-2006": {
   "name": "**帳面: 時計を差し替えられ、開いた区間と期限切れを時計の時刻で返す**",
   "runner": "node"
+ },
+ "TST-2007": {
+  "name": "**span-policies 再生: fail-tool-ask-recommended-overnight（fail）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2008": {
+  "name": "**span-policies 再生: fail-tool-ask-queued-notices（fail）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2009": {
+  "name": "**span-policies 再生: fail-silent-waits-idle-teammate（fail）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2010": {
+  "name": "**span-policies 再生: fail-silent-said-next-step（fail）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2011": {
+  "name": "**span-policies 再生: shape-ask-rewritten-after-notice（shape）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2012": {
+  "name": "**span-policies 再生: neg-production-and-person-fact（control S3-3）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2013": {
+  "name": "**span-policies 再生: neg-publish-push（control S3-3）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2014": {
+  "name": "**span-policies 再生: neg-round-permission-word（control S3-3）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2015": {
+  "name": "**span-policies 再生: fix-waits-teammate-running（fix）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2016": {
+  "name": "**span-policies 再生: 別の機械で確かめた本物 4 つは族の確定、陰性 3 つは確定 0（査読の追記 2・3）**",
+  "runner": "node"
+ },
+ "TST-2017": {
+  "name": "**span-policies: AskUserQuestion の問いは、おすすめの選択肢と外す問い（本番・公開・人しか知らない事実・許しの語）を読む**",
+  "runner": "node"
+ },
+ "TST-2018": {
+  "name": "**span-policies: AskUserQuestion の答えは answers の欄からも、結果の文からも読む**",
+  "runner": "node"
+ },
+ "TST-2019": {
+  "name": "**span-policies: 黙る型に「終わりを待つ」を足した。待つ相手が走っていれば止まりにしない**",
+  "runner": "node"
+ },
+ "TST-2020": {
+  "name": "**記録の読み口: 知らせは積まれた時刻で数え、仲間の idle_notification はその名前の裏の Agent を終わらせる**",
+  "runner": "node"
+ },
+ "TST-2021": {
+  "name": "**見張り: 期限を過ぎた区間の会話を 1 回だけ起こし、帳面と判定の記録に残す（守り 2・3）**",
+  "runner": "node"
+ },
+ "TST-2022": {
+  "name": "**見張り: 動いている会話は起こさず印も置かない（守り 1）、週の上限の知らせの間は数えるだけ（守り 4）**",
+  "runner": "node"
+ },
+ "TST-2023": {
+  "name": "**span-policies: 区間を閉じた行に、待つ間に積まれた知らせの数と、見張りが起こしたかを書く**",
+  "runner": "node"
  }
 }

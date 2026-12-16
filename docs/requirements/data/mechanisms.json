@@ -98,6 +98,11 @@
           "matcher": "*",
           "gate": "lang-guard",
           "role": "数える"
+        },
+        {
+          "matcher": "AskUserQuestion",
+          "gate": "span-policies",
+          "role": "数える"
         }
       ]
     },
@@ -139,6 +144,11 @@
         {
           "matcher": "*",
           "gate": "lang-guard",
+          "role": "数える"
+        },
+        {
+          "matcher": "AskUserQuestion",
+          "gate": "span-policies",
           "role": "数える"
         }
       ]
@@ -339,6 +349,11 @@
         {
           "matcher": "*",
           "gate": "lang-guard",
+          "role": "数える"
+        },
+        {
+          "matcher": "AskUserQuestion",
+          "gate": "span-policies",
           "role": "数える"
         }
       ]

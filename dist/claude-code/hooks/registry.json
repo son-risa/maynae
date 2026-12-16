@@ -92,6 +92,11 @@
       "matcher": "*",
       "script": "lang-guard.mts",
       "role": "数える"
+    },
+    {
+      "matcher": "AskUserQuestion",
+      "script": "span-policies.mts",
+      "role": "数える"
     }
   ],
   "PostToolUse": [
@@ -130,6 +135,11 @@
     {
       "matcher": "*",
       "script": "lang-guard.mts",
+      "role": "数える"
+    },
+    {
+      "matcher": "AskUserQuestion",
+      "script": "span-policies.mts",
       "role": "数える"
     }
   ],

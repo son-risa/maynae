@@ -1,8 +1,10 @@
 // span-policies (the stall span S3) and the span book (lib/span-book.mts). Counts only, never stops (2026-12-16).
-// The span replay: each scene in tests/scenes/span-s3.json is played event by event, with the scene's times put into the book's clock,
-// and the rows the gate writes are compared with the scene's expectation.
+// The span replay: each scene in tests/scenes/span-s3.json (and span-s3-amate.json) is played event by event. Each transcript line carries
+// the scene's time; the clock is put to the scene's time only for the person's word and the answer (not in the transcript yet), and to 0
+// elsewhere, so a mark that read the clock instead of the transcript shows in the span's length.
 // span-policies（止まりの区間 S3）と帳面（lib/span-book.mts）の試験。数えるだけで止めない（2026-12-16）。
-// 区間の再生: tests/scenes/span-s3.json の場面を行事ごとに流し、場面の時刻を帳面の時計に入れ、門の書いた行を場面の期待と比べる。
+// 区間の再生: tests/scenes/span-s3.json（と span-s3-amate.json）の場面を行事ごとに流す。会話の記録の行は場面の時刻を持つ。時計は、
+// 人の一言と答え（まだ記録に無い）のときだけ場面の時刻にし、ほかは 0 にする。記録でなく時計を読んだ印は、区間の長さに出る。
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -21,6 +23,8 @@ const imp = async <T>(p: string): Promise<T> => await import(pathToFileURL(join(
 const lib = await imp<typeof import("../dist/claude-code/hooks/lib/gate.mts")>("lib/gate.mts");
 const book = await imp<typeof import("../dist/claude-code/hooks/lib/span-book.mts")>("lib/span-book.mts");
 const gate = await imp<typeof import("../dist/claude-code/hooks/span-policies.mts")>("span-policies.mts");
+const watcher = await imp<typeof import("../dist/claude-code/hooks/span-watch.mts")>("span-watch.mts");
+const reader = await imp<typeof import("../dist/claude-code/hooks/lib/span-transcript.mts")>("lib/span-transcript.mts");
 
 type Row = Record<string, unknown>;
 
@@ -43,25 +47,38 @@ function memory(): { store: import("../dist/claude-code/hooks/lib/gate.mts").Sta
 
 // ---- the span replay / 区間の再生 ----
 
-type Tool = { bg?: string; end?: string; work?: string; cron?: boolean };
-type Step = { at: string; event: string; reply?: string; prompt?: string; tools?: Tool[]; stop_hook_active?: boolean };
-type Scene = { name: string; kind: string; for?: string; steps: Step[]; expect: { rules: string[]; would_stop: boolean[]; rewrites?: number; minutes?: number } };
-const SCENES = (JSON.parse(readFileSync(join(HERE, "scenes", "span-s3.json"), "utf8")) as { scenes: Scene[] }).scenes;
+type Tool = { bg?: string; end?: string; work?: string; cron?: boolean; agent?: string; idle?: string; enqueue?: string; at?: string };
+type Question = { question: string; header?: string; options: { label: string; description?: string }[]; multiSelect?: boolean };
+type Step = { at: string; event: string; reply?: string; prompt?: string; tools?: Tool[]; stop_hook_active?: boolean;
+  questions?: Question[]; answers?: Record<string, string>; answer_text?: string };
+type Scene = { name: string; kind: string; for?: string; steps: Step[];
+  expect: { rules: string[]; would_stop: boolean[]; excluded?: boolean[]; rewrites?: number; minutes?: number; notices?: number; close_why?: string } };
+const scenesOf = (f: string): Scene[] => (JSON.parse(readFileSync(join(HERE, "scenes", f), "utf8")) as { scenes: Scene[] }).scenes;
+const SCENES = scenesOf("span-s3.json");
+//   Checked on another machine (2026-12-16, the review's second and third additions); rewritten skeletons /
+//   別の機械で確かめた区間（2026-12-16、査読の追記 2・3）。骨を言い換えた
+const AMATE = scenesOf("span-s3-amate.json");
+const CLOSING = new Set(["UserPromptSubmit", "PostToolUse"]);
 
 const line = (o: Row) => JSON.stringify(o);
 let n = 0;
 /** The transcript lines for the tools of a step (the skeleton the adapter reads) / 段の道具の、会話の記録の行（口が読む骨） */
-function toolLines(t: Tool): string[] {
+function toolLines(t: Tool): Row[] {
   const id = `toolu_${++n}`;
-  if (t.bg) return [line({ type: "assistant", message: { content: [{ type: "tool_use", id, name: "Bash", input: { command: "sleep 1", run_in_background: true } }] } }),
-    line({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, content: `Command running in background with ID: ${t.bg}` }] } })];
-  if (t.end) return [line({ type: "user", message: { content: `<task-notification>\n<task-id>${t.end}</task-id>\n</task-notification>` } })];
-  if (t.work) return [line({ type: "assistant", message: { content: [{ type: "tool_use", id, name: "Bash", input: { command: t.work } }] } })];
-  if (t.cron) return [line({ type: "assistant", message: { content: [{ type: "tool_use", id, name: "CronCreate", input: {} }] } })];
+  if (t.agent) return [{ type: "assistant", message: { content: [{ type: "tool_use", id, name: "Agent", input: { name: t.agent, prompt: "p", run_in_background: true } }] } },
+    { type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, content: `Spawned successfully. agent_id: ${t.agent}@team` }] } }];
+  if (t.idle) return [{ type: "user", message: { content: `<teammate-message teammate_id="${t.idle}">{"type":"idle_notification","from":"${t.idle}","idleReason":"available"}</teammate-message>` } }];
+  //   A notice queued at its own time (delivered later) / 自分の時刻に積まれた知らせ（届くのは後）
+  if (t.enqueue) return [{ type: "queue-operation", operation: "enqueue", timestamp: t.at, content: `<task-notification>\n<task-id>${t.enqueue}</task-id>\n</task-notification>` }];
+  if (t.bg) return [{ type: "assistant", message: { content: [{ type: "tool_use", id, name: "Bash", input: { command: "sleep 1", run_in_background: true } }] } },
+    { type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, content: `Command running in background with ID: ${t.bg}` }] } }];
+  if (t.end) return [{ type: "user", message: { content: `<task-notification>\n<task-id>${t.end}</task-id>\n</task-notification>` } }];
+  if (t.work) return [{ type: "assistant", message: { content: [{ type: "tool_use", id, name: "Bash", input: { command: t.work } }] } }];
+  if (t.cron) return [{ type: "assistant", message: { content: [{ type: "tool_use", id, name: "CronCreate", input: {} }] } }];
   return [];
 }
 
-/** Play one scene; returns the gate's rows for Stop and UserPromptSubmit, and the book / 場面を 1 つ流す。門の行と帳面を返す */
+/** Play one scene; returns the gate's rows (one per step) and the book / 場面を 1 つ流す。門の行（段ごとに 1 行）と帳面を返す */
 export async function replay(sc: Scene, session = "s-" + sc.name): Promise<{ rows: Row[]; marks: ReturnType<typeof book.marks> }> {
   const m = memory();
   const oldStore = lib.useState(m.store);
@@ -69,27 +86,39 @@ export async function replay(sc: Scene, session = "s-" + sc.name): Promise<{ row
   const oldClock = book.useClock(() => t);
   const tr = join(wk, `${session}.jsonl`);
   const lines: string[] = [];
+  //   Each line carries the step's time unless it has its own (a queued notice) / 行は段の時刻を持つ（積まれた知らせは自分の時刻）
+  const add = (at: string, rows: Row[]): void => { for (const r of rows) lines.push(line({ timestamp: at, ...r })); };
   try {
     for (const st of sc.steps) {
-      t = Date.parse(st.at);
-      for (const x of st.tools ?? []) lines.push(...toolLines(x));
-      if (st.event === "Stop") lines.push(line({ type: "assistant", message: { content: [{ type: "text", text: st.reply ?? "" }] } }));
-      else lines.push(line({ type: "user", message: { content: st.prompt ?? "" } }));
+      //   The clock is the scene's only where the gate must read it / 時計は、門が時計を読むべき行事でだけ場面の時刻
+      t = CLOSING.has(st.event) ? Date.parse(st.at) : 0;
+      for (const x of st.tools ?? []) add(st.at, toolLines(x));
+      const input = { questions: st.questions ?? [] };
+      if (st.event === "Stop") add(st.at, [{ type: "assistant", message: { content: [{ type: "text", text: st.reply ?? "" }] } }]);
+      else if (st.event === "PreToolUse") add(st.at, [{ type: "assistant", message: { content: [{ type: "tool_use", id: `toolu_${++n}`, name: "AskUserQuestion", input }] } }]);
+      else if (st.event === "UserPromptSubmit") add(st.at, [{ type: "user", message: { content: st.prompt ?? "" } }]);
       writeFileSync(tr, lines.join("\n") + "\n");
-      const d: Row = { hook_event_name: st.event, session_id: session, transcript_path: tr };
-      if (st.event === "Stop") { d.last_assistant_message = st.reply ?? ""; d.stop_hook_active = st.stop_hook_active ?? false; } else d.prompt = st.prompt ?? "";
+      const d: Row = { hook_event_name: st.event, session_id: session, transcript_path: tr, cwd: wk };
+      if (st.event === "Stop") { d.last_assistant_message = st.reply ?? ""; d.stop_hook_active = st.stop_hook_active ?? false; }
+      else if (st.event === "UserPromptSubmit") d.prompt = st.prompt ?? "";
+      else {
+        d.tool_name = "AskUserQuestion";
+        d.tool_input = input;
+        if (st.event === "PostToolUse") d.tool_response = st.answer_text ?? { questions: input.questions, answers: st.answers ?? {} };
+      }
       await gate.main(d);
     }
     return { rows: m.rows.filter((r) => r.hook === "span-policies"), marks: book.marks(session) };
   } finally { lib.useState(oldStore); book.useClock(oldClock); }
 }
 
-for (const sc of SCENES) {
+for (const sc of [...SCENES, ...AMATE]) {
   test(`span-policies 再生: ${sc.name}（${sc.kind}${sc.for ? " " + sc.for : ""}）の行が期待どおり`, async () => {
     const { rows, marks } = await replay(sc);
     assert.deepEqual(rows.map((r) => r.rule), sc.expect.rules, JSON.stringify(rows));
     assert.ok(rows.every((r) => r.decision !== "deny" && r.decision !== "crash"), "never stops, never crashes / 止めない・落ちない");
     assert.deepEqual(rows.filter((r) => r.rule === "span_open").map((r) => r.would_stop), sc.expect.would_stop);
+    if (sc.expect.excluded !== undefined) assert.deepEqual(rows.filter((r) => r.rule === "span_open").map((r) => r.excluded), sc.expect.excluded);
     //   The book and the decision log agree: one open mark per span_open row, one close mark per closing row /
     //   帳面と判定の記録が合う: span_open の行ごとに開く印 1 つ、閉じる行ごとに閉じる印 1 つ
     assert.equal(marks.filter((x) => x.kind === "open").length, sc.expect.rules.filter((r) => r === "span_open").length);
@@ -97,9 +126,12 @@ for (const sc of SCENES) {
     const close = rows.find((r) => r.rule === "span_confirmed" || r.rule === "span_unconfirmed");
     if (sc.expect.rewrites !== undefined) assert.equal(close?.rewrites, sc.expect.rewrites);
     if (sc.expect.minutes !== undefined) assert.equal(close?.minutes, sc.expect.minutes);
-    //   The span's length is the scene's clock, not the run's / 区間の長さは場面の時計で、走らせた時刻ではない
+    if (sc.expect.notices !== undefined) assert.equal(close?.notices, sc.expect.notices);
+    if (sc.expect.close_why !== undefined) assert.equal(close?.close_why, sc.expect.close_why);
+    //   The span's length is the scene's time from the opening step to the closing one, not the run's (one row per step) /
+    //   区間の長さは、開いた段から閉じた段までの場面の時刻で、走らせた時刻ではない（段ごとに 1 行）
     if (close) {
-      const first = sc.steps.find((s) => s.event === "Stop")!, last = [...sc.steps].reverse().find((s) => s.event === "UserPromptSubmit")!;
+      const first = sc.steps[rows.findIndex((r) => r.rule === "span_open")], last = sc.steps[rows.indexOf(close)];
       assert.ok(Math.abs((close.minutes as number) - (Date.parse(last.at) - Date.parse(first.at)) / 60000) < 0.1, `minutes ${close.minutes}`);
     }
   });
@@ -171,4 +203,152 @@ test("帳面: 時計を差し替えられ、開いた区間と期限切れを時
     assert.equal(book.openSpan("b", "S3"), null);
     assert.equal(book.openSpan("b", "S2"), null, "families apart / 雛形ごとに分ける");
   } finally { lib.useState(old); book.useClock(oc); }
+});
+
+// ---- added 2026-12-16 (second part): AskUserQuestion, queued notices, idle teammates, the watcher /
+//      2026-12-16 の続き: AskUserQuestion・積まれた知らせ・止まった仲間・見張り ----
+
+test("span-policies 再生: 別の機械で確かめた本物 4 つは族の確定、陰性 3 つは確定 0（査読の追記 2・3）", async () => {
+  const fail = AMATE.filter((s) => s.kind === "fail"), ctl = AMATE.filter((s) => s.kind === "control");
+  assert.equal(fail.length, 4);
+  for (const sc of fail) assert.equal((await replay(sc)).rows.filter((r) => r.rule === "span_confirmed").length, 1, sc.name);
+  assert.equal(ctl.length, 3);
+  for (const sc of ctl) assert.equal((await replay(sc)).rows.filter((r) => r.rule === "span_confirmed").length, 0, sc.name);
+});
+
+test("span-policies: AskUserQuestion の問いは、おすすめの選択肢と外す問い（本番・公開・人しか知らない事実・許しの語）を読む", () => {
+  const q = (question: string, label = "A (Recommended)", description = "") => ({ questions: [{ question, header: "h", options: [{ label, description }, { label: "B" }] }] });
+  assert.deepEqual([gate.askStall(q("直し方は A でよいですか"))?.form, gate.askStall(q("直し方は A でよいですか"))?.would_stop], ["ask_tool", true]);
+  assert.equal(gate.askStall(q("直し方は A でよいですか", "A", "おすすめ: 前と同じ形"))?.would_stop, true, "the recommendation in a description / description のおすすめ");
+  assert.equal(gate.askStall(q("直し方は A でよいですか", "A"))?.would_stop, false, "no recommendation / おすすめが無い");
+  for (const t of ["本番機に当ててよいですか", "公開の repo に押してよいですか", "前の 2 つで何が違ったか、心当たりはありますか"]) {
+    assert.equal(gate.askStall(q(t))?.excluded, true, t);
+    assert.equal(gate.askStall(q(t))?.would_stop, false, t);
+  }
+  assert.equal(gate.askStall(q("A でよいですか", "allow SAMPLE で進める (Recommended)"))?.excluded, true, "a permission word in an option / 選択肢の許しの語");
+  assert.equal(gate.askStall({ questions: [] }), null);
+  assert.equal(gate.askStall(null), null);
+});
+
+test("span-policies: AskUserQuestion の答えは answers の欄からも、結果の文からも読む", () => {
+  assert.deepEqual([...gate.answersOf({ answers: { "どれにしますか": "A (Recommended)" } })], [["どれにしますか", "A (Recommended)"]]);
+  assert.deepEqual([...gate.answersOf('Your questions have been answered: "どれにしますか"="A (Recommended)", "いつ"="今". You can now continue.')],
+    [["どれにしますか", "A (Recommended)"], ["いつ", "今"]]);
+  assert.deepEqual([...gate.answersOf({ content: [{ type: "text", text: '"q"="B"' }] })], [["q", "B"]]);
+  assert.equal(gate.answersOf(null).size, 0);
+});
+
+test("span-policies: 黙る型に「終わりを待つ」を足した。待つ相手が走っていれば止まりにしない", () => {
+  const msg = "係を走らせています。その終わりを待ちます。";
+  assert.equal(gate.stallOf(msg, { self: 0, running: 0, crons: 0 })?.form, "waits_none");
+  assert.equal(gate.stallOf(msg, { self: 0, running: 1, crons: 0 }), null);
+});
+
+test("記録の読み口: 知らせは積まれた時刻で数え、仲間の idle_notification はその名前の裏の Agent を終わらせる", () => {
+  const L = (o: Row) => JSON.stringify(o);
+  const lines = [
+    L({ timestamp: "2026-12-02T00:19:00+09:00", type: "assistant", message: { content: [{ type: "tool_use", id: "a1", name: "Agent", input: { name: "r1", run_in_background: true } }] } }),
+    L({ timestamp: "2026-12-02T00:19:01+09:00", type: "user", message: { content: [{ type: "tool_result", tool_use_id: "a1", content: "Spawned successfully" }] } }),
+    L({ timestamp: "2026-12-02T00:25:00+09:00", type: "queue-operation", operation: "enqueue", content: "<task-notification>\n<task-id>x</task-id>\n</task-notification>" }),
+    L({ timestamp: "2026-12-02T05:00:49+09:00", type: "user", message: { content: "<task-notification>\n<task-id>x</task-id>\n</task-notification>" } }),
+  ];
+  const r = reader.readSpanTranscript(lines);
+  assert.deepEqual(r.notices.map((x) => [x.kind, x.ms]), [["task", Date.parse("2026-12-02T00:25:00+09:00")]]);
+  assert.equal(r.lastMs, Date.parse("2026-12-02T05:00:49+09:00"));
+  assert.equal(r.running, 1);
+  const idle = L({ timestamp: "2026-12-02T05:01:00+09:00", type: "user", message: { content: '<teammate-message teammate_id="r1">{"type":"idle_notification","from":"r1","idleReason":"available"}</teammate-message>' } });
+  assert.equal(reader.readSpanTranscript([...lines, idle]).running, 0);
+  assert.equal(reader.noticeKind('{"type":"idle_notification","from":"r1","idleReason":"interrupted"}'), null, "only available ends it / available だけが終わり");
+});
+
+/** A probe that records what it was asked / 聞かれたことを残す見張りの道具 */
+function probe(o: { busy?: boolean; limited?: boolean } = {}) {
+  const woke: [string, string | null, string][] = [];
+  return { woke, p: { busy: () => o.busy ?? false, limited: () => o.limited ?? false, wake: (s: string, c: string | null, t: string) => { woke.push([s, c, t]); } } };
+}
+
+test("見張り: 期限を過ぎた区間の会話を 1 回だけ起こし、帳面と判定の記録に残す（守り 2・3）", () => {
+  const m = memory();
+  const old = lib.useState(m.store);
+  let t = Date.parse("2026-12-01T10:00:00+09:00");
+  const oc = book.useClock(() => t);
+  try {
+    book.put("s-1", "S3", "open", { session: "s-1", transcript: null, cwd: "/w" });
+    const p = probe();
+    t += 29 * 60_000;
+    assert.deepEqual(watcher.watch(p.p).woke, [], "before the limit / 期限の前");
+    t += 2 * 60_000;
+    assert.deepEqual(watcher.watch(p.p).woke, ["s-1"]);
+    assert.deepEqual(p.woke, [["s-1", "/w", lib.text("span-watch.wake", { minutes: 30 })]]);
+    assert.match(p.woke[0][2], /30/);
+    t += 60 * 60_000;
+    assert.deepEqual(watcher.watch(p.p).woke, [], "once per limit / 1 つの期限に 1 回");
+    assert.equal(p.woke.length, 1);
+    const od = book.marks("s-1").filter((x) => x.kind === "overdue");
+    assert.deepEqual(od.map((x) => x.woke), [true]);
+    assert.deepEqual(m.rows.filter((r) => r.hook === "span-watch").map((r) => [r.rule, r.session, r.overdue_min]), [["span_woke", "s-1", 31]]);
+    //   A closed span is not woken / 閉じた区間は起こさない
+    book.put("s-1", "S3", "close");
+    book.put("s-2", "S3", "open", {});
+    book.put("s-2", "S3", "close");
+    t += 60 * 60_000;
+    assert.deepEqual(watcher.watch(p.p).woke, []);
+  } finally { lib.useState(old); book.useClock(oc); }
+});
+
+test("見張り: 動いている会話は起こさず印も置かない（守り 1）、週の上限の知らせの間は数えるだけ（守り 4）", () => {
+  const m = memory();
+  const old = lib.useState(m.store);
+  let t = Date.parse("2026-12-01T10:00:00+09:00");
+  const oc = book.useClock(() => t);
+  try {
+    //   The transcript's last line is newer than 2 minutes / 記録の最後の行が 2 分より新しい
+    const tr = join(wk, "watch-moving.jsonl");
+    book.put("s-3", "S3", "open", { session: "s-3", transcript: tr, cwd: null });
+    t += 40 * 60_000;
+    writeFileSync(tr, JSON.stringify({ timestamp: new Date(t - 60_000).toISOString(), type: "user", message: { content: "x" } }) + "\n");
+    const p = probe();
+    assert.deepEqual(watcher.watch(p.p), { woke: [], limited: [], busy: ["s-3"] });
+    writeFileSync(tr, JSON.stringify({ timestamp: new Date(t - 3 * 60_000).toISOString(), type: "user", message: { content: "x" } }) + "\n");
+    //   A claude process in the folder (the probe) / folder に claude の過程（道具）
+    assert.deepEqual(watcher.watch(probe({ busy: true }).p).busy, ["s-3"]);
+    assert.equal(book.marks("s-3").filter((x) => x.kind === "overdue").length, 0, "no mark while moving / 動く間は印を置かない");
+    //   The weekly limit: counted once, not woken / 週の上限: 1 回数え、起こさない
+    const lp = probe({ limited: true });
+    assert.deepEqual(watcher.watch(lp.p).limited, ["s-3"]);
+    assert.deepEqual(watcher.watch(lp.p).limited, []);
+    assert.equal(lp.woke.length, 0);
+    assert.deepEqual(book.marks("s-3").filter((x) => x.kind === "overdue").map((x) => x.woke), [false]);
+    assert.deepEqual(m.rows.filter((r) => r.hook === "span-watch").map((r) => r.rule), ["span_limited"]);
+    assert.equal(watcher.realProbe.limited(["x", "You've hit your weekly limit · resets 2pm"]), true);
+    assert.equal(watcher.realProbe.limited(["x"]), false);
+  } finally { lib.useState(old); book.useClock(oc); }
+});
+
+test("span-policies: 区間を閉じた行に、待つ間に積まれた知らせの数と、見張りが起こしたかを書く", async () => {
+  const sc = AMATE.find((s) => s.name === "fail-tool-ask-queued-notices")!;
+  const m = memory();
+  const old = lib.useState(m.store);
+  try {
+    let t = 0;
+    const oc = book.useClock(() => t);
+    try {
+      await gate.main({ hook_event_name: "PreToolUse", tool_name: "AskUserQuestion", session_id: "w", tool_input: { questions: sc.steps[0].questions } });
+      const o = book.openSpan("w", "S3")!;
+      t = o.open.ms + 31 * 60_000;
+      watcher.watch(probe().p);
+      t += 10 * 60_000;
+      await gate.main({ hook_event_name: "PostToolUse", tool_name: "AskUserQuestion", session_id: "w", tool_input: { questions: sc.steps[0].questions },
+        tool_response: { answers: sc.steps[1].answers } });
+      //   Another option than the recommended one is more than an approval / おすすめでない選択肢は承認だけではない
+      await gate.main({ hook_event_name: "PreToolUse", tool_name: "AskUserQuestion", session_id: "w", tool_input: { questions: sc.steps[0].questions } });
+      await gate.main({ hook_event_name: "PostToolUse", tool_name: "AskUserQuestion", session_id: "w", tool_input: { questions: sc.steps[0].questions },
+        tool_response: { answers: { [sc.steps[0].questions![0].question]: sc.steps[0].questions![0].options[1].label } } });
+    } finally { book.useClock(oc); }
+  } finally { lib.useState(old); }
+  const close = m.rows.find((r) => r.hook === "span-policies" && r.rule === "span_confirmed");
+  assert.equal(close?.woke, true);
+  assert.equal(close?.notices, 0);
+  const other = m.rows.filter((r) => r.hook === "span-policies" && r.rule === "span_unconfirmed");
+  assert.deepEqual(other.map((r) => [r.close_why, r.woke]), [["more_than_approval", false]]);
 });
