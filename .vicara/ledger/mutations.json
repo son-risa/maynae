@@ -8887,8 +8887,8 @@
  {
   "key": "b3d952d967264cb3",
   "file": "packages/core/hooks/span-watch.mts",
-  "find": "        if ((last !== null && now() - last < MOVING_MS) || probe.busy(transcript, cwd)) { out.busy.push(book); continue; }",
-  "replace": "        if (probe.busy(transcript, cwd)) { out.busy.push(book); continue; }",
+  "find": "        if ((last !== null && now() - last < MOVING_MS) || probe.busy(transcript, cwd, session)) { out.busy.push(book); continue; }",
+  "replace": "        if (probe.busy(transcript, cwd, session)) { out.busy.push(book); continue; }",
   "expect_red": [
    "TST-2022"
   ],
@@ -8911,7 +8911,7 @@
  {
   "key": "2f36dc998ffad1eb",
   "file": "packages/core/hooks/span-watch.mts",
-  "find": "        put(book, family, \"overdue\", { woke: true, ...info });",
+  "find": "        put(book, family, \"overdue\", { woke: true, ...info, wake_key: gistKey(prompt) });",
   "replace": "",
   "expect_red": [
    "TST-2021",
@@ -9066,18 +9066,6 @@
   "promise": "PRM-456"
  },
  {
-  "key": "322815df255b35aa",
-  "file": "packages/core/hooks/span-policies.mts",
-  "find": "残っている仕事(?![^\\n。]{0,6}(?:ありません|無い|ない|ございません))|",
-  "replace": "残っている仕事|",
-  "expect_red": [
-   "TST-2025"
-  ],
-  "why": "「残っている仕事はありません」で開く",
-  "by": "maynae",
-  "promise": "PRM-457"
- },
- {
   "key": "83e92e6b2f4099cc",
   "file": "packages/core/hooks/span-policies.mts",
   "find": "  const second = !falsy(d.stop_hook_active) && last !== undefined && last.kind !== \"noted\";",
@@ -9172,18 +9160,6 @@
   "why": "番号・追加・日の指示を承認だけと読む",
   "by": "maynae",
   "promise": "PRM-459"
- },
- {
-  "key": "c10e72eda2f59092",
-  "file": "packages/core/hooks/span-policies.mts",
-  "find": "つ(?![^\\n。]{0,8}(?:ありません|無い|ない|ございません)))",
-  "replace": "つ)",
-  "expect_red": [
-   "TST-2025"
-  ],
-  "why": "「待つものはありません」で開く",
-  "by": "maynae",
-  "promise": "PRM-458"
  },
  {
   "key": "686bc9466a7caf19",
@@ -9352,5 +9328,17 @@
   "why": "閉じる行に held を書かない",
   "by": "maynae",
   "promise": "PRM-464"
+ },
+ {
+  "key": "c1a7da86632ba19e",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "、，,]{0,12}?",
+  "replace": "]{0,12}?",
+  "expect_red": [
+   "TST-2033"
+  ],
+  "why": "打ち消しの読みが読点を越える",
+  "by": "maynae",
+  "promise": "PRM-462"
  }
 ]

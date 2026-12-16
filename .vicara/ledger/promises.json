@@ -2769,7 +2769,7 @@
   "check": "TS の試験 test_gate_span-policies.ts: span-policies 再生: fix-declared-and-ran（fix）の行が期待どおり"
  },
  "PRM-445": {
-  "text": "帳面の時計は差し替えられ、印の時刻・区間の長さ・期限切れは時計の時刻で決める（試験と区間の再生は会話の記録の時刻を入れる）",
+  "text": "帳面の時計は差し替えられ、区間の長さと期限切れは時計の時刻で決める。時計を読む印は、人の一言・AskUserQuestion の答え・見張りの印だけで、ほかの印の時刻は会話の記録の時刻（PRM-451）",
   "state": "active",
   "kind": "own",
   "source": "requirement",
@@ -2786,7 +2786,7 @@
   "check": "TS の試験 test_gate_span-policies.ts: span-policies 再生: fail-ask-recommend-mid（fail）の行が期待どおり"
  },
  "PRM-446": {
-  "text": "span-policies は数えるだけで、どの行事でも止めない。同じターンの 2 回目の Stop とほかの行事は記録だけにし、中が落ちても止めずに check_failed を書く",
+  "text": "span-policies は数えるだけで、どの行事でも止めない。同じターンの 2 回目の Stop もターンの最後の返事として判じ、止まりでなければ 1 回目の開きを取り下げ（span_withdrawn）、止まりなら second を付けて数えない。ほかの行事は記録だけにし、中が落ちても止めずに check_failed を書く",
   "state": "active",
   "kind": "own",
   "source": "requirement",
@@ -2800,7 +2800,7 @@
    "date": "2026-12-16",
    "subject": "スパンの雛形 S3（止まり）の門 span-policies と帳面。設計の正本は vicara の改善の段② の便（span-promises-v2）。数えるだけ（12-10 のオーナーの決め）"
   },
-  "check": "TS の試験 test_gate_span-policies.ts: span-policies: 同じターンの 2 回目の Stop とほかの行事は記録だけ・落ちても止めない"
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies: 同じターンの 2 回目の Stop も最後の返事として判じる。止まりでなければ 1 回目の印を取り下げ、止まりなら数えない・ほかの行事は記録だけ・落ちても止めない"
  },
  "PRM-447": {
   "text": "AskUserQuestion の問い（PreToolUse）で区間を開き（形は ask_tool）、答え（PostToolUse）がどの問いもおすすめの選択肢なら族の確定として閉じる。おすすめでない選択肢の答えは確定にしない。道具の中の待ちは Stop が走らないため",
@@ -2974,7 +2974,19 @@
  },
  "PRM-457": {
   "text": "「残っている仕事はありません」と書いた返事は、残りの一覧と読まず区間を開かない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "査読の巡 2（R2-2）で、打ち消しを区間を開くすべての語で読む PRM-462 に含まれた。この約束だけの的は、外しても PRM-462 の読みが同じ文を拾うので赤にならない（オーナーの allow PROMISE、2026-12-16）",
+   "date": "2026-12-16",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-462"
+   ]
+  },
+  "no_target": "引退した。打ち消しの読みは PRM-462 の的が見る（2026-12-16）",
   "kind": "own",
   "source": "requirement",
   "module": "span-policies",
