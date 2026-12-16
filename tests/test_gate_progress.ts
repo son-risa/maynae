@@ -66,21 +66,39 @@ function turn(prompt: string, reply: unknown, sid: string, extra: Record<string,
 const GOOD = "進めています。いまは CI を待っています（あと約 10 分）。\n\n| 仕事 | 状態 | 残り | 根拠 |\n|---|---|---|---|\n| CI | 走行中 | 約 10 分 | 前回の実測 |";
 const quiet = (r: { out: string; threw: unknown }) => r.threw === null && !r.out.trim();
 
-test("**progress-guard: 進み具合を聞かれたターンの返事に、「進めています。いまは」で始まる 1 行目か残り分数の表が無ければ、見本 1 行と表の見出しを添えて 1 回止める**", () => {
+//   The three first lines (2026-12-16, the owner's choice) / 3 つの 1 行目（2026-12-16、オーナーの決め）
+const SAMPLES = ["進めています。いまは○○を待っています（あと約 N 分）。", "止まっていました。理由は○○です。いま△△から再開しました。", "いま実施している作業はありません。"];
+const TABLE = "\n\n| 仕事 | 状態 | 残り | 根拠 |\n|---|---|---|---|\n";
+
+test("**progress-guard: 進み具合を聞かれたターンの返事が、3 つの状態（進めています・止まっていました・いま実施している作業はありません）のどれでも始まらないか、進行中か止まっていたのに残り分数の表が無いか、表に止まっていた仕事があるのに 1 行目が止まっていたと言わなければ、3 つの見本と表の見出しを添えて 1 回止める**", () => {
   const bad = {
     "no-head": turn("進捗は？", "承知しました。\n\n| 仕事 | 状態 | 残り |\n|---|---|---|\n| CI | 走行中 | 約 10 分 |", "T-pg1"),
     "no-table": turn("後何分ですか？", "進めています。いまは CI を待っています（あと約 10 分）。", "T-pg2"),
     "no-minutes": turn("/loop 合流まで進めてください", "進めています。いまは CI を待っています。\n\n| 仕事 | 状態 |\n|---|---|\n| CI | 走行中 |", "T-pg3"),
+    "stopped-no-table": turn("進捗は？", "止まっていました。理由は CI の枠が埋まっていたことです。いま CI から再開しました。", "T-pg16"),
+    //   Mixed: one stopped job makes the whole reply "had stopped" / 混ざった: 1 つでも止まっていたら返事全体が止まっていた
+    "mixed-says-going": turn("進捗は？", "進めています。いまは CI を待っています（あと約 10 分）。" + TABLE + "| CI | 今 | 約 10 分 | 前回の実測 |\n| 査読 | 止まっていた | 約 15 分 | 返事が来ていない |", "T-pg17"),
+    "mixed-says-none": turn("進捗は？", "いま実施している作業はありません。" + TABLE + "| 査読 | stopped | 約 15 分 | 返事が来ていない |", "T-pg18"),
+    //   Until 2026-12-16 these passed as finished replies; the no-work first line replaces that / 2026-12-16 までは終わった返事として通した。作業なしの 1 行目に置き換えた
+    "done-only": turn("合流まで進めてください", "**柱 3 を合流しました**（PR #180 → 本線 cddbd37）。", "T-pg9"),
+    "zero-table": turn("進捗は？", "今夜の分です。\n\n| 仕事 | 状態 | 残り |\n|---|---|---|\n| A | 合流済み | 0 分 |", "T-pg10"),
+    "minutes-only": turn("後何分ですか？", "約 20 分です。", "T-pg11"),
   };
   const miss = Object.entries(bad).filter(([, [r, rule]]) =>
-    !(reason(r.out).includes("進めています。いまは○○を待っています（あと約 N 分）。") && reason(r.out).includes("| 仕事 | 状態 | 残り | 根拠 |"))
+    !(SAMPLES.every((x) => reason(r.out).includes(x)) && reason(r.out).includes("| 仕事 | 状態 | 残り | 根拠 |"))
     || rule !== "off_form").map(([k, [r, rule]]) => `${k}: ${r.out.slice(0, 120)} ${rule}`);
   assert.deepEqual(miss, [], `止めなかった・見本が無い`);
+  //   The mixed case names what is missing: the stopped first line / 混ざった場合は、欠けたものとして止まっていたと言う 1 行目を挙げる
+  for (const k of ["mixed-says-going", "mixed-says-none"] as const)
+    assert.ok(reason(bad[k][0].out).includes("「止まっていました。」で始まる 1 行目（表に止まっていた仕事があります）"), `${k}: ${reason(bad[k][0].out).slice(0, 160)}`);
 });
 
 test("**progress-guard: 形どおりの返事・進み具合を聞いていないターン・同じターンの 2 回目では止めない**（2 回目は記録だけ。ターンの印が無い・確かめが落ちた回も止めない）", () => {
   const ok: Record<string, [ReturnType<typeof turn>, string]> = {
     "good": [turn("進捗は？", GOOD, "T-pg4"), "form_ok"],
+    "stopped": [turn("進捗は？", "止まっていました。理由は CI の枠が埋まっていたことです。いま CI から再開しました。" + TABLE + "| CI | 今 | 約 20 分 | 前回の実測 |", "T-pg19"), "form_ok"],
+    "mixed-says-stopped": [turn("進捗は？", "止まっていました。理由は返事が来ていないことです。いま催促しました。" + TABLE + "| CI | 今 | 約 10 分 | 前回の実測 |\n| 査読 | 止まっていた | 約 15 分 | 返事待ち |", "T-pg20"), "form_ok"],
+    "english": [turn("進捗は？", "It had stopped. The reason was a full CI slot.\n\n| Work | State | Remaining | Basis |\n|---|---|---|---|\n| CI | stopped | about 20 min | last run |", "T-pg21"), "form_ok"],
     "not-asked": [turn("ありがとう", "承知しました。", "T-pg5"), "not_asked"],
     "second": [turn("進捗は？", "承知しました。", "T-pg6", { stop_hook_active: true }), "second_stop"],
     "no-mark": [turn("進捗は？", "承知しました。", "T-pg7", {}, false), "no_turn"],
@@ -92,21 +110,18 @@ test("**progress-guard: 形どおりの返事・進み具合を聞いていな�
   assert.deepEqual(bad, [], "止めた・判定の記録が違う");
 });
 
-//   A reply whose work is all done is not stopped (a done first line, or every "left" in the table is 0 min / done).
-//   "約 20 分です。" alone is stopped (2026-10-20, from a review)
-//   仕事が全部終わった返事は止めない（完了の 1 行目か、表の残りがどれも 0 分・済み）。「約 20 分です。」だけの返事は止める（2026-10-20、査読の指摘）
-test("**progress-guard: 仕事が全部終わった返事（1 行目が完了の形か、表の残りがどれも 0 分・済み）は止めない**（「約 20 分です。」だけの返事は止める）", () => {
-  const done: Record<string, ReturnType<typeof turn>> = {
-    "done-head": turn("合流まで進めてください", "**柱 3 を合流しました**（PR #180 → 本線 cddbd37）。両機の写しも揃えました。", "T-pg9"),
-    "done-table": turn("進捗は？", "今夜の分です。\n\n| 仕事 | 状態 | 残り |\n|---|---|---|\n| A | 合流済み | 0 分 |\n| D | 済み | 済み |", "T-pg10"),
-    //   Letters as Python reads them (2026-10-28, light 1 of the review when it moved to TS): re.I reads ı as i, and strip also drops \x1c–\x1f
-    //   Python の読み方に合わせた字（2026-10-28、TS に移したときの査読の軽 1）: re.I は ı を i と読み、strip は \x1c〜\x1f も外す
-    "dotless-i": turn("進捗は？", "Fınished.", "T-pg14"),
-    "py-space": turn("進捗は？", "今夜の分です。\n\n| 仕事 | 残り |\n|---|---|\n| A |\x1f0 分\x1f |", "T-pg15"),
+//   No work (all done included) needs no table (2026-12-16, the owner's choice; replaced the finished-reply exception)
+//   作業なし（全部終わった場合も含む）は表が要らない（2026-12-16、オーナーの決め。終わった返事の例外を置き換えた）
+test("**progress-guard: 1 行目が「いま実施している作業はありません」（全部終わった場合も含む）の返事は、表が無くても止めない**", () => {
+  const none: Record<string, ReturnType<typeof turn>> = {
+    "none": turn("進捗は？", "いま実施している作業はありません。柱 3 は合流しました（PR #180）。", "T-pg22"),
+    "none-done-table": turn("進捗は？", "いま実施している作業はありません。" + TABLE + "| A | 済み | – | 合流した |", "T-pg23"),
+    "english": turn("進捗は？", "No work is in progress. PR #180 was merged.", "T-pg24"),
+    //   Python's whitespace before the first line (strip also drops \x1c–\x1f) / 1 行目の前の Python の空白（strip は \x1c〜\x1f も外す）
+    "py-space": turn("進捗は？", "\x1fいま実施している作業はありません。", "T-pg15"),
   };
-  const bad = Object.entries(done).filter(([, [r, rule]]) => r.out.trim() || rule !== "done_reply").map(([k, [r, rule]]) => `${k}: ${r.out.slice(0, 100)} ${rule}`);
-  const [still, stillRule] = turn("後何分ですか？", "約 20 分です。", "T-pg11");
-  assert.ok(bad.length === 0 && stillRule === "off_form" && reason(still.out), `止めた: ${bad} ／ 「約 20 分です。」=${stillRule}`);
+  const bad = Object.entries(none).filter(([, [r, rule]]) => r.out.trim() || rule !== "no_work").map(([k, [r, rule]]) => `${k}: ${r.out.slice(0, 100)} ${rule}`);
+  assert.deepEqual(bad, [], "止めた・判定の記録が違う");
 });
 
 //   The mark is cleared after the judgement: after a stop and after a pass alike, the next Stop with no new prompt has no mark and is not stopped

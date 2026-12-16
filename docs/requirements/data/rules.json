@@ -1846,20 +1846,20 @@
     "en": "A progress reply x end the turn"
    },
    "when": {
-    "ja": "利用者が進み具合を聞いたのに、返事の 1 行目が決まった形で始まらないか、残り分数の欄を持つ表が無いとき。",
-    "en": "The user asked about progress, but the reply does not start with the set first line or lacks a table with a remaining-minutes column."
+    "ja": "利用者が進み具合を聞いたのに、返事の 1 行目が 3 つの状態（進行中・止まっていた・作業なし）のどれでも始まらないか、進行中か止まっていたのに残り分数の欄を持つ表が無いか、表に止まっていた仕事があるのに 1 行目が止まっていたと言わないとき。",
+    "en": "The user asked about progress, but the reply does not start with one of the three state lines (in progress, had stopped, no work), or is in progress or stopped without a table with a remaining-minutes column, or has a stopped job in the table while the first line does not say it had stopped."
    },
    "decision": "止める",
    "opener": {
     "who": "無し",
     "word": null,
     "read_from": {
-     "ja": "決まった形で書き直せば通る。2 度目の終わりは判じない（progress-guard.mts:156）",
-     "en": "Passes once rewritten in the set form. The second end is not judged (progress-guard.mts:156)"
+     "ja": "決まった形で書き直せば通る。2 度目の終わりは判じない（progress-guard.mts:177）",
+     "en": "Passes once rewritten in the set form. The second end is not judged (progress-guard.mts:177)"
     }
    },
-   "at": "packages/core/hooks/progress-guard.mts:197",
-   "why": "progress-guard.mts:176 not_asked、180 done_reply・185 form_ok が pass、197 が deny off_form なのを見た",
+   "at": "packages/core/hooks/progress-guard.mts:215",
+   "why": "progress-guard.mts:197 not_asked、203 no_work・form_ok が pass、215 が deny off_form なのを見た",
    "doubt": null
   },
   {

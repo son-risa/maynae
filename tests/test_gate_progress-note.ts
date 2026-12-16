@@ -107,6 +107,7 @@ test("**progress-note: 利用者が打った文に進み具合を聞く語か同
   for (const p of ["後何分で合流しますか？", "合流まで進めてください", "進み具合を教えて", "/loop 合流まで進めてください"]) hit[p] = pn(p);
   const bad = Object.entries(hit)
     .filter(([, r]) => !(r.threw === null && r.ac.includes("report-manners") && r.ac.includes("進めています。いまは○○を待っています（あと約 N 分）")
+      && r.ac.includes("止まっていました。理由は○○です") && r.ac.includes("いま実施している作業はありません")
       && r.ac.includes("残り分数")) || r.rule !== "noted")
     .map(([p, r]) => `${p}: ${r.out.slice(0, 80)} ${r.rule} ${r.threw ?? ""}`);
   assert.deepEqual(bad, [], "差し込まなかった");
