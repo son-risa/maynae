@@ -3,7 +3,7 @@
 [日本語](progress-guard_ja.md) · [All gates](README.md)
 
 ## What it guards
-When the person asked how the work is going, the reply must say what it is waiting for and how many minutes are left. Otherwise the person does not know what to wait for.
+When the person asked how the work is going, the reply must say in its first line which of three states the work is in: in progress (waiting included), had stopped, or no work (all done included). In progress or had stopped, it must also give the minutes left. Otherwise the person does not know what to wait for, or that something had stopped.
 
 ## When it runs
 | Event | Tools | Role |
@@ -12,10 +12,12 @@ When the person asked how the work is going, the reply must say what it is waiti
 
 ## When it stops or tells
 - It reads the turn mark that [progress-note](progress-note.md) wrote. It judges only a turn where the person asked (the mark says `asked`). It removes the mark after reading it.
-- Stops once (`off_form`) when the last reply lacks either of these:
-  - a first line that starts with `In progress. Now waiting for` (or the Japanese `進めています。いまは`);
-  - a table row (a line starting with `|`) with a "Remaining" header (`remaining` or `残り`, any case) and a row with minutes (`min` or `分`).
-- Passes (`done_reply`) when the work is over: the first sentence says merged, done, finished or completed (or the Japanese forms), or every cell in the remaining column is 0 min, done, `-` or `—`.
+- Stops once (`off_form`) when the last reply lacks one of these:
+  - a first line that starts with one of the three states: `In progress. Now waiting for` (in progress; Japanese `進めています。いまは`), `It had stopped.` (`止まっていました。`), or `No work is in progress` (`いま実施している作業はありません`);
+  - in progress or had stopped: a table row (a line starting with `|`) with a "Remaining" header (`remaining` or `残り`, any case) and a row with minutes (`min` or `分`);
+  - when a row's state column (header `State`, `Status` or `状態`) in a progress table (a table whose header row also has the Remaining column; other tables, such as past incidents, are not read) says a job had stopped (`stopped`, `stalled` or `止ま`; a negative such as `not stopped` or `止まらずに` does not count): a first line that starts with `It had stopped.`. One stopped job makes the whole reply "had stopped".
+- The first line is read with its bold marks (`**`) and surrounding spaces taken off. It is "no work" only when its first sentence (up to `。`, `.` or the line end) is the phrase alone: "No work is in progress, but CI is running" is not.
+- Passes (`no_work`) when the first line says no work is in progress; no table is needed. Until 2026-12-16 a reply that only said merged or done (or whose remaining cells were all 0 min) passed as `done_reply`; it now needs the no-work first line.
 
 ## How to get through
 - Rewrite the reply in that shape.
@@ -26,9 +28,9 @@ When the person asked how the work is going, the reply must say what it is waiti
 None of its own.
 
 ## Example message
-> **The user asked about progress ("進捗"), but the reply lacks a first line starting with "In progress. Now waiting for".**
+> **The user asked about progress ("進捗"), but the reply lacks a first line starting with "In progress. Now waiting for", "It had stopped." or "No work is in progress".**
 >
-> The user wants to know what is being waited on and how many more minutes. Rewrite the whole answer in the report-manners form.
+> The user wants to know the state now, what is being waited on, and how many more minutes. Rewrite the whole answer in the report-manners form.
 > …
 > | Work | State | Remaining | Basis |
 
@@ -43,5 +45,5 @@ None of its own.
 - Whether the minutes in the table are right; only the shape is checked.
 
 ## Where it records
-- Decision log `<state>/guard.jsonl`. Rules: `off_form` (stopped), `form_ok`, `done_reply` (passed), `not_asked`, `no_turn`, `second_stop`, `check_failed`.
+- Decision log `<state>/guard.jsonl`. Rules: `off_form` (stopped), `form_ok`, `no_work` (passed), `not_asked`, `no_turn`, `second_stop`, `check_failed`.
 - It reads and then removes `<state>/progress-note/<…>.json`.

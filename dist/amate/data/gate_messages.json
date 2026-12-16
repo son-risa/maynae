@@ -454,8 +454,8 @@
   "en": ". Auto-compact is unset or above {{rec}}; adding `\"autoCompactWindow\": {{rec}}` to `~/.claude/settings.json` compacts at {{rec}} tokens from the next start"
  },
  "progress-note.reply": {
-  "ja": "{{brand}} progress-note: 利用者が進み具合を聞いたか、進めている作業と同じことを頼みました。skill の report-manners の形で返してください。1 行目は「進めています。いまは○○を待っています（あと約 N 分）」。続けて、仕事ごとに 状態・残り分数・根拠（1 行）の表を付けます。済んだ仕事も表に残し、確かめたことだけを書きます。「承知しました」だけで終えないでください",
-  "en": "{{brand}} progress-note: the user asked about progress, or asked for work already under way. Reply in the report-manners skill's form. First line: \"In progress. Now waiting for X (about N more minutes).\" Then a table with, for each work item, its state, remaining minutes, and a one-line basis. Keep finished items in the table and state only what you checked. Do not end with just an acknowledgement"
+  "ja": "{{brand}} progress-note: 利用者が進み具合を聞いたか、進めている作業と同じことを頼みました。skill の report-manners の形で返してください。1 行目は次の 3 つのどれかです。進行中（自分の走行・CI・人の返事を待つのも含む）なら「進めています。いまは○○を待っています（あと約 N 分）」。止まっていたなら「止まっていました。理由は○○です」と書き、続けて何から再開したかを書きます。作業が無い（全部終わった場合も含む）なら「いま実施している作業はありません」。混ざったら、1 つでも止まっていれば「止まっていました」、そうでなく 1 つでも進行中なら「進めています」です。進行中と止まっていたときは、続けて仕事ごとに 状態・残り分数・根拠（1 行）の表を付けます。作業が無いときは表は要りません。済んだ仕事も表に残し、確かめたことだけを書きます。「承知しました」だけで終えないでください",
+  "en": "{{brand}} progress-note: the user asked about progress, or asked for work already under way. Reply in the report-manners skill's form. The first line is one of three. In progress (waiting on your own run, CI or a person's answer included): \"In progress. Now waiting for X (about N more minutes).\" Had stopped: \"It had stopped. The reason was X.\", then where it restarted from. No work (all done included): \"No work is in progress.\" When mixed, one stopped item makes it \"It had stopped.\"; otherwise one running item makes it \"In progress.\". In progress or had stopped: then a table with, for each work item, its state, remaining minutes, and a one-line basis. No work needs no table. Keep finished items in the table and state only what you checked. Do not end with just an acknowledgement"
  },
  "progress-note.plans": {
   "ja": "{{brand}} progress-note: 進行中の計画の正本に、決めの節があります。見積もりや、短く・速くする案は、この決めから始めてください。新しい案を作る前に、決め済みの案を示し、決めで変わった進め方（査読の巡の上限・下書きの係など）を見積もりの式に入れます。過去の PR の間隔は、条件を添えて確かめにだけ使います。",
@@ -466,16 +466,20 @@
   "en": "{{brand}} progress-note: the plans file could not be read ({{why}}). No decisions were put in. Fix the plans file."
  },
  "progress-guard.rewrite": {
-  "ja": "**利用者が進み具合を聞いた（「{{word}}」）のに、返事に{{missing}}がありません。**\n\n利用者は、何を待てばよいかと、あと何分かを知りたがっています。報告の作法（report-manners）の形で、答えをまるごと書き直してください。\n\n1 行目の見本:\n進めています。いまは○○を待っています（あと約 N 分）。\n\n表の見出し:\n| 仕事 | 状態 | 残り | 根拠 |\n|---|---|---|---|\n\n残りの欄は「約 N 分」のように分で書きます。止める前の答えの中身（済んだこと・数・頼みごと）は省かないでください。反省文は要りません",
-  "en": "**The user asked about progress (\"{{word}}\"), but the reply lacks {{missing}}.**\n\nThe user wants to know what is being waited on and how many more minutes. Rewrite the whole answer in the report-manners form.\n\nSample first line:\nIn progress. Now waiting for X (about N more minutes).\n\nTable header:\n| Work | State | Remaining | Basis |\n|---|---|---|---|\n\nWrite the remaining column in minutes, such as about N min. Keep everything the earlier answer said (what is done, numbers, requests). No apology is needed"
+  "ja": "**利用者が進み具合を聞いた（「{{word}}」）のに、返事に{{missing}}がありません。**\n\n利用者は、いまの状態と、何を待てばよいかと、あと何分かを知りたがっています。報告の作法（report-manners）の形で、答えをまるごと書き直してください。\n\n1 行目は次の 3 つのどれかです:\n進めています。いまは○○を待っています（あと約 N 分）。\n止まっていました。理由は○○です。いま△△から再開しました。\nいま実施している作業はありません。\n\n1 つでも止まっていた仕事があれば「止まっていました」、そうでなく 1 つでも進行中なら「進めています」です。待ちも進行中に数えます。\n\n進行中と止まっていたときは、表を付けます。表の見出し:\n| 仕事 | 状態 | 残り | 根拠 |\n|---|---|---|---|\n\n残りの欄は「約 N 分」のように分で書きます。作業が無いときは表は要りません。止める前の答えの中身（済んだこと・数・頼みごと）は省かないでください。反省文は要りません",
+  "en": "**The user asked about progress (\"{{word}}\"), but the reply lacks {{missing}}.**\n\nThe user wants to know the state now, what is being waited on, and how many more minutes. Rewrite the whole answer in the report-manners form.\n\nThe first line is one of three:\nIn progress. Now waiting for X (about N more minutes).\nIt had stopped. The reason was X. Restarted from Y just now.\nNo work is in progress.\n\nOne stopped item makes it \"It had stopped.\"; otherwise one running item makes it \"In progress.\". Waiting counts as in progress.\n\nIn progress or had stopped: add a table. Table header:\n| Work | State | Remaining | Basis |\n|---|---|---|---|\n\nWrite the remaining column in minutes, such as about N min. No work needs no table. Keep everything the earlier answer said (what is done, numbers, requests). No apology is needed"
  },
  "progress-guard.miss_head": {
-  "ja": "「進めています。いまは」で始まる 1 行目",
-  "en": "a first line starting with \"In progress. Now waiting for\""
+  "ja": "「進めています。いまは」「止まっていました。」「いま実施している作業はありません」のどれかで始まる 1 行目",
+  "en": "a first line starting with \"In progress. Now waiting for\", \"It had stopped.\" or \"No work is in progress\""
  },
  "progress-guard.miss_table": {
   "ja": "残り分数の欄（「残り」の見出しと分の数）を持つ表",
   "en": "a table with a remaining-minutes column (a \"Remaining\" header and minutes)"
+ },
+ "progress-guard.miss_stopped": {
+  "ja": "「止まっていました。」で始まる 1 行目（表に止まっていた仕事があります）",
+  "en": "a first line starting with \"It had stopped.\" (the table has an item that had stopped)"
  },
  "plain-note.ask": {
   "ja": "{{brand}} plain-note: この発言は、人に渡す文（手紙・メール・メッセージ・案内など）の相談と読みました。返事は skill plain-writing の手順で書き、次の 2 つを守ってください。① 読み手と使い道（手書き・メール・Word などの文書・スライド・スマホのメッセージ）が分からなければ、選択肢を示して 1 回だけ聞く。② 渡す文面は ```文面:<使い道> の囲みに入れる（例 ```文面:手書き）。囲みの中は使い道に合わせる（手書きとメッセージは記号・箇条書き・太字を使わず 1 行を短く、メールは件名と結びを入れる）。どの文も、1 文を短く・内部の番号や定義していない略語を使わない・動詞を名詞にしない。",

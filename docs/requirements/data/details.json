@@ -1173,8 +1173,8 @@
     "P-GATELOADFAIL",
     "P-NODEFAIL"
    ],
-   "en": "When the text the user typed has a word asking how the work is going, or asking to keep going with the current work (進捗, 進み具合, 何分, 進めてください, 合流まで), progress-note adds a note for the model at UserPromptSubmit. The note asks for an answer in the report-manners shape: a first line \"進めています。いまは○○を待っています（あと約 N 分）\" and a table of each job's state, minutes left and reason. For a slash command, only the arguments after the command name are read.",
-   "ja": "利用者が打った文に、進み具合を聞く語か、進めている作業を続けるよう頼む語（進捗・進み具合・何分・進めてください・合流まで）があると、progress-note は UserPromptSubmit でモデル向けの注記を入れる。注記は、報告の作法（report-manners）の形で返すよう求める。形とは、1 行目の「進めています。いまは○○を待っています（あと約 N 分）」と、仕事ごとの状態・残りの分数・根拠の表を言う。slash command では、命令の名前を外した引数だけを見る。"
+   "en": "When the text the user typed has a word asking how the work is going, or asking to keep going with the current work (進捗, 進み具合, 何分, 進めてください, 合流まで), progress-note adds a note for the model at UserPromptSubmit. The note asks for an answer in the report-manners shape: a first line in one of three states, \"進めています。いまは○○を待っています（あと約 N 分）\" (in progress, waiting included), \"止まっていました。理由は…\" (had stopped) or \"いま実施している作業はありません\" (no work, all done included), and, when in progress or stopped, a table of each job's state, minutes left and reason. For a slash command, only the arguments after the command name are read.",
+   "ja": "利用者が打った文に、進み具合を聞く語か、進めている作業を続けるよう頼む語（進捗・進み具合・何分・進めてください・合流まで）があると、progress-note は UserPromptSubmit でモデル向けの注記を入れる。注記は、報告の作法（report-manners）の形で返すよう求める。形とは、3 つの状態のどれかで始まる 1 行目（「進めています。いまは○○を待っています（あと約 N 分）」・「止まっていました。理由は…」・「いま実施している作業はありません」）と、進行中か止まっていたときの、仕事ごとの状態・残りの分数・根拠の表を言う。slash command では、命令の名前を外した引数だけを見る。"
   },
   {
    "id": "RD-85",
@@ -1213,8 +1213,8 @@
     "P-STOPBLOCK",
     "P-STOPONCE"
    ],
-   "en": "In a turn where the user's own words asked how the work is going, progress-guard checks the last reply at Stop. If the first non-empty line does not start with \"進めています。いまは\" (in English, \"In progress. Now waiting for\"), or the reply has no table with a \"残り\" (Remaining) header and a cell with \"分\" (min), it stops the reply once and asks for a rewrite, showing a one-line sample and the table header.",
-   "ja": "利用者自身の発言で進み具合を聞かれたターンでは、progress-guard が Stop で最後の返事を確かめる。最初の空でない行が「進めています。いまは」（英語なら \"In progress. Now waiting for\"）で始まらないか、「残り」（Remaining）の見出しと「分」（min）を含む表が無ければ、返事を 1 回止める。そして書き直しの見本 1 行と表の見出しを添えて、書き直させる。"
+   "en": "In a turn where the user's own words asked how the work is going, progress-guard checks the last reply at Stop. If the first non-empty line does not start with one of the three states, \"進めています。いまは\" (in progress; in English, \"In progress. Now waiting for\"), \"止まっていました。\" (\"It had stopped.\") or \"いま実施している作業はありません\" (\"No work is in progress\"); or, in progress or stopped, the reply has no table with a \"残り\" (Remaining) header and a cell with \"分\" (min); or a row's state column says a job had stopped while the first line does not say \"止まっていました。\", it stops the reply once and asks for a rewrite, showing the three sample first lines and the table header.",
+   "ja": "利用者自身の発言で進み具合を聞かれたターンでは、progress-guard が Stop で最後の返事を確かめる。最初の空でない行が 3 つの状態（「進めています。いまは」・「止まっていました。」・「いま実施している作業はありません」。英語なら \"In progress. Now waiting for\"・\"It had stopped.\"・\"No work is in progress\"）のどれでも始まらないとき、進行中か止まっていたのに「残り」（Remaining）の見出しと「分」（min）を含む表が無いとき、表の状態の欄に止まっていた仕事があるのに 1 行目が「止まっていました。」でないときは、返事を 1 回止める。そして 3 つの 1 行目の見本と表の見出しを添えて、書き直させる。"
   },
   {
    "id": "RD-88",
@@ -1237,8 +1237,8 @@
     "P-STOPBLOCK",
     "P-STOPONCE"
    ],
-   "en": "progress-guard does not stop a reply that says all the work is over: the first sentence of the first line is a finished form (合流しました, 終わりました, 済みました, 完了しました, or merged, done, finished, completed), or every cell of the remaining column says 0 分 / 0 min or 済み. A reply that only states the time left (such as \"約 20 分です。\") is still stopped.",
-   "ja": "progress-guard は、仕事が全部終わったと言う返事を止めない。終わったと言う返事とは、1 行目の最初の文が完了の形（合流しました・終わりました・済みました・完了しました、英語なら merged・done・finished・completed）か、表の残りの欄がどれも 0 分か済みの返事を言う。残り時間だけを言う返事（「約 20 分です。」など）は、これまでどおり止める。"
+   "en": "progress-guard does not stop a reply whose first line says no work is in progress (\"いま実施している作業はありません\", \"No work is in progress\"), all done included; it needs no table. A reply that only says the work is over (such as \"合流しました。\") or only states the time left (such as \"約 20 分です。\") is stopped.",
+   "ja": "progress-guard は、1 行目が作業なし（「いま実施している作業はありません」。全部終わった場合も含む）を言う返事を止めない。表は要らない。終わったことだけを言う返事（「合流しました。」など）と、残り時間だけを言う返事（「約 20 分です。」など）は止める。"
   },
   {
    "id": "RD-90",

@@ -2102,5 +2102,13 @@
  "TST-1920": {
   "name": "wording that shifts the meaning: nominalized verbs, machines that notice, 効く in a verdict",
   "runner": "node"
+ },
+ "TST-1921": {
+  "name": "**progress-guard: 進み具合を聞かれたターンの返事が、3 つの状態（進めています・止まっていました・いま実施している作業はありません）のどれでも始まらないか、進行中か止まっていたのに残り分数の表が無いか、表に止まっていた仕事があるのに 1 行目が止まっていたと言わなければ、3 つの見本と表の見出しを添えて 1 回止める**",
+  "runner": "node"
+ },
+ "TST-1922": {
+  "name": "**progress-guard: 1 行目が「いま実施している作業はありません」（全部終わった場合も含む）の返事は、表が無くても止めない**",
+  "runner": "node"
  }
 }

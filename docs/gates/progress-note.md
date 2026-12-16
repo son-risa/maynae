@@ -27,7 +27,7 @@ It never stops, so there is nothing to get through.
 | `MAYNAE_PLANS_FILES` | — | More plans file names, comma-separated, relative to a folder (`..` is dropped). |
 
 ## Example message
-> maynae progress-note: the user asked about progress, or asked for work already under way. Reply in the report-manners skill's form. First line: "In progress. Now waiting for X (about N more minutes)." Then a table with, for each work item, its state, remaining minutes, and a one-line basis. …
+> maynae progress-note: the user asked about progress, or asked for work already under way. Reply in the report-manners skill's form. The first line is one of three. In progress (waiting on your own run, CI or a person's answer included): "In progress. Now waiting for X (about N more minutes)." Had stopped: "It had stopped. The reason was X.", then where it restarted from. No work (all done included): "No work is in progress." …
 
 ## What it relies on
 - seen `P-PROMPT`: UserPromptSubmit carries the person's text in `prompt`, with pasted text, system reminders and task notifications in their own tags. (from a code comment)

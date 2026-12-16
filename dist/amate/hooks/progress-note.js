@@ -11,13 +11,17 @@
 //
 //   UserPromptSubmit
 //       When the text the user typed (prompt) has a word asking how things are going, or the same request as the work in progress (WORDS),
-//       put in how to answer as additionalContext (for the model). **Only the text the user typed is read**: pasted text (<pasted_content>),
+//       put in how to answer as additionalContext (for the model): the first line is one of three states (2026-12-16, the owner's choice),
+//       "In progress. Now waiting for …" (waiting included), "It had stopped. The reason was …", or "No work is in progress" (all done
+//       included); one stopped job makes it "had stopped", else one running job makes it "in progress". **Only the text the user typed is read**: pasted text (<pasted_content>),
 //       system-reminder and task-notification blocks are taken out first. For a slash command (`/loop 合流まで進めてください` and so on),
 //       only the arguments after the command name are read. **It never stops** (no decision block). When the inside fails, it prints nothing.
 //       Every turn it writes whether a word was there to `<state>/progress-note/<session and transcript>.json`. The Stop gate
 //       progress-guard.mts reads it and stops once when the reply is not in that shape (the stopping is that gate's).
 //       利用者が打った文（prompt）に、進み具合を聞く語か、進めている作業と同じ頼みの語（WORDS）が在れば、
-//       返し方を additionalContext（モデル向け）で差し込む。**利用者が打った文だけを見る**:
+//       返し方を additionalContext（モデル向け）で差し込む。1 行目は 3 つの状態のどれか（2026-12-16、オーナーの決め）:
+//       「進めています。いまは…」（待ちも含む）・「止まっていました。理由は…」・「いま実施している作業はありません」（全部終わった場合も含む）。
+//       1 つでも止まっていれば止まっていた、そうでなく 1 つでも進行中なら進行中。**利用者が打った文だけを見る**:
 //       貼り付けた文（<pasted_content>）・system-reminder・task-notification の塊は外してから探す。
 //       slash command（`/loop 合流まで進めてください` など）は、命令の名前を外した引数だけを見る。
 //       **決して止めない**（decision block を出さない）。中の処理が落ちても何も出さない。

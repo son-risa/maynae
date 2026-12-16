@@ -18,7 +18,7 @@ The AI sometimes writes "there are no others" or "all passed" after seeing only 
 
 ## Keep progress replies in one shape
 
-When asked "how far along is it?", progress-note adds how to answer, and progress-guard stops once a reply without "what it is waiting for" and "minutes left". A person can read the state from the first line and the table.
+When asked "how far along is it?", progress-note adds how to answer, and progress-guard stops once a reply whose first line does not give the state (in progress, had stopped, or no work), or that is in progress without the minutes left. A person can read the state from the first line and the table.
 
 ## Stop before irreversible steps and secrets
 
