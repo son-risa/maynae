@@ -67,7 +67,7 @@ import { readFileSync, statSync } from "node:fs";
 import { homedir, userInfo } from "node:os";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { deny, falsy, HEREDOC, heredocHead, isEntry, maskHeredoc, PIPED_SH, pyInt, PY_WS, recorder, run, segments, stateDir, text, UTF8,              } from "./lib/gate.js";
+import { deny, falsy, HEREDOC, isEntry, maskHeredoc, PIPED_SH, pyInt, PY_WS, recorder, run, segments, stateDir, text, UTF8,              } from "./lib/gate.js";
 
 const HOOK = "push-guard";
 
@@ -660,22 +660,92 @@ export function pushSteps(cmd        , cwd        , depth = 0, vars             
 //   than spelled (`bash <<EOF` with a push in its body, `timeout 9 bash -c '… push'`) is judged as before (2026-11-21, the review) /
 //   shell に渡さない heredoc の本文の外の `git … push` の綴り。綴りより読めた push が少ない命令は、前と同じに判じる（2026-11-21、査読）
 export const PUSH_ANY = new RegExp(`${NB}git${NA}[^;&|\\n]*?${S}push${NA}`, "gu");
-/** The command with **only git's** heredoc bodies masked (`git commit -F - <<EOF`: a message, never run). Any other body may be run
- *  (`bash`, `env bash`, `sudo sh`, `python3 -` with a subprocess, a file written and then run), so its spelling counts (2026-11-21, the
- *  second safety review; the same line as secret-guard's heredoc bodies, the maintainer's choice) /
- *  **git の** heredoc の本文だけを伏せた命令（`git commit -F - <<EOF` はコミットの文で、走らない）。ほかの本文は走りうる（`bash`・`env bash`・
- *  `sudo sh`・subprocess を呼ぶ `python3 -`・書いてから走らせる file）ので、綴りを数える（2026-11-21、安全の向きの再査読。secret-guard の
- *  heredoc の本文と同じ線。持ち主の選択） */
+/** The command with the heredoc bodies that do not go to a shell masked. Until 2026-12-16 only git's bodies were masked
+ *  (`git commit -F - <<EOF`) and every other body counted (2026-11-21, the second safety review). 2026-12-16 (the owner's choice): a
+ *  body is masked **only when `cat` or `tee` writes it to a file and nothing else** (`cat > f <<EOF`, `cat <<EOF > f`, `tee f <<EOF`).
+ *  A command that wrote a test fragment with `cat > f <<'EOF'` and ran it was stopped for the test input `git -C <d> push public b` in
+ *  the body; a file written and run later is no push of this command. Any other body is read (the review: `cat <<EOF | /bin/bash`,
+ *  `source /dev/stdin <<EOF`, `python3 - <<EOF` run it) /
+ *  殻に渡らない heredoc の本文を伏せた命令。2026-12-16 までは git の本文（`git commit -F - <<EOF`）だけを伏せ、ほかの本文は数えていた
+ *  （2026-11-21、安全の向きの再査読）。2026-12-16（オーナーの決め）: 本文を伏せるのは、**`cat` か `tee` が file に書くだけの形**のときだけ
+ *  （`cat > f <<EOF`・`cat <<EOF > f`・`tee f <<EOF`）。`cat > f <<'EOF'` で試験の断片を書いて走らせる命令が、本文の試験の入力
+ *  `git -C <d> push public b` で止まった。書いて後で走らせる file は、この命令の push でない。ほかの本文は読む（査読: `cat <<EOF | /bin/bash`・
+ *  `source /dev/stdin <<EOF`・`python3 - <<EOF` は本文を走らせる） */
+//   **A list of the forms allowed, not of the forms stopped** (2026-12-16, the third review: closing one form at a time left
+//   `cat <<EOF >\` with `>(sh)` on the next line). The marker line, before `<<` and after the word, must be nothing but these:
+//   `cat` or `tee` (its options such as `-a` read as plain names: they run nothing), `>` or `>>` with a plain file name (no `(`, `\`, `|`, `;`, `&`, `$`, backquote, quote, `<`, `>`), and the
+//   word. And the line before must not end in `\` (the line goes on from there) /
+//   **止める形でなく、許す形の一覧**（2026-12-16、3 巡目の査読: 1 形ずつ塞ぐと `cat <<EOF >\` の次の行の `>(sh)` が残った）。`<<` の行の前と
+//   区切りの語の後は、次のものだけ: `cat` か `tee`（`-a` などの旗はふつうの名と同じに読む。何も走らせない）、`>` か `>>` とふつうの file の名（`(`・`\`・`|`・`;`・`&`・`$`・逆引用符・引用符・`<`・`>`
+//   を含まない）、区切りの語。前の行が `\` で終わる形も許さない（そこから行が続く）
+const FILE_NAME = String.raw`[^\s()\\|;&$\x60'"<>]+`;
+const TO_FILE = String.raw`>>?[ \t]*${FILE_NAME}`;
+const CAT_BEFORE = new RegExp(String.raw`^[ \t]*cat(?:[ \t]+${TO_FILE})?[ \t]*$`, "u");
+const TEE_BEFORE = new RegExp(String.raw`^[ \t]*tee(?:[ \t]+${FILE_NAME})+[ \t]*$`, "u");
+const AFTER_OK = new RegExp(String.raw`^(?:[ \t]+${TO_FILE})?[ \t]*$`, "u");
+//   `git commit -F - <<EOF` (a message, masked since 2026-11-21) / コミットの文（2026-11-21 から伏せている）
+const GIT_BEFORE = new RegExp(String.raw`^[ \t]*git[ \t]+commit(?:[ \t]+[^\s()\\|;&$\x60<>]+)*[ \t]*$`, "u");
+export function writesFileOnly(cmd        , at        , rest        )          {
+  const start = cmd.lastIndexOf("\n", at - 1) + 1;
+  if (start > 0 && cmd[start - 2] === "\\") return false;   // the line goes on from the one before / 前の行から続く
+  const before = cmd.slice(start, at);
+  if (!AFTER_OK.test(rest)) return false;
+  if (CAT_BEFORE.test(before)) return />/u.test(before + rest);   // cat writes a file only with `>` / cat は `>` があるときだけ file に書く
+  if (TEE_BEFORE.test(before)) return true;
+  return GIT_BEFORE.test(before) && /^[ \t]*$/u.test(rest);
+}
 export function maskDataBodies(cmd        )         {
   let out = "";
   let last = 0;
   for (const h of cmd.matchAll(HEREDOC)) {
-    if (PIPED_SH.test(h[2]) || heredocHead(cmd, h.index ) !== "git") continue;
+    if (!writesFileOnly(cmd, h.index , h[2])) continue;
     const [a, b] = h.indices [3] ;
-    out += cmd.slice(last, a) + cmd.slice(a, b).replace(/[^\n]/gu, " ");
+    out += cmd.slice(last, a) + cmd.slice(a, b).replace(/[^\n]/g, " ");   // code units, so places do not move / 符号単位。位置は動かない
     last = b;
   }
   return out + cmd.slice(last);
+}
+
+/** The [start, end) of the heredoc bodies that are read (not written to a file only) / 読む heredoc の本文（file に書くだけでない）の [始め, 終わり) */
+function readBodies(cmd        )                     {
+  return [...cmd.matchAll(HEREDOC)].filter((h) => !writesFileOnly(cmd, h.index , h[2])).map((h) => h.indices [3]                     );
+}
+
+//   A quoted string handed to a shell: `bash -c '…'` (`-lc`, `-e -c`, `timeout 9 bash -c` too) or anywhere after `eval` in the step /
+//   殻に渡る引用の文字列: `bash -c '…'`（`-lc`・`-e -c`・`timeout 9 bash -c` も）と、段の中の `eval` の後
+const SHELL_C = /(?:^|[\s/])(?:bash|sh|dash|zsh|ksh|fish)\s+(?:\S+\s+)*?-[A-Za-z]*c[A-Za-z]*\s*$/u;
+const EVAL = /(?:^|\s)eval\s/u;
+/** **The command with what is only data masked** (2026-12-16): the heredoc bodies of maskDataBodies, and the quoted strings, except
+ *  a string handed to `bash -c` / `sh -c` / `eval` and a double-quoted string holding `$(` or a backquote (it runs). A quote left open is
+ *  not masked from there on. Used only to count and match the spelling of a push; the steps read the command as before /
+ *  **データでしかない所を伏せた命令**（2026-12-16）: maskDataBodies の heredoc の本文と、引用符の中の文字列。ただし `bash -c`・`sh -c`・`eval` に
+ *  渡る文字列と、`$(` か逆引用符を含む二重引用（走る）は伏せない。閉じない引用は、そこから先を伏せない。push の綴りを数えて当てるときだけ使い、
+ *  段の読みは前と同じ命令を読む */
+export function maskInert(cmd        )         {
+  const s = maskDataBodies(cmd);
+  //   A body that is read is code (`python3 - <<EOF` with `os.system("git push")`): its quotes are not masked /
+  //   読む本文はコード（`os.system("git push")` を含む `python3 - <<EOF`）。その中の引用は伏せない
+  const bodies = readBodies(cmd);
+  let out = "";
+  let step = 0;
+  for (let i = 0; i < s.length; i++) {
+    const body = bodies.find(([a, b]) => i >= a && i < b);
+    if (body) { out += s.slice(i, body[1]); i = body[1] - 1; continue; }
+    const c = s[i];
+    if (c === "\\") { out += s.slice(i, i + 2); i++; continue; }
+    if (c === "\n" || c === ";" || c === "&" || c === "|" || c === "(") { out += c; step = out.length; continue; }
+    if (c !== "'" && c !== '"') { out += c; continue; }
+    let j = i + 1;
+    if (c === "'") j = s.indexOf("'", j);
+    else for (; j < s.length && s[j] !== '"'; j++) if (s[j] === "\\") j++;
+    if (j < 0 || j >= s.length) return out + s.slice(i);   // left open / 閉じていない
+    const inner = s.slice(i + 1, j);
+    const prefix = out.slice(step);
+    const keep = SHELL_C.test(prefix) || EVAL.test(prefix) || (c === '"' && /\$\(|`/u.test(inner));
+    out += c + (keep ? inner : inner.replace(/[^\n]/gu, " ")) + c;
+    i = j;
+  }
+  return out;
 }
 
 //   The words gh takes in these forms: the repo, the fields read, the exit status, and where the output goes /
@@ -914,16 +984,20 @@ function main(d         )       {
  *  命令を読み直さずに同じ押しを判じられるように外へ出す（2026-12-04: 押す前に持ち越しの試験を見る製品の門） */
 export function pushTargets(cmd         , cwd0         )                                                                     {
   //   **Unwrapped before matching** (2026-09-04; the same reason as pr-guard) / ほどいてから当てる
+  //   The steps skip every heredoc body by themselves; the spelling is counted and matched with the data masked (2026-12-16) /
+  //   段は heredoc の本文をどれも自分で飛ばす。綴りはデータを伏せて数え、当てる（2026-12-16）
   let hit = commandHit(cmd, ["git", "push"]);
   const c = cmd          ;
+  const inert = maskInert(c);
   let cwd          = cwd0;
   let steps = hit === null || typeof cwd !== "string" ? null : pushSteps(c, cwd);
-  if (steps !== null && steps.length < [...maskDataBodies(c).matchAll(PUSH_ANY)].length) steps = null;
+  if (steps !== null && steps.length < [...inert.matchAll(PUSH_ANY)].length) steps = null;
   //   `git -C X push` (2026-10-20): the words do not stand side by side, so commandHit misses it. Read by the steps; the spelling is
   //   matched only when the command cannot be read, so the words of a heredoc's body are not a push (2026-11-21) /
   //   語が並ばないので commandHit では当たらない。段で読む。綴りで当てるのは命令が読めないときだけ（heredoc の本文の語は push でない、2026-11-21）
-  if (hit === null) hit = PUSH_LOOSE.test(c) || new RegExp(GIT_C_PUSH.source, "u").test(c);
-  else if (steps === null) hit = hit || new RegExp(GIT_C_PUSH.source, "u").test(maskDataBodies(c));
+  //   2026-12-16: both read the masked command; a push spelled but not read (`timeout 9 bash -c 'git push'`, `bash <<EOF`) is a push /
+  //   2026-12-16: どちらも伏せた命令を読む。綴りは在るのに読めない push（`timeout 9 bash -c 'git push'`・`bash <<EOF`）は push
+  if (hit === null || steps === null) hit = !!hit || PUSH_LOOSE.test(inert) || new RegExp(GIT_C_PUSH.source, "u").test(inert);
   else hit = hit || steps.length > 0;
   if (!hit) return { targets: null };
   if (steps !== null && steps.length) {

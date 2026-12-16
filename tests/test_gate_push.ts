@@ -685,6 +685,77 @@ test("pushTargets: **押さない・消すだけ・cd・-C・同じ命令で作�
   assert.deepEqual(pushTargets("git switch -c made && git push -u origin HEAD", r).targets?.map(([, b]) => b), ["made"]);
 });
 
+// ---- **The spelling of a push inside data is no push** (2026-12-16) / データの中の push の綴りは push でない ----
+//   A command that only wrote a test fragment with a heredoc (`cat > f <<'EOF'` … `EOF`) and ran it was stopped as a push, because the
+//   body held the test input `git -C <d> push public b`. The gate now drops the heredoc bodies that only go to a file and the quoted
+//   strings before it looks for the spelling, except a string handed to `bash -c` / `sh -c` / `eval` and a body handed to a shell.
+//   Real pushes stay stopped /
+//   heredoc（`cat > f <<'EOF'` … `EOF`）で試験の断片を書いて走らせるだけの命令が、本文の試験の入力 `git -C <d> push public b` のせいで
+//   push として止まった。門は綴りを探す前に、file に書くだけの heredoc の本文と引用符の中の文字列を外す。ただし `bash -c`・`sh -c`・`eval` に
+//   渡る文字列と、殻に渡る本文は外さない。本物の push は止まったまま
+const hd = join(wk, `hd${ppN++}`);
+git("init", "-q", "-b", "work", hd);
+const P = "push";   // kept apart so that this file's own text is not read as a push / この file の文が push と読まれないように語を分ける
+const isPush = (cmd: string): boolean => pushTargets(cmd, hd).targets !== null;
+const DATA: [string, string][] = [
+  ["heredoc の本文の文字列（2026-12-16 に止まった形）",
+    `cat > ${hd}/t.test.ts <<'EOF'\nconst cmd = "git -C /x ${P} public b";\nEOF\nnode --test ${hd}/t.test.ts`],
+  ["heredoc の本文の素の行", `cat > ${hd}/note.md <<'EOF'\ngit ${P} origin main\nEOF`],
+  ["heredoc の本文の -C の行（引用なし）", `cat > ${hd}/note.md <<EOF\ngit -C /x ${P} public b\nEOF\necho done`],
+  ["cat <<EOF > f の形", `cat <<'EOF' > ${hd}/note.md\ngit -C /x ${P} public b\nEOF`],
+  ["tee f <<EOF の形", `tee ${hd}/note.md <<'EOF'\ngit -C /x ${P} public b\nEOF`],
+  ["tee -a f <<EOF の形", `tee -a ${hd}/note.md <<'EOF'\ngit -C /x ${P} public b\nEOF`],
+  ["cat >> f <<EOF の形", `cat >> ${hd}/note.md <<'EOF'\ngit -C /x ${P} public b\nEOF`],
+  ["git commit -F - の本文", `git commit -q -F - <<'EOF'\nfix: git -C /x ${P} public b was read\nEOF`],
+  ["二重引用の中の文字列", `echo "git -C /x ${P} public b"`],
+  ["一重引用の中の文字列", `grep -n 'git ${P}' ${hd}/note.md`],
+  ["引用の中の区切りの後", `printf '%s\\n' "ok; git -C /x ${P} public b"`],
+  ["commit の文の中", `git commit -q -m "fix: the gate read git ${P} in a heredoc"`],
+];
+for (const [name, cmd] of DATA) {
+  test(`push-guard: **データの中の綴りは push でない**: ${name}`, () => {
+    assert.equal(isPush(cmd), false, cmd);
+  });
+}
+const REAL: [string, string][] = [
+  ["素の push", `git ${P} origin work`],
+  ["&& の後", `echo ok && git ${P} origin work`],
+  ["; の後", `echo ok; git ${P} origin work`],
+  ["bash -c で包む", `bash -c 'git ${P} origin work'`],
+  ["sh -c で包む（二重引用）", `sh -c "git ${P} origin work"`],
+  ["前に命令が付いた bash -c", `timeout 9 bash -c 'git ${P} origin work'`],
+  ["eval", `eval "git ${P} origin work"`],
+  ["前に命令が付いた eval", `command eval "git ${P} origin work"`],
+  ["閉じない引用の後", `echo don't && git ${P} origin work`],
+  ["サブシェルの中", `(git ${P} origin work)`],
+  ["git -C dir", `git -C ${hd} ${P} origin work`],
+  ["heredoc を書いた後の push", `cat > ${hd}/n.md <<'EOF'\nhello\nEOF\ngit ${P} origin work`],
+  ["殻に渡す heredoc の本文", `bash <<'EOF'\ngit ${P} origin work\nEOF`],
+  ["cat の本文を道つきの殻へパイプ", `cat <<'EOF' | /bin/bash\ngit ${P} origin work\nEOF`],
+  ["source /dev/stdin の本文", `source /dev/stdin <<'EOF'\ngit ${P} origin work\nEOF`],
+  [". /dev/stdin の本文", `. /dev/stdin <<'EOF'\ngit ${P} origin work\nEOF`],
+  ["python3 - の本文（os.system）", `python3 - <<'EOF'\nimport os\nos.system("git ${P} origin work")\nEOF`],
+  ["cat の本文をプロセス置換の殻へ", `cat <<'EOF' > >(sh)\ngit ${P} origin work\nEOF`],
+  ["tee の本文をプロセス置換の殻へ", `tee ${hd}/n.md <<'EOF' >(bash)\ngit ${P} origin work\nEOF`],
+  ["行を継いだ次の行のプロセス置換", `cat <<'EOF' >\\\n>(sh)\ngit ${P} origin work\nEOF`],
+  ["前の行から継いだ cat", `echo x | \\\ncat > ${hd}/n.md <<'EOF'\ngit ${P} origin work\nEOF`],
+  ["file の名に $ を含む cat", `cat > $(echo ${hd}/n.md) <<'EOF'\ngit ${P} origin work\nEOF`],
+  ["file に書かない cat の本文", `cat <<'EOF'\ngit ${P} origin work\nEOF`],
+  ["file に書いて続けて走らせる cat", `cat > ${hd}/r.sh <<'EOF' && bash ${hd}/r.sh\ngit ${P} origin work\nEOF`],
+  ["二重引用の中の $(…)", `echo "$(git ${P} origin work)"`],
+];
+for (const [name, cmd] of REAL) {
+  test(`push-guard: **本物の push は止まったまま**: ${name}`, () => {
+    assert.equal(isPush(cmd), true, cmd);
+  });
+}
+//   A string in quotes does not make the push unreadable: the branch named by the refspec is judged /
+//   引用の中の綴りで push が読めなくならない: refspec が名指す枝で判じる
+test("push-guard: **引用の中の綴りがあっても、refspec の宛先の枝で判じる**", () => {
+  const cmd = `git ${P} origin work:rel; echo "git ${P} x"`;
+  assert.deepEqual(pushTargets(cmd, hd).targets, [[hd, "rel"]], cmd);
+});
+
 //   Every ledger row that read the stamp copies the installed version and why it is unknown (moved from vicara's local CI checks,
 //   2026-12-12). A key counts with its quotes and colon ("配布_不明": does not hold "配布":) /
 //   印を読んだ段の台帳の行は、必ず配布物の版と、その不明の理由を写す（vicara の手元 CI の検査から移した、2026-12-12）。鍵は引用符と : ごと
