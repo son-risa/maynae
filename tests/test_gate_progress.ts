@@ -207,40 +207,95 @@ test("progress: **ハーネスが置いた状態の置き場で印を書いて�
 //   The slot for a product's judge (2026-12-16): a judge mark in progress-judge/ decides instead of the word mark, a pending one is waited
 //   for, and its fallback decides when it is not decided in time / 製品の判定の口（2026-12-16）: progress-judge/ の印が語の印の代わりに決める。
 //   まだ決めている印は待ち、間に合わなければ fallback で決める
+const judgeLib = async () => ({
+  lib: await import(join(HOOKS, "lib", "gate.mts")) as typeof import("../dist/claude-code/hooks/lib/gate.mts"),
+  mod: await import(GATE) as { JUDGE_FOLDER: string; JUDGE_WAIT_MS: number; judged: (d: Record<string, unknown>, prompt: string, now?: () => number) => [boolean, string] | null },
+});
+const rowOf = (sid: string) => readFileSync(LOG, "utf-8").split("\n").filter(Boolean).map((l) => JSON.parse(l))
+  .filter((x) => x.hook === "progress-guard" && x.session === sid).pop();
+
 test("**progress-guard: 製品の判定の印（progress-judge）が在れば語の印の代わりに使い、決めている途中の印は決まるまで待ち、間に合わなければ fallback で決める。どちらで決めたか（by）と語の答え（word_asked）を毎回記録に並べる**", async () => {
-  const lib = await import(join(HOOKS, "lib", "gate.mts")) as typeof import("../dist/claude-code/hooks/lib/gate.mts");
-  const { JUDGE_FOLDER } = await import(GATE) as { JUDGE_FOLDER: string };
-  const rowOf = (sid: string) => readFileSync(LOG, "utf-8").split("\n").filter(Boolean).map((l) => JSON.parse(l))
-    .filter((x) => x.hook === "progress-guard" && x.session === sid).pop();
+  const { lib, mod: { JUDGE_FOLDER } } = await judgeLib();
   const judgeTurn = (prompt: string, mark: Record<string, unknown>, sid: string) => {
     const base = { session_id: sid, transcript_path: join(wk, sid + ".jsonl"), cwd: wk };
     call(note, { ...base, hook_event_name: "UserPromptSubmit", prompt });
-    lib.state().write(JUDGE_FOLDER, lib.turnKey(base), JSON.stringify(mark));
+    lib.state().write(JUDGE_FOLDER, lib.turnKey(base), JSON.stringify({ prompt: lib.promptKey(prompt), ...mark }));
     const r = call(guard, { ...base, hook_event_name: "Stop", last_assistant_message: "承知しました。" });
     return { r, row: rowOf(sid), left: lib.state().read(JUDGE_FOLDER, lib.turnKey(base)) };
   };
   //   No word, the judge says asked: stops / 語は無いが判定は聞いた: 止める
   const a = judgeTurn("今どうなっていますか", { asked: true, by: "clf" }, "T-pj1");
   assert.ok(reason(a.r.out), "judge yes stops / 判定が yes なら止める");
-  assert.equal(a.row.by, "clf"); assert.equal(a.row.word_asked, false); assert.equal(a.left, null, "the judge mark is removed / 判定の印は消す");
+  assert.equal(a.row.judge_by, "clf"); assert.equal(a.row.word_asked, false); assert.equal(a.left, null, "the judge mark is removed / 判定の印は消す");
+  assert.ok(!("by" in a.row), "not the send list's `by` / 送る名簿の by の欄は使わない");
   //   A word, the judge says not asked: passes / 語は在るが判定は聞いていない: 通す
   const b = judgeTurn("進捗の門の仕組みを教えて", { asked: false, by: "haiku" }, "T-pj2");
-  assert.ok(quiet(b.r)); assert.equal(b.row.rule, "not_asked"); assert.equal(b.row.by, "haiku"); assert.equal(b.row.word_asked, true);
-  //   Pending past its time: the fallback decides / 時間を過ぎても決めている途中: fallback で決める
+  assert.ok(quiet(b.r)); assert.equal(b.row.rule, "not_asked"); assert.equal(b.row.judge_by, "haiku"); assert.equal(b.row.word_asked, true);
+  //   Pending past its time: the fallback decides, either way / 時間を過ぎても決めている途中: fallback で決める（yes でも no でも）
   const c = judgeTurn("ありがとう", { pending: true, until: Date.now() - 1, fallback: true, by: "haiku" }, "T-pj3");
-  assert.ok(reason(c.r.out)); assert.equal(c.row.by, "haiku_fallback");
+  assert.ok(reason(c.r.out)); assert.equal(c.row.judge_by, "haiku_fallback");
+  const c2 = judgeTurn("進捗は？", { pending: true, until: Date.now() - 1, fallback: false, by: "haiku" }, "T-pj3b");
+  assert.ok(quiet(c2.r), c2.r.out); assert.equal(c2.row.rule, "not_asked"); assert.equal(c2.row.judge_by, "haiku_fallback"); assert.equal(c2.row.word_asked, true);
   //   Pending, decided by another process while the gate waits / 決めている途中で、門が待つ間に別の過程が決める
   const sid = "T-pj4", base = { session_id: sid, transcript_path: join(wk, sid + ".jsonl"), cwd: wk };
   call(note, { ...base, hook_event_name: "UserPromptSubmit", prompt: "進捗は？" });
   const path = join(process.env.MAYNAE_STATE_DIR!, JUDGE_FOLDER, lib.turnKey(base));
-  lib.state().write(JUDGE_FOLDER, lib.turnKey(base), JSON.stringify({ pending: true, until: Date.now() + 5000, fallback: true, by: "haiku" }));
+  const pk = lib.promptKey("進捗は？");
+  lib.state().write(JUDGE_FOLDER, lib.turnKey(base), JSON.stringify({ pending: true, until: Date.now() + 5000, fallback: true, by: "haiku", prompt: pk }));
   assert.ok(existsSync(path), `the mark file is where the writer below writes / 印の file の道: ${path}`);
   const t0 = Date.now();
-  spawn(process.execPath, ["-e", `setTimeout(() => require("fs").writeFileSync(${JSON.stringify(path)}, JSON.stringify({asked: false, by: "haiku"})), 300)`], { stdio: "ignore" });
+  spawn(process.execPath, ["-e", `setTimeout(() => require("fs").writeFileSync(${JSON.stringify(path)}, JSON.stringify({asked: false, by: "haiku", prompt: ${JSON.stringify(pk)}})), 300)`], { stdio: "ignore" });
   const r = call(guard, { ...base, hook_event_name: "Stop", last_assistant_message: "承知しました。" });
   const took = Date.now() - t0;
-  assert.ok(quiet(r), r.out); assert.equal(rowOf(sid).by, "haiku"); assert.ok(took >= 250 && took < 4000, `waited ${took} ms`);
+  assert.ok(quiet(r), r.out); assert.equal(rowOf(sid).judge_by, "haiku"); assert.ok(took >= 250 && took < 4000, `waited ${took} ms`);
   //   A broken judge mark: the word mark decides as before / 壊れた判定の印: これまでどおり語の印で決める
   const e = judgeTurn("進捗は？", { asked: "yes" }, "T-pj5");
-  assert.ok(reason(e.r.out)); assert.equal(e.row.by, "word");
+  assert.ok(reason(e.r.out)); assert.equal(e.row.judge_by, "word");
+});
+
+//   2026-12-16, review: the judge mark has the same key for every turn of a chat. A late answer written after the gate decided and removed the
+//   marks must not decide the next turn / 2026-12-16、査読: 判定の印の鍵はターンごとでない。門が決めて印を消した後に遅れて書かれた答えで、次のターンを決めない
+test("**progress-guard: 判定の印は、同じ発言の語の印と組のときだけ使う（発言の指紋 prompt）。前のターンに遅れて書かれた判定の印で次のターンを止めず、語の印が無いターンは判定の印だけでは何もしない**", async () => {
+  const { lib, mod: { JUDGE_FOLDER } } = await judgeLib();
+  const sid = "T-pj6", base = { session_id: sid, transcript_path: join(wk, sid + ".jsonl"), cwd: wk };
+  //   Turn 1: pending past its time, the fallback (no) decides and the marks are removed / ターン 1: 時間切れで fallback（no）が決め、印を消す
+  call(note, { ...base, hook_event_name: "UserPromptSubmit", prompt: "あれはどうなった" });
+  lib.state().write(JUDGE_FOLDER, lib.turnKey(base), JSON.stringify({ pending: true, until: Date.now() - 1, fallback: false, by: "haiku", prompt: lib.promptKey("あれはどうなった") }));
+  assert.ok(quiet(call(guard, { ...base, hook_event_name: "Stop", last_assistant_message: "承知しました。" })));
+  assert.equal(rowOf(sid).judge_by, "haiku_fallback");
+  //   The answer of turn 1 comes late, after the gate removed the marks / ターン 1 の答えが、門が印を消した後に遅れて届く
+  lib.state().write(JUDGE_FOLDER, lib.turnKey(base), JSON.stringify({ asked: true, by: "haiku", prompt: lib.promptKey("あれはどうなった") }));
+  //   Turn 2 is a thanks only: the late mark is another prompt's, so the words decide and it passes / ターン 2 は礼だけ: 遅れた印は別の発言の物なので語で決め、通す
+  call(note, { ...base, hook_event_name: "UserPromptSubmit", prompt: "ありがとう" });
+  const r = call(guard, { ...base, hook_event_name: "Stop", last_assistant_message: "どういたしまして。" });
+  assert.ok(quiet(r), r.out);
+  assert.equal(rowOf(sid).rule, "not_asked"); assert.equal(rowOf(sid).judge_by, "word");
+  assert.equal(lib.state().read(JUDGE_FOLDER, lib.turnKey(base)), null, "the stale mark is removed with the turn / 古い印もターンと一緒に消す");
+  //   No word mark, only a judge mark (even one of the same prompt): idle, as before / 語の印が無く判定の印だけ（同じ発言の物でも）: これまでどおり何もしない
+  const sid2 = "T-pj7", base2 = { session_id: sid2, transcript_path: join(wk, sid2 + ".jsonl"), cwd: wk };
+  lib.state().write(JUDGE_FOLDER, lib.turnKey(base2), JSON.stringify({ asked: true, by: "haiku", prompt: lib.promptKey("進捗は？") }));
+  const r2 = call(guard, { ...base2, hook_event_name: "Stop", last_assistant_message: "承知しました。" });
+  assert.ok(quiet(r2), r2.out); assert.equal(rowOf(sid2).rule, "no_turn");
+  //   A judge mark with no prompt (the old shape) is not used / 指紋の無い判定の印（古い形）は使わない
+  const sid3 = "T-pj8", base3 = { session_id: sid3, transcript_path: join(wk, sid3 + ".jsonl"), cwd: wk };
+  call(note, { ...base3, hook_event_name: "UserPromptSubmit", prompt: "ありがとう" });
+  lib.state().write(JUDGE_FOLDER, lib.turnKey(base3), JSON.stringify({ asked: true, by: "haiku" }));
+  assert.ok(quiet(call(guard, { ...base3, hook_event_name: "Stop", last_assistant_message: "承知しました。" })));
+  assert.equal(rowOf(sid3).judge_by, "word");
+});
+
+//   The wait is capped at JUDGE_WAIT_MS (8 s) from now, whatever `until` says: the entry stops a gate at 10 seconds. A clock that moves
+//   1 s per read shows the cap without waiting 8 s / 待ちは `until` が何を言っても今から JUDGE_WAIT_MS（8 秒）まで: 入口は門を 10 秒で止める。
+//   読むたびに 1 秒進む時計で、8 秒待たずに上限を見る
+test("**progress-guard: 決めている途中の判定の印は、until がもっと先でも 8 秒（JUDGE_WAIT_MS）までしか待たず、fallback で決める**", async () => {
+  const { lib, mod: { JUDGE_FOLDER, JUDGE_WAIT_MS, judged } } = await judgeLib();
+  assert.equal(JUDGE_WAIT_MS, 8_000);
+  const base = { session_id: "T-pj9", transcript_path: join(wk, "T-pj9.jsonl"), cwd: wk };
+  const pk = lib.promptKey("進捗は？");
+  let t = 1_000_000, reads = 0;
+  lib.state().write(JUDGE_FOLDER, lib.turnKey(base), JSON.stringify({ pending: true, until: t + 60_000, fallback: true, by: "haiku", prompt: pk }));
+  const got = judged(base, pk, () => { reads++; return (t += 1_000); });
+  assert.deepEqual(got, [true, "haiku_fallback"]);
+  //   One read for the cap, then one per 100 ms sleep until 8 s have passed on the clock / 上限に 1 回、その後は時計で 8 秒たつまで眠りごとに 1 回
+  assert.ok(reads >= 7 && reads <= 9, `the clock was read ${reads} times / 時計を ${reads} 回読んだ`);
 });

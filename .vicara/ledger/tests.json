@@ -2114,5 +2114,13 @@
  "TST-1923": {
   "name": "**progress-guard: 製品の判定の印（progress-judge）が在れば語の印の代わりに使い、決めている途中の印は決まるまで待ち、間に合わなければ fallback で決める。どちらで決めたか（by）と語の答え（word_asked）を毎回記録に並べる**",
   "runner": "node"
+ },
+ "TST-1924": {
+  "name": "**progress-guard: 判定の印は、同じ発言の語の印と組のときだけ使う（発言の指紋 prompt）。前のターンに遅れて書かれた判定の印で次のターンを止めず、語の印が無いターンは判定の印だけでは何もしない**",
+  "runner": "node"
+ },
+ "TST-1925": {
+  "name": "**progress-guard: 決めている途中の判定の印は、until がもっと先でも 8 秒（JUDGE_WAIT_MS）までしか待たず、fallback で決める**",
+  "runner": "node"
  }
 }

@@ -35,7 +35,7 @@
 //
 // 発見者: オーナー —— 2026-10-20 もう 1 台の機械の会話では、進み具合の表と残り分数が出なかった
 import { planDecisions } from "./lib/plans.mts";
-import { emit, brand, falsy, isEntry, PY_WS, pyDumps, recorder, run, state, text, turnKey, type Payload, type Verdict } from "./lib/gate.mts";
+import { emit, brand, falsy, isEntry, PY_WS, promptKey, pyDumps, recorder, run, state, text, turnKey, type Payload, type Verdict } from "./lib/gate.mts";
 
 const HOOK = "progress-note";
 
@@ -123,8 +123,10 @@ function main(d: Payload): void {
     const m = WORDS.exec(said);
     //   The turn mark. The Stop gate progress-guard reads "did the user ask how things are going this turn" (rewritten every turn)
     //   ターンの印。Stop の門 progress-guard が「このターンに利用者が進み具合を聞いたか」を読む（毎ターン書き直す）
+    //   `prompt` is the prompt's fingerprint: progress-guard uses a judge mark only when it carries the same one /
+    //   `prompt` は発言の指紋。progress-guard は同じ指紋を持つ判定の印だけを使う
     try {
-      state().write(FOLDER, turnKey(d), pyDumps({ asked: !!m, word: m ? m[0] : "" }));
+      state().write(FOLDER, turnKey(d), pyDumps({ asked: !!m, word: m ? m[0] : "", prompt: promptKey(d.prompt) }));
     } catch { /* no mark is not a reason to stop / 印が書けなくても止めない */ }
     const pw = PLAN_WORDS.exec(said);
     const [pnote, nplans] = pw ? plansNote(typeof d.cwd === "string" ? d.cwd : "") : ["", 0];

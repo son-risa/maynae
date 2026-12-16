@@ -191,28 +191,36 @@ function forget(d: Payload): void {
 //   **The slot for a product's own judge** (2026-12-16). The word list of progress-note misses questions with no word in it ("今どうなって
 //   いますか") and catches words that are not a question ("進捗の門の仕組みを教えて"). A product that judges better (a classifier, a small
 //   model) writes its answer for the turn in `<state>/progress-judge/<the same key>.json`, and this gate uses it instead of the word mark:
-//     {"asked": true|false, "by": "<who decided>"}                                      decided
-//     {"pending": true, "until": <epoch ms>, "fallback": true|false, "by": "..."}       still deciding (a model call in the background)
+//     {"asked": true|false, "by": "<who decided>", "prompt": "<fingerprint>"}                                      decided
+//     {"pending": true, "until": <epoch ms>, "fallback": true|false, "by": "...", "prompt": "<fingerprint>"}       still deciding
+//   `prompt` is promptKey() of the payload's prompt (lib/gate.mts). **A judge mark counts only with the word mark of the same prompt**:
+//   a late answer written after this gate decided and removed the marks is left for the next turn, and there it carries another
+//   prompt's fingerprint, so it is not used (2026-12-16, review). With no word mark the turn is idle, as before, whatever the judge says.
 //   A pending mark is read again every 100 ms until it is decided or until `until` (at most JUDGE_WAIT_MS from now: the entry stops a gate
 //   at 10 seconds), and then `fallback` decides. With no judge mark, or one that cannot be read, the word mark decides as before.
-//   maynae itself writes no judge mark; the rule `by` in the decision log says which one decided.
+//   maynae itself writes no judge mark; the field `judge_by` in the decision log says which one decided.
 //   **製品の判定を差し込む口**（2026-12-16）。progress-note の語の一覧は、語の無い問い（「今どうなっていますか」）を逃し、問いでない語
 //   （「進捗の門の仕組みを教えて」）に当たる。よく見分ける製品（分類器・小さいモデル）は、そのターンの答えを `<状態の置き場>/progress-judge/<同じ鍵>.json`
 //   に書く。この門は語の印の代わりにそれを使う（決まった形と、まだ決めている形は上のとおり）。まだ決めている印は、決まるか `until`
 //   （今から JUDGE_WAIT_MS まで。入口は門を 10 秒で止める）まで 100 ms ごとに読み直し、決まらなければ `fallback` で決める。
-//   判定の印が無い・読めないときは、これまでどおり語の印で決める。maynae 自身は判定の印を書かない。判定の記録の `by` が、どちらで決めたかを言う
+//   判定の印が無い・読めないときは、これまでどおり語の印で決める。maynae 自身は判定の印を書かない。判定の記録の `judge_by` が、どちらで決めたかを言う。
+//   **判定の印は、同じ発言の語の印と組のときだけ使う**（`prompt` に lib/gate.mts の promptKey() の指紋）。門が決めて印を消した後に遅れて書かれた
+//   答えは次のターンに残るが、別の発言の指紋なので使わない（2026-12-16、査読）。語の印が無いターンは、判定が何を言っても、これまでどおり何もしない
 export const JUDGE_FOLDER = "progress-judge";
 export const JUDGE_WAIT_MS = 8_000;
 
 /** Sleep in this thread (Stop gates are not async) / この thread で眠る（Stop の門は async でない） */
 function sleep(ms: number): void { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); }
 
-/** The judge mark of the turn, waited for while pending: [asked, by], or null when there is none / 判定の印。まだなら待つ。無ければ null */
-export function judged(d: Payload, now: () => number = Date.now): [boolean, string] | null {
+/** The judge mark of the turn for the prompt with fingerprint `prompt`, waited for while pending: [asked, by], or null when there is none
+ *  (a mark for another prompt is none) / 指紋 `prompt` の発言の判定の印。まだなら待つ。無ければ null（別の発言の印も無いと読む） */
+export function judged(d: Payload, prompt: string, now: () => number = Date.now): [boolean, string] | null {
   const read = (): Record<string, unknown> | null => {
     try {
       const v: unknown = JSON.parse(state().read(JUDGE_FOLDER, turnKey(d)) ?? "");
-      return v && typeof v === "object" && !Array.isArray(v) ? v as Record<string, unknown> : null;
+      if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+      const j = v as Record<string, unknown>;
+      return prompt && j.prompt === prompt ? j : null;
     } catch { return null; }
   };
   let j = read();
@@ -266,18 +274,19 @@ function main(d: Payload): void {
       turn = JSON.parse(state().read(FOLDER, turnKey(d)) ?? "");
     } catch { /* no mark, or it cannot be read / 印が無い・読めない */ }
     const mark = turn && typeof turn === "object" && !Array.isArray(turn) ? turn as Record<string, unknown> : null;
-    const judge = judged(d);
-    if (!mark && !judge) {
+    if (!mark) {
       record(d, "idle", "no_turn");
       return;
     }
+    const judge = judged(d, typeof mark.prompt === "string" ? mark.prompt : "");
     forget(d);
-    const t = mark ?? {};
+    const t = mark;
     word = t.word ?? null;
-    //   Who decided, and what the word mark said, side by side in every row (to keep measuring the judge against the words) /
-    //   どちらで決めたかと、語の印の答えを毎回並べて残す（判定を語と比べ続けるため）
+    //   Who decided, and what the word mark said, side by side in every row (to keep measuring the judge against the words). `judge_by`, not
+    //   `by`: `by` is another field in the send list (a gate's file name) / どちらで決めたかと、語の印の答えを毎回並べて残す（判定を語と比べ続けるため）。
+    //   欄の名は `by` でなく `judge_by`（送る名簿の `by` は門の file 名の別の欄）
     const asked = judge ? judge[0] : !falsy(t.asked);
-    by = { by: judge ? judge[1] : "word", word_asked: !falsy(t.asked) };
+    by = { judge_by: judge ? judge[1] : "word", word_asked: !falsy(t.asked) };
     if (!asked) {
       record(d, "skip", "not_asked", by);
       return;

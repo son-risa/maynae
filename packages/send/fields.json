@@ -6,7 +6,8 @@
   "D is listed only to say it was looked at and left out on purpose. / D は「見て、わざと外した」ことを示すために載せる",
   "tool: MCP の道具の名は接続の種類が分かるので values に入れない（other になる）",
   "version・prev: 門の版（commit の頭か v0.32.0 の形）。公開の版なので生のまま送る ver（2026-12-15）。ほかの形は落とす",
-  "rule の values は、門の RULES と食い違わないことを tests/test_smoke.ts が確かめる"
+  "rule の values は、門の RULES と食い違わないことを tests/test_smoke.ts が確かめる",
+  "judge_by・word_asked: progress-guard で決めたもの（word か製品の判定の名）と語の答え。判定を語と比べ続けるために送る。by（門の file 名）とは別の欄。values に無い判定の名は other"
  ],
  "fields": {
   "at": {
@@ -158,6 +159,27 @@
     "cut-note.mts",
     "list-guard.mts"
    ]
+  },
+  "judge_by": {
+   "kind": "A",
+   "values": [
+    "word",
+    "judge",
+    "judge_fallback",
+    "rule",
+    "clf",
+    "clf_fallback",
+    "haiku",
+    "haiku_cache",
+    "haiku_failed",
+    "haiku_fallback"
+   ]
+  },
+  "word_asked": {
+   "kind": "B"
+  },
+  "missing": {
+   "kind": "D"
   },
   "would_block": {
    "kind": "A",

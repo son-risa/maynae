@@ -475,10 +475,29 @@ test("(m) every field the gates wrote in this run is on the list / 門がこの�
   preWrite(s, list, "Write", { file_path: join(s, "d.md"), content: "【却下】" });
   preWrite(s, list, "Edit", { file_path: list, old_string: "a", new_string: "b" });
   preWrite(s, null, "Write", { file_path: join(s, "d.md"), content: "x" });
+  //   Progress turns (2026-12-16, review): one decided by a product's judge mark, one by the words. Their rows carry judge_by and
+  //   word_asked, and both reach the receiver / 進捗のターン（2026-12-16、査読）: 製品の判定の印で決まる回と、語で決まる回。行の judge_by と
+  //   word_asked が、送った先まで届く
+  const said = "進捗は？";
+  run("UserPromptSubmit", s, { prompt: said, cwd: s });
+  const jdir = join(s, "progress-judge");
+  mkdirSync(jdir, { recursive: true });
+  writeFileSync(join(jdir, gateLib.turnKey({ session_id: "smoke", transcript_path: join(s, "transcript.jsonl") })),
+    JSON.stringify({ asked: true, by: "haiku", prompt: gateLib.promptKey(said) }));
+  stop(s, "承知しました。");
+  run("UserPromptSubmit", s, { prompt: "ありがとう", cwd: s });
+  stop(s, "承知しました。");
+  const rows = readFileSync(join(s, "guard.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Row);
   const keys = new Set<string>();
-  for (const l of readFileSync(join(s, "guard.jsonl"), "utf8").split("\n").filter(Boolean)) for (const k of Object.keys(JSON.parse(l) as Row)) keys.add(k);
+  for (const r of rows) for (const k of Object.keys(r)) keys.add(k);
   assert.ok(keys.size);
   assert.deepEqual([...keys].filter((k) => !(k in f)), []);
+  const prog = rows.filter((r) => r.hook === "progress-guard" && r.decision !== "idle");
+  assert.deepEqual(prog.map((r) => [r.judge_by, r.word_asked]), [["haiku", true], ["word", false]], JSON.stringify(prog));
+  const { rc, out } = mask(s, prog);
+  assert.ok(rc === 0 && out);
+  assert.deepEqual(out!.split("\n").filter(Boolean).map((l) => { const r = JSON.parse(l) as Row; return [r.judge_by, r.word_asked]; }),
+    [["haiku", true], ["word", false]], out!);
 }));
 
 // ---- plain-lint ----
