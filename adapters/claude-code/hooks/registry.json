@@ -92,6 +92,11 @@
       "matcher": "*",
       "script": "lang-guard.mts",
       "role": "数える"
+    },
+    {
+      "matcher": "AskUserQuestion",
+      "script": "span-policies.mts",
+      "role": "数える"
     }
   ],
   "PostToolUse": [
@@ -131,6 +136,11 @@
       "matcher": "*",
       "script": "lang-guard.mts",
       "role": "数える"
+    },
+    {
+      "matcher": "AskUserQuestion",
+      "script": "span-policies.mts",
+      "role": "数える"
     }
   ],
   "Stop": [
@@ -152,6 +162,10 @@
     },
     {
       "script": "stall-watch.mts",
+      "role": "数える"
+    },
+    {
+      "script": "span-policies.mts",
       "role": "数える"
     },
     {
@@ -200,6 +214,10 @@
     },
     {
       "script": "plain-note.mts",
+      "role": "数える"
+    },
+    {
+      "script": "span-policies.mts",
       "role": "数える"
     }
   ],

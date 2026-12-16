@@ -98,6 +98,11 @@
           "matcher": "*",
           "gate": "lang-guard",
           "role": "数える"
+        },
+        {
+          "matcher": "AskUserQuestion",
+          "gate": "span-policies",
+          "role": "数える"
         }
       ]
     },
@@ -140,6 +145,11 @@
           "matcher": "*",
           "gate": "lang-guard",
           "role": "数える"
+        },
+        {
+          "matcher": "AskUserQuestion",
+          "gate": "span-policies",
+          "role": "数える"
         }
       ]
     },
@@ -171,6 +181,11 @@
         {
           "matcher": "",
           "gate": "stall-watch",
+          "role": "数える"
+        },
+        {
+          "matcher": "",
+          "gate": "span-policies",
           "role": "数える"
         },
         {
@@ -240,6 +255,11 @@
         {
           "matcher": "",
           "gate": "plain-note",
+          "role": "数える"
+        },
+        {
+          "matcher": "",
+          "gate": "span-policies",
           "role": "数える"
         }
       ]
@@ -330,6 +350,11 @@
           "matcher": "*",
           "gate": "lang-guard",
           "role": "数える"
+        },
+        {
+          "matcher": "AskUserQuestion",
+          "gate": "span-policies",
+          "role": "数える"
         }
       ]
     }
@@ -341,6 +366,7 @@
     "progress-guard",
     "push-guard",
     "rc-guard",
+    "span-policies",
     "stall-watch",
     "token-advice"
   ],

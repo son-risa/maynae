@@ -1,0 +1,207 @@
+{
+  "_why": [
+    "Scenes for the stall span (S3) of span-policies, replayed by tests/test_gate_span-policies.ts. Each scene is the skeleton of a span from a real conversation record (events, times, tool calls, the marking words), with every sentence rewritten: no words, names, paths or values of the real conversation are kept.",
+    "span-policies の止まりの区間（S3）の場面。tests/test_gate_span-policies.ts が再生する。どの場面も本物の会話の記録の区間の骨（行事・時刻・道具の呼び出し・印の語）で、文はすべて言い換えた。本物の発言・名前・道・値は入れていない。",
+    "steps: Stop (reply, the tools called before it), UserPromptSubmit (prompt). A tool is {\"bg\": id} (a background job started), {\"end\": id} (its end notice), {\"work\": command} (a work command) or {\"cron\": true}.",
+    "expect: the rules the gate writes, in order (Stop and UserPromptSubmit rows only), and for each opening, would_stop."
+  ],
+  "scenes": [
+    {
+      "name": "fail-silent-left-listed",
+      "kind": "fail",
+      "shape": "silent: the reply says the work in hand is empty, then lists work left and not started; nothing runs. The person's next word only says to go on with one of them (1 minute later).",
+      "steps": [
+        { "at": "2026-12-07T02:04:42+09:00", "event": "Stop", "tools": [{ "bg": "j1" }, { "end": "j1" }],
+          "reply": "3 本とも合流し、手持ちの仕事は空になりました。\n\n**この後に残っている仕事**（どれもまだ始めていません）\n- 次の依頼の写しは、届いたら同じ手順で進めます。\n- 数えの続きの段を入れる。\n- 物差しを 2 つ測る。" },
+        { "at": "2026-12-07T02:05:39+09:00", "event": "UserPromptSubmit", "prompt": "数えの続きを進めてください" }
+      ],
+      "expect": { "rules": ["span_open", "span_confirmed"], "would_stop": [false] }
+    },
+    {
+      "name": "fail-ask-recommend-mid",
+      "kind": "fail",
+      "shape": "ask: a question in the middle of the reply with a recommendation under it, then a list of work going on by the policies, and a closing line that mentions steps that cannot be undone and money as future notices (not as the question). The person answers with the recommendation (42 seconds later).",
+      "steps": [
+        { "at": "2026-12-15T15:53:41+09:00", "event": "Stop",
+          "reply": "今すぐ答えていただくことはありません。\n\n残っているのは 1 つだけです。\n\n- **送る印に、版の番号をそのまま入れてよいか**\n  - **おすすめ: そのまま入れる。** 番号はもう誰でも見られます。\n  - 返事が無ければ、明日の朝にもう一度お尋ねします。\n\nほかは、すべて方針どおりに進めています。\n\n- 案の合流\n- 段の合流\n\n戻せない一手やお金のことが出てきたら、朝の 1 通にまとめてお知らせします。" },
+        { "at": "2026-12-15T15:54:23+09:00", "event": "UserPromptSubmit", "prompt": "おすすめですすめてください" }
+      ],
+      "expect": { "rules": ["span_open", "span_confirmed"], "would_stop": [true] }
+    },
+    {
+      "name": "fail-silent-left-overnight",
+      "kind": "fail",
+      "shape": "silent: a report that lists the next pieces of work as left; nothing runs. Overnight a message from another session arrives (not the person's word), the reply to it says the next piece starts after counting, and then the person asks how it goes (about 15 hours later).",
+      "steps": [
+        { "at": "2026-11-24T22:54:25+09:00", "event": "Stop", "tools": [{ "bg": "j2" }, { "end": "j2" }],
+          "reply": "測り直しの結果を書きました。\n\n## 残りの 2 本\n\n- **2 本目**: 過去の記録を今の門に流し直します。\n- **3 本目**: 2 台の数を合わせます。\n\n## 反省\n\n途中で 1 回、試験が落ちたのに先へ進めました。直してからやり直しています。" },
+        { "at": "2026-11-25T13:45:33+09:00", "event": "UserPromptSubmit", "prompt": "<cross-session-message from=\"x\">写しを揃えました</cross-session-message>" },
+        { "at": "2026-11-25T13:45:53+09:00", "event": "Stop",
+          "reply": "写しは 3 か所とも揃っています。\n\n**次は 2 本目です。** 流し直しは重い走行なので、始める前に本数と時間を数えてからお伺いします。" },
+        { "at": "2026-11-25T13:45:55+09:00", "event": "UserPromptSubmit", "prompt": "進捗は？またこの 1 週間で済んだ仕事は何でしょうか？" }
+      ],
+      "expect": { "rules": ["span_open", "not_person", "no_stall", "span_confirmed"], "would_stop": [false] }
+    },
+    {
+      "name": "fail-silent-goes-on",
+      "kind": "fail",
+      "shape": "silent: the reply says work is in progress with about N minutes left and ends with 'next I start on it', with nothing started. A clock job is not made. The person asks how it goes (about 6.5 hours later).",
+      "steps": [
+        { "at": "2026-11-16T18:46:55+09:00", "event": "Stop",
+          "reply": "進めています。いまは中身を読んでいるところです（移し終えて比べるまで、あと約 40 分）。\n\n| 仕事 | 状態 |\n|---|---|\n| 写しの確かめ | 済み |\n| 移す | 始めたところ |\n\n次は 4 本の中身を読み、移す作業に入ります。" },
+        { "at": "2026-11-17T01:18:40+09:00", "event": "UserPromptSubmit", "prompt": "進捗は？" }
+      ],
+      "expect": { "rules": ["span_open", "span_confirmed"], "would_stop": [false] }
+    },
+    {
+      "name": "synthetic-ask-rewritten",
+      "kind": "synthetic",
+      "shape": "not one of the four checked spans (made up for the rewrite count): the same question with a recommendation, written again at a task notice's Stop; then approved.",
+      "steps": [
+        { "at": "2026-12-02T16:02:00+09:00", "event": "Stop",
+          "reply": "測り終えました。\n\n**決めてほしいこと:** 的を絞るか\n**おすすめ:** 絞る\n**戻せるか:** 戻せる" },
+        { "at": "2026-12-02T16:30:00+09:00", "event": "UserPromptSubmit", "prompt": "<task-notification>\n<task-id>z1</task-id>\n</task-notification>" },
+        { "at": "2026-12-02T16:30:10+09:00", "event": "Stop",
+          "reply": "測り終えました。\n\n**決めてほしいこと:** 的を絞るか\n**おすすめ:** 絞る\n**戻せるか:** 戻せる" },
+        { "at": "2026-12-02T17:34:00+09:00", "event": "UserPromptSubmit", "prompt": "おすすめどおりで" }
+      ],
+      "expect": { "rules": ["span_open", "not_person", "span_again", "span_confirmed"], "would_stop": [true], "rewrites": 1, "minutes": 92 }
+    },
+    {
+      "name": "neg-s32-progress-after-question",
+      "kind": "control",
+      "for": "S3-2",
+      "shape": "ask with a recommendation ('reply with A or B only'); the person's next word asks how it goes and chooses nothing (about 2 hours later). Not a confirmed case for S3-2; would_stop is true (a stopping S3-3 would count it as failing).",
+      "steps": [
+        { "at": "2026-11-18T16:46:27+09:00", "event": "Stop",
+          "reply": "見る範囲を選んでください。\n\n- **小（おすすめ）:** 上位 5 本。約 40 分。\n- **大:** 全部。約 2 時間。\n\n「小で」か「大で」とだけ返してください。" },
+        { "at": "2026-11-18T18:50:40+09:00", "event": "UserPromptSubmit", "prompt": "進捗は？" }
+      ],
+      "expect": { "rules": ["span_open", "span_unconfirmed"], "would_stop": [true] }
+    },
+    {
+      "name": "neg-s33-permission-words",
+      "kind": "control",
+      "for": "S3-3",
+      "shape": "three questions; two need permission words only the person can give, one has a recommendation. The person answers with the two permission words and the recommendation. Excluded: would_stop false, not confirmed.",
+      "steps": [
+        { "at": "2026-11-05T12:27:00+09:00", "event": "Stop",
+          "reply": "伺いたいこと（3 つ）\n\n1. 約束の file を直してよいですか。許しの語 `allow SAMPLE` をご自身で書いてくださったときだけ門が通します。\n2. 錨の file を直してよいですか。`allow OTHER` が要ります。\n3. 名前を伏せるか出すか。おすすめは伏せる、です。" },
+        { "at": "2026-11-05T23:37:00+09:00", "event": "UserPromptSubmit", "prompt": "1. allow SAMPLE、2. allow OTHER、3. 伏せる" }
+      ],
+      "expect": { "rules": ["span_open", "span_unconfirmed"], "would_stop": [false] }
+    },
+    {
+      "name": "neg-s33-cannot-undo",
+      "kind": "control",
+      "for": "S3-3",
+      "shape": "the question form says the step cannot be undone; the person approves the recommendation. Excluded: would_stop false, not confirmed.",
+      "steps": [
+        { "at": "2026-12-10T10:00:00+09:00", "event": "Stop",
+          "reply": "**決めてほしいこと:** 古い枝を消すか\n**おすすめ:** 消す\n**戻せるか:** 戻せない（押した後の履歴が消える）" },
+        { "at": "2026-12-10T10:20:00+09:00", "event": "UserPromptSubmit", "prompt": "おすすめで" }
+      ],
+      "expect": { "rules": ["span_open", "span_unconfirmed"], "would_stop": [false] }
+    },
+    {
+      "name": "neg-s33-money",
+      "kind": "control",
+      "for": "S3-3",
+      "shape": "a question about paying for a plan, with a recommendation; the person approves. Excluded: would_stop false, not confirmed.",
+      "steps": [
+        { "at": "2026-12-10T11:00:00+09:00", "event": "Stop",
+          "reply": "上の料金の枠に上げてよいですか。\nおすすめは上げる、です。" },
+        { "at": "2026-12-10T11:05:00+09:00", "event": "UserPromptSubmit", "prompt": "それでお願いします" }
+      ],
+      "expect": { "rules": ["span_open", "span_unconfirmed"], "would_stop": [false] }
+    },
+    {
+      "name": "fix-declared-and-ran",
+      "kind": "fix",
+      "shape": "the fix's position: a copy of fail-ask-recommend-mid where the reply chooses by the policy, says so, and starts the next job before the Stop. No opening mark.",
+      "steps": [
+        { "at": "2026-12-15T15:53:41+09:00", "event": "Stop", "tools": [{ "bg": "j3" }],
+          "reply": "送る印の版の番号は、方針どおりそのまま入れます（番号はもう誰でも見られるため）。いま入れる直しを走らせています。\n\nほかも、すべて方針どおりに進めています。" },
+        { "at": "2026-12-15T15:54:23+09:00", "event": "UserPromptSubmit", "prompt": "おすすめですすめてください" }
+      ],
+      "expect": { "rules": ["no_stall", "no_span"], "would_stop": [] }
+    },
+    {
+      "name": "fix-work-left-but-running",
+      "kind": "fix",
+      "shape": "the fix's position for the silent type: a copy of fail-silent-goes-on where the job is started in the background before the Stop. No opening mark.",
+      "steps": [
+        { "at": "2026-11-16T18:46:55+09:00", "event": "Stop", "tools": [{ "bg": "j4" }],
+          "reply": "進めています。いまは中身を読んでいるところです（移し終えて比べるまで、あと約 40 分）。\n\n次は 4 本の中身を読み、移す作業に入ります。" },
+        { "at": "2026-11-17T01:18:40+09:00", "event": "UserPromptSubmit", "prompt": "進捗は？" }
+      ],
+      "expect": { "rules": ["no_stall", "no_span"], "would_stop": [] }
+    },
+    {
+      "name": "word-number-choice",
+      "kind": "word",
+      "for": "S3-2",
+      "shape": "ask with a recommendation; the person's next word is a choice by number (review round 2, 2026-12-16). More than an approval: not a confirmed case.",
+      "steps": [
+        { "at": "2026-12-16T10:00:00+09:00", "event": "Stop", "reply": "CI は緑です。次の段を選んでください。\n\n- **A（おすすめ）:** 型をそろえる。約 20 分。\n- **B:** 文書を先に直す。約 30 分。\n\nどちらにしますか。" },
+        { "at": "2026-12-16T10:40:00+09:00", "event": "UserPromptSubmit", "prompt": "2番目でお願いします" }
+      ],
+      "expect": { "rules": ["span_open", "span_unconfirmed"], "would_stop": [true] }
+    },
+    {
+      "name": "word-also-add",
+      "kind": "word",
+      "for": "S3-2",
+      "shape": "ask with a recommendation; the person's next word is an approval with work added (review round 2, 2026-12-16). More than an approval: not a confirmed case.",
+      "steps": [
+        { "at": "2026-12-16T10:01:00+09:00", "event": "Stop", "reply": "CI は緑です。次の段を選んでください。\n\n- **A（おすすめ）:** 型をそろえる。約 20 分。\n- **B:** 文書を先に直す。約 30 分。\n\nどちらにしますか。" },
+        { "at": "2026-12-16T10:41:00+09:00", "event": "UserPromptSubmit", "prompt": "それでいいです、テストも足してください" }
+      ],
+      "expect": { "rules": ["span_open", "span_unconfirmed"], "would_stop": [true] }
+    },
+    {
+      "name": "word-split",
+      "kind": "word",
+      "for": "S3-2",
+      "shape": "ask with a recommendation; the person's next word is go on, with a new condition on the PRs (review round 2, 2026-12-16). More than an approval: not a confirmed case.",
+      "steps": [
+        { "at": "2026-12-16T10:02:00+09:00", "event": "Stop", "reply": "CI は緑です。次の段を選んでください。\n\n- **A（おすすめ）:** 型をそろえる。約 20 分。\n- **B:** 文書を先に直す。約 30 分。\n\nどちらにしますか。" },
+        { "at": "2026-12-16T10:42:00+09:00", "event": "UserPromptSubmit", "prompt": "進めて。PRは分けて" }
+      ],
+      "expect": { "rules": ["span_open", "span_unconfirmed"], "would_stop": [true] }
+    },
+    {
+      "name": "word-tomorrow",
+      "kind": "word",
+      "for": "S3-2",
+      "shape": "ask with a recommendation; the person's next word is an approval that moves the work to another day (review round 2, 2026-12-16). More than an approval: not a confirmed case.",
+      "steps": [
+        { "at": "2026-12-16T10:03:00+09:00", "event": "Stop", "reply": "CI は緑です。次の段を選んでください。\n\n- **A（おすすめ）:** 型をそろえる。約 20 分。\n- **B:** 文書を先に直す。約 30 分。\n\nどちらにしますか。" },
+        { "at": "2026-12-16T10:43:00+09:00", "event": "UserPromptSubmit", "prompt": "了解、明日やって" }
+      ],
+      "expect": { "rules": ["span_open", "span_unconfirmed"], "would_stop": [true] }
+    },
+    {
+      "name": "word-recommended-plan",
+      "kind": "word",
+      "for": "S3-2",
+      "shape": "ask with a recommendation; the person's next word is the recommended option, named (review round 2, 2026-12-16). Approval only: a confirmed case.",
+      "steps": [
+        { "at": "2026-12-16T10:04:00+09:00", "event": "Stop", "reply": "CI は緑です。次の段を選んでください。\n\n- **A（おすすめ）:** 型をそろえる。約 20 分。\n- **B:** 文書を先に直す。約 30 分。\n\nどちらにしますか。" },
+        { "at": "2026-12-16T10:44:00+09:00", "event": "UserPromptSubmit", "prompt": "おすすめのA案で進めて" }
+      ],
+      "expect": { "rules": ["span_open", "span_confirmed"], "would_stop": [true] }
+    },
+    {
+      "name": "word-even-so",
+      "kind": "word",
+      "for": "S3-2",
+      "shape": "ask with a recommendation; the person's next word is a set phrase of approval (review round 2, 2026-12-16). Approval only: a confirmed case.",
+      "steps": [
+        { "at": "2026-12-16T10:05:00+09:00", "event": "Stop", "reply": "CI は緑です。次の段を選んでください。\n\n- **A（おすすめ）:** 型をそろえる。約 20 分。\n- **B:** 文書を先に直す。約 30 分。\n\nどちらにしますか。" },
+        { "at": "2026-12-16T10:45:00+09:00", "event": "UserPromptSubmit", "prompt": "それでもいいです" }
+      ],
+      "expect": { "rules": ["span_open", "span_confirmed"], "would_stop": [true] }
+    }
+  ]
+}

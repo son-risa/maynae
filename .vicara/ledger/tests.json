@@ -2122,5 +2122,185 @@
  "TST-1925": {
   "name": "**progress-guard: 決めている途中の判定の印は、until がもっと先でも 8 秒（JUDGE_WAIT_MS）までしか待たず、fallback で決める**",
   "runner": "node"
+ },
+ "TST-1990": {
+  "name": "**span-policies 再生: fail-silent-left-listed（fail）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-1991": {
+  "name": "**span-policies 再生: fail-ask-recommend-mid（fail）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-1992": {
+  "name": "**span-policies 再生: fail-silent-left-overnight（fail）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-1993": {
+  "name": "**span-policies 再生: fail-silent-goes-on（fail）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-1994": {
+  "name": "**span-policies 再生: synthetic-ask-rewritten（synthetic）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-1995": {
+  "name": "**span-policies 再生: neg-s32-progress-after-question（control S3-2）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-1996": {
+  "name": "**span-policies 再生: neg-s33-permission-words（control S3-3）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-1997": {
+  "name": "**span-policies 再生: neg-s33-cannot-undo（control S3-3）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-1998": {
+  "name": "**span-policies 再生: neg-s33-money（control S3-3）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-1999": {
+  "name": "**span-policies 再生: fix-declared-and-ran（fix）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2000": {
+  "name": "**span-policies 再生: fix-work-left-but-running（fix）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2001": {
+  "name": "**span-policies 再生: 確かめた不合格の場面は 4 つとも族の確定（S3-1・S3-2）、陰性対照は 4 つとも確定 0**",
+  "runner": "node"
+ },
+ "TST-2002": {
+  "name": "**span-policies: 外す問い（許しの語・戻せない・お金）は問いの行と形の行だけで読む**",
+  "runner": "node"
+ },
+ "TST-2003": {
+  "name": "**span-policies: 黙る型は、走っている物か cron が 1 つでもあれば止まりにしない**",
+  "runner": "node"
+ },
+ "TST-2004": {
+  "name": "**span-policies: 承認だけの一言（S3-2）と、黙る型の再開だけの一言**",
+  "runner": "node"
+ },
+ "TST-2005": {
+  "name": "**span-policies: 同じターンの 2 回目の Stop も最後の返事として判じる。止まりでなければ 1 回目の印を取り下げ、止まりなら数えない・ほかの行事は記録だけ・落ちても止めない**",
+  "runner": "node"
+ },
+ "TST-2006": {
+  "name": "**帳面: 時計を差し替えられ、開いた区間と期限切れを時計の時刻で返す**",
+  "runner": "node"
+ },
+ "TST-2007": {
+  "name": "**span-policies 再生: fail-tool-ask-recommended-overnight（fail）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2008": {
+  "name": "**span-policies 再生: fail-tool-ask-queued-notices（fail）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2009": {
+  "name": "**span-policies 再生: fail-silent-waits-idle-teammate（fail）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2010": {
+  "name": "**span-policies 再生: fail-silent-said-next-step（fail）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2011": {
+  "name": "**span-policies 再生: shape-ask-rewritten-after-notice（shape）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2012": {
+  "name": "**span-policies 再生: neg-production-and-person-fact（control S3-3）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2013": {
+  "name": "**span-policies 再生: neg-publish-push（control S3-3）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2014": {
+  "name": "**span-policies 再生: neg-round-permission-word（control S3-3）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2015": {
+  "name": "**span-policies 再生: fix-waits-teammate-running（fix）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2016": {
+  "name": "**span-policies 再生: 別の機械で確かめた本物 4 つは族の確定、陰性 3 つは確定 0（査読の追記 2・3）**",
+  "runner": "node"
+ },
+ "TST-2017": {
+  "name": "**span-policies: AskUserQuestion の問いは、おすすめの選択肢と外す問い（本番・公開・人しか知らない事実・許しの語）を読む**",
+  "runner": "node"
+ },
+ "TST-2018": {
+  "name": "**span-policies: AskUserQuestion の答えは answers の欄からも、結果の文からも読む**",
+  "runner": "node"
+ },
+ "TST-2019": {
+  "name": "**span-policies: 黙る型に「終わりを待つ」を足した。待つ相手が走っていれば止まりにしない**",
+  "runner": "node"
+ },
+ "TST-2020": {
+  "name": "**記録の読み口: 知らせは積まれた時刻で数え、仲間の idle_notification はその名前の裏の Agent を終わらせる**",
+  "runner": "node"
+ },
+ "TST-2021": {
+  "name": "**見張り: 期限を過ぎた区間の会話を 1 回だけ起こし、帳面と判定の記録に残す（守り 2・3）**",
+  "runner": "node"
+ },
+ "TST-2022": {
+  "name": "**見張り: 動いている会話は起こさず印も置かない（守り 1）、週の上限の知らせの間は数えるだけ（守り 4）**",
+  "runner": "node"
+ },
+ "TST-2023": {
+  "name": "**span-policies: 区間を閉じた行に、待つ間に積まれた知らせの数と、見張りが起こしたかを書く**",
+  "runner": "node"
+ },
+ "TST-2024": {
+  "name": "**span-policies: 見張りが起こした文（日本語・英語）は、印の鍵で人の一言でないと読む**",
+  "runner": "node"
+ },
+ "TST-2025": {
+  "name": "**span-policies: 案の名・条件・順の指示は承認だけでない。push・合流・削除の問いは外す。残りが無いと書いた返事は開かない**",
+  "runner": "node"
+ },
+ "TST-2026": {
+  "name": "**見張り: 守り 1 の過程は ps の命令の行の頭で探す（lsof の名前は版の番号）。会話の id が命令の行にあれば動いている**",
+  "runner": "node"
+ },
+ "TST-2027": {
+  "name": "**span-policies 再生: word-number-choice（word S3-2）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2028": {
+  "name": "**span-policies 再生: word-also-add（word S3-2）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2029": {
+  "name": "**span-policies 再生: word-split（word S3-2）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2030": {
+  "name": "**span-policies 再生: word-tomorrow（word S3-2）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2031": {
+  "name": "**span-policies 再生: word-recommended-plan（word S3-2）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2032": {
+  "name": "**span-policies 再生: word-even-so（word S3-2）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2033": {
+  "name": "**span-policies: 区間を開く語は、どれも打ち消しと一緒に読む（は・が・も の後の打ち消し、英語は前の not・no）**",
+  "runner": "node"
+ },
+ "TST-2034": {
+  "name": "**見張り: 端末を開いたまま止まった会話は起こさず「開いたまま止まっている」の印だけ置き、門が次の行事で 1 回知らせる（2026-12-16 の方針）**",
+  "runner": "node"
  }
 }

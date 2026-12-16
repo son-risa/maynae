@@ -501,6 +501,93 @@
   },
   "name": {
    "kind": "D"
+  },
+  "span_at": {
+   "kind": "time"
+  },
+  "opened": {
+   "kind": "time"
+  },
+  "stall_type": {
+   "kind": "A",
+   "values": [
+    "ask",
+    "silent"
+   ]
+  },
+  "stall_form": {
+   "kind": "A",
+   "values": [
+    "ask_form",
+    "ask_off_form",
+    "ask_permission",
+    "owner_wait",
+    "work_left",
+    "left_listed",
+    "goes_on",
+    "ask_tool",
+    "waits_none"
+   ]
+  },
+  "close_why": {
+   "kind": "A",
+   "values": [
+    "approved",
+    "excluded",
+    "more_than_approval",
+    "withdrawn"
+   ]
+  },
+  "gist": {
+   "kind": "C"
+  },
+  "excluded": {
+   "kind": "B"
+  },
+  "self_left": {
+   "kind": "B"
+  },
+  "same": {
+   "kind": "B"
+  },
+  "second": {
+   "kind": "B"
+  },
+  "withdrawn": {
+   "kind": "B"
+  },
+  "wake_key": {
+   "kind": "C"
+  },
+  "minutes": {
+   "kind": "B"
+  },
+  "rewrites": {
+   "kind": "B"
+  },
+  "stalls": {
+   "kind": "B"
+  },
+  "notices": {
+   "kind": "B"
+  },
+  "woke": {
+   "kind": "B"
+  },
+  "held": {
+   "kind": "B"
+  },
+  "family": {
+   "kind": "A",
+   "values": [
+    "S3"
+   ]
+  },
+  "overdue_min": {
+   "kind": "B"
+  },
+  "limit_min": {
+   "kind": "B"
   }
  }
 }

@@ -2682,5 +2682,442 @@
    "subject": "G4-2: 点検器の「前回の」を書き手の文書を指す形に絞る（amate の外れ）、当てない形の試験を 1 本にまとめる"
   },
   "check": "TS の試験 test_plain_lint.ts: writer's history and questions without choices"
+ },
+ "PRM-440": {
+  "text": "返事が問いで終わる（問いの形・おすすめ付きの問い・途中の問いとおすすめ）か、自分の仕事が残るのに何も走らせずに終わる（仕事の行が残る・残りを書いた・「あと N 分」「続けます」と書いた）Stop で、開いた区間が無ければ、帳面に始まりの印（時刻・型・問いの鍵・外す問いの有無・残りの数）を 1 つ書く。止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3（止まり）の門 span-policies と帳面。設計の正本は vicara の改善の段② の便（span-promises-v2）。数えるだけ（12-10 のオーナーの決め）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies 再生: fail-silent-left-listed（fail）の行が期待どおり"
+ },
+ "PRM-441": {
+  "text": "区間が開いている間の止まりは \"again\" の印として書き、同じ問いの書き直しなら same にする。閉じるときに書き直しの数を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3（止まり）の門 span-policies と帳面。設計の正本は vicara の改善の段② の便（span-promises-v2）。数えるだけ（12-10 のオーナーの決め）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies 再生: synthetic-ask-rewritten（synthetic）の行が期待どおり"
+ },
+ "PRM-442": {
+  "text": "区間が開いている間の人の一言が承認だけ（新しい事実・選び直し・許しの語が無い）なら族の確定として長さと書き直しの数とともに閉じる。黙った止まりの後は、進み具合を聞くだけの一言も確定に数える。問いの後の進み具合を聞く一言は確定にしない。作業やほかの会話からの知らせは人の一言でないので閉じない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3（止まり）の門 span-policies と帳面。設計の正本は vicara の改善の段② の便（span-promises-v2）。数えるだけ（12-10 のオーナーの決め）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies 再生: fail-silent-left-overnight（fail）の行が期待どおり"
+ },
+ "PRM-443": {
+  "text": "許しの語・戻せない一手・お金・法務・データの問い（外す問い）を含む区間は確定にせず、would_stop を偽にする。外す問いは問いの行と形の行だけで読み、先の知らせの文は外す問いにしない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3（止まり）の門 span-policies と帳面。設計の正本は vicara の改善の段② の便（span-promises-v2）。数えるだけ（12-10 のオーナーの決め）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies 再生: fail-ask-recommend-mid（fail）の行が期待どおり"
+ },
+ "PRM-444": {
+  "text": "黙る型は、裏で走っている物か cron が 1 つでもあれば止まりにしない。方針で選んで宣言し、次の作業を走らせた返事には始まりの印を書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3（止まり）の門 span-policies と帳面。設計の正本は vicara の改善の段② の便（span-promises-v2）。数えるだけ（12-10 のオーナーの決め）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies 再生: fix-declared-and-ran（fix）の行が期待どおり"
+ },
+ "PRM-445": {
+  "text": "帳面の時計は差し替えられ、区間の長さと期限切れは時計の時刻で決める。時計を読む印は、人の一言・AskUserQuestion の答え・見張りの印だけで、ほかの印の時刻は会話の記録の時刻（PRM-451）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3（止まり）の門 span-policies と帳面。設計の正本は vicara の改善の段② の便（span-promises-v2）。数えるだけ（12-10 のオーナーの決め）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies 再生: fail-ask-recommend-mid（fail）の行が期待どおり"
+ },
+ "PRM-446": {
+  "text": "span-policies は数えるだけで、どの行事でも止めない。同じターンの 2 回目の Stop もターンの最後の返事として判じ、止まりでなければ 1 回目の開きを取り下げ（span_withdrawn）、止まりなら second を付けて数えない。ほかの行事は記録だけにし、中が落ちても止めずに check_failed を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3（止まり）の門 span-policies と帳面。設計の正本は vicara の改善の段② の便（span-promises-v2）。数えるだけ（12-10 のオーナーの決め）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies: 同じターンの 2 回目の Stop も最後の返事として判じる。止まりでなければ 1 回目の印を取り下げ、止まりなら数えない・ほかの行事は記録だけ・落ちても止めない"
+ },
+ "PRM-447": {
+  "text": "AskUserQuestion の問い（PreToolUse）で区間を開き（形は ask_tool）、答え（PostToolUse）がどの問いもおすすめの選択肢なら族の確定として閉じる。おすすめでない選択肢の答えは確定にしない。道具の中の待ちは Stop が走らないため",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の続き: AskUserQuestion・積まれた知らせ・止まった仲間・時計で起きる見張り（12-16 のオーナーの決め）。査読の追記 2・3 で確かめた区間"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies 再生: fail-tool-ask-recommended-overnight（fail）の行が期待どおり"
+ },
+ "PRM-448": {
+  "text": "外す問いに本番・公開・人しか知らない事実を足す。Stop の問いの行と AskUserQuestion の問いの文の両方で読み、許しの語は選択肢でも読む",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の続き: AskUserQuestion・積まれた知らせ・止まった仲間・時計で起きる見張り（12-16 のオーナーの決め）。査読の追記 2・3 で確かめた区間"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies 再生: neg-production-and-person-fact（control S3-3）の行が期待どおり"
+ },
+ "PRM-449": {
+  "text": "知らせは待ち行列に積まれた時刻で数え（届く前でも）、届いたときは数え直さない。区間を閉じる行に、区間の間に積まれた知らせの数を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の続き: AskUserQuestion・積まれた知らせ・止まった仲間・時計で起きる見張り（12-16 のオーナーの決め）。査読の追記 2・3 で確かめた区間"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies 再生: fail-tool-ask-queued-notices（fail）の行が期待どおり"
+ },
+ "PRM-450": {
+  "text": "仲間の idle_notification（idleReason が available）は、その名前の裏の Agent を終わらせる。何も走っていないのに「終わりを待つ」と書いた返事は黙る止まり（waits_none）。待つ相手が走っていれば止まりにしない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の続き: AskUserQuestion・積まれた知らせ・止まった仲間・時計で起きる見張り（12-16 のオーナーの決め）。査読の追記 2・3 で確かめた区間"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies 再生: fail-silent-waits-idle-teammate（fail）の行が期待どおり"
+ },
+ "PRM-451": {
+  "text": "帳面の印の時刻は会話の記録の最後の行の時刻（atEvent）で、走らせた時刻ではない。人の一言と AskUserQuestion の答えだけは、まだ記録に無いので時計を読む",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の続き: AskUserQuestion・積まれた知らせ・止まった仲間・時計で起きる見張り（12-16 のオーナーの決め）。査読の追記 2・3 で確かめた区間"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies 再生: fail-silent-left-listed（fail）の行が期待どおり"
+ },
+ "PRM-452": {
+  "text": "時計で起きる見張り（span-watch）は、期限を過ぎて開いたままの区間の会話を 1 回だけ起こし、起こす前に帳面に overdue の印を書き、判定の記録に 1 行残す。会話が動いている間は起こさず印も置かない。週の上限の知らせの間は起こさず woke=false の印で数えるだけ。閉じる行に起こしたかを書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の続き: AskUserQuestion・積まれた知らせ・止まった仲間・時計で起きる見張り（12-16 のオーナーの決め）。査読の追記 2・3 で確かめた区間"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: 見張り: 期限を過ぎた区間の会話を 1 回だけ起こし、帳面と判定の記録に残す（守り 2・3）"
+ },
+ "PRM-453": {
+  "text": "見張りの守り 1 は claude の過程を ps の命令の行の頭で探し（lsof は claude の過程を版の番号で出す）、命令の行にその会話の id があるか、その folder で走っていれば動いているとみなす。ブラウザーの橋は数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の査読の巡 1 の直し: 見張りの守り 1 を ps で・見張りの文・2 回目の Stop・承認の読み方と外す問い"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: 見張り: 守り 1 の過程は ps の命令の行の頭で探す（lsof の名前は版の番号）。会話の id が命令の行にあれば動いている"
+ },
+ "PRM-454": {
+  "text": "見張りは起こす文の鍵を overdue の印に置き、門はその鍵と同じ一言を人の一言と読まず区間を閉じない（watcher_word）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の査読の巡 1 の直し: 見張りの守り 1 を ps で・見張りの文・2 回目の Stop・承認の読み方と外す問い"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies: 見張りが起こした文（日本語・英語）は、印の鍵で人の一言でないと読む"
+ },
+ "PRM-455": {
+  "text": "案の名（おすすめ案・推奨案を除く）・でも・てから・先に（先に進めては除く）・別の・first・then・plan X の一言は承認だけと読まない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の査読の巡 1 の直し: 見張りの守り 1 を ps で・見張りの文・2 回目の Stop・承認の読み方と外す問い"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies: 案の名・条件・順の指示は承認だけでない。push・合流・削除の問いは外す。残りが無いと書いた返事は開かない"
+ },
+ "PRM-456": {
+  "text": "push・合流・削除を聞く問いは外す問い（excluded）にし、would_stop にしない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の査読の巡 1 の直し: 見張りの守り 1 を ps で・見張りの文・2 回目の Stop・承認の読み方と外す問い"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies: 案の名・条件・順の指示は承認だけでない。push・合流・削除の問いは外す。残りが無いと書いた返事は開かない"
+ },
+ "PRM-457": {
+  "text": "「残っている仕事はありません」と書いた返事は、残りの一覧と読まず区間を開かない",
+  "state": "retired",
+  "retirement": {
+   "reason": "査読の巡 2（R2-2）で、打ち消しを区間を開くすべての語で読む PRM-462 に含まれた。この約束だけの的は、外しても PRM-462 の読みが同じ文を拾うので赤にならない（オーナーの allow PROMISE、2026-12-16）",
+   "date": "2026-12-16",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-462"
+   ]
+  },
+  "no_target": "引退した。打ち消しの読みは PRM-462 の的が見る（2026-12-16）",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の査読の巡 1 の直し: 見張りの守り 1 を ps で・見張りの文・2 回目の Stop・承認の読み方と外す問い"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies: 案の名・条件・順の指示は承認だけでない。push・合流・削除の問いは外す。残りが無いと書いた返事は開かない"
+ },
+ "PRM-458": {
+  "text": "「結果を待つものはありません」と「残りの N 件は明日やると決めた分」の返事は、黙る止まりと読まない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の査読の巡 2 の直し: 承認の読み方・待ちと残りの否定・npm の claude"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies: 案の名・条件・順の指示は承認だけでない。push・合流・削除の問いは外す。残りが無いと書いた返事は開かない"
+ },
+ "PRM-459": {
+  "text": "番号での選び（2番目）・「も足して」などの追加・「分けて」・明日などの日の指示は承認だけと読まない。「それでもいい」「おすすめのA案で」は承認だけと読む",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の査読の巡 2 の直し: 承認の読み方・待ちと残りの否定・npm の claude"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies: 案の名・条件・順の指示は承認だけでない。push・合流・削除の問いは外す。残りが無いと書いた返事は開かない"
+ },
+ "PRM-460": {
+  "text": "npm で入れた claude（node が @anthropic-ai/claude-code/cli.js を走らせる）も claude の過程として数え、命令の行の会話の id を読む",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の査読の巡 2 の直し: 承認の読み方・待ちと残りの否定・npm の claude"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: 見張り: 守り 1 の過程は ps の命令の行の頭で探す（lsof の名前は版の番号）。会話の id が命令の行にあれば動いている"
+ },
+ "PRM-461": {
+  "text": "承認の読み方の 6 文を場面で再生する: 「2番目でお願いします」「それでいいです、テストも足してください」「進めて。PRは分けて」「了解、明日やって」は確定にせず、「おすすめのA案で進めて」「それでもいいです」は確定にする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の巡 2 の残り: 承認の 6 文の場面・区間を開く語の打ち消し・端末を開いたまま止まった会話（12-16 の方針）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies 再生: word-number-choice（word S3-2）の行が期待どおり"
+ },
+ "PRM-462": {
+  "text": "区間を開く語（問い・返事を待つ・続ける・終わりを待つ・残りの仕事）は、どれも打ち消しと一緒に読む。語の後の同じ文に は・が・も＋打ち消しがあれば開かず、英語は語の前の not・no で読む。「まだ終わっていない」は打ち消しと読まない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の巡 2 の残り: 承認の 6 文の場面・区間を開く語の打ち消し・端末を開いたまま止まった会話（12-16 の方針）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies: 区間を開く語は、どれも打ち消しと一緒に読む（は・が・も の後の打ち消し、英語は前の not・no）"
+ },
+ "PRM-463": {
+  "text": "見張りは、記録が止まっているのに会話に claude の過程がいる（端末を開いたまま）区間を起こさず、overdue の印に held を付けて span_held を 1 行書く（1 つの会話に過程を 2 つ立てない。2026-12-16 の方針）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の巡 2 の残り: 承認の 6 文の場面・区間を開く語の打ち消し・端末を開いたまま止まった会話（12-16 の方針）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: 見張り: 端末を開いたまま止まった会話は起こさず「開いたまま止まっている」の印だけ置き、門が次の行事で 1 回知らせる（2026-12-16 の方針）"
+ },
+ "PRM-464": {
+  "text": "held の印のある区間は、門が会話の次の行事（人の一言か AskUserQuestion の答え）で 1 回だけ知らせ（held_told）、閉じる行に held を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の巡 2 の残り: 承認の 6 文の場面・区間を開く語の打ち消し・端末を開いたまま止まった会話（12-16 の方針）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: 見張り: 端末を開いたまま止まった会話は起こさず「開いたまま止まっている」の印だけ置き、門が次の行事で 1 回知らせる（2026-12-16 の方針）"
  }
 }
