@@ -93,7 +93,8 @@ const LEFT = ["残り", "remaining"];     // the header of the remaining column 
 const MINUTES = ["分", "min"];          // the unit of the remaining column / 残りの欄の単位
 const STATE = ["状態", "state", "status"];   // the header of the state column / 表の状態の見出し
 const HALTED = /止ま|stopped|stalled/iu;   // a state cell that says the job had stopped / 状態の欄が、止まっていたと言う形
-//   ...unless it says the job did not stop (止まらずに, 止まっていない, not stopped, never stalled) / ただし止まっていないと言う形は除く
+//   ...unless it says the job did not stop (止まらずに, 止まっていない, not stopped, never stalled). A cell with both a negative and a stop
+//   reads as not stopped / ただし止まっていないと言う形は除く。1 つの欄に打ち消しと止まったの両方があれば、止まっていないと読む
 const NOT_HALTED = /止まら|止まって(?:い)?な|\b(?:not|never)[ \t]+(?:stopped|stalled)|n't[ \t]+(?:stop|stall)|unstopped/iu;
 //   The end of the first sentence / 最初の一文の終わり
 const SENTENCE_END = /[。.．!！?？]/u;
@@ -128,13 +129,32 @@ function cells(ls          )             {
   return ls.filter((l) => l.startsWith("|")).map((l) => l.replace(/^\|+|\|+$/gu, "").split("|").map((c) => c.replace(STRIP, "")));
 }
 
-/** Whether a row of the table says, in its state column, that a job had stopped / 表の状態の欄に、止まっていた仕事があるか */
+/** The tables of the reply: runs of lines starting with `|`, split by an empty line or any other line /
+ *  返事の表。`|` で始まる行の続きを 1 つの表とし、空行かほかの行で区切る */
+function tables(ls          )             {
+  const out             = [];
+  let cur           = [];
+  for (const l of [...ls, ""]) {
+    if (l.startsWith("|")) { cur.push(l); continue; }
+    if (cur.length) out.push(cur);
+    cur = [];
+  }
+  return out;
+}
+
+/** Whether a row of a table says, in that table's own state column, that a job had stopped. Each table finds its own header
+ *  (2026-12-16, review): a later table with other headers, such as past incidents, is not read with the first table's column.
+ *  A cell that has both a negative and a stop (止まらずに, not stopped) reads as not stopped: the negative wins /
+ *  表の状態の欄に、止まっていた仕事があるか。見出しは表ごとに探し直す（2026-12-16、査読）: 過去の事件の表のように見出しの違う後ろの表を、
+ *  最初の表の列で読まない。1 つの欄に打ち消しと止まったの両方があれば（止まらずに・not stopped）、止まっていないと読む: 打ち消しが勝つ */
 function haltedRow(ls          )          {
-  const rows = cells(ls);
-  const head = rows.findIndex((r) => r.some((c) => has(c, STATE)));
-  if (head < 0) return false;
-  const col = rows[head].findIndex((c) => has(c, STATE));
-  return rows.slice(head + 1).some((r) => r.length > col && HALTED.test(r[col]) && !NOT_HALTED.test(r[col]));
+  return tables(ls).some((t) => {
+    const rows = cells(t);
+    const head = rows.findIndex((r) => r.some((c) => has(c, STATE)));
+    if (head < 0) return false;
+    const col = rows[head].findIndex((c) => has(c, STATE));
+    return rows.slice(head + 1).some((r) => r.length > col && HALTED.test(r[col]) && !NOT_HALTED.test(r[col]));
+  });
 }
 
 /** What is missing ("head", "stopped", "table"). Empty means the reply is in shape /

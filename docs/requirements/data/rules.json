@@ -1854,12 +1854,12 @@
     "who": "無し",
     "word": null,
     "read_from": {
-     "ja": "決まった形で書き直せば通る。2 度目の終わりは判じない（progress-guard.mts:191）",
-     "en": "Passes once rewritten in the set form. The second end is not judged (progress-guard.mts:191)"
+     "ja": "決まった形で書き直せば通る。2 度目の終わりは判じない（progress-guard.mts:211）",
+     "en": "Passes once rewritten in the set form. The second end is not judged (progress-guard.mts:211)"
     }
    },
-   "at": "packages/core/hooks/progress-guard.mts:229",
-   "why": "progress-guard.mts:211 not_asked、217 no_work・form_ok が pass、229 が deny off_form なのを見た",
+   "at": "packages/core/hooks/progress-guard.mts:249",
+   "why": "progress-guard.mts:231 not_asked、237 no_work・form_ok が pass、249 が deny off_form なのを見た",
    "doubt": null
   },
   {
