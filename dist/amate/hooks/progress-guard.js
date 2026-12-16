@@ -16,7 +16,7 @@
 //             "いま実施している作業はありません" (no work, all done included; "No work is in progress")
 //         (b) in progress or had stopped: the table (lines starting with `|`) has a row with the "残り" header and a row with "分"
 //             (in English, Remaining and min). No work needs no table
-//         (c) when a row's state column (State, Status, 状態) says a job had stopped (止ま, stopped, stalled; not a negative such as
+//         (c) when a row's state column (State, Status, 状態) in a progress table (one with the remaining column) says a job had stopped (止ま, stopped, stalled; not a negative such as
 //             止まらずに or not stopped), the first line says it had stopped: one stopped job makes the whole reply "had stopped"
 //       The first line is read with its bold marks (**) and surrounding spaces taken off. No work counts only when the first sentence (up to
 //       。 or . or the line end) is that phrase alone ("No work is in progress, but CI is running" is not no work).
@@ -30,7 +30,7 @@
 //         (a) 最初の空でない行が 3 つの状態のどれかを言う（2026-12-16、オーナーの決め）:「進めています。いまは」（進行中。待ちも含む）・
 //             「止まっていました。」（止まっていた）・「いま実施している作業はありません」（作業なし。全部終わった場合も含む）
 //         (b) 進行中か止まっていたなら、表（`|` で始まる行）に「残り」の見出しの行と「分」を含む行が在る（英語なら Remaining と min）。作業なしは表が要らない
-//         (c) 表の状態の欄（状態・State・Status）に止まっていた仕事（止ま・stopped・stalled。止まらずに・not stopped などの否定形は除く）が在れば、
+//         (c) 進捗の表（残りの欄を持つ表）の状態の欄（状態・State・Status）に止まっていた仕事（止ま・stopped・stalled。止まらずに・not stopped などの否定形は除く）が在れば、
 //             1 行目が「止まっていました。」。1 つでも止まっていたら返事全体が止まっていた
 //       1 行目は、頭の太字（**）と前後の空白を外してから読む。作業なしは 1 行目の最初の一文（。か . か行末まで）がその語だけのとき
 //       （「いま実施している作業はありませんが、CI を待っています」は作業なしと読まない）
@@ -142,15 +142,18 @@ function tables(ls          )             {
   return out;
 }
 
-/** Whether a row of a table says, in that table's own state column, that a job had stopped. Each table finds its own header
+/** Whether a row of a progress table says, in that table's own state column, that a job had stopped. Each table finds its own header
  *  (2026-12-16, review): a later table with other headers, such as past incidents, is not read with the first table's column.
+ *  Only a progress table counts: one whose header row also has the remaining column (残り, Remaining), so a past-incidents table
+ *  with a 状態 column is not read (2026-12-16, the lead's choice).
  *  A cell that has both a negative and a stop (止まらずに, not stopped) reads as not stopped: the negative wins /
- *  表の状態の欄に、止まっていた仕事があるか。見出しは表ごとに探し直す（2026-12-16、査読）: 過去の事件の表のように見出しの違う後ろの表を、
- *  最初の表の列で読まない。1 つの欄に打ち消しと止まったの両方があれば（止まらずに・not stopped）、止まっていないと読む: 打ち消しが勝つ */
+ *  進捗の表の状態の欄に、止まっていた仕事があるか。見出しは表ごとに探し直す（2026-12-16、査読）: 過去の事件の表のように見出しの違う後ろの表を、
+ *  最初の表の列で読まない。読むのは進捗の表だけ: 見出しの行に残りの欄（残り・Remaining）もある表。「状態」の欄を持つ過去の事件の表は読まない
+ *  （2026-12-16、決め）。1 つの欄に打ち消しと止まったの両方があれば（止まらずに・not stopped）、止まっていないと読む: 打ち消しが勝つ */
 function haltedRow(ls          )          {
   return tables(ls).some((t) => {
     const rows = cells(t);
-    const head = rows.findIndex((r) => r.some((c) => has(c, STATE)));
+    const head = rows.findIndex((r) => r.some((c) => has(c, STATE)) && r.some((c) => has(c, LEFT)));
     if (head < 0) return false;
     const col = rows[head].findIndex((c) => has(c, STATE));
     return rows.slice(head + 1).some((r) => r.length > col && HALTED.test(r[col]) && !NOT_HALTED.test(r[col]));

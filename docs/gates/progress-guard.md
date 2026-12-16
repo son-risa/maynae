@@ -15,7 +15,7 @@ When the person asked how the work is going, the reply must say in its first lin
 - Stops once (`off_form`) when the last reply lacks one of these:
   - a first line that starts with one of the three states: `In progress. Now waiting for` (in progress; Japanese `進めています。いまは`), `It had stopped.` (`止まっていました。`), or `No work is in progress` (`いま実施している作業はありません`);
   - in progress or had stopped: a table row (a line starting with `|`) with a "Remaining" header (`remaining` or `残り`, any case) and a row with minutes (`min` or `分`);
-  - when a row's state column (header `State`, `Status` or `状態`) says a job had stopped (`stopped`, `stalled` or `止ま`; a negative such as `not stopped` or `止まらずに` does not count): a first line that starts with `It had stopped.`. One stopped job makes the whole reply "had stopped".
+  - when a row's state column (header `State`, `Status` or `状態`) in a progress table (a table whose header row also has the Remaining column; other tables, such as past incidents, are not read) says a job had stopped (`stopped`, `stalled` or `止ま`; a negative such as `not stopped` or `止まらずに` does not count): a first line that starts with `It had stopped.`. One stopped job makes the whole reply "had stopped".
 - The first line is read with its bold marks (`**`) and surrounding spaces taken off. It is "no work" only when its first sentence (up to `。`, `.` or the line end) is the phrase alone: "No work is in progress, but CI is running" is not.
 - Passes (`no_work`) when the first line says no work is in progress; no table is needed. Until 2026-12-16 a reply that only said merged or done (or whose remaining cells were all 0 min) passed as `done_reply`; it now needs the no-work first line.
 

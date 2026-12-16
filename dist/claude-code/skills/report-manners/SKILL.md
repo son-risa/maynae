@@ -40,7 +40,7 @@ First line: one of three, by the state decided in section 1. The progress gate (
 | Had stopped | It had stopped. The reason was X. Restarted from Y just now. | needed |
 | No work (all done included) | No work is in progress. | not needed |
 
-In progress or had stopped: then a table of done / now / next (minutes left per stage, and the basis):
+In progress or had stopped: then a table of done / now / next (minutes left per stage, and the basis). The progress table is the table with the Remaining column; the gate reads the state column only in that table, so a table of past incidents may have a state column of its own:
 
 | Stage | State | Remaining | Basis |
 |---|---|---|---|
@@ -92,6 +92,6 @@ Items that overlap with research-manners are checked there.
 - 待ちのときも 1 行目は「進めています。いまは○○を待っています（あと約 N 分）。」と書く。「待っています。いまは」で始めない（待ちも進行中に数える）。人の返事を待つときは「進めています。いまは最後の問いへのお返事を待っています。」と書く。
 - 許しや決めを頼むときは、表の後ろ、最後の段落に問いだけを置く。
 - 同じ頼みのとき: 「それはいま進めている○○と同じです。続けています」。
-- 表の見出しは「段・状態・残り・根拠」、状態は「済み／今／これから／止まっていた」。
+- 表の見出しは「段・状態・残り・根拠」、状態は「済み／今／これから／止まっていた」。進捗の表は「残り」の欄を持つ表で、門が状態の欄を読むのはその表の中だけ（過去の事件の表に「状態」の欄があっても読まない）。
 - 直前の入力が英語（自動の知らせなど）でも、1 行目から日本語で書く。
 - 内部の略号や内部用語を報告に出さない。ふつうの言葉で言う。

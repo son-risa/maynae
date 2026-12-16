@@ -111,6 +111,9 @@ test("**progress-guard: 形どおりの返事・進み具合を聞いていな�
     //   A later table with its own headers is read with its own columns, not the first table's (review, 2026-12-16) /
     //   見出しの違う後ろの表は、最初の表の列でなく自分の見出しで読む（査読、2026-12-16）
     "other-table": [turn("進捗は？", "進めています。いまは CI を待っています（あと約 10 分）。" + TABLE + "| CI | 今 | 約 10 分 | 前回の実測 |\n\n| 過去の事件 | 起きたこと |\n|---|---|\n| 12-10 の CI | 止まった |", "T-pg32"), "form_ok"],
+    //   Only a progress table (one with the remaining column) is read: a past-incidents table with a 状態 column is not (2026-12-16) /
+    //   読むのは進捗の表（残りの欄を持つ表）だけ。「状態」の欄を持つ過去の事件の表は読まない（2026-12-16）
+    "past-table": [turn("進捗は？", "進めています。いまは CI を待っています（あと約 10 分）。" + TABLE + "| CI | 今 | 約 10 分 | 前回の実測 |\n\n| 過去の事件 | 状態 |\n|---|---|\n| 12-10 の CI | 止まった |", "T-pg33"), "form_ok"],
     "not-asked": [turn("ありがとう", "承知しました。", "T-pg5"), "not_asked"],
     "second": [turn("進捗は？", "承知しました。", "T-pg6", { stop_hook_active: true }), "second_stop"],
     "no-mark": [turn("進捗は？", "承知しました。", "T-pg7", {}, false), "no_turn"],
