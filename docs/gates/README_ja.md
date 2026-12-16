@@ -68,6 +68,7 @@
 | [intent-guard](intent-guard_ja.md) | コードの意図を言い切る前に、試験・仕様・対照を見たかを確かめます。 |
 | [progress-guard](progress-guard_ja.md) | 進み具合の返事に、何を待つかと残りの分数を書かせます。 |
 | [stall-watch](stall-watch_ja.md) | 動かすものが無いまま残った仕事を数えます。止めません。 |
+| [span-policies](span-policies_ja.md) | 人の一言が何も足さずに再開させた止まりを数えます。止めません。 |
 | [token-advice](token-advice_ja.md) | 自動圧縮の設定を勧めます。止めません。 |
 
 `peer-guard`・`rc-guard`・`push-guard`・`lang-guard`・`plain-note` も Stop で動きます。それぞれの頁を見てください。
@@ -94,7 +95,7 @@
 | 確かめの門 | hearsay-guard・intent-guard・rc-guard | 見ていないことを「確かめた」と言わない・終わりの状態の読み違え |
 | 伝え方の門 | lang-guard・progress-guard・bell-guard・list-guard | 返事の言語・進み具合の伝え方・呼び鈴の長さ・人の一覧 |
 | 体の門 | body-guard・payload-guard・peer-guard | 子の体（subagent）の道具・課題文・査読の起こし方 |
-| 知らせ（止めない） | compact-note・cut-note・plain-note・progress-note・token-advice・stall-watch・review-recorder | 一言を添える・数える |
+| 知らせ（止めない） | compact-note・cut-note・plain-note・progress-note・token-advice・stall-watch・span-policies・review-recorder | 一言を添える・数える |
 
 門のほかに、作法が 4 つ（plain-writing・report-manners・research-manners・requirements-manners）と、体が 2 組 5 つあります。査読の体（gatekeeper・peer・clusterer）と、確かめの体（replicator・blind-reader）です。
 

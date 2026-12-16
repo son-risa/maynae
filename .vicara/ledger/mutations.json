@@ -8545,5 +8545,161 @@
   "why": "「前回お送り」を当てない",
   "by": "skill",
   "promise": "PRM-125"
+ },
+ {
+  "key": "62687c2517f9fb9c",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "  const excluded = PERMIT.test(near) || asks.some((l) => MONEY_LAW_DATA.test(l) || NO_UNDO.test(l));",
+  "replace": "  const excluded = PERMIT.test(near);",
+  "expect_red": [
+   "TST-1997",
+   "TST-1998",
+   "TST-2001",
+   "TST-2002"
+  ],
+  "why": "外す問い（お金・戻せない）を見ない",
+  "by": "maynae",
+  "promise": "PRM-443"
+ },
+ {
+  "key": "40553459963b9ff0",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "  const asks = ls.filter((l) => QLINE.test(l) || ASK.test(l) || FORM.decide.test(l) || FORM.undo.test(l));",
+  "replace": "  const asks = ls;",
+  "expect_red": [
+   "TST-1991",
+   "TST-2001",
+   "TST-2002"
+  ],
+  "why": "外す問いを問いの行でなく全部の行で読み、先の知らせの文で外してしまう",
+  "by": "maynae",
+  "promise": "PRM-443"
+ },
+ {
+  "key": "cb123d974cfcdad9",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "  const confirmed = approved && cur.open.excluded !== true;",
+  "replace": "  const confirmed = approved;",
+  "expect_red": [
+   "TST-1997",
+   "TST-1998",
+   "TST-2001"
+  ],
+  "why": "外す問いを含む区間も確定にする",
+  "by": "maynae",
+  "promise": "PRM-443"
+ },
+ {
+  "key": "1ee0b351403412af",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "  if (!open || open.running > 0 || open.crons > 0) return null;",
+  "replace": "  if (!open) return null;",
+  "expect_red": [
+   "TST-2000",
+   "TST-2003"
+  ],
+  "why": "裏で走っている物があっても黙る型にする",
+  "by": "maynae",
+  "promise": "PRM-444"
+ },
+ {
+  "key": "de8d77fc97d7adf3",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "  const approved = cur.open.stall_type === \"silent\" ? restartsOnly(prompt) : approvesOnly(prompt);",
+  "replace": "  const approved = approvesOnly(prompt);",
+  "expect_red": [
+   "TST-1992",
+   "TST-1993",
+   "TST-2001"
+  ],
+  "why": "黙った止まりを再開させただけの一言を確定にしない",
+  "by": "maynae",
+  "promise": "PRM-442"
+ },
+ {
+  "key": "a74e554c299c70cb",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "  if (NOTICE.test(prompt)) { record(d, \"skip\", \"not_person\"); return; }",
+  "replace": "",
+  "expect_red": [
+   "TST-1992",
+   "TST-1994",
+   "TST-2001"
+  ],
+  "why": "知らせを人の一言として区間を閉じる",
+  "by": "maynae",
+  "promise": "PRM-442"
+ },
+ {
+  "key": "8d269625eb9a0ef8",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "  return [...p].length <= 60 && APPROVE.test(p) && !MORE.test(p);",
+  "replace": "  return [...p].length <= 60 && APPROVE.test(p);",
+  "expect_red": [
+   "TST-2004"
+  ],
+  "why": "選び直し・許しの語のある一言を承認に数える",
+  "by": "maynae",
+  "promise": "PRM-442"
+ },
+ {
+  "key": "eab88da8eecb6111",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "  else if (ls.some((l) => QLINE.test(l)) && ls.some((l) => FORM.recommend.test(l))) form = \"ask_off_form\";",
+  "replace": "",
+  "expect_red": [
+   "TST-1991",
+   "TST-2001",
+   "TST-2002"
+  ],
+  "why": "返事の途中の問いとおすすめを見ない",
+  "by": "maynae",
+  "promise": "PRM-440"
+ },
+ {
+  "key": "bd9f6fa01b03dab4",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "  if (LEFT_LISTED.test(near)) return",
+  "replace": "  if (false) return",
+  "expect_red": [
+   "TST-1992",
+   "TST-2001"
+  ],
+  "why": "残りの仕事を書いた返事を見ない",
+  "by": "maynae",
+  "promise": "PRM-440"
+ },
+ {
+  "key": "ac372cbeb56c99cd",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "  const same = s.gist === cur.open.gist;",
+  "replace": "  const same = false;",
+  "expect_red": [
+   "TST-1994"
+  ],
+  "why": "同じ問いの書き直しを数えない",
+  "by": "maynae",
+  "promise": "PRM-441"
+ },
+ {
+  "key": "f2e08120ef5ccd90",
+  "file": "packages/core/hooks/lib/span-book.mts",
+  "find": "  const ms = now();",
+  "replace": "  const ms = Date.now();",
+  "expect_red": [
+   "TST-1990",
+   "TST-1991",
+   "TST-1992",
+   "TST-1993",
+   "TST-1994",
+   "TST-1995",
+   "TST-1996",
+   "TST-1997",
+   "TST-1998",
+   "TST-2006"
+  ],
+  "why": "帳面が差し替えた時計を読まない",
+  "by": "maynae",
+  "promise": "PRM-445"
  }
 ]

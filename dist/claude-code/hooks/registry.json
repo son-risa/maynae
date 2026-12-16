@@ -155,6 +155,10 @@
       "role": "数える"
     },
     {
+      "script": "span-policies.mts",
+      "role": "数える"
+    },
+    {
       "script": "lang-guard.mts",
       "role": "判定"
     },
@@ -200,6 +204,10 @@
     },
     {
       "script": "plain-note.mts",
+      "role": "数える"
+    },
+    {
+      "script": "span-policies.mts",
       "role": "数える"
     }
   ],

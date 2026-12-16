@@ -2506,6 +2506,56 @@
    "at": "adapters/claude-code/hooks/dispatch.mts:413",
    "why": "dispatch.mts:405-417 を読んだ",
    "doubt": null
+  },
+  {
+   "id": "R-094",
+   "gate": "span-policies",
+   "event": "Stop",
+   "reg": [
+    "adapters/claude-code/hooks/registry.json:158"
+   ],
+   "group": {
+    "ja": "止まりの区間 × 数える",
+    "en": "Stall span x count"
+   },
+   "when": {
+    "ja": "ターンを終えるとき、返事が問いで終わるか、自分の仕事が残るのに何も走らせずに終わるなら、帳面に区間の始まりの印を書き、1 行残す。何も刷らず、止めない。",
+    "en": "When the turn ends on a question, or with its own work left and nothing running, a span's opening mark goes into the span book and one row is left. Nothing is printed and nothing is stopped."
+   },
+   "decision": "記録だけ",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "packages/core/hooks/span-policies.mts:159",
+   "why": "span-policies.mts の註「Counts only; it never stops」と 159 の note を読んだ",
+   "doubt": null
+  },
+  {
+   "id": "R-095",
+   "gate": "span-policies",
+   "event": "UserPromptSubmit",
+   "reg": [
+    "adapters/claude-code/hooks/registry.json:210"
+   ],
+   "group": {
+    "ja": "止まりの区間 × 数える",
+    "en": "Stall span x count"
+   },
+   "when": {
+    "ja": "区間が開いている間に人が一言を書くと、承認だけ（黙った止まりの後は進み具合を聞くだけも）なら族の確定として、長さと書き直しの数とともに 1 行残す。何も刷らず、止めない。",
+    "en": "When the person writes while a span is open, a word that only approves (after a silent stop, only asking how it goes too) closes it as a case of the family, with its length and rewrites, in one row. Nothing is printed and nothing is stopped."
+   },
+   "decision": "記録だけ",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "packages/core/hooks/span-policies.mts:180",
+   "why": "span-policies.mts の 180 の note（span_confirmed / span_unconfirmed）を読んだ",
+   "doubt": null
   }
  ]
 }

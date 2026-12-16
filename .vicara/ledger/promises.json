@@ -2682,5 +2682,124 @@
    "subject": "G4-2: 点検器の「前回の」を書き手の文書を指す形に絞る（amate の外れ）、当てない形の試験を 1 本にまとめる"
   },
   "check": "TS の試験 test_plain_lint.ts: writer's history and questions without choices"
+ },
+ "PRM-440": {
+  "text": "返事が問いで終わる（問いの形・おすすめ付きの問い・途中の問いとおすすめ）か、自分の仕事が残るのに何も走らせずに終わる（仕事の行が残る・残りを書いた・「あと N 分」「続けます」と書いた）Stop で、開いた区間が無ければ、帳面に始まりの印（時刻・型・問いの鍵・外す問いの有無・残りの数）を 1 つ書く。止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3（止まり）の門 span-policies と帳面。設計の正本は vicara の改善の段② の便（span-promises-v2）。数えるだけ（12-10 のオーナーの決め）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies 再生: fail-silent-left-listed（fail）の行が期待どおり"
+ },
+ "PRM-441": {
+  "text": "区間が開いている間の止まりは \"again\" の印として書き、同じ問いの書き直しなら same にする。閉じるときに書き直しの数を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3（止まり）の門 span-policies と帳面。設計の正本は vicara の改善の段② の便（span-promises-v2）。数えるだけ（12-10 のオーナーの決め）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies 再生: synthetic-ask-rewritten（synthetic）の行が期待どおり"
+ },
+ "PRM-442": {
+  "text": "区間が開いている間の人の一言が承認だけ（新しい事実・選び直し・許しの語が無い）なら族の確定として長さと書き直しの数とともに閉じる。黙った止まりの後は、進み具合を聞くだけの一言も確定に数える。問いの後の進み具合を聞く一言は確定にしない。作業やほかの会話からの知らせは人の一言でないので閉じない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3（止まり）の門 span-policies と帳面。設計の正本は vicara の改善の段② の便（span-promises-v2）。数えるだけ（12-10 のオーナーの決め）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies 再生: fail-silent-left-overnight（fail）の行が期待どおり"
+ },
+ "PRM-443": {
+  "text": "許しの語・戻せない一手・お金・法務・データの問い（外す問い）を含む区間は確定にせず、would_stop を偽にする。外す問いは問いの行と形の行だけで読み、先の知らせの文は外す問いにしない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3（止まり）の門 span-policies と帳面。設計の正本は vicara の改善の段② の便（span-promises-v2）。数えるだけ（12-10 のオーナーの決め）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies 再生: fail-ask-recommend-mid（fail）の行が期待どおり"
+ },
+ "PRM-444": {
+  "text": "黙る型は、裏で走っている物か cron が 1 つでもあれば止まりにしない。方針で選んで宣言し、次の作業を走らせた返事には始まりの印を書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3（止まり）の門 span-policies と帳面。設計の正本は vicara の改善の段② の便（span-promises-v2）。数えるだけ（12-10 のオーナーの決め）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies 再生: fix-declared-and-ran（fix）の行が期待どおり"
+ },
+ "PRM-445": {
+  "text": "帳面の時計は差し替えられ、印の時刻・区間の長さ・期限切れは時計の時刻で決める（試験と区間の再生は会話の記録の時刻を入れる）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3（止まり）の門 span-policies と帳面。設計の正本は vicara の改善の段② の便（span-promises-v2）。数えるだけ（12-10 のオーナーの決め）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies 再生: fail-ask-recommend-mid（fail）の行が期待どおり"
+ },
+ "PRM-446": {
+  "text": "span-policies は数えるだけで、どの行事でも止めない。同じターンの 2 回目の Stop とほかの行事は記録だけにし、中が落ちても止めずに check_failed を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3（止まり）の門 span-policies と帳面。設計の正本は vicara の改善の段② の便（span-promises-v2）。数えるだけ（12-10 のオーナーの決め）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies: 同じターンの 2 回目の Stop とほかの行事は記録だけ・落ちても止めない"
  }
 }

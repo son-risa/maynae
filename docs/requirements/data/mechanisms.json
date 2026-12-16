@@ -175,6 +175,11 @@
         },
         {
           "matcher": "",
+          "gate": "span-policies",
+          "role": "数える"
+        },
+        {
+          "matcher": "",
           "gate": "lang-guard",
           "role": "判定"
         },
@@ -240,6 +245,11 @@
         {
           "matcher": "",
           "gate": "plain-note",
+          "role": "数える"
+        },
+        {
+          "matcher": "",
+          "gate": "span-policies",
           "role": "数える"
         }
       ]
@@ -341,6 +351,7 @@
     "progress-guard",
     "push-guard",
     "rc-guard",
+    "span-policies",
     "stall-watch",
     "token-advice"
   ],

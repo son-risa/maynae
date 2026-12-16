@@ -501,6 +501,60 @@
   },
   "name": {
    "kind": "D"
+  },
+  "span_at": {
+   "kind": "time"
+  },
+  "opened": {
+   "kind": "time"
+  },
+  "stall_type": {
+   "kind": "A",
+   "values": [
+    "ask",
+    "silent"
+   ]
+  },
+  "stall_form": {
+   "kind": "A",
+   "values": [
+    "ask_form",
+    "ask_off_form",
+    "ask_permission",
+    "owner_wait",
+    "work_left",
+    "left_listed",
+    "goes_on"
+   ]
+  },
+  "close_why": {
+   "kind": "A",
+   "values": [
+    "approved",
+    "excluded",
+    "more_than_approval"
+   ]
+  },
+  "gist": {
+   "kind": "C"
+  },
+  "excluded": {
+   "kind": "B"
+  },
+  "self_left": {
+   "kind": "B"
+  },
+  "same": {
+   "kind": "B"
+  },
+  "minutes": {
+   "kind": "B"
+  },
+  "rewrites": {
+   "kind": "B"
+  },
+  "stalls": {
+   "kind": "B"
   }
  }
 }

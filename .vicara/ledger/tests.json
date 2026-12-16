@@ -2122,5 +2122,73 @@
  "TST-1925": {
   "name": "**progress-guard: 決めている途中の判定の印は、until がもっと先でも 8 秒（JUDGE_WAIT_MS）までしか待たず、fallback で決める**",
   "runner": "node"
+ },
+ "TST-1990": {
+  "name": "**span-policies 再生: fail-silent-left-listed（fail）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-1991": {
+  "name": "**span-policies 再生: fail-ask-recommend-mid（fail）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-1992": {
+  "name": "**span-policies 再生: fail-silent-left-overnight（fail）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-1993": {
+  "name": "**span-policies 再生: fail-silent-goes-on（fail）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-1994": {
+  "name": "**span-policies 再生: synthetic-ask-rewritten（synthetic）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-1995": {
+  "name": "**span-policies 再生: neg-s32-progress-after-question（control S3-2）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-1996": {
+  "name": "**span-policies 再生: neg-s33-permission-words（control S3-3）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-1997": {
+  "name": "**span-policies 再生: neg-s33-cannot-undo（control S3-3）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-1998": {
+  "name": "**span-policies 再生: neg-s33-money（control S3-3）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-1999": {
+  "name": "**span-policies 再生: fix-declared-and-ran（fix）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2000": {
+  "name": "**span-policies 再生: fix-work-left-but-running（fix）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2001": {
+  "name": "**span-policies 再生: 確かめた不合格の場面は 4 つとも族の確定（S3-1・S3-2）、陰性対照は 4 つとも確定 0**",
+  "runner": "node"
+ },
+ "TST-2002": {
+  "name": "**span-policies: 外す問い（許しの語・戻せない・お金）は問いの行と形の行だけで読む**",
+  "runner": "node"
+ },
+ "TST-2003": {
+  "name": "**span-policies: 黙る型は、走っている物か cron が 1 つでもあれば止まりにしない**",
+  "runner": "node"
+ },
+ "TST-2004": {
+  "name": "**span-policies: 承認だけの一言（S3-2）と、黙る型の再開だけの一言**",
+  "runner": "node"
+ },
+ "TST-2005": {
+  "name": "**span-policies: 同じターンの 2 回目の Stop とほかの行事は記録だけ・落ちても止めない**",
+  "runner": "node"
+ },
+ "TST-2006": {
+  "name": "**帳面: 時計を差し替えられ、開いた区間と期限切れを時計の時刻で返す**",
+  "runner": "node"
  }
 }

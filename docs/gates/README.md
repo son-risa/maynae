@@ -68,6 +68,7 @@ A gate that crashes stops the reply instead of letting it through.
 | [intent-guard](intent-guard.md) | Asks that a test, a spec or a control was looked at before stating code's intent. |
 | [progress-guard](progress-guard.md) | Asks a progress reply to say what it waits for and the minutes left. |
 | [stall-watch](stall-watch.md) | Counts work left with nothing to move it. Never stops. |
+| [span-policies](span-policies.md) | Counts stalls a person's word restarted without adding anything. Never stops. |
 | [token-advice](token-advice.md) | Suggests an auto-compact setting. Never stops. |
 
 `peer-guard`, `rc-guard`, `push-guard`, `lang-guard` and `plain-note` also run at Stop. See their pages.
@@ -94,7 +95,7 @@ The 25 gates fall into 6 groups by what they protect.
 | Check gates | hearsay-guard, intent-guard, rc-guard | saying "checked" without having looked, misreading an exit status |
 | Telling gates | lang-guard, progress-guard, bell-guard, list-guard | the reply language, how progress is told, the length of a bell, the person's lists |
 | Body gates | body-guard, payload-guard, peer-guard | a subagent's tools, its task text, how reviewers are started |
-| Notes (never stop) | compact-note, cut-note, plain-note, progress-note, token-advice, stall-watch, review-recorder | adding a line, counting |
+| Notes (never stop) | compact-note, cut-note, plain-note, progress-note, token-advice, stall-watch, span-policies, review-recorder | adding a line, counting |
 
 Besides the gates there are 4 manners (plain-writing, report-manners, research-manners, requirements-manners) and 5 bodies in 2 groups: review bodies (gatekeeper, peer, clusterer) and checking bodies (replicator, blind-reader).
 
