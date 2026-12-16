@@ -135,11 +135,10 @@ const GOES_ON = said(GOES_ON_WORDS);
 //   Work the reply itself lists as left and not started / 返事が自分で「残っている・まだ始めていない」と書いた仕事
 //   Waiting for work to finish with nothing running (2026-12-16: a teammate had already sent idle_notification, and the reply said it
 //   still ran) / 何も走っていないのに作業の終わりを待つと書く（2026-12-16: 仲間はもう idle_notification を出していたのに、返事は走っていると書いた）
-//   "Nothing to wait for" is no wait (2026-12-16, review round 2) / 「待つものはありません」は待ちでない（2026-12-16、査読の巡 2）
-const WAITS_WORDS = /(?:終わり|返り|結果|完了)を待(?:ちます|っています|つ(?![^\n。]{0,8}(?:ありません|無い|ない|ございません)))|\bwait(?:ing)? for (?:it|them|the (?:job|run|agent|teammate)s?) to (?:finish|return)/u;
+const WAITS_WORDS = /(?:終わり|返り|結果|完了)を待(?:ちます|っています|つ)|\bwait(?:ing)? for (?:it|them|the (?:job|run|agent|teammate)s?) to (?:finish|return)/u;
 const WAITS = said(WAITS_WORDS);
-//   "No work is left" is not a list of work left (2026-12-16, review) / 「残っている仕事はありません」は残りの一覧ではない（2026-12-16、査読）
-const LEFT_LISTED_WORDS = /残っている仕事(?![^\n。]{0,6}(?:ありません|無い|ない|ございません))|残りの\s*\d+\s*(?:本|件|つ)(?![^\n]{0,20}(?:明日|来週|後日)(?:に回|やる|と決め))|まだ始めていません|まだ手を付けていません|\bremaining work\b|\bnot started yet\b/iu;
+//   The negation ("no work is left", "nothing to wait for") is read by said() for every phrase / 打ち消し（「残っている仕事はありません」「待つものはありません」）は said() がどの語でも読む
+const LEFT_LISTED_WORDS = /残っている仕事|残りの\s*\d+\s*(?:本|件|つ)(?![^\n]{0,20}(?:明日|来週|後日)(?:に回|やる|と決め))|まだ始めていません|まだ手を付けていません|\bremaining work\b|\bnot started yet\b/iu;
 const LEFT_LISTED = said(LEFT_LISTED_WORDS);
 
 
