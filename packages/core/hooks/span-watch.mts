@@ -33,7 +33,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { statSync } from "node:fs";
 import { isEntry, recorder, state, tailLines, text, type Payload } from "./lib/gate.mts";
-import { FOLDER, now, openSpan, put, useClock } from "./lib/span-book.mts";
+import { FOLDER, gistKey, now, openSpan, put, useClock } from "./lib/span-book.mts";
 import { readSpanTranscript } from "./lib/span-transcript.mts";
 
 const HOOK = "span-watch";
@@ -116,9 +116,12 @@ export function watch(probe: Probe = realProbe): Round {
           out.limited.push(book);
           continue;
         }
-        put(book, family, "overdue", { woke: true, ...info });
+        //   The text's key goes with the mark, so the gate does not read the waking text as the person's word /
+        //   文の鍵を印に置く。門が起こした文を人の一言と読まないように
+        const prompt = text("span-watch.wake", { minutes });
+        put(book, family, "overdue", { woke: true, ...info, wake_key: gistKey(prompt) });
         record(d, "note", "span_woke", info);
-        probe.wake(session, cwd, text("span-watch.wake", { minutes }));
+        probe.wake(session, cwd, prompt);
         out.woke.push(book);
       } catch (e) {
         record(d, "crash", "check_failed", { why: (e instanceof Error ? `${e.name}: ${e.message}` : String(e)).slice(0, 200) });
