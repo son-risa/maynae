@@ -256,7 +256,7 @@ test("span-policies: 区間を開く語は、どれも打ち消しと一緒に�
   //   Not across a comma (review round 3) / 読点は越えない（査読の巡 3）
   assert.equal(gate.stallOf("残りの 3 件は、どれも難しくはありません。", none)?.form, "left_listed");
   assert.equal(gate.stallOf("マージしてよいですか、それとも問題はないですか", none)?.form, "ask_permission");
-  assert.equal(gate.stallOf("マサさんの返事を待ちます。", none)?.form, "owner_wait");
+  assert.equal(gate.stallOf("オーナーの返事を待ちます。", none)?.form, "owner_wait");
   assert.equal(gate.stallOf("どちらにしますか。", none)?.form, "ask_permission");
   assert.equal(gate.said(/待ちます/u).test("待ちます。待つものはありません"), true, "one plain match is enough / 打ち消しの無い 1 つで当たる");
 });
@@ -268,21 +268,21 @@ test("見張り: 守り 1 の過程は ps の命令の行の頭で探す（lsof 
   const ps = [
     "  101 claude --dangerously-skip-permissions",
     "  102 claude -r 0a1b2c3d-0000-4000-8000-000000000001",
-    "  103 claude --dangerously-skip-permissions --chrome -r amate",
-    "  104 /Users/u/.local/bin/claude --chrome-native-host",
+    "  103 claude --dangerously-skip-permissions --chrome -r work2",
+    "  104 /home/u/.local/bin/claude --chrome-native-host",
     "  105 claude -p あなたは作業を進めている本人です。",
-    "  106 /bin/zsh -c source /Users/u/.claude/shell-snapshots/snapshot-zsh-1.sh && claude -r 0a1b2c3d-0000-4000-8000-000000000009",
-    "  107 /opt/homebrew/bin/node /Users/u/.claude/plugins/x/claude",
+    "  106 /bin/zsh -c source /home/u/.claude/shell-snapshots/snapshot-zsh-1.sh && claude -r 0a1b2c3d-0000-4000-8000-000000000009",
+    "  107 /opt/homebrew/bin/node /home/u/.claude/plugins/x/claude",
     "  108 2.1.346",
-    "  109 /Users/u/.local/bin/claude -r work",
+    "  109 /home/u/.local/bin/claude -r work",
     "  110 /usr/local/bin/node /usr/local/lib/node_modules/@anthropic-ai/claude-code/cli.js -r 0a1b2c3d-0000-4000-8000-000000000002",
-    "  111 node /Users/u/tool/cli.js",
+    "  111 node /home/u/tool/cli.js",
     "",
   ].join("\n");
   assert.deepEqual(watcher.claudeProcesses(ps, null), { pids: [101, 102, 103, 105, 109, 110], named: false });
   assert.equal(watcher.claudeProcesses(ps, "0a1b2c3d-0000-4000-8000-000000000001").named, true);
   assert.equal(watcher.claudeProcesses(ps, "0a1b2c3d-0000-4000-8000-000000000009").named, false, "only a claude command line names it / claude の命令の行だけ");
-  assert.equal(watcher.claudeProcesses(ps, "amate").named, true);
+  assert.equal(watcher.claudeProcesses(ps, "work2").named, true);
   assert.equal(watcher.claudeProcesses(ps, "0a1b2c3d-0000-4000-8000-000000000002").named, true, "npm's node cli.js / npm の node cli.js");
   assert.deepEqual(watcher.claudeProcesses("", "s"), { pids: [], named: false });
 });
