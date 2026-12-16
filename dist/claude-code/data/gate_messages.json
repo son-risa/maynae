@@ -670,8 +670,8 @@
   "en": "**The review record for this PR was written by its author** (`gh pr {{gate}}`. Record `{{rec}}`, by `{{by}}`).\n  A review record counts only when someone other than the author wrote it (the owner's decision):\n  a subagent of this session (a reviewer) or another session.\n  Start a reviewer, have it read the diff, and let it write the record: the reviewer runs, in its own Bash, the one-liner shown when no record exists (or the record tool `review-record`).\n  Do not edit the record file yourself or make the same thing another way.\n"
  },
  "span-policies.held": {
-  "ja": "この会話の区間は、期限 {{minutes}} 分を過ぎて開いたまま止まっていました。端末が開いていたので、見張りは起こしていません。いまの状態を報告するか、続きを進めてください。",
-  "en": "This conversation's span stayed open past its {{minutes}}-minute limit. The terminal was open, so the watcher did not wake it. Report where things stand, or go on with the work."
+  "ja": "（見張りの記録）この会話は、期限 {{minutes}} 分を過ぎても止まったままでした。端末が開いていたので、見張りは起こしていません。この知らせより、同じ行事の人の一言を先にしてください。",
+  "en": "(The watcher's record) This conversation stayed stopped past its {{minutes}}-minute limit. The terminal was open, so the watcher did not wake it. The person's word in this same event comes before this note."
  },
  "span-watch.wake": {
   "ja": "期限 {{minutes}} 分を過ぎました。いまの状態を報告するか、続きを進めてください。",

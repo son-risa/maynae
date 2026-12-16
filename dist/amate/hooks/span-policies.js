@@ -93,7 +93,8 @@ const NO_UNDO = /戻せない|元に戻らない|取り消せない|cannot be un
 //   区間を開く語は、どれも打ち消しと一緒に読む:「待つものはありません」「残っている仕事はありません」「聞く必要はありません」（2026-12-16、
 //   査読の巡 2: 打ち消しを読むのが 2 つの語だけだった）。打ち消しは同じ文の中で語の後に来て、すぐ前に は・が・も があるものだけ。
 //   「まだ終わっていない」は仕事の話のまま
-const NEGATED_AFTER = /^[^\n。.!?！？]{0,12}?(?:は|が|も)(?:ありません|ございません|無い|ない|不要|要りません)/u;
+//   Not across a comma: the clause after it has its own predicate (2026-12-16, review round 3) / 読点は越えない: その後の節は別の述語（2026-12-16、査読の巡 3）
+const NEGATED_AFTER = /^[^\n。.!?！？、，,]{0,12}?(?:は|が|も)(?:ありません|ございません|無い|ない|不要|要りません)/u;
 const NEGATED_BEFORE = /\b(?:no|nothing|not|never|without)\s+(?:\S+\s+){0,2}$/iu;
 /** A phrase that counts only when it is not negated / 打ち消されていないときだけ当たる語 */
 export function said(words        )                               {

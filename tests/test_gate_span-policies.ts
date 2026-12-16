@@ -253,6 +253,9 @@ test("span-policies: 区間を開く語は、どれも打ち消しと一緒に�
   for (const q of ["済みました。オーナーの返事を待つ必要はありません。", "終わりました。I'm not waiting for them to finish.", "There is no remaining work.", "どちらにするかを聞く必要はありません。A で済ませました。", "作業は全部終わりました。結果を待つものはありません。"]) assert.equal(gate.stallOf(q, none), null, q);
   //   A statement of work left, and a plain wait or question, still open / 残りの仕事の話・ふつうの待ちと問いは開く
   assert.equal(gate.stallOf("残りの 2 件はまだ終わっていない。", none)?.form, "left_listed");
+  //   Not across a comma (review round 3) / 読点は越えない（査読の巡 3）
+  assert.equal(gate.stallOf("残りの 3 件は、どれも難しくはありません。", none)?.form, "left_listed");
+  assert.equal(gate.stallOf("マージしてよいですか、それとも問題はないですか", none)?.form, "ask_permission");
   assert.equal(gate.stallOf("マサさんの返事を待ちます。", none)?.form, "owner_wait");
   assert.equal(gate.stallOf("どちらにしますか。", none)?.form, "ask_permission");
   assert.equal(gate.said(/待ちます/u).test("待ちます。待つものはありません"), true, "one plain match is enough / 打ち消しの無い 1 つで当たる");
