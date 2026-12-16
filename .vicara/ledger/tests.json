@@ -2302,5 +2302,73 @@
  "TST-2034": {
   "name": "**見張り: 端末を開いたまま止まった会話は起こさず「開いたまま止まっている」の印だけ置き、門が次の行事で 1 回知らせる（2026-12-16 の方針）**",
   "runner": "node"
+ },
+ "TST-2035": {
+  "name": "push-guard: **本物の push は止まったまま**: 前の行から継いだ cat",
+  "runner": "node"
+ },
+ "TST-2036": {
+  "name": "push-guard: **本物の push は止まったまま**: 行を継いだ次の行のプロセス置換",
+  "runner": "node"
+ },
+ "TST-2037": {
+  "name": "push-guard: **データの中の綴りは push でない**: cat >> f <<EOF の形",
+  "runner": "node"
+ },
+ "TST-2038": {
+  "name": "push-guard: **本物の push は止まったまま**: file に書いて続けて走らせる cat",
+  "runner": "node"
+ },
+ "TST-2039": {
+  "name": "push-guard: **本物の push は止まったまま**: file に書かない cat の本文",
+  "runner": "node"
+ },
+ "TST-2040": {
+  "name": "push-guard: **データの中の綴りは push でない**: tee f <<EOF の形",
+  "runner": "node"
+ },
+ "TST-2041": {
+  "name": "push-guard: **データの中の綴りは push でない**: git commit -F - の本文",
+  "runner": "node"
+ },
+ "TST-2042": {
+  "name": "push-guard: **本物の push は止まったまま**: 殻に渡す heredoc の本文",
+  "runner": "node"
+ },
+ "TST-2043": {
+  "name": "push-guard: **データの中の綴りは push でない**: heredoc の本文の -C の行（引用なし）",
+  "runner": "node"
+ },
+ "TST-2044": {
+  "name": "push-guard: **本物の push は止まったまま**: python3 - の本文（os.system）",
+  "runner": "node"
+ },
+ "TST-2045": {
+  "name": "push-guard: **データの中の綴りは push でない**: 二重引用の中の文字列",
+  "runner": "node"
+ },
+ "TST-2046": {
+  "name": "push-guard: **本物の push は止まったまま**: 前に命令が付いた bash -c",
+  "runner": "node"
+ },
+ "TST-2047": {
+  "name": "push-guard: **本物の push は止まったまま**: 前に命令が付いた eval",
+  "runner": "node"
+ },
+ "TST-2048": {
+  "name": "push-guard: **本物の push は止まったまま**: 二重引用の中の $(…)",
+  "runner": "node"
+ },
+ "TST-2049": {
+  "name": "push-guard: **本物の push は止まったまま**: source /dev/stdin の本文",
+  "runner": "node"
+ },
+ "TST-2050": {
+  "name": "push-guard: **本物の push は止まったまま**: 閉じない引用の後",
+  "runner": "node"
+ },
+ "TST-2051": {
+  "name": "push-guard: **引用の中の綴りがあっても、refspec の宛先の枝で判じる**",
+  "runner": "node"
  }
 }

@@ -9340,5 +9340,209 @@
   "why": "打ち消しの読みが読点を越える",
   "by": "maynae",
   "promise": "PRM-462"
+ },
+ {
+  "key": "8e7ad78447b6b3f7",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "  if (start > 0 && cmd[start - 2] === \"\\\\\") return false;",
+  "replace": "",
+  "expect_red": [
+   "TST-2035"
+  ],
+  "why": "前の行から継いだ行を見ないと、`echo x | \\` の次の行の `cat > f <<EOF` を file に書くだけと読んで通してしまう（2026-12-16、3 巡目の査読 F5: 許す形の一覧で判じる）",
+  "by": "maynae",
+  "promise": "PRM-275"
+ },
+ {
+  "key": "25fbfdfb3bdd2190",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "const FILE_NAME = String.raw`[^\\s()\\\\|;&$\\x60'\"<>]+`;",
+  "replace": "const FILE_NAME = String.raw`\\S+`;",
+  "expect_red": [
+   "TST-2036"
+  ],
+  "why": "file の名をふつうの字に限らないと、`cat <<EOF >\\` の `\\` を file の名と読み、次の行の `>(sh)` を通してしまう（2026-12-16、3 巡目の査読 F5: 許す形の一覧で判じる）",
+  "by": "maynae",
+  "promise": "PRM-275"
+ },
+ {
+  "key": "d139c463cef7ae72",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "const TO_FILE = String.raw`>>?[",
+  "replace": "const TO_FILE = String.raw`>[",
+  "expect_red": [
+   "TST-2037"
+  ],
+  "why": "`cat >> f <<EOF` は file に足すだけ。許す形に無いと本文の `git -C X push` の行で止める（2026-12-16、3 巡目の査読 F5: 許す形の一覧で判じる）",
+  "by": "maynae",
+  "promise": "PRM-275"
+ },
+ {
+  "key": "abcad1fdd231c196",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "  if (!AFTER_OK.test(rest)) return false;",
+  "replace": "",
+  "expect_red": [
+   "TST-2038"
+  ],
+  "why": "区切りの語の後を許す形で縛らないと、`cat > f <<EOF && bash f` の本文を file に書くだけと読んで通してしまう（2026-12-16、3 巡目の査読 F5: 許す形の一覧で判じる）",
+  "by": "maynae",
+  "promise": "PRM-275"
+ },
+ {
+  "key": "7dff80348253f3ee",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "  if (CAT_BEFORE.test(before)) return />/u.test(before + rest);",
+  "replace": "  if (CAT_BEFORE.test(before)) return true;",
+  "expect_red": [
+   "TST-2039"
+  ],
+  "why": "向け先の無い cat まで伏せると、`cat <<EOF` の出力を別の所で走らせる形を通してしまう（閉じる側に倒す）（2026-12-16、3 巡目の査読 F5: 許す形の一覧で判じる）",
+  "by": "maynae",
+  "promise": "PRM-275"
+ },
+ {
+  "key": "aa60a29752898aa3",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "  if (TEE_BEFORE.test(before)) return true;",
+  "replace": "",
+  "expect_red": [
+   "TST-2040"
+  ],
+  "why": "`tee f <<EOF` は file に書くだけ。伏せないと本文の `git -C X push` の行で止める（2026-12-16、push の門の誤検知: heredoc で試験の断片を書いて走らせる命令が、本文の試験の入力 `git -C <d> push public b` で止まった）",
+  "by": "maynae",
+  "promise": "PRM-275"
+ },
+ {
+  "key": "a569e22a78c2abf4",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "  return GIT_BEFORE.test(before) && /^[ \\t]*$/u.test(rest);",
+  "replace": "  return false;",
+  "expect_red": [
+   "TST-2041"
+  ],
+  "why": "コミットの文の本文を読むと、文の中の `git -C X push` の字で commit を止める",
+  "by": "maynae",
+  "promise": "PRM-275"
+ },
+ {
+  "key": "c2a8fce1c3ffb41f",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "    if (!writesFileOnly(cmd, h.index!, h[2])) continue;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2042"
+  ],
+  "why": "どの heredoc の本文も伏せると、`bash <<EOF` の中の push を通してしまう",
+  "by": "maynae",
+  "promise": "PRM-275"
+ },
+ {
+  "key": "d8a333534c6c43cb",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "cmd.slice(a, b).replace(/[^\\n]/g, \" \");",
+  "replace": "cmd.slice(a, b);",
+  "expect_red": [
+   "TST-2043"
+  ],
+  "why": "書くだけの heredoc の本文を伏せないと、本文の `git -C X push` の行を push と読んで止める（2026-12-16、push の門の誤検知: heredoc で試験の断片を書いて走らせる命令が、本文の試験の入力 `git -C <d> push public b` で止まった）",
+  "by": "maynae",
+  "promise": "PRM-275"
+ },
+ {
+  "key": "bf14246304d9dd98",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "    if (body) { out += s.slice(i, body[1]); i = body[1] - 1; continue; }",
+  "replace": "",
+  "expect_red": [
+   "TST-2044"
+  ],
+  "why": "読む本文の中の引用まで伏せると、`python3 - <<EOF` の `os.system(\"git push\")` を通してしまう（2026-12-16、査読の指摘）",
+  "by": "maynae",
+  "promise": "PRM-275"
+ },
+ {
+  "key": "18fd2dee0d3df94e",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "    out += c + (keep ? inner : inner.replace(/[^\\n]/gu, \" \")) + c;",
+  "replace": "    out += c + inner + c;",
+  "expect_red": [
+   "TST-2045"
+  ],
+  "why": "引用の中の文字列を伏せないと、`echo \"git -C X push …\"` のような文字列を push と読んで止める（2026-12-16、push の門の誤検知: heredoc で試験の断片を書いて走らせる命令が、本文の試験の入力 `git -C <d> push public b` で止まった）",
+  "by": "maynae",
+  "promise": "PRM-275"
+ },
+ {
+  "key": "cfe04e186cb30265",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "const SHELL_C = /(?:^|[\\s/])",
+  "replace": "const SHELL_C = /$^(?:^|[\\s/])",
+  "expect_red": [
+   "TST-2046"
+  ],
+  "why": "`bash -c` に渡る文字列まで伏せると、`timeout 9 bash -c 'git push'` を通してしまう",
+  "by": "maynae",
+  "promise": "PRM-275"
+ },
+ {
+  "key": "93a3f215e042fffb",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "const EVAL = /(?:^|\\s)eval\\s/u;",
+  "replace": "const EVAL = /$^/u;",
+  "expect_red": [
+   "TST-2047"
+  ],
+  "why": "`eval` に渡る文字列まで伏せると、`command eval \"git push\"` を通してしまう",
+  "by": "maynae",
+  "promise": "PRM-275"
+ },
+ {
+  "key": "c748ce0cf3352a13",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "(c === '\"' && /\\$\\(|`/u.test(inner))",
+  "replace": "false",
+  "expect_red": [
+   "TST-2048"
+  ],
+  "why": "二重引用の中の `$(…)` は走るので、伏せると `echo \"$(git push)\"` を通してしまう",
+  "by": "maynae",
+  "promise": "PRM-275"
+ },
+ {
+  "key": "e4c4e4446488a191",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "hit = !!hit || PUSH_LOOSE.test(inert) || new RegExp",
+  "replace": "hit = !!hit || new RegExp",
+  "expect_red": [
+   "TST-2049"
+  ],
+  "why": "綴りは在るのに段で読めない push を `git -C` の形だけで拾うと、殻に渡す本文や `timeout 9 bash -c 'git push'` を通してしまう（12-16 より前からの穴）",
+  "by": "maynae",
+  "promise": "PRM-275"
+ },
+ {
+  "key": "7023b9eaa98f0b3a",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "    if (j < 0 || j >= s.length) return out + s.slice(i);",
+  "replace": "    if (j < 0 || j >= s.length) return out + s.slice(i).replace(/[^\\n]/gu, \" \");",
+  "expect_red": [
+   "TST-2050"
+  ],
+  "why": "閉じない引用から先を伏せると、`echo don't && git push` の push を通してしまう",
+  "by": "maynae",
+  "promise": "PRM-275"
+ },
+ {
+  "key": "e216e6712833aff8",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "steps.length < [...inert.matchAll(PUSH_ANY)].length",
+  "replace": "steps.length < [...c.matchAll(PUSH_ANY)].length",
+  "expect_red": [
+   "TST-2051"
+  ],
+  "why": "引用の中の綴りを数えると、読めた push を捨てて今いる枝で判じ、refspec の宛先（`work:rel` の rel）を見ない",
+  "by": "maynae",
+  "promise": "PRM-275"
  }
 ]
