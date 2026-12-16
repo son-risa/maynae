@@ -214,7 +214,7 @@ const judgeLib = async () => ({
 const rowOf = (sid: string) => readFileSync(LOG, "utf-8").split("\n").filter(Boolean).map((l) => JSON.parse(l))
   .filter((x) => x.hook === "progress-guard" && x.session === sid).pop();
 
-test("**progress-guard: 製品の判定の印（progress-judge）が在れば語の印の代わりに使い、決めている途中の印は決まるまで待ち、間に合わなければ fallback で決める。どちらで決めたか（by）と語の答え（word_asked）を毎回記録に並べる**", async () => {
+test("**progress-guard: 製品の判定の印（progress-judge）が在れば語の印の代わりに使い、決めている途中の印は決まるまで待ち、間に合わなければ fallback で決める。どちらで決めたか（judge_by）と語の答え（word_asked）を毎回記録に並べる**", async () => {
   const { lib, mod: { JUDGE_FOLDER } } = await judgeLib();
   const judgeTurn = (prompt: string, mark: Record<string, unknown>, sid: string) => {
     const base = { session_id: sid, transcript_path: join(wk, sid + ".jsonl"), cwd: wk };

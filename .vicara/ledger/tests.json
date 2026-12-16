@@ -2112,7 +2112,7 @@
   "runner": "node"
  },
  "TST-1923": {
-  "name": "**progress-guard: 製品の判定の印（progress-judge）が在れば語の印の代わりに使い、決めている途中の印は決まるまで待ち、間に合わなければ fallback で決める。どちらで決めたか（by）と語の答え（word_asked）を毎回記録に並べる**",
+  "name": "**progress-guard: 製品の判定の印（progress-judge）が在れば語の印の代わりに使い、決めている途中の印は決まるまで待ち、間に合わなければ fallback で決める。どちらで決めたか（judge_by）と語の答え（word_asked）を毎回記録に並べる**",
   "runner": "node"
  },
  "TST-1924": {
