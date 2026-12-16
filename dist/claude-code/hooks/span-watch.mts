@@ -33,7 +33,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { statSync } from "node:fs";
 import { isEntry, recorder, state, tailLines, text, type Payload } from "./lib/gate.mts";
-import { FOLDER, now, openSpan, put, useClock } from "./lib/span-book.mts";
+import { FOLDER, gistKey, now, openSpan, put, useClock } from "./lib/span-book.mts";
 import { readSpanTranscript } from "./lib/span-transcript.mts";
 
 const HOOK = "span-watch";
@@ -59,24 +59,50 @@ const LIMIT_NOTICE = /\bhit your\b.{0,60}\blimit\b/iu;
 
 export type Probe = {
   /** Whether the conversation moves (a file that changed, a claude process in its folder) / 会話が動いているか */
-  busy(transcript: string | null, cwd: string | null): boolean;
+  busy(transcript: string | null, cwd: string | null, session: string | null): boolean;
   /** Whether the weekly limit notice shows / 週の上限の知らせが出ているか */
   limited(lines: string[]): boolean;
   /** Wake the conversation for one turn / 会話を 1 ターン起こす */
   wake(session: string, cwd: string | null, prompt: string): void;
 };
 
+/**
+ * Read `ps -axo pid=,command=`: the claude processes, and whether one names the session on its command line.
+ * lsof shows a claude process under its version (2.1.346), not "claude", so the name is read from the command line /
+ * `ps -axo pid=,command=` を読む: claude の過程と、命令の行に会話の id があるか。
+ * lsof は claude の過程を版の番号（2.1.346）で出すので、名前は命令の行の頭から読む
+ */
+export function claudeProcesses(ps: string, session: string | null): { pids: number[]; named: boolean } {
+  const pids: number[] = [];
+  let named = false;
+  for (const line of ps.split("\n")) {
+    const m = /^\s*(\d+)\s+(\S+)(.*)$/u.exec(line);
+    if (!m) continue;
+    const head = m[2]!.split("/").pop();
+    const args = m[3] ?? "";
+    //   The browser bridge runs no conversation / ブラウザーの橋は会話を走らせない
+    if (head !== "claude" || /--chrome-native-host\b/u.test(args)) continue;
+    pids.push(Number(m[1]));
+    if (session && args.split(/\s+/u).includes(session)) named = true;
+  }
+  return { pids, named };
+}
+
 export const realProbe: Probe = {
-  busy(transcript, cwd) {
+  busy(transcript, cwd, session) {
     if (transcript) {
       try { if (Date.now() - statSync(transcript).mtimeMs < MOVING_MS) return true; } catch { /* no file: not moving / file が無ければ動いていない */ }
     }
-    if (!cwd) return false;
-    //   lsof exits 1 when nothing matches; any other failure counts as moving (do not wake on doubt) /
-    //   lsof は当たりが無いと 1 で終わる。ほかの失敗は動いているとみなす（疑わしいときは起こさない）
-    const r = spawnSync("lsof", ["-a", "-c", "claude", "-d", "cwd", "-Fn"], { encoding: "utf8", timeout: 10_000 });
+    //   Any failure of ps or lsof counts as moving (do not wake on doubt) / ps・lsof の失敗は動いているとみなす（疑わしいときは起こさない）
+    const ps = spawnSync("ps", ["-axo", "pid=,command="], { encoding: "utf8", timeout: 10_000 });
+    if (ps.status !== 0) return true;
+    const { pids, named } = claudeProcesses(ps.stdout, session);
+    if (named) return true;
+    if (!cwd || pids.length === 0) return false;
+    //   lsof exits 1 when nothing matches / lsof は当たりが無いと 1 で終わる
+    const r = spawnSync("lsof", ["-a", "-p", pids.join(","), "-d", "cwd", "-Fn"], { encoding: "utf8", timeout: 10_000 });
     if (r.status === 1 && !r.stdout) return false;
-    if (r.status !== 0) return true;
+    if (r.status !== 0 && !r.stdout) return true;
     return r.stdout.split("\n").some((l) => l === "n" + cwd);
   },
   limited: (lines) => lines.slice(-20).some((l) => LIMIT_NOTICE.test(l)),
@@ -107,7 +133,7 @@ export function watch(probe: Probe = realProbe): Round {
         const lines = tailLines(transcript ?? "");
         const last = readSpanTranscript(lines).lastMs;
         //   Guard 1: moving / 守り 1: 動いている
-        if ((last !== null && now() - last < MOVING_MS) || probe.busy(transcript, cwd)) { out.busy.push(book); continue; }
+        if ((last !== null && now() - last < MOVING_MS) || probe.busy(transcript, cwd, session)) { out.busy.push(book); continue; }
         const info = { family, overdue_min: Math.round(late / 6000) / 10, limit_min: minutes, opened: s.open.at };
         //   Guard 4: the weekly limit; guards 2 and 3: the mark first, then the row / 守り 4: 週の上限。守り 2・3: 先に印、次に行
         if (probe.limited(lines)) {
@@ -116,9 +142,12 @@ export function watch(probe: Probe = realProbe): Round {
           out.limited.push(book);
           continue;
         }
-        put(book, family, "overdue", { woke: true, ...info });
+        //   The text's key goes with the mark, so the gate does not read the waking text as the person's word /
+        //   文の鍵を印に置く。門が起こした文を人の一言と読まないように
+        const prompt = text("span-watch.wake", { minutes });
+        put(book, family, "overdue", { woke: true, ...info, wake_key: gistKey(prompt) });
         record(d, "note", "span_woke", info);
-        probe.wake(session, cwd, text("span-watch.wake", { minutes }));
+        probe.wake(session, cwd, prompt);
         out.woke.push(book);
       } catch (e) {
         record(d, "crash", "check_failed", { why: (e instanceof Error ? `${e.name}: ${e.message}` : String(e)).slice(0, 200) });

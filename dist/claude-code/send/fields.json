@@ -534,7 +534,8 @@
    "values": [
     "approved",
     "excluded",
-    "more_than_approval"
+    "more_than_approval",
+    "withdrawn"
    ]
   },
   "gist": {
@@ -548,6 +549,15 @@
   },
   "same": {
    "kind": "B"
+  },
+  "second": {
+   "kind": "B"
+  },
+  "withdrawn": {
+   "kind": "B"
+  },
+  "wake_key": {
+   "kind": "C"
   },
   "minutes": {
    "kind": "B"

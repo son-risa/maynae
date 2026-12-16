@@ -173,15 +173,98 @@ test("span-policies: 承認だけの一言（S3-2）と、黙る型の再開だ�
   assert.equal(gate.restartsOnly("いまの方針を全部書き直してから、別の repo の試験を全部見て、結果を表にまとめて送ってください。急ぎです。お願いします。ほかにも"), false);
 });
 
-test("span-policies: 同じターンの 2 回目の Stop とほかの行事は記録だけ・落ちても止めない", async () => {
+test("span-policies: 同じターンの 2 回目の Stop も最後の返事として判じる。止まりでなければ 1 回目の印を取り下げ、止まりなら数えない・ほかの行事は記録だけ・落ちても止めない", async () => {
   const m = memory();
   const old = lib.useState(m.store);
+  const ask = "A と B のどちらにしますか？";
+  const done = "方針で A にしました。試験は緑で、これで終わりです。";
+  const stop = (s: string, msg: unknown, second = false) => gate.main({ hook_event_name: "Stop", session_id: s, stop_hook_active: second, last_assistant_message: msg });
   try {
-    await gate.main({ hook_event_name: "Stop", session_id: "x", stop_hook_active: true, last_assistant_message: "どちらにしますか" });
+    //   1: the first Stop opened, the rewrite is no stall: the opening is taken back / 1 回目で開き、書き直しは止まりでない: 開きを取り下げる
+    await stop("w1", ask);
+    await stop("w1", done, true);
+    //   2: the rewrite is a stall too: written, not counted / 書き直しも止まり: 書くが数えない
+    await stop("w2", ask);
+    await stop("w2", ask, true);
+    await gate.main({ hook_event_name: "UserPromptSubmit", session_id: "w2", prompt: "おすすめで" });
+    //   3: a later turn's first Stop stalled again, its rewrite is no stall: that again is taken back / 後のターンの止まりを書き直しが取り下げる
+    await stop("w3", ask);
+    await stop("w3", ask);
+    await stop("w3", done, true);
+    await gate.main({ hook_event_name: "UserPromptSubmit", session_id: "w3", prompt: "おすすめで" });
+    //   4: the first Stop was no stall, the rewrite (the turn's last reply) is one: counted / 1 回目は止まりでなく、書き直し（最後の返事）が止まり: 数える
+    await stop("w4", ask);
+    await stop("w4", done);
+    await stop("w4", ask, true);
+    await gate.main({ hook_event_name: "UserPromptSubmit", session_id: "w4", prompt: "おすすめで" });
     await gate.main({ hook_event_name: "PreToolUse", session_id: "x" });
-    await gate.main({ hook_event_name: "Stop", session_id: "x", last_assistant_message: ["not", "a string"] });
+    await stop("x", ["not", "a string"]);
   } finally { lib.useState(old); }
-  assert.deepEqual(m.rows.map((r) => [r.decision, r.rule]), [["skip", "second_stop"], ["skip", "not_applicable"], ["crash", "check_failed"]]);
+  const rows = (s: string) => m.rows.filter((r) => r.session === s).map((r) => r.rule);
+  assert.deepEqual(rows("w1"), ["span_open", "span_withdrawn"]);
+  assert.equal(book.openSpan("w1", "S3"), null, "taken back / 取り下げた");
+  assert.deepEqual(rows("w2"), ["span_open", "span_again", "span_confirmed"]);
+  assert.equal(m.rows.find((r) => r.session === "w2" && r.rule === "span_again")?.second, true);
+  assert.equal(m.rows.find((r) => r.session === "w2" && r.rule === "span_confirmed")?.stalls, 0);
+  assert.deepEqual(rows("w3"), ["span_open", "span_again", "span_withdrawn", "span_confirmed"]);
+  assert.equal(m.rows.find((r) => r.session === "w3" && r.rule === "span_confirmed")?.stalls, 0);
+  assert.deepEqual(rows("w4"), ["span_open", "no_stall", "span_again", "span_confirmed"]);
+  assert.equal(m.rows.find((r) => r.session === "w4" && r.rule === "span_again")?.second, undefined);
+  assert.equal(m.rows.find((r) => r.session === "w4" && r.rule === "span_confirmed")?.stalls, 1);
+  assert.deepEqual(m.rows.filter((r) => r.session === "x").map((r) => [r.decision, r.rule]), [["skip", "not_applicable"], ["crash", "check_failed"]]);
+  assert.equal(m.rows.some((r) => r.rule === "second_stop"), false);
+});
+
+test("span-policies: 見張りが起こした文（日本語・英語）は、印の鍵で人の一言でないと読む", async () => {
+  const m = memory();
+  const old = lib.useState(m.store);
+  const keep = process.env.MAYNAE_LANG;
+  try {
+    for (const [s, lg] of [["k-ja", "ja"], ["k-en", "en"]] as const) {
+      process.env.MAYNAE_LANG = lg;
+      const wake = lib.text("span-watch.wake", { minutes: 30 });
+      book.put(s, "S3", "open", { stall_type: "ask", gist: "g" });
+      book.put(s, "S3", "overdue", { woke: true, wake_key: book.gistKey(wake) });
+      await gate.main({ hook_event_name: "UserPromptSubmit", session_id: s, prompt: wake });
+      assert.notEqual(book.openSpan(s, "S3"), null, `${lg}: still open / 開いたまま`);
+      await gate.main({ hook_event_name: "UserPromptSubmit", session_id: s, prompt: "おすすめで" });
+    }
+  } finally { lib.useState(old); if (keep === undefined) delete process.env.MAYNAE_LANG; else process.env.MAYNAE_LANG = keep; }
+  for (const s of ["k-ja", "k-en"]) assert.deepEqual(m.rows.filter((r) => r.session === s).map((r) => r.rule), ["watcher_word", "span_confirmed"], s);
+});
+
+test("span-policies: 案の名・条件・順の指示は承認だけでない。push・合流・削除の問いは外す。残りが無いと書いた返事は開かない", () => {
+  for (const p of ["B案で進めて", "READMEも直してから進めて", "はい、でも先にCIを", "go with plan B", "yes, run the tests first"]) assert.equal(gate.approvesOnly(p), false, p);
+  for (const p of ["おすすめ案で進めて", "先に進めてください"]) assert.equal(gate.approvesOnly(p), true, p);
+  const none = { self: 0, running: 0, crons: 0 };
+  for (const q of ["CIが緑です。mainへpushしてよいですか？ おすすめ: push", "古い枝を削除してよいですか？おすすめ: 削除", "PR #12 をマージしてよいですか？"]) {
+    assert.equal(gate.stallOf(q, none)?.excluded, true, q);
+    assert.equal(gate.stallOf(q, none)?.would_stop, false, q);
+  }
+  assert.equal(gate.stallOf("待つものはありません。残っている仕事はありません。", none), null);
+});
+
+test("見張り: 守り 1 の過程は ps の命令の行の頭で探す（lsof の名前は版の番号）。会話の id が命令の行にあれば動いている", () => {
+  //   The shapes seen on this Mac on 2026-12-16 (made-up text): a bare claude, a full path, a resume by id or by name, -p, the browser
+  //   bridge, and other programs whose command line only mentions claude /
+  //   2026-12-16 にこの Mac で見た形（文は作り物）: 素の claude・道つき・id か名前で再開・-p・ブラウザーの橋・命令の行に claude が出るだけのほかの物
+  const ps = [
+    "  101 claude --dangerously-skip-permissions",
+    "  102 claude -r 0a1b2c3d-0000-4000-8000-000000000001",
+    "  103 claude --dangerously-skip-permissions --chrome -r amate",
+    "  104 /Users/u/.local/bin/claude --chrome-native-host",
+    "  105 claude -p あなたは作業を進めている本人です。",
+    "  106 /bin/zsh -c source /Users/u/.claude/shell-snapshots/snapshot-zsh-1.sh && claude -r 0a1b2c3d-0000-4000-8000-000000000009",
+    "  107 /opt/homebrew/bin/node /Users/u/.claude/plugins/x/claude",
+    "  108 2.1.346",
+    "  109 /Users/u/.local/bin/claude -r work",
+    "",
+  ].join("\n");
+  assert.deepEqual(watcher.claudeProcesses(ps, null), { pids: [101, 102, 103, 105, 109], named: false });
+  assert.equal(watcher.claudeProcesses(ps, "0a1b2c3d-0000-4000-8000-000000000001").named, true);
+  assert.equal(watcher.claudeProcesses(ps, "0a1b2c3d-0000-4000-8000-000000000009").named, false, "only a claude command line names it / claude の命令の行だけ");
+  assert.equal(watcher.claudeProcesses(ps, "amate").named, true);
+  assert.deepEqual(watcher.claudeProcesses("", "s"), { pids: [], named: false });
 });
 
 test("帳面: 時計を差し替えられ、開いた区間と期限切れを時計の時刻で返す", () => {
@@ -286,6 +369,7 @@ test("見張り: 期限を過ぎた区間の会話を 1 回だけ起こし、帳
     assert.equal(p.woke.length, 1);
     const od = book.marks("s-1").filter((x) => x.kind === "overdue");
     assert.deepEqual(od.map((x) => x.woke), [true]);
+    assert.equal(od[0].wake_key, book.gistKey(p.woke[0][2]), "the key of the waking text / 起こした文の鍵");
     assert.deepEqual(m.rows.filter((r) => r.hook === "span-watch").map((r) => [r.rule, r.session, r.overdue_min]), [["span_woke", "s-1", 31]]);
     //   A closed span is not woken / 閉じた区間は起こさない
     book.put("s-1", "S3", "close");

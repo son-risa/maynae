@@ -8944,5 +8944,197 @@
   "why": "閉じる行に見張りが起こしたかを書かない",
   "by": "maynae",
   "promise": "PRM-452"
+ },
+ {
+  "key": "ccd181fbb0a4d50a",
+  "file": "packages/core/hooks/span-watch.mts",
+  "find": "    if (head !== \"claude\" || /--chrome-native-host\\b/u.test(args)) continue;",
+  "replace": "    if (/--chrome-native-host\\b/u.test(args)) continue;",
+  "expect_red": [
+   "TST-2026"
+  ],
+  "why": "claude でない過程も数える",
+  "by": "maynae",
+  "promise": "PRM-453"
+ },
+ {
+  "key": "0d07f8cc028dc7ca",
+  "file": "packages/core/hooks/span-watch.mts",
+  "find": "    const head = m[2]!.split(\"/\").pop();",
+  "replace": "    const head = m[2]!;",
+  "expect_red": [
+   "TST-2026"
+  ],
+  "why": "道つきの claude を見落とす",
+  "by": "maynae",
+  "promise": "PRM-453"
+ },
+ {
+  "key": "a99d6a45f43287bf",
+  "file": "packages/core/hooks/span-watch.mts",
+  "find": "    if (session && args.split(/\\s+/u).includes(session)) named = true;",
+  "replace": "",
+  "expect_red": [
+   "TST-2026"
+  ],
+  "why": "命令の行の会話の id を見ない",
+  "by": "maynae",
+  "promise": "PRM-453"
+ },
+ {
+  "key": "9c1a20536d2070bf",
+  "file": "packages/core/hooks/span-watch.mts",
+  "find": "    if (head !== \"claude\" || /--chrome-native-host\\b/u.test(args)) continue;",
+  "replace": "    if (head !== \"claude\") continue;",
+  "expect_red": [
+   "TST-2026"
+  ],
+  "why": "ブラウザーの橋も数える",
+  "by": "maynae",
+  "promise": "PRM-453"
+ },
+ {
+  "key": "41257de2bbeae287",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "  if (cur.after.some((m) => m.kind === \"overdue\" && m.woke === true && m.wake_key === gistKey(prompt))) { record(d, \"skip\", \"watcher_word\"); return; }",
+  "replace": "",
+  "expect_red": [
+   "TST-2024"
+  ],
+  "why": "見張りの文を人の一言と読む",
+  "by": "maynae",
+  "promise": "PRM-454"
+ },
+ {
+  "key": "9674da6bdd49d5e5",
+  "file": "packages/core/hooks/span-watch.mts",
+  "find": "        put(book, family, \"overdue\", { woke: true, ...info, wake_key: gistKey(prompt) });",
+  "replace": "        put(book, family, \"overdue\", { woke: true, ...info });",
+  "expect_red": [
+   "TST-2021"
+  ],
+  "why": "起こす文の鍵を印に置かない",
+  "by": "maynae",
+  "promise": "PRM-454"
+ },
+ {
+  "key": "b11c3f2c3ff8f10f",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "|でも|てから|先に(?!進)|あとで|追加|別の|(?<!おすすめ|推奨)(?:[A-Za-zＡ-Ｚ0-9０-９]|[一二三四五])\\s*案|",
+  "replace": "|",
+  "expect_red": [
+   "TST-2025"
+  ],
+  "why": "案の名・条件・順の日本語を承認だけと読む",
+  "by": "maynae",
+  "promise": "PRM-455"
+ },
+ {
+  "key": "45568e6094fa143f",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "|\\bfirst\\b|\\bthen\\b|",
+  "replace": "|",
+  "expect_red": [
+   "TST-2025"
+  ],
+  "why": "first・then を承認だけと読む",
+  "by": "maynae",
+  "promise": "PRM-455"
+ },
+ {
+  "key": "a8c77c7c1693371c",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "|先に(?!進)|",
+  "replace": "|先に|",
+  "expect_red": [
+   "TST-2025"
+  ],
+  "why": "「先に進めて」を条件と読む",
+  "by": "maynae",
+  "promise": "PRM-455"
+ },
+ {
+  "key": "dd6f7c38cd3d2e20",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "|心当たり|push|プッシュ|merge|マージ|合流|削除|消して|",
+  "replace": "|心当たり|",
+  "expect_red": [
+   "TST-2025"
+  ],
+  "why": "push・合流・削除の問いを外さない",
+  "by": "maynae",
+  "promise": "PRM-456"
+ },
+ {
+  "key": "322815df255b35aa",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "残っている仕事(?![^\\n。]{0,6}(?:ありません|無い|ない|ございません))|",
+  "replace": "残っている仕事|",
+  "expect_red": [
+   "TST-2025"
+  ],
+  "why": "「残っている仕事はありません」で開く",
+  "by": "maynae",
+  "promise": "PRM-457"
+ },
+ {
+  "key": "83e92e6b2f4099cc",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "  const second = !falsy(d.stop_hook_active) && last !== undefined && last.kind !== \"noted\";",
+  "replace": "  const second = false;",
+  "expect_red": [
+   "TST-2005"
+  ],
+  "why": "2 回目の Stop を 1 回目と同じに扱う",
+  "by": "maynae",
+  "promise": "PRM-446"
+ },
+ {
+  "key": "5c33d9c904f5639a",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "    if (second && cur && last) {",
+  "replace": "    if (false) {",
+  "expect_red": [
+   "TST-2005"
+  ],
+  "why": "書き直しが止まりでなくても 1 回目の開きを残す",
+  "by": "maynae",
+  "promise": "PRM-446"
+ },
+ {
+  "key": "627076cc7c1b3d8c",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "    else if (m.kind === \"noted\" && m.withdrawn === true) counted.pop();",
+  "replace": "",
+  "expect_red": [
+   "TST-2005"
+  ],
+  "why": "取り下げた止まりも数える",
+  "by": "maynae",
+  "promise": "PRM-446"
+ },
+ {
+  "key": "9978c895b181c26e",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "    if (m.kind === \"again\" && m.second !== true) counted.push(m);",
+  "replace": "    if (m.kind === \"again\") counted.push(m);",
+  "expect_red": [
+   "TST-2005"
+  ],
+  "why": "2 回目の Stop の止まりも数える",
+  "by": "maynae",
+  "promise": "PRM-446"
+ },
+ {
+  "key": "ca0d923daef811a3",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "    if (cur && falsy(d.stop_hook_active)) put(session, FAMILY, \"noted\", {});",
+  "replace": "",
+  "expect_red": [
+   "TST-2005"
+  ],
+  "why": "止まりでない 1 回目の Stop の印を置かない",
+  "by": "maynae",
+  "promise": "PRM-446"
  }
 ]

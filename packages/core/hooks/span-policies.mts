@@ -147,7 +147,7 @@ const APPROVE = /おすすめ|すすめて|進めて|続けて|つづけて|そ�
 //   A new choice, a new fact or a permission word makes it more than an approval / 選び直し・新しい事実・許しの語があれば承認だけではない
 //   A condition or another option too (2026-12-16, review: "go with plan B", "fix the README first, then go on", "yes, but CI first") /
 //   条件や別案も（2026-12-16、査読:「B案で進めて」「README も直してから進めて」「はい、でも先に CI を」）
-const MORE = /[?？]|\ballow [A-Z]|ではなく|でなく|じゃなく|代わりに|ただし|けど|でも|てから|先に|あとで|追加|別の|(?<!おすすめ|推奨)(?:[A-Za-zＡ-Ｚ0-9０-９]|[一二三四五])\s*案|instead|\bbut\b|\bexcept\b|\bfirst\b|\bthen\b|\bplan [A-Z0-9]\b|\boption [A-Z0-9]\b/iu;
+const MORE = /[?？]|\ballow [A-Z]|ではなく|でなく|じゃなく|代わりに|ただし|けど|でも|てから|先に(?!進)|あとで|追加|別の|(?<!おすすめ|推奨)(?:[A-Za-zＡ-Ｚ0-9０-９]|[一二三四五])\s*案|instead|\bbut\b|\bexcept\b|\bfirst\b|\bthen\b|\bplan [A-Z0-9]\b|\boption [A-Z0-9]\b/iu;
 
 //   After a silent stop, asking how it goes also adds nothing: the person only restarted it (2026-12-16: two of the four checked spans
 //   closed with "progress?"). After a question it does not count: the question is still unanswered (the 11-18 control)

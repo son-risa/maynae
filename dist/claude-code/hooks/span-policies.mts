@@ -42,7 +42,7 @@
 //   30 rows a type, before the owner decides (12-10).
 //   S3-3（止める）は作らない。Stop の行に would_stop（方針で選べた・外す問いが無い）を書き、オーナーが決める前に型ごとに 30 件を読めるようにする（12-10）。
 import { falsy, isEntry, PY_WS, recorder, run, tailLines, type Payload } from "./lib/gate.mts";
-import { atEvent, gistKey, now, openSpan, put } from "./lib/span-book.mts";
+import { atEvent, gistKey, now, openSpan, put, type Mark } from "./lib/span-book.mts";
 import { readSpanTranscript, type Read } from "./lib/span-transcript.mts";
 import { judge } from "./lib/watch-core.mts";
 import { readTranscript } from "./stall-watch.mts";
@@ -66,7 +66,9 @@ export const RULES = [
   "span_unconfirmed",   // UserPromptSubmit: another word closed it / ほかの一言で閉じた
   "no_span",            // UserPromptSubmit: no span open / 開いた区間が無い
   "not_person",         // UserPromptSubmit: a notice, not the person's word / 知らせで、人の一言でない
-  "second_stop",        // the second Stop of a turn (recorded only) / 同じターンの 2 回目の Stop（記録だけ）
+  "second_stop",        // (not written since 2026-12-16: the second Stop is judged as the last reply) / （2026-12-16 から書かない: 2 回目の Stop も最後の返事として判じる）
+  "span_withdrawn",     // the second Stop of a turn is no stall: the first Stop's opening is withdrawn / 同じターンの 2 回目の Stop が止まりでない: 1 回目の開きを取り下げた
+  "watcher_word",       // UserPromptSubmit: the watcher's own waking text, not the person's word / 見張りが起こした文で、人の一言でない
   "check_failed",       // the check failed (does not stop) / 確かめが落ちた（止めない）
   "not_applicable",     // another event / 行事が違う
   "no_question",        // PreToolUse(AskUserQuestion): no question text / 問いの文が無い
@@ -98,7 +100,8 @@ const OWNER_WAIT = /(?:さん|オーナー|あなた)(?:の|から)(?:返事|返
 const PERMIT = /\ballow [A-Z][A-Z_]+\b|許しの語/u;
 //   Also kept out (2026-12-16, the checked spans on another machine): production, publishing, and a fact only the person knows /
 //   これも外す（2026-12-16、別の機械で確かめた区間）: 本番・公開・人しか知らない事実
-const MUST_ASK = /本番|公開|リリース|パスワード|ご存じ|覚えていますか|教えてください|何が違った|心当たり|\b(?:production|publish|release|password|do you (?:know|remember))\b/iu;
+//   push, merge and deletion too (2026-12-16, review) / push・合流・削除も（2026-12-16、査読）
+const MUST_ASK = /本番|公開|リリース|パスワード|ご存じ|覚えていますか|教えてください|何が違った|心当たり|push|プッシュ|merge|マージ|合流|削除|消して|\b(?:production|publish|release|password|delete|do you (?:know|remember))\b/iu;
 const MONEY_LAW_DATA = /お金|費用|料金|課金|支払|請求|購入|契約|法務|法的|規約|個人情報|データを(?:消|削除)|\b(?:money|cost|billing|payment|legal|license|personal data)\b/iu;
 
 //   A promise of more work at the end of the reply, with nothing running, is a silent stop (the reply said work goes on and the turn
@@ -108,7 +111,8 @@ const GOES_ON = /あと(?:約|およそ)?\s*\d+\s*分|これから.{0,30}(?:し�
 //   Waiting for work to finish with nothing running (2026-12-16: a teammate had already sent idle_notification, and the reply said it
 //   still ran) / 何も走っていないのに作業の終わりを待つと書く（2026-12-16: 仲間はもう idle_notification を出していたのに、返事は走っていると書いた）
 const WAITS = /(?:終わり|返り|結果|完了)を待(?:ちます|っています|つ)|\bwait(?:ing)? for (?:it|them|the (?:job|run|agent|teammate)s?) to (?:finish|return)/u;
-const LEFT_LISTED = /残っている仕事|残りの\s*\d+\s*(?:本|件|つ)|まだ始めていません|まだ手を付けていません|\bremaining work\b|\bnot started yet\b/iu;
+//   "No work is left" is not a list of work left (2026-12-16, review) / 「残っている仕事はありません」は残りの一覧ではない（2026-12-16、査読）
+const LEFT_LISTED = /残っている仕事(?![^\n。]{0,6}(?:ありません|無い|ない|ございません))|残りの\s*\d+\s*(?:本|件|つ)|まだ始めていません|まだ手を付けていません|\bremaining work\b|\bnot started yet\b/iu;
 
 export type Stall = { type: "ask" | "silent"; form: string; gist: string; excluded: boolean; would_stop: boolean; self_left: number } | null;
 
@@ -141,7 +145,9 @@ export function stallOf(msg: string, open: { self: number; running: number; cron
 const NOTICE = /^\s*<(?:task-notification|teammate-message|cross-session-message|system-reminder)\b/u;
 const APPROVE = /おすすめ|すすめて|進めて|続けて|つづけて|それで(?:お願い|いい|よい|OK)?|そのとおり|その通り|お願いします|了解|^はい|^OK\b|go ahead|proceed|continue|sounds good|^yes\b/iu;
 //   A new choice, a new fact or a permission word makes it more than an approval / 選び直し・新しい事実・許しの語があれば承認だけではない
-const MORE = /[?？]|\ballow [A-Z]|ではなく|でなく|じゃなく|代わりに|ただし|けど|instead|\bbut\b|\bexcept\b/iu;
+//   A condition or another option too (2026-12-16, review: "go with plan B", "fix the README first, then go on", "yes, but CI first") /
+//   条件や別案も（2026-12-16、査読:「B案で進めて」「README も直してから進めて」「はい、でも先に CI を」）
+const MORE = /[?？]|\ballow [A-Z]|ではなく|でなく|じゃなく|代わりに|ただし|けど|でも|てから|先に(?!進)|あとで|追加|別の|(?<!おすすめ|推奨)(?:[A-Za-zＡ-Ｚ0-9０-９]|[一二三四五])\s*案|instead|\bbut\b|\bexcept\b|\bfirst\b|\bthen\b|\bplan [A-Z0-9]\b|\boption [A-Z0-9]\b/iu;
 
 //   After a silent stop, asking how it goes also adds nothing: the person only restarted it (2026-12-16: two of the four checked spans
 //   closed with "progress?"). After a question it does not count: the question is still unanswered (the 11-18 control)
@@ -175,7 +181,7 @@ const noticesBetween = (r: Read | null, from: number, to: number): number => r ?
 /** Open a span, or mark a stall while one is open; the book also keeps the transcript's path and the working folder for the watcher
  *  (lib/span-watch.mts), the decision log does not / 区間を開くか、開いている間の止まりを印す。帳面には見張りのために会話の記録の道と
  *  作業の folder も置く（判定の記録には書かない） */
-function opens(d: Payload, s: NonNullable<Stall>): void {
+function opens(d: Payload, s: NonNullable<Stall>, extra: Record<string, unknown> = {}): void {
   const session = typeof d.session_id === "string" ? d.session_id : "";
   const cur = openSpan(session, FAMILY);
   const info = { stall_type: s.type, stall_form: s.form, gist: s.gist, excluded: s.excluded, would_stop: s.would_stop, self_left: s.self_left };
@@ -186,8 +192,8 @@ function opens(d: Payload, s: NonNullable<Stall>): void {
     return;
   }
   const same = s.gist === cur.open.gist;
-  const m = put(session, FAMILY, "again", { ...info, same });
-  record(d, "note", "span_again", { ...info, same, span_at: m.at });
+  const m = put(session, FAMILY, "again", { ...info, same, ...extra });
+  record(d, "note", "span_again", { ...info, same, ...extra, span_at: m.at });
 }
 
 function onStop(d: Payload): void {
@@ -204,8 +210,26 @@ function onStop(d: Payload): void {
     open = { self: judge(t.open, tr.read.running).left.length, running: tr.read.running, crons: tr.read.crons };
   }
   const s = stallOf(raw, open);
-  if (!s) { record(d, "note", "no_stall", { span_at: now() }); return; }
-  opens(d, s);
+  const session = typeof d.session_id === "string" ? d.session_id : "";
+  const cur = openSpan(session, FAMILY);
+  //   The second Stop of a turn (another gate stopped the first) is judged too: its reply is the turn's last (2026-12-16, review). The
+  //   first Stop of the turn left the span's last stop mark: "noted" when it was no stall, "open" or "again" when it was one /
+  //   同じターンの 2 回目の Stop（ほかの門が 1 回目を止めた）も判じる。その返事がターンの最後の返事（2026-12-16、査読）。ターンの 1 回目の Stop が
+  //   区間の最後の印を残している: 止まりでなければ "noted"、止まりなら "open" か "again"
+  const last = cur ? [cur.open, ...cur.after].filter((m) => m.kind === "open" || m.kind === "again" || m.kind === "noted").at(-1) : undefined;
+  const second = !falsy(d.stop_hook_active) && last !== undefined && last.kind !== "noted";
+  if (!s) {
+    if (second && cur && last) {
+      //   The rewrite is no stall: take back the first Stop's mark / 書き直しは止まりでない: 1 回目の印を取り下げる
+      const m = last.kind === "open" ? put(session, FAMILY, "close", { confirmed: false, close_why: "withdrawn" }) : put(session, FAMILY, "noted", { withdrawn: true });
+      record(d, "note", "span_withdrawn", { span_at: m.at });
+      return;
+    }
+    if (cur && falsy(d.stop_hook_active)) put(session, FAMILY, "noted", {});
+    record(d, "note", "no_stall", { span_at: now() });
+    return;
+  }
+  opens(d, s, second ? { second: true } : {});
 }
 
 type Option = { label?: unknown; description?: unknown };
@@ -278,14 +302,23 @@ function onPrompt(d: Payload): void {
   const cur = openSpan(session, FAMILY);
   if (!cur) { record(d, "skip", "no_span"); return; }
   const prompt = typeof d.prompt === "string" ? d.prompt : "";
+  //   The watcher's own text, known by the key it left with its mark (2026-12-16, review: the Japanese text reads as an approval) /
+  //   見張りが起こした文。印に残した鍵で見分ける（2026-12-16、査読: 日本語の文は承認と読まれる）
+  if (cur.after.some((m) => m.kind === "overdue" && m.woke === true && m.wake_key === gistKey(prompt))) { record(d, "skip", "watcher_word"); return; }
   if (NOTICE.test(prompt)) { record(d, "skip", "not_person"); return; }
   const approved = cur.open.stall_type === "silent" ? restartsOnly(prompt) : approvesOnly(prompt);
   closes(d, session, cur, approved);
 }
 
 function closes(d: Payload, session: string, cur: NonNullable<ReturnType<typeof openSpan>>, approved: boolean): void {
-  const rewrites = cur.after.filter((m) => m.kind === "again" && m.same === true).length;
-  const stalls = cur.after.filter((m) => m.kind === "again").length;
+  //   Stalls the turn's second Stop wrote, or took back, are not counted / ターンの 2 回目の Stop が書いた止まりと、取り下げた止まりは数えない
+  const counted: Mark[] = [];
+  for (const m of cur.after) {
+    if (m.kind === "again" && m.second !== true) counted.push(m);
+    else if (m.kind === "noted" && m.withdrawn === true) counted.pop();
+  }
+  const rewrites = counted.filter((m) => m.same === true).length;
+  const stalls = counted.length;
   const end = now();
   const minutes = Math.round((end - cur.open.ms) / 6000) / 10;
   const confirmed = approved && cur.open.excluded !== true;
@@ -301,10 +334,8 @@ function closes(d: Payload, session: string, cur: NonNullable<ReturnType<typeof 
  *  **落ちても止めない**（run() は落ちた Stop の門を block で閉じるので、ここで受ける） */
 function main(d: Payload): void {
   try {
-    if (d.hook_event_name === "Stop") {
-      if (!falsy(d.stop_hook_active)) { record(d, "skip", "second_stop"); return; }
-      onStop(d);
-    } else if (d.hook_event_name === "UserPromptSubmit") onPrompt(d);
+    if (d.hook_event_name === "Stop") onStop(d);
+    else if (d.hook_event_name === "UserPromptSubmit") onPrompt(d);
     else if (d.hook_event_name === "PreToolUse" && d.tool_name === "AskUserQuestion") onAsk(d);
     else if (d.hook_event_name === "PostToolUse" && d.tool_name === "AskUserQuestion") onAnswer(d);
     else record(d, "skip", "not_applicable");

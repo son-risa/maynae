@@ -2903,5 +2903,90 @@
    "subject": "スパンの雛形 S3 の続き: AskUserQuestion・積まれた知らせ・止まった仲間・時計で起きる見張り（12-16 のオーナーの決め）。査読の追記 2・3 で確かめた区間"
   },
   "check": "TS の試験 test_gate_span-policies.ts: 見張り: 期限を過ぎた区間の会話を 1 回だけ起こし、帳面と判定の記録に残す（守り 2・3）"
+ },
+ "PRM-453": {
+  "text": "見張りの守り 1 は claude の過程を ps の命令の行の頭で探し（lsof は claude の過程を版の番号で出す）、命令の行にその会話の id があるか、その folder で走っていれば動いているとみなす。ブラウザーの橋は数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の査読の巡 1 の直し: 見張りの守り 1 を ps で・見張りの文・2 回目の Stop・承認の読み方と外す問い"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: 見張り: 守り 1 の過程は ps の命令の行の頭で探す（lsof の名前は版の番号）。会話の id が命令の行にあれば動いている"
+ },
+ "PRM-454": {
+  "text": "見張りは起こす文の鍵を overdue の印に置き、門はその鍵と同じ一言を人の一言と読まず区間を閉じない（watcher_word）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の査読の巡 1 の直し: 見張りの守り 1 を ps で・見張りの文・2 回目の Stop・承認の読み方と外す問い"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies: 見張りが起こした文（日本語・英語）は、印の鍵で人の一言でないと読む"
+ },
+ "PRM-455": {
+  "text": "案の名（おすすめ案・推奨案を除く）・でも・てから・先に（先に進めては除く）・別の・first・then・plan X の一言は承認だけと読まない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の査読の巡 1 の直し: 見張りの守り 1 を ps で・見張りの文・2 回目の Stop・承認の読み方と外す問い"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies: 案の名・条件・順の指示は承認だけでない。push・合流・削除の問いは外す。残りが無いと書いた返事は開かない"
+ },
+ "PRM-456": {
+  "text": "push・合流・削除を聞く問いは外す問い（excluded）にし、would_stop にしない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の査読の巡 1 の直し: 見張りの守り 1 を ps で・見張りの文・2 回目の Stop・承認の読み方と外す問い"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies: 案の名・条件・順の指示は承認だけでない。push・合流・削除の問いは外す。残りが無いと書いた返事は開かない"
+ },
+ "PRM-457": {
+  "text": "「残っている仕事はありません」と書いた返事は、残りの一覧と読まず区間を開かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の査読の巡 1 の直し: 見張りの守り 1 を ps で・見張りの文・2 回目の Stop・承認の読み方と外す問い"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies: 案の名・条件・順の指示は承認だけでない。push・合流・削除の問いは外す。残りが無いと書いた返事は開かない"
  }
 }
