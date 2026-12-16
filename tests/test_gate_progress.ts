@@ -80,6 +80,11 @@ test("**progress-guard: 進み具合を聞かれたターンの返事が、3 つ
     "mixed-says-going": turn("進捗は？", "進めています。いまは CI を待っています（あと約 10 分）。" + TABLE + "| CI | 今 | 約 10 分 | 前回の実測 |\n| 査読 | 止まっていた | 約 15 分 | 返事が来ていない |", "T-pg17"),
     "mixed-says-none": turn("進捗は？", "いま実施している作業はありません。" + TABLE + "| 査読 | stopped | 約 15 分 | 返事が来ていない |", "T-pg18"),
     //   Until 2026-12-16 these passed as finished replies; the no-work first line replaces that / 2026-12-16 までは終わった返事として通した。作業なしの 1 行目に置き換えた
+    //   The State column under an English "Status" header / 英語の見出し Status の状態の欄
+    "mixed-status": turn("進捗は？", "In progress. Now waiting for CI (about 10 more minutes).\n\n| Work | Status | Remaining | Basis |\n|---|---|---|---|\n| CI | running | about 10 min | last run |\n| Review | stalled | about 15 min | no answer |", "T-pg25"),
+    //   The no-work phrase goes on: it is not no work (review, 2026-12-16) / 作業なしの語に続きがある: 作業なしと読まない（査読、2026-12-16）
+    "none-but-waiting": turn("進捗は？", "いま実施している作業はありませんが、CI を待っています。", "T-pg26"),
+    "none-but-waiting-en": turn("進捗は？", "No work is in progress, but CI is running.", "T-pg27"),
     "done-only": turn("合流まで進めてください", "**柱 3 を合流しました**（PR #180 → 本線 cddbd37）。", "T-pg9"),
     "zero-table": turn("進捗は？", "今夜の分です。\n\n| 仕事 | 状態 | 残り |\n|---|---|---|\n| A | 合流済み | 0 分 |", "T-pg10"),
     "minutes-only": turn("後何分ですか？", "約 20 分です。", "T-pg11"),
@@ -89,7 +94,7 @@ test("**progress-guard: 進み具合を聞かれたターンの返事が、3 つ
     || rule !== "off_form").map(([k, [r, rule]]) => `${k}: ${r.out.slice(0, 120)} ${rule}`);
   assert.deepEqual(miss, [], `止めなかった・見本が無い`);
   //   The mixed case names what is missing: the stopped first line / 混ざった場合は、欠けたものとして止まっていたと言う 1 行目を挙げる
-  for (const k of ["mixed-says-going", "mixed-says-none"] as const)
+  for (const k of ["mixed-says-going", "mixed-says-none", "mixed-status"] as const)
     assert.ok(reason(bad[k][0].out).includes("「止まっていました。」で始まる 1 行目（表に止まっていた仕事があります）"), `${k}: ${reason(bad[k][0].out).slice(0, 160)}`);
 });
 
@@ -99,6 +104,10 @@ test("**progress-guard: 形どおりの返事・進み具合を聞いていな�
     "stopped": [turn("進捗は？", "止まっていました。理由は CI の枠が埋まっていたことです。いま CI から再開しました。" + TABLE + "| CI | 今 | 約 20 分 | 前回の実測 |", "T-pg19"), "form_ok"],
     "mixed-says-stopped": [turn("進捗は？", "止まっていました。理由は返事が来ていないことです。いま催促しました。" + TABLE + "| CI | 今 | 約 10 分 | 前回の実測 |\n| 査読 | 止まっていた | 約 15 分 | 返事待ち |", "T-pg20"), "form_ok"],
     "english": [turn("進捗は？", "It had stopped. The reason was a full CI slot.\n\n| Work | State | Remaining | Basis |\n|---|---|---|---|\n| CI | stopped | about 20 min | last run |", "T-pg21"), "form_ok"],
+    //   A negative in the state column is not a stopped job (review, 2026-12-16) / 状態の欄の否定形は止まっていた仕事ではない（査読、2026-12-16）
+    "not-halted": [turn("進捗は？", "進めています。いまは CI を待っています（あと約 10 分）。" + TABLE + "| CI | 止まらずに進行中 | 約 10 分 | 前回の実測 |\n| 査読 | 止まっていない | 約 5 分 | 返事あり |\n| Lint | not stopped | 約 1 分 | 走行中 |", "T-pg28"), "form_ok"],
+    //   Bold and spaces around the first line are taken off / 1 行目の太字と前後の空白は外して読む
+    "bold-head": [turn("進捗は？", "  **進めています。いまは CI を待っています（あと約 10 分）。**" + TABLE + "| CI | 今 | 約 10 分 | 前回の実測 |", "T-pg29"), "form_ok"],
     "not-asked": [turn("ありがとう", "承知しました。", "T-pg5"), "not_asked"],
     "second": [turn("進捗は？", "承知しました。", "T-pg6", { stop_hook_active: true }), "second_stop"],
     "no-mark": [turn("進捗は？", "承知しました。", "T-pg7", {}, false), "no_turn"],
@@ -119,6 +128,8 @@ test("**progress-guard: 1 行目が「いま実施している作業はありま
     "english": turn("進捗は？", "No work is in progress. PR #180 was merged.", "T-pg24"),
     //   Python's whitespace before the first line (strip also drops \x1c–\x1f) / 1 行目の前の Python の空白（strip は \x1c〜\x1f も外す）
     "py-space": turn("進捗は？", "\x1fいま実施している作業はありません。", "T-pg15"),
+    "bold": turn("進捗は？", "**いま実施している作業はありません。**", "T-pg30"),
+    "line-end": turn("進捗は？", "いま実施している作業はありません\n\n柱 3 は合流しました。", "T-pg31"),
   };
   const bad = Object.entries(none).filter(([, [r, rule]]) => r.out.trim() || rule !== "no_work").map(([k, [r, rule]]) => `${k}: ${r.out.slice(0, 100)} ${rule}`);
   assert.deepEqual(bad, [], "止めた・判定の記録が違う");

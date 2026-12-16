@@ -16,8 +16,10 @@
 //             "いま実施している作業はありません" (no work, all done included; "No work is in progress")
 //         (b) in progress or had stopped: the table (lines starting with `|`) has a row with the "残り" header and a row with "分"
 //             (in English, Remaining and min). No work needs no table
-//         (c) when a row's state column says a job had stopped (止ま, stopped), the first line says it had stopped: one stopped job makes
-//             the whole reply "had stopped"
+//         (c) when a row's state column (State, Status, 状態) says a job had stopped (止ま, stopped, stalled; not a negative such as
+//             止まらずに or not stopped), the first line says it had stopped: one stopped job makes the whole reply "had stopped"
+//       The first line is read with its bold marks (**) and surrounding spaces taken off. No work counts only when the first sentence (up to
+//       。 or . or the line end) is that phrase alone ("No work is in progress, but CI is running" is not no work).
 //       When one is missing, it blocks with the three sample first lines and the table header, and has the reply rewritten.
 //       Until 2026-12-16 a finished reply (合流しました and so on, or every remaining cell 0 分) passed without a first line; the no-work
 //       first line replaces that, so the reader always reads the state from the same place.
@@ -28,7 +30,10 @@
 //         (a) 最初の空でない行が 3 つの状態のどれかを言う（2026-12-16、オーナーの決め）:「進めています。いまは」（進行中。待ちも含む）・
 //             「止まっていました。」（止まっていた）・「いま実施している作業はありません」（作業なし。全部終わった場合も含む）
 //         (b) 進行中か止まっていたなら、表（`|` で始まる行）に「残り」の見出しの行と「分」を含む行が在る（英語なら Remaining と min）。作業なしは表が要らない
-//         (c) 表の状態の欄に止まっていた仕事（止ま・stopped）が在れば、1 行目が「止まっていました。」。1 つでも止まっていたら返事全体が止まっていた
+//         (c) 表の状態の欄（状態・State・Status）に止まっていた仕事（止ま・stopped・stalled。止まらずに・not stopped などの否定形は除く）が在れば、
+//             1 行目が「止まっていました。」。1 つでも止まっていたら返事全体が止まっていた
+//       1 行目は、頭の太字（**）と前後の空白を外してから読む。作業なしは 1 行目の最初の一文（。か . か行末まで）がその語だけのとき
+//       （「いま実施している作業はありませんが、CI を待っています」は作業なしと読まない）
 //       どれかが欠けたら block で、3 つの 1 行目の見本と表の見出しを添えて書き直させる。
 //       2026-12-16 までは、終わった返事（合流しました など、または残りがどれも 0 分）を 1 行目なしで通していた。作業なしの 1 行目に置き換え、
 //       読み手がいつも同じ場所で状態を読めるようにした。
@@ -86,8 +91,12 @@ export const STOPPED = ["止まっていました。", "It had stopped."];
 export const NONE = ["いま実施している作業はありません", "No work is in progress"];
 const LEFT = ["残り", "remaining"];     // the header of the remaining column (English in any case) / 表の残りの見出し（英語は大小を問わない）
 const MINUTES = ["分", "min"];          // the unit of the remaining column / 残りの欄の単位
-const STATE = ["状態", "state"];        // the header of the state column / 表の状態の見出し
+const STATE = ["状態", "state", "status"];   // the header of the state column / 表の状態の見出し
 const HALTED = /止ま|stopped|stalled/iu;   // a state cell that says the job had stopped / 状態の欄が、止まっていたと言う形
+//   ...unless it says the job did not stop (止まらずに, 止まっていない, not stopped, never stalled) / ただし止まっていないと言う形は除く
+const NOT_HALTED = /止まら|止まって(?:い)?な|\b(?:not|never)[ \t]+(?:stopped|stalled)|n't[ \t]+(?:stop|stall)|unstopped/iu;
+//   The end of the first sentence / 最初の一文の終わり
+const SENTENCE_END = /[。.．!！?？]/u;
 //   Python's str.splitlines() boundaries / Python の str.splitlines() の区切り
 const LINES = /\r\n|[\n\r\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029]/u;
 const STRIP = new RegExp(`^[${PY_WS}]+|[${PY_WS}]+$`, "gu");
@@ -102,10 +111,15 @@ const has = (s        , words          )          => words.some((w) => s.toLower
 /** The state the first non-empty line says: "going", "stopped", "none", or "" when it starts with none of the three /
  *  最初の空でない行が言う状態。"going"・"stopped"・"none"。3 つのどれでも始まらなければ "" */
 export function stateOf(msg        )                                    {
-  const first = lines(msg).find((l) => l) ?? "";
+  //   Bold marks and the spaces around them are taken off first (**進めています。…** reads as 進めています。…) /
+  //   太字の印と前後の空白を先に外す（**進めています。…** は 進めています。… と読む）
+  const first = (lines(msg).find((l) => l) ?? "").replace(/\*\*/gu, "").replace(STRIP, "");
   if (STOPPED.some((h) => first.startsWith(h))) return "stopped";
   if (HEAD.some((h) => first.startsWith(h))) return "going";
-  if (NONE.some((h) => first.startsWith(h))) return "none";
+  //   No work: the first sentence is the phrase alone. "…ありませんが、CI を待っています" goes on, so it is not no work /
+  //   作業なし: 最初の一文がその語だけ。「…ありませんが、CI を待っています」は続きがあるので作業なしと読まない
+  const sentence = first.split(SENTENCE_END)[0].replace(STRIP, "");
+  if (NONE.includes(sentence)) return "none";
   return "";
 }
 
@@ -120,7 +134,7 @@ function haltedRow(ls          )          {
   const head = rows.findIndex((r) => r.some((c) => has(c, STATE)));
   if (head < 0) return false;
   const col = rows[head].findIndex((c) => has(c, STATE));
-  return rows.slice(head + 1).some((r) => r.length > col && HALTED.test(r[col]));
+  return rows.slice(head + 1).some((r) => r.length > col && HALTED.test(r[col]) && !NOT_HALTED.test(r[col]));
 }
 
 /** What is missing ("head", "stopped", "table"). Empty means the reply is in shape /
