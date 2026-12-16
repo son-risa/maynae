@@ -2270,5 +2270,37 @@
  "TST-2026": {
   "name": "**見張り: 守り 1 の過程は ps の命令の行の頭で探す（lsof の名前は版の番号）。会話の id が命令の行にあれば動いている**",
   "runner": "node"
+ },
+ "TST-2027": {
+  "name": "**span-policies 再生: word-number-choice（word S3-2）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2028": {
+  "name": "**span-policies 再生: word-also-add（word S3-2）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2029": {
+  "name": "**span-policies 再生: word-split（word S3-2）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2030": {
+  "name": "**span-policies 再生: word-tomorrow（word S3-2）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2031": {
+  "name": "**span-policies 再生: word-recommended-plan（word S3-2）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2032": {
+  "name": "**span-policies 再生: word-even-so（word S3-2）の行が期待どおり**",
+  "runner": "node"
+ },
+ "TST-2033": {
+  "name": "**span-policies: 区間を開く語は、どれも打ち消しと一緒に読む（は・が・も の後の打ち消し、英語は前の not・no）**",
+  "runner": "node"
+ },
+ "TST-2034": {
+  "name": "**見張り: 端末を開いたまま止まった会話は起こさず「開いたまま止まっている」の印だけ置き、門が次の行事で 1 回知らせる（2026-12-16 の方針）**",
+  "runner": "node"
  }
 }

@@ -45,6 +45,7 @@ export const DECISIONS = [
 export const RULES = [
   "span_woke",       // a span past its limit woke its conversation / 期限を過ぎた区間の会話を起こした
   "span_limited",    // past its limit while the weekly limit notice shows: counted, not woken / 週の上限の知らせの間で、数えただけ
+  "span_held",       // past its limit, the transcript still, a claude process on the conversation: marked, not woken / 期限を過ぎ、記録は止まり、会話に claude の過程がある: 印だけで起こさない
   "check_failed",    // reading a book failed (the others go on) / 帳面を読むのに落ちた（ほかは続ける）
   "undeclared",
   "decision_undeclared",
@@ -56,6 +57,8 @@ export const LIMITS                                   = { S3: 30 };
 /** How new a transcript must be to count as moving / 動いているとみなす記録の新しさ */
 export const MOVING_MS = 2 * 60_000;
 const LIMIT_NOTICE = /\bhit your\b.{0,60}\blimit\b/iu;
+
+
 
 
 
@@ -94,21 +97,10 @@ export function claudeProcesses(ps        , session               )             
 
 export const realProbe        = {
   busy(transcript, cwd, session) {
-    if (transcript) {
-      try { if (Date.now() - statSync(transcript).mtimeMs < MOVING_MS) return true; } catch { /* no file: not moving / file が無ければ動いていない */ }
-    }
-    //   Any failure of ps or lsof counts as moving (do not wake on doubt) / ps・lsof の失敗は動いているとみなす（疑わしいときは起こさない）
-    const ps = spawnSync("ps", ["-axo", "pid=,command="], { encoding: "utf8", timeout: 10_000 });
-    if (ps.status !== 0) return true;
-    const { pids, named } = claudeProcesses(ps.stdout, session);
-    if (named) return true;
-    if (!cwd || pids.length === 0) return false;
-    //   lsof exits 1 when nothing matches / lsof は当たりが無いと 1 で終わる
-    const r = spawnSync("lsof", ["-a", "-p", pids.join(","), "-d", "cwd", "-Fn"], { encoding: "utf8", timeout: 10_000 });
-    if (r.status === 1 && !r.stdout) return false;
-    if (r.status !== 0 && !r.stdout) return true;
-    return r.stdout.split("\n").some((l) => l === "n" + cwd);
+    if (fresh(transcript)) return true;
+    return processOn(cwd, session) !== false;
   },
+  held: (transcript, cwd, session) => !fresh(transcript) && processOn(cwd, session) === true,
   limited: (lines) => lines.slice(-20).some((l) => LIMIT_NOTICE.test(l)),
   wake(session, cwd, prompt) {
     const c = spawn("claude", ["--resume", session, "-p", prompt], { cwd: cwd ?? undefined, detached: true, stdio: "ignore" });
@@ -117,11 +109,35 @@ export const realProbe        = {
   },
 };
 
+/** Whether the transcript file changed within MOVING_MS / 記録の file が MOVING_MS の内に変わったか */
+function fresh(transcript               )          {
+  if (!transcript) return false;
+  try { return Date.now() - statSync(transcript).mtimeMs < MOVING_MS; } catch { return false; /* no file: not moving / file が無ければ動いていない */ }
+}
+
+/** Whether a claude process sits on the conversation (its id on the command line, or its folder); null when ps or lsof failed /
+ *  会話に claude の過程がいるか（命令の行の id か folder）。ps・lsof が落ちたら null */
+function processOn(cwd               , session               )                 {
+  {
+    //   Any failure of ps or lsof counts as moving (do not wake on doubt) / ps・lsof の失敗は動いているとみなす（疑わしいときは起こさない）
+    const ps = spawnSync("ps", ["-axo", "pid=,command="], { encoding: "utf8", timeout: 10_000 });
+    if (ps.status !== 0) return null;
+    const { pids, named } = claudeProcesses(ps.stdout, session);
+    if (named) return true;
+    if (!cwd || pids.length === 0) return false;
+    //   lsof exits 1 when nothing matches / lsof は当たりが無いと 1 で終わる
+    const r = spawnSync("lsof", ["-a", "-p", pids.join(","), "-d", "cwd", "-Fn"], { encoding: "utf8", timeout: 10_000 });
+    if (r.status === 1 && !r.stdout) return false;
+    if (r.status !== 0 && !r.stdout) return null;
+    return r.stdout.split("\n").some((l) => l === "n" + cwd);
+  }
+}
+
 
 
 /** One round over every book / 帳面を全部見る 1 回 */
 export function watch(probe        = realProbe)        {
-  const out        = { woke: [], limited: [], busy: [] };
+  const out        = { woke: [], limited: [], busy: [], held: [] };
   const books = state().list(FOLDER).filter((k) => k.endsWith(".jsonl")).map((k) => k.slice(0, -".jsonl".length));
   for (const book of books) {
     for (const [family, minutes] of Object.entries(LIMITS)) {
@@ -136,9 +152,19 @@ export function watch(probe        = realProbe)        {
         const cwd = typeof s.open.cwd === "string" ? s.open.cwd : null;
         const lines = tailLines(transcript ?? "");
         const last = readSpanTranscript(lines).lastMs;
+        const info = { family, overdue_min: Math.round(late / 6000) / 10, limit_min: minutes, opened: s.open.at };
+        //   Guard 1, held: the transcript is still but the terminal is open. Not woken (a second process on one conversation may break
+        //   its transcript; the owner's policy 2026-12-16): the mark only, and the gate tells it at the conversation's next event /
+        //   守り 1 の止まり: 記録は止まっているが端末は開いている。起こさない（1 つの会話に過程を 2 つ立てると記録が壊れるおそれ。2026-12-16 の方針）。
+        //   印だけ置き、門が会話の次の行事で知らせる
+        if (!(last !== null && now() - last < MOVING_MS) && probe.held(transcript, cwd, session)) {
+          put(book, family, "overdue", { woke: false, held: true, ...info });
+          record(d, "note", "span_held", info);
+          out.held.push(book);
+          continue;
+        }
         //   Guard 1: moving / 守り 1: 動いている
         if ((last !== null && now() - last < MOVING_MS) || probe.busy(transcript, cwd, session)) { out.busy.push(book); continue; }
-        const info = { family, overdue_min: Math.round(late / 6000) / 10, limit_min: minutes, opened: s.open.at };
         //   Guard 4: the weekly limit; guards 2 and 3: the mark first, then the row / 守り 4: 週の上限。守り 2・3: 先に印、次に行
         if (probe.limited(lines)) {
           put(book, family, "overdue", { woke: false, ...info });

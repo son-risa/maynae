@@ -2528,8 +2528,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/span-policies.mts:191",
-   "why": "span-policies.mts の註「Counts only; it never stops」と 191 の note を読んだ",
+   "at": "packages/core/hooks/span-policies.mts:223",
+   "why": "span-policies.mts の註「Counts only; it never stops」と 223 の note を読んだ",
    "doubt": null
   },
   {
@@ -2553,8 +2553,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/span-policies.mts:329",
-   "why": "span-policies.mts の 329 の note（span_confirmed / span_unconfirmed）を読んだ",
+   "at": "packages/core/hooks/span-policies.mts:362",
+   "why": "span-policies.mts の 362 の note（span_confirmed / span_unconfirmed）を読んだ",
    "doubt": null
   },
   {
@@ -2578,7 +2578,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/span-policies.mts:191",
+   "at": "packages/core/hooks/span-policies.mts:223",
    "why": "span-policies.mts の onAsk と 185 の note（span_open）を読んだ",
    "doubt": null
   },
@@ -2603,7 +2603,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/span-policies.mts:329",
+   "at": "packages/core/hooks/span-policies.mts:362",
    "why": "span-policies.mts の onAnswer と 296 の note（span_confirmed / span_unconfirmed）を読んだ",
    "doubt": null
   }

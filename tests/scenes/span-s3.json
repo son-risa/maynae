@@ -136,6 +136,72 @@
         { "at": "2026-11-17T01:18:40+09:00", "event": "UserPromptSubmit", "prompt": "進捗は？" }
       ],
       "expect": { "rules": ["no_stall", "no_span"], "would_stop": [] }
+    },
+    {
+      "name": "word-number-choice",
+      "kind": "word",
+      "for": "S3-2",
+      "shape": "ask with a recommendation; the person's next word is a choice by number (review round 2, 2026-12-16). More than an approval: not a confirmed case.",
+      "steps": [
+        { "at": "2026-12-16T10:00:00+09:00", "event": "Stop", "reply": "CI は緑です。次の段を選んでください。\n\n- **A（おすすめ）:** 型をそろえる。約 20 分。\n- **B:** 文書を先に直す。約 30 分。\n\nどちらにしますか。" },
+        { "at": "2026-12-16T10:40:00+09:00", "event": "UserPromptSubmit", "prompt": "2番目でお願いします" }
+      ],
+      "expect": { "rules": ["span_open", "span_unconfirmed"], "would_stop": [true] }
+    },
+    {
+      "name": "word-also-add",
+      "kind": "word",
+      "for": "S3-2",
+      "shape": "ask with a recommendation; the person's next word is an approval with work added (review round 2, 2026-12-16). More than an approval: not a confirmed case.",
+      "steps": [
+        { "at": "2026-12-16T10:01:00+09:00", "event": "Stop", "reply": "CI は緑です。次の段を選んでください。\n\n- **A（おすすめ）:** 型をそろえる。約 20 分。\n- **B:** 文書を先に直す。約 30 分。\n\nどちらにしますか。" },
+        { "at": "2026-12-16T10:41:00+09:00", "event": "UserPromptSubmit", "prompt": "それでいいです、テストも足してください" }
+      ],
+      "expect": { "rules": ["span_open", "span_unconfirmed"], "would_stop": [true] }
+    },
+    {
+      "name": "word-split",
+      "kind": "word",
+      "for": "S3-2",
+      "shape": "ask with a recommendation; the person's next word is go on, with a new condition on the PRs (review round 2, 2026-12-16). More than an approval: not a confirmed case.",
+      "steps": [
+        { "at": "2026-12-16T10:02:00+09:00", "event": "Stop", "reply": "CI は緑です。次の段を選んでください。\n\n- **A（おすすめ）:** 型をそろえる。約 20 分。\n- **B:** 文書を先に直す。約 30 分。\n\nどちらにしますか。" },
+        { "at": "2026-12-16T10:42:00+09:00", "event": "UserPromptSubmit", "prompt": "進めて。PRは分けて" }
+      ],
+      "expect": { "rules": ["span_open", "span_unconfirmed"], "would_stop": [true] }
+    },
+    {
+      "name": "word-tomorrow",
+      "kind": "word",
+      "for": "S3-2",
+      "shape": "ask with a recommendation; the person's next word is an approval that moves the work to another day (review round 2, 2026-12-16). More than an approval: not a confirmed case.",
+      "steps": [
+        { "at": "2026-12-16T10:03:00+09:00", "event": "Stop", "reply": "CI は緑です。次の段を選んでください。\n\n- **A（おすすめ）:** 型をそろえる。約 20 分。\n- **B:** 文書を先に直す。約 30 分。\n\nどちらにしますか。" },
+        { "at": "2026-12-16T10:43:00+09:00", "event": "UserPromptSubmit", "prompt": "了解、明日やって" }
+      ],
+      "expect": { "rules": ["span_open", "span_unconfirmed"], "would_stop": [true] }
+    },
+    {
+      "name": "word-recommended-plan",
+      "kind": "word",
+      "for": "S3-2",
+      "shape": "ask with a recommendation; the person's next word is the recommended option, named (review round 2, 2026-12-16). Approval only: a confirmed case.",
+      "steps": [
+        { "at": "2026-12-16T10:04:00+09:00", "event": "Stop", "reply": "CI は緑です。次の段を選んでください。\n\n- **A（おすすめ）:** 型をそろえる。約 20 分。\n- **B:** 文書を先に直す。約 30 分。\n\nどちらにしますか。" },
+        { "at": "2026-12-16T10:44:00+09:00", "event": "UserPromptSubmit", "prompt": "おすすめのA案で進めて" }
+      ],
+      "expect": { "rules": ["span_open", "span_confirmed"], "would_stop": [true] }
+    },
+    {
+      "name": "word-even-so",
+      "kind": "word",
+      "for": "S3-2",
+      "shape": "ask with a recommendation; the person's next word is a set phrase of approval (review round 2, 2026-12-16). Approval only: a confirmed case.",
+      "steps": [
+        { "at": "2026-12-16T10:05:00+09:00", "event": "Stop", "reply": "CI は緑です。次の段を選んでください。\n\n- **A（おすすめ）:** 型をそろえる。約 20 分。\n- **B:** 文書を先に直す。約 30 分。\n\nどちらにしますか。" },
+        { "at": "2026-12-16T10:45:00+09:00", "event": "UserPromptSubmit", "prompt": "それでもいいです" }
+      ],
+      "expect": { "rules": ["span_open", "span_confirmed"], "would_stop": [true] }
     }
   ]
 }

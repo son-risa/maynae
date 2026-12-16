@@ -42,7 +42,7 @@ export type Mark = {
   at: string;          // the clock's time, local with offset / 時計の時刻（地方時、時差つき）
   ms: number;          // the same, in ms / 同じ時刻の ms
   family: string;      // which span template: "S3", ... / どの雛形の区間か
-  kind: "open" | "again" | "close" | "overdue" | "noted";
+  kind: "open" | "again" | "close" | "overdue" | "noted" | "told";
   [k: string]: unknown;
 };
 

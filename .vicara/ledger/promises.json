@@ -3039,5 +3039,73 @@
    "subject": "スパンの雛形 S3 の査読の巡 2 の直し: 承認の読み方・待ちと残りの否定・npm の claude"
   },
   "check": "TS の試験 test_gate_span-policies.ts: 見張り: 守り 1 の過程は ps の命令の行の頭で探す（lsof の名前は版の番号）。会話の id が命令の行にあれば動いている"
+ },
+ "PRM-461": {
+  "text": "承認の読み方の 6 文を場面で再生する: 「2番目でお願いします」「それでいいです、テストも足してください」「進めて。PRは分けて」「了解、明日やって」は確定にせず、「おすすめのA案で進めて」「それでもいいです」は確定にする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の巡 2 の残り: 承認の 6 文の場面・区間を開く語の打ち消し・端末を開いたまま止まった会話（12-16 の方針）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies 再生: word-number-choice（word S3-2）の行が期待どおり"
+ },
+ "PRM-462": {
+  "text": "区間を開く語（問い・返事を待つ・続ける・終わりを待つ・残りの仕事）は、どれも打ち消しと一緒に読む。語の後の同じ文に は・が・も＋打ち消しがあれば開かず、英語は語の前の not・no で読む。「まだ終わっていない」は打ち消しと読まない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の巡 2 の残り: 承認の 6 文の場面・区間を開く語の打ち消し・端末を開いたまま止まった会話（12-16 の方針）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: span-policies: 区間を開く語は、どれも打ち消しと一緒に読む（は・が・も の後の打ち消し、英語は前の not・no）"
+ },
+ "PRM-463": {
+  "text": "見張りは、記録が止まっているのに会話に claude の過程がいる（端末を開いたまま）区間を起こさず、overdue の印に held を付けて span_held を 1 行書く（1 つの会話に過程を 2 つ立てない。2026-12-16 の方針）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の巡 2 の残り: 承認の 6 文の場面・区間を開く語の打ち消し・端末を開いたまま止まった会話（12-16 の方針）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: 見張り: 端末を開いたまま止まった会話は起こさず「開いたまま止まっている」の印だけ置き、門が次の行事で 1 回知らせる（2026-12-16 の方針）"
+ },
+ "PRM-464": {
+  "text": "held の印のある区間は、門が会話の次の行事（人の一言か AskUserQuestion の答え）で 1 回だけ知らせ（held_told）、閉じる行に held を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "span-policies",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-16",
+   "subject": "スパンの雛形 S3 の巡 2 の残り: 承認の 6 文の場面・区間を開く語の打ち消し・端末を開いたまま止まった会話（12-16 の方針）"
+  },
+  "check": "TS の試験 test_gate_span-policies.ts: 見張り: 端末を開いたまま止まった会話は起こさず「開いたまま止まっている」の印だけ置き、門が次の行事で 1 回知らせる（2026-12-16 の方針）"
  }
 }

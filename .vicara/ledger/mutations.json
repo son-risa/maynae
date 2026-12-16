@@ -9196,5 +9196,161 @@
   "why": "明日と決めた残りで開く",
   "by": "maynae",
   "promise": "PRM-458"
+ },
+ {
+  "key": "0f3e0dfa13539e41",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "        if (!NEGATED_AFTER.test(t.slice(at + m[0].length)) && !NEGATED_BEFORE.test(t.slice(0, at))) return true;",
+  "replace": "        return true;",
+  "expect_red": [
+   "TST-2033"
+  ],
+  "why": "区間を開く語の打ち消しを読まない",
+  "by": "maynae",
+  "promise": "PRM-462"
+ },
+ {
+  "key": "ce109997db3b8020",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "!NEGATED_BEFORE.test(t.slice(0, at))",
+  "replace": "true",
+  "expect_red": [
+   "TST-2033"
+  ],
+  "why": "英語の前の打ち消しを読まない",
+  "by": "maynae",
+  "promise": "PRM-462"
+ },
+ {
+  "key": "d0f8f1f922064029",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "const ASK = said(ASK_WORDS);",
+  "replace": "const ASK = ASK_WORDS;",
+  "expect_red": [
+   "TST-2033"
+  ],
+  "why": "問いの打ち消しを読まない",
+  "by": "maynae",
+  "promise": "PRM-462"
+ },
+ {
+  "key": "383228e6b34cbab0",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "const OWNER_WAIT = said(OWNER_WAIT_WORDS);",
+  "replace": "const OWNER_WAIT = OWNER_WAIT_WORDS;",
+  "expect_red": [
+   "TST-2033"
+  ],
+  "why": "返事を待つの打ち消しを読まない",
+  "by": "maynae",
+  "promise": "PRM-462"
+ },
+ {
+  "key": "8f57197469bc6864",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "const WAITS = said(WAITS_WORDS);",
+  "replace": "const WAITS = WAITS_WORDS;",
+  "expect_red": [
+   "TST-2033"
+  ],
+  "why": "終わりを待つの打ち消しを読まない",
+  "by": "maynae",
+  "promise": "PRM-462"
+ },
+ {
+  "key": "2669e231f3059846",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "const LEFT_LISTED = said(LEFT_LISTED_WORDS);",
+  "replace": "const LEFT_LISTED = LEFT_LISTED_WORDS;",
+  "expect_red": [
+   "TST-2033"
+  ],
+  "why": "残りの仕事の打ち消しを読まない",
+  "by": "maynae",
+  "promise": "PRM-462"
+ },
+ {
+  "key": "badf41987040c4b4",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "(?:は|が|も)(?:ありません",
+  "replace": "(?:)(?:ありません",
+  "expect_red": [
+   "TST-2033"
+  ],
+  "why": "「まだ終わっていない」を打ち消しと読む",
+  "by": "maynae",
+  "promise": "PRM-462"
+ },
+ {
+  "key": "1829588f231ee1c1",
+  "file": "packages/core/hooks/span-watch.mts",
+  "find": "        if (!(last !== null && now() - last < MOVING_MS) && probe.held(transcript, cwd, session)) {",
+  "replace": "        if (false) {",
+  "expect_red": [
+   "TST-2034"
+  ],
+  "why": "端末を開いたまま止まった会話を印さない",
+  "by": "maynae",
+  "promise": "PRM-463"
+ },
+ {
+  "key": "29615acc6a115ee5",
+  "file": "packages/core/hooks/span-watch.mts",
+  "find": "          put(book, family, \"overdue\", { woke: false, held: true, ...info });",
+  "replace": "",
+  "expect_red": [
+   "TST-2034"
+  ],
+  "why": "止まった会話に印を置かない",
+  "by": "maynae",
+  "promise": "PRM-463"
+ },
+ {
+  "key": "674c723b6751fcf9",
+  "file": "packages/core/hooks/span-watch.mts",
+  "find": "          record(d, \"note\", \"span_held\", info);",
+  "replace": "",
+  "expect_red": [
+   "TST-2034"
+  ],
+  "why": "止まった会話の行を書かない",
+  "by": "maynae",
+  "promise": "PRM-463"
+ },
+ {
+  "key": "f455edf9cca0e518",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "  if (!cur || cur.after.some((m) => m.kind === \"told\")) return;",
+  "replace": "  if (!cur) return;",
+  "expect_red": [
+   "TST-2034"
+  ],
+  "why": "止まった会話に何度も知らせる",
+  "by": "maynae",
+  "promise": "PRM-464"
+ },
+ {
+  "key": "adb8653460a03b3e",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "    if (d.hook_event_name === \"UserPromptSubmit\" || (d.hook_event_name === \"PostToolUse\" && d.tool_name === \"AskUserQuestion\")) tellHeld(d);",
+  "replace": "",
+  "expect_red": [
+   "TST-2034"
+  ],
+  "why": "止まった会話に知らせない",
+  "by": "maynae",
+  "promise": "PRM-464"
+ },
+ {
+  "key": "4395925b912718a5",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "  const held = cur.after.some((m) => m.kind === \"overdue\" && m.held === true);",
+  "replace": "  const held = false;",
+  "expect_red": [
+   "TST-2034"
+  ],
+  "why": "閉じる行に held を書かない",
+  "by": "maynae",
+  "promise": "PRM-464"
  }
 ]

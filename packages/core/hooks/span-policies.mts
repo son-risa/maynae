@@ -41,7 +41,7 @@
 //   S3-3 (stopping) is not built: the Stop row says would_stop (a policy could have chosen, nothing excluded) so the rate can be read,
 //   30 rows a type, before the owner decides (12-10).
 //   S3-3（止める）は作らない。Stop の行に would_stop（方針で選べた・外す問いが無い）を書き、オーナーが決める前に型ごとに 30 件を読めるようにする（12-10）。
-import { falsy, isEntry, PY_WS, recorder, run, tailLines, type Payload } from "./lib/gate.mts";
+import { emit, falsy, isEntry, PY_WS, recorder, run, tailLines, text, type Payload } from "./lib/gate.mts";
 import { atEvent, gistKey, now, openSpan, put, type Mark } from "./lib/span-book.mts";
 import { readSpanTranscript, type Read } from "./lib/span-transcript.mts";
 import { judge } from "./lib/watch-core.mts";
@@ -68,6 +68,7 @@ export const RULES = [
   "not_person",         // UserPromptSubmit: a notice, not the person's word / 知らせで、人の一言でない
   "second_stop",        // (not written since 2026-12-16: the second Stop is judged as the last reply) / （2026-12-16 から書かない: 2 回目の Stop も最後の返事として判じる）
   "span_withdrawn",     // the second Stop of a turn is no stall: the first Stop's opening is withdrawn / 同じターンの 2 回目の Stop が止まりでない: 1 回目の開きを取り下げた
+  "held_told",          // UserPromptSubmit or the answer: the watcher found the span held open (terminal open, not woken); told once / 見張りが「開いたまま止まっている」と印した区間を、次の行事で 1 回知らせた
   "watcher_word",       // UserPromptSubmit: the watcher's own waking text, not the person's word / 見張りが起こした文で、人の一言でない
   "check_failed",       // the check failed (does not stop) / 確かめが落ちた（止めない）
   "not_applicable",     // another event / 行事が違う
@@ -86,12 +87,35 @@ const lines = (msg: string): string[] => msg.split(LINES).map((l) => l.replace(S
 const LABEL = (ja: string, en: string): RegExp => new RegExp(`^(?:[-*>]\\s*)?\\**(?:${ja}|${en})\\**\\s*[:：]`, "iu");
 const FORM = { decide: LABEL("決めてほしいこと", "To decide"), recommend: LABEL("おすすめ", "Recommended"), undo: LABEL("戻せるか", "Can it be undone") };
 const NO_UNDO = /戻せない|元に戻らない|取り消せない|cannot be undone|not reversible|irreversible/iu;
-const ASK = /て(?:も)?(?:よい|いい|よろしい)(?:です|でしょう)か|進めますか|しますか|どれ(?:に|を|から)|どちら(?:に|を|から|で)|お返事を(?:いただ|くださ)|ご判断|決めていただ|選んでください|いかがでしょうか|いかがですか|(?:と|を)?(?:だけ)?返してください|shall I|should I|which (?:one|do you)|let me know (?:which|if)/iu;
+//   Every phrase that opens a span is read with its negation: "nothing to wait for", "no work is left", "there is no need to ask"
+//   (2026-12-16, review round 2: the negation was read in two phrases only). The negation must follow the phrase in the same sentence
+//   with a particle (は・が・も) right before it, so "not finished yet" (終わっていない) stays a statement of work /
+//   区間を開く語は、どれも打ち消しと一緒に読む:「待つものはありません」「残っている仕事はありません」「聞く必要はありません」（2026-12-16、
+//   査読の巡 2: 打ち消しを読むのが 2 つの語だけだった）。打ち消しは同じ文の中で語の後に来て、すぐ前に は・が・も があるものだけ。
+//   「まだ終わっていない」は仕事の話のまま
+const NEGATED_AFTER = /^[^\n。.!?！？]{0,12}?(?:は|が|も)(?:ありません|ございません|無い|ない|不要|要りません)/u;
+const NEGATED_BEFORE = /\b(?:no|nothing|not|never|without)\s+(?:\S+\s+){0,2}$/iu;
+/** A phrase that counts only when it is not negated / 打ち消されていないときだけ当たる語 */
+export function said(words: RegExp): { test(t: string): boolean } {
+  const g = new RegExp(words.source, words.flags.includes("g") ? words.flags : words.flags + "g");
+  return {
+    test(t: string): boolean {
+      for (const m of t.matchAll(g)) {
+        const at = m.index ?? 0;
+        if (!NEGATED_AFTER.test(t.slice(at + m[0].length)) && !NEGATED_BEFORE.test(t.slice(0, at))) return true;
+      }
+      return false;
+    },
+  };
+}
+const ASK_WORDS = /て(?:も)?(?:よい|いい|よろしい)(?:です|でしょう)か|進めますか|しますか|どれ(?:に|を|から)|どちら(?:に|を|から|で)|お返事を(?:いただ|くださ)|ご判断|決めていただ|選んでください|いかがでしょうか|いかがですか|(?:と|を)?(?:だけ)?返してください|shall I|should I|which (?:one|do you)|let me know (?:which|if)/iu;
+const ASK = said(ASK_WORDS);
 //   A question line anywhere in the reply (added 2026-12-16: a question in the middle, its recommendation under it, and a closing list
 //   after it was missed by the last six lines) / 返事のどこかの問いの行（2026-12-16 に足した: 途中の問いとその下のおすすめ、後ろに一覧が続く形を、最後の 6 行では取りこぼした）
 const QLINE = /て(?:も)?(?:よい|いい)か[。？?]?\**$|(?:ますか|でしょうか)[。？?]?\**$|[?？]\**$/u;
 const RECOMMEND = /おすすめ|推奨|お勧め|\(Recommended\)|recommend/iu;
-const OWNER_WAIT = /(?:さん|オーナー|あなた)(?:の|から)(?:返事|返信|答え|お返事)を待|お返事を待|waiting for your (?:reply|answer)/iu;
+const OWNER_WAIT_WORDS = /(?:さん|オーナー|あなた)(?:の|から)(?:返事|返信|答え|お返事)を待|お返事を待|waiting for your (?:reply|answer)/iu;
+const OWNER_WAIT = said(OWNER_WAIT_WORDS);
 
 //   Questions that must be asked (kept out of the family): a permission word only the person can give (12-08), a step that cannot be
 //   undone, money, law, data. Read only in the question lines and the form's lines: "if a step that cannot be undone comes up, I will tell
@@ -106,14 +130,17 @@ const MONEY_LAW_DATA = /お金|費用|料金|課金|支払|請求|購入|契約|
 
 //   A promise of more work at the end of the reply, with nothing running, is a silent stop (the reply said work goes on and the turn
 //   ended) / 返事の終わりで仕事を続けると約束し、走っている物が無いのは、黙った止まり（続けると書いてターンが終わった）
-const GOES_ON = /あと(?:約|およそ)?\s*\d+\s*分|これから.{0,30}(?:します|始めます|進めます)|(?:進め|始め|取りかかり|続け|入り)ます[。.]?$|\bI(?:'ll| will) (?:now )?(?:start|continue|go on|proceed)/u;
+const GOES_ON_WORDS = /あと(?:約|およそ)?\s*\d+\s*分|これから.{0,30}(?:します|始めます|進めます)|(?:進め|始め|取りかかり|続け|入り)ます[。.]?$|\bI(?:'ll| will) (?:now )?(?:start|continue|go on|proceed)/u;
+const GOES_ON = said(GOES_ON_WORDS);
 //   Work the reply itself lists as left and not started / 返事が自分で「残っている・まだ始めていない」と書いた仕事
 //   Waiting for work to finish with nothing running (2026-12-16: a teammate had already sent idle_notification, and the reply said it
 //   still ran) / 何も走っていないのに作業の終わりを待つと書く（2026-12-16: 仲間はもう idle_notification を出していたのに、返事は走っていると書いた）
 //   "Nothing to wait for" is no wait (2026-12-16, review round 2) / 「待つものはありません」は待ちでない（2026-12-16、査読の巡 2）
-const WAITS = /(?:終わり|返り|結果|完了)を待(?:ちます|っています|つ(?![^\n。]{0,8}(?:ありません|無い|ない|ございません)))|\bwait(?:ing)? for (?:it|them|the (?:job|run|agent|teammate)s?) to (?:finish|return)/u;
+const WAITS_WORDS = /(?:終わり|返り|結果|完了)を待(?:ちます|っています|つ(?![^\n。]{0,8}(?:ありません|無い|ない|ございません)))|\bwait(?:ing)? for (?:it|them|the (?:job|run|agent|teammate)s?) to (?:finish|return)/u;
+const WAITS = said(WAITS_WORDS);
 //   "No work is left" is not a list of work left (2026-12-16, review) / 「残っている仕事はありません」は残りの一覧ではない（2026-12-16、査読）
-const LEFT_LISTED = /残っている仕事(?![^\n。]{0,6}(?:ありません|無い|ない|ございません))|残りの\s*\d+\s*(?:本|件|つ)(?![^\n]{0,20}(?:明日|来週|後日)(?:に回|やる|と決め))|まだ始めていません|まだ手を付けていません|\bremaining work\b|\bnot started yet\b/iu;
+const LEFT_LISTED_WORDS = /残っている仕事(?![^\n。]{0,6}(?:ありません|無い|ない|ございません))|残りの\s*\d+\s*(?:本|件|つ)(?![^\n]{0,20}(?:明日|来週|後日)(?:に回|やる|と決め))|まだ始めていません|まだ手を付けていません|\bremaining work\b|\bnot started yet\b/iu;
+const LEFT_LISTED = said(LEFT_LISTED_WORDS);
 
 export type Stall = { type: "ask" | "silent"; form: string; gist: string; excluded: boolean; would_stop: boolean; self_left: number } | null;
 
@@ -330,15 +357,30 @@ function closes(d: Payload, session: string, cur: NonNullable<ReturnType<typeof 
   const why = confirmed ? "approved" : approved ? "excluded" : "more_than_approval";
   const notices = noticesBetween(transcriptOf(d)?.read ?? null, cur.open.ms, end);
   const woke = cur.after.some((m) => m.kind === "overdue" && m.woke === true);
+  const held = cur.after.some((m) => m.kind === "overdue" && m.held === true);
   const m = put(session, FAMILY, "close", { confirmed, close_why: why, minutes, rewrites, notices });
   record(d, "note", confirmed ? "span_confirmed" : "span_unconfirmed",
-    { stall_type: cur.open.stall_type, stall_form: cur.open.stall_form, close_why: why, minutes, rewrites, stalls, notices, woke, opened: cur.open.at, span_at: m.at });
+    { stall_type: cur.open.stall_type, stall_form: cur.open.stall_form, close_why: why, minutes, rewrites, stalls, notices, woke, held, opened: cur.open.at, span_at: m.at });
 }
 
 /** **Never stops, a crash included** (a Stop gate's crash closes with a block in run(), so it is caught here) /
  *  **落ちても止めない**（run() は落ちた Stop の門を block で閉じるので、ここで受ける） */
+/** The watcher left a held mark (the terminal was open, so it did not wake): tell the conversation once, at its next event that can
+ *  carry a note / 見張りが「開いたまま止まっている」の印を置いた（端末が開いていたので起こさなかった）: 文を渡せる次の行事で 1 回知らせる */
+function tellHeld(d: Payload): void {
+  const session = typeof d.session_id === "string" ? d.session_id : "";
+  const cur = openSpan(session, FAMILY);
+  if (!cur || cur.after.some((m) => m.kind === "told")) return;
+  const h = cur.after.find((m) => m.kind === "overdue" && m.held === true);
+  if (!h) return;
+  put(session, FAMILY, "told", {});
+  record(d, "note", "held_told", { overdue_min: h.overdue_min, limit_min: h.limit_min });
+  emit({ note: { event: String(d.hook_event_name), text: text("span-policies.held", { minutes: h.limit_min }) } });
+}
+
 function main(d: Payload): void {
   try {
+    if (d.hook_event_name === "UserPromptSubmit" || (d.hook_event_name === "PostToolUse" && d.tool_name === "AskUserQuestion")) tellHeld(d);
     if (d.hook_event_name === "Stop") onStop(d);
     else if (d.hook_event_name === "UserPromptSubmit") onPrompt(d);
     else if (d.hook_event_name === "PreToolUse" && d.tool_name === "AskUserQuestion") onAsk(d);

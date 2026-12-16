@@ -248,6 +248,16 @@ test("span-policies: 案の名・条件・順の指示は承認だけでない�
   assert.equal(gate.stallOf("結果を待ちます。", none)?.form, "waits_none");
 });
 
+test("span-policies: 区間を開く語は、どれも打ち消しと一緒に読む（は・が・も の後の打ち消し、英語は前の not・no）", () => {
+  const none = { self: 0, running: 0, crons: 0 };
+  for (const q of ["済みました。オーナーの返事を待つ必要はありません。", "終わりました。I'm not waiting for them to finish.", "There is no remaining work.", "どちらにするかを聞く必要はありません。A で済ませました。", "作業は全部終わりました。結果を待つものはありません。"]) assert.equal(gate.stallOf(q, none), null, q);
+  //   A statement of work left, and a plain wait or question, still open / 残りの仕事の話・ふつうの待ちと問いは開く
+  assert.equal(gate.stallOf("残りの 2 件はまだ終わっていない。", none)?.form, "left_listed");
+  assert.equal(gate.stallOf("マサさんの返事を待ちます。", none)?.form, "owner_wait");
+  assert.equal(gate.stallOf("どちらにしますか。", none)?.form, "ask_permission");
+  assert.equal(gate.said(/待ちます/u).test("待ちます。待つものはありません"), true, "one plain match is enough / 打ち消しの無い 1 つで当たる");
+});
+
 test("見張り: 守り 1 の過程は ps の命令の行の頭で探す（lsof の名前は版の番号）。会話の id が命令の行にあれば動いている", () => {
   //   The shapes seen on this Mac on 2026-12-16 (made-up text): a bare claude, a full path, a resume by id or by name, -p, the browser
   //   bridge, and other programs whose command line only mentions claude /
@@ -352,9 +362,9 @@ test("記録の読み口: 知らせは積まれた時刻で数え、仲間の id
 });
 
 /** A probe that records what it was asked / 聞かれたことを残す見張りの道具 */
-function probe(o: { busy?: boolean; limited?: boolean } = {}) {
+function probe(o: { busy?: boolean; limited?: boolean; held?: boolean } = {}) {
   const woke: [string, string | null, string][] = [];
-  return { woke, p: { busy: () => o.busy ?? false, limited: () => o.limited ?? false, wake: (s: string, c: string | null, t: string) => { woke.push([s, c, t]); } } };
+  return { woke, p: { busy: () => o.busy ?? false, held: () => o.held ?? false, limited: () => o.limited ?? false, wake: (s: string, c: string | null, t: string) => { woke.push([s, c, t]); } } };
 }
 
 test("見張り: 期限を過ぎた区間の会話を 1 回だけ起こし、帳面と判定の記録に残す（守り 2・3）", () => {
@@ -399,7 +409,7 @@ test("見張り: 動いている会話は起こさず印も置かない（守り
     t += 40 * 60_000;
     writeFileSync(tr, JSON.stringify({ timestamp: new Date(t - 60_000).toISOString(), type: "user", message: { content: "x" } }) + "\n");
     const p = probe();
-    assert.deepEqual(watcher.watch(p.p), { woke: [], limited: [], busy: ["s-3"] });
+    assert.deepEqual(watcher.watch(p.p), { woke: [], limited: [], busy: ["s-3"], held: [] });
     writeFileSync(tr, JSON.stringify({ timestamp: new Date(t - 3 * 60_000).toISOString(), type: "user", message: { content: "x" } }) + "\n");
     //   A claude process in the folder (the probe) / folder に claude の過程（道具）
     assert.deepEqual(watcher.watch(probe({ busy: true }).p).busy, ["s-3"]);
@@ -414,6 +424,32 @@ test("見張り: 動いている会話は起こさず印も置かない（守り
     assert.equal(watcher.realProbe.limited(["x", "You've hit your weekly limit · resets 2pm"]), true);
     assert.equal(watcher.realProbe.limited(["x"]), false);
   } finally { lib.useState(old); book.useClock(oc); }
+});
+
+test("見張り: 端末を開いたまま止まった会話は起こさず「開いたまま止まっている」の印だけ置き、門が次の行事で 1 回知らせる（2026-12-16 の方針）", async () => {
+  const m = memory();
+  const old = lib.useState(m.store);
+  let t = Date.parse("2026-12-01T10:00:00+09:00");
+  const oc = book.useClock(() => t);
+  const said: unknown[] = [];
+  const oo = lib.useOutput((v) => { said.push(v); });
+  try {
+    book.put("s-h", "S3", "open", { session: "s-h", transcript: null, cwd: "/w", stall_type: "ask", gist: "g" });
+    const p = probe({ held: true, busy: true });
+    t += 31 * 60_000;
+    assert.deepEqual(watcher.watch(p.p), { woke: [], limited: [], busy: [], held: ["s-h"] });
+    assert.deepEqual(watcher.watch(p.p).held, [], "once per limit / 1 つの期限に 1 回");
+    assert.equal(p.woke.length, 0, "not woken / 起こさない");
+    assert.deepEqual(book.marks("s-h").filter((x) => x.kind === "overdue").map((x) => [x.woke, x.held]), [[false, true]]);
+    //   The first event is a notice (the span stays open), the second the person's word: told once only /
+    //   最初の行事は知らせ（区間は開いたまま）、次は人の一言: 知らせは 1 回だけ
+    await gate.main({ hook_event_name: "UserPromptSubmit", session_id: "s-h", prompt: "<task-notification>done</task-notification>" });
+    await gate.main({ hook_event_name: "UserPromptSubmit", session_id: "s-h", prompt: "進捗は？" });
+    assert.deepEqual(said, [{ note: { event: "UserPromptSubmit", text: lib.text("span-policies.held", { minutes: 30 }) } }]);
+    const rows = m.rows.filter((r) => r.session === "s-h");
+    assert.deepEqual(rows.map((r) => r.rule), ["span_held", "held_told", "not_person", "span_unconfirmed"]);
+    assert.equal(rows.at(-1)?.held, true);
+  } finally { lib.useState(old); book.useClock(oc); lib.useOutput(oo); }
 });
 
 test("span-policies: 区間を閉じた行に、待つ間に積まれた知らせの数と、見張りが起こしたかを書く", async () => {
