@@ -1824,26 +1824,26 @@
   "promise": "PRM-184"
  },
  {
-  "key": "4baca5cbbdf2edb6",
+  "key": "72739cf4e5989d6a",
   "file": "packages/core/hooks/progress-guard.mts",
-  "find": "  if (!HEAD.some((h) => first.startsWith(h)))",
+  "find": "  if (!said)",
   "replace": "  if (false)",
   "expect_red": [
-   "TST-725"
+   "TST-1921"
   ],
-  "why": "★ **1 行目を見ないと、「承知しました。」で始まる返事でも表さえ在れば通し、何を待っているかを 1 行目で言わなくなる**（2026-10-20）",
+  "why": "★ **1 行目を見ないと、「承知しました。」で始まる返事でも表さえ在れば通し、いまの状態（進行中・止まっていた・作業なし）を 1 行目で言わなくなる**（2026-10-20。2026-12-16 に 3 つの状態の形へ移した）",
   "by": "skill",
   "promise": "PRM-185"
  },
  {
-  "key": "1a2791d7a5ee06a6",
+  "key": "937f44cb52a043b3",
   "file": "packages/core/hooks/progress-guard.mts",
-  "find": "  if (!(rows.some((r) => has(r, LEFT)) && rows.some((r) => has(r, MINUTES))))",
-  "replace": "  if (!rows.length)",
+  "find": "  if (said !== \"none\" && !(rows.some((r) => has(r, LEFT)) && rows.some((r) => has(r, MINUTES))))",
+  "replace": "  if (said !== \"none\" && !rows.length)",
   "expect_red": [
-   "TST-725"
+   "TST-1921"
   ],
-  "why": "★ **表の中の「残り」と分を見ないと、残り分数の欄の無い表（仕事と状態だけ）でも通し、あと何分かを答えない**（2026-10-20）",
+  "why": "★ **表の中の「残り」と分を見ないと、残り分数の欄の無い表（仕事と状態だけ）でも通し、あと何分かを答えない**（2026-10-20。2026-12-16 に、作業なしの返事には表を求めない形へ移した）",
   "by": "skill",
   "promise": "PRM-185"
  },
@@ -1872,28 +1872,40 @@
   "promise": "PRM-186"
  },
  {
-  "key": "7bbe974cc4592735",
+  "key": "4d4574805f48c116",
   "file": "packages/core/hooks/progress-guard.mts",
-  "find": "  if (DONE.test(foldI(first.split(/[。.!！]/u)[0])))",
-  "replace": "  if (false)",
+  "find": "  if (NONE.includes(sentence)) return \"none\";",
+  "replace": "  if (false) return \"none\";",
   "expect_red": [
-   "TST-727"
+   "TST-1922"
   ],
-  "why": "★ **完了の 1 行目を見ないと、「柱 3 を合流しました」と終わりを告げた返事まで止め、待つものの無い表を書き直させる**（2026-10-20、査読の指摘）",
+  "why": "★ **作業なしの 1 行目を読まないと、「いま実施している作業はありません」と返した返事まで止め、待つものの無い表を書き直させる**（2026-12-16、オーナーの決め。完了の 1 行目を通していた的を置き換えた）",
   "by": "skill",
   "promise": "PRM-187"
  },
  {
-  "key": "ead13dfb92fb21c5",
+  "key": "0351a1e38559064d",
   "file": "packages/core/hooks/progress-guard.mts",
-  "find": "  return body.length > 0 && body.every((r) => r.length > col && ZERO.test(foldI(r[col])));",
-  "replace": "  return false;",
+  "find": "  else if (said !== \"stopped\" && haltedRow(ls))",
+  "replace": "  else if (false)",
   "expect_red": [
-   "TST-727"
+   "TST-1921"
   ],
-  "why": "★ **表の残りの欄を読まないと、残りがどれも 0 分・済みの表を返しても 1 行目が無いと止める**（2026-10-20、査読の指摘）",
+  "why": "★ **表の状態の欄を見ないと、止まっていた仕事があるのに「進めています」で始めた返事を通し、読み手は止まっていたことに気づかない**（2026-12-16、オーナーの決め: 1 つでも止まっていたら「止まっていました」。表の残りがどれも 0 分の返事を通していた的を置き換えた）",
   "by": "skill",
-  "promise": "PRM-187"
+  "promise": "PRM-185"
+ },
+ {
+  "key": "7bb317c459e86f0a",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  if (STOPPED.some((h) => first.startsWith(h))) return \"stopped\";",
+  "replace": "  if (false) return \"stopped\";",
+  "expect_red": [
+   "TST-726"
+  ],
+  "why": "★ **「止まっていました。」の 1 行目を読まないと、止まっていたことを先に告げた形どおりの返事まで止め、書き直させる**（2026-12-16、オーナーの決め）",
+  "by": "skill",
+  "promise": "PRM-186"
  },
  {
   "key": "bf0ac692c39c20d2",
