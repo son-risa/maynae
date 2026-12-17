@@ -40,7 +40,7 @@ AMATE について（AMATE のコードを読んだ答え。2026-12-02）:
 | 芯が頼む口（芯の側で形を決め、口が中身を渡す） | **状態の置き場**（file かデータベースか）・**記録の読み口**（人の文・最後の返事・直前の道具の結果）・**道具の名前の対応**（`files` の read を Read に、など）・**命令の走る先**（repo がどの計算機にあるか） | 知らない（口が差し込む） |
 | 作法 `packages/manners` | SKILL.md 3 つと plain-lint | 知らない |
 | 体 `packages/bodies` | 役・使える道具の種類・指示文を中立の形で 1 つずつ | 知らない |
-| 送る道具 `packages/send` | 監査ログから機微な情報を取り除いて転送する | 知らない |
+| 隠した写しを作る道具 `packages/send` | 監査ログから機微な情報を取り除いた写しを手元に作る。何も送らない | 知らない |
 | 口 `adapters/<ハーネス>` | ハーネスの出来事と道具の名前を芯の形に直す。体の file をハーネスの形で作る。「できること」の申告を持つ | 1 つだけ知る |
 
 ## 4. 口の「できること」の申告
@@ -61,7 +61,7 @@ AMATE について（AMATE のコードを読んだ答え。2026-12-02）:
 packages/core/          芯
 packages/manners/       作法と plain-lint
 packages/bodies/        体の中立の定義
-packages/send/          送る道具
+packages/send/          隠した写しを作る道具
 adapters/claude-code/   芯を読み込み、Claude Code の JSON に直す口
 adapters/amate/         芯を関数として呼ぶ口（次に作る）
 dist/claude-code/       組み立ての結果（前の plugins/maynae に当たる。repo にも置く）
