@@ -40,7 +40,7 @@ About AMATE (answers from reading AMATE's code, 2026-12-02):
 | Ports the core asks for (the core defines the shape, the adapter supplies it) | **Where state is kept** (files or a database), **how the record is read** (the person's words, the last reply, the result of the last tool), **tool name mapping** (`files` read to Read, and so on), **where commands run** (which machine holds the repo) | no (the adapter plugs them in) |
 | Manners `packages/manners` | The 3 SKILL.md files and plain-lint | no |
 | Bodies `packages/bodies` | One harness-neutral definition per body: role, kinds of tools it may use, instructions | no |
-| Send `packages/send` | Filters sensitive information out of the audit log for forwarding | no |
+| Masking tool `packages/send` | Makes a copy of the audit log on your machine with sensitive information removed; sends nothing | no |
 | Adapter `adapters/<harness>` | Turns the harness's events and tool names into the core's shape. Writes the body files in the harness's format. Declares what the harness can do | one harness only |
 
 ## 4. What each adapter declares
@@ -61,7 +61,7 @@ The result of the matching goes into a table in the docs automatically. The prem
 packages/core/          the core
 packages/manners/       manners and plain-lint
 packages/bodies/        harness-neutral body definitions
-packages/send/          the send tool
+packages/send/          the masking tool
 adapters/claude-code/   loads the core and speaks Claude Code's JSON
 adapters/amate/         calls the core as a function (next)
 dist/claude-code/       the build output (formerly plugins/maynae; also kept in the repo)

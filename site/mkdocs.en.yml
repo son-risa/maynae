@@ -66,7 +66,7 @@ nav:
   - Gates (hooks): gates.md
   - Manners (skills): skills.md
   - Bodies (subagents): agents.md
-  - Forwarding tool: send.md
+  - Masking tool: send.md
   - Tests and checks: tests.md
   - Extending: extending.md
   - Requirements tables: requirements.md

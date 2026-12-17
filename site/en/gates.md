@@ -67,4 +67,4 @@ The list per gate and per condition is the rules table (`rules.json`) in the [re
 
 ## Audit log
 
-Each gate writes one JSON line per decision to `<state>/guard.jsonl`: which gate, when, what it matched, and whether it stopped or let through. To take it elsewhere, filter it with the [forwarding tool](send.md).
+Each gate writes one JSON line per decision to `<state>/guard.jsonl`: which gate, when, what it matched, and whether it stopped or let through. To make a copy with sensitive information removed, use the [masking tool](send.md); it sends nothing.

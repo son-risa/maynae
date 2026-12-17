@@ -10,7 +10,7 @@ There are three parts.
 - **Gates (hooks)**: small scripts that run before and after the agent uses a tool and when it ends its turn. They stop a move that breaks a manner, or add a note. A stop names the manner to read.
 - **Bodies (subagents)**: subagents for reviewing one point with several reviewers who do not know each other's judgments.
 
-There is also a tool that filters sensitive information out of the gates' audit log for forwarding (`send/`).
+There is also a tool that makes a copy of the gates' audit log with sensitive information removed (`send/`). It sends nothing; whether and how to send the copy is up to you.
 
 ## Supported harnesses
 
@@ -31,7 +31,7 @@ Today the gates are written in the shape of Claude Code's hook input and output.
 - **`research-manners`**: how to search, count and check before saying "there is none", "that is all" or "I checked". Decide what to look for and how far before searching; say where you searched and where you did not. 10 things not to do are checked before replying.
 - **`requirements-manners`**: the order of work for turning an existing system into requirements, requirement details tied to tests, and documents (an inventory from the code, the seven lists, non-functional requirements, details, the ledger, documents, the CI that checks them), with the stumbles met at each step.
 
-What each gate decides, which hook events it runs at, and which properties of Claude Code it relies on are written as tables in [docs/requirements/](docs/requirements/README.md), with one page per gate in [docs/gates/](docs/gates/README.md). An overview of the five parts (gates, bodies, manners, the forwarding tool, tests) starts at [site/en/index.md](site/en/index.md).
+What each gate decides, which hook events it runs at, and which properties of Claude Code it relies on are written as tables in [docs/requirements/](docs/requirements/README.md), with one page per gate in [docs/gates/](docs/gates/README.md). An overview of the five parts (gates, bodies, manners, the masking tool, tests) starts at [site/en/index.md](site/en/index.md).
 
 ## Gates (hooks)
 
@@ -64,9 +64,13 @@ What each gate decides, which hook events it runs at, and which properties of Cl
 
   `watch` is a regular expression that finds the things the list is about (its first group, or the whole match). A Write or Edit that adds a watched thing **not** in `items` is stopped. Any write to the list file itself is stopped too, with no word to let it pass: only a person edits the list. Without `MAYNAE_LIST` the gate sleeps.
 
-## Filtering an audit log before forwarding it
+## A watcher that wakes a stopped conversation (off unless you turn it on)
 
-`send/mask_log.ts` filters sensitive information out of the gates' audit log (the decision log) for forwarding. It writes a copy of the decision log with only the fields on a list. Fixed words outside the list become `other`, identifiers become salted hashes, gate versions (a commit head or vX.Y.Z) are kept as is, free text is never written, and timestamps keep only the minute. Your own rules in `~/.config/maynae/send.json` (`{"drop": [...], "hash": [...]}`) can only make the copy smaller; any other key stops the run and writes nothing. It prints counts only, never values.
+`hooks/span-watch.mts` is a watcher that wakes a conversation that stopped with work left. **maynae does not register it anywhere, so by default it never runs.** It runs only if you yourself register it with launchd or cron. When it runs, it looks for a conversation that has been left past its time limit (now 30 minutes) and wakes it with `claude --resume <session> -p <short text>` on your own machine, once for each stopped span of work. The text asks the conversation to report where things stand or to go on with the work. It does not wake a conversation while it is moving, while its terminal is still open, or while the weekly limit notice shows, and it writes one line to the decision log each time. The watcher itself sends nothing anywhere. But the woken conversation runs as the same Claude Code you use when you type: it talks to the model as usual, and it may use tools within that conversation's permissions. Whether to turn it on is your decision. Details are in [docs/gates/span-policies.md](docs/gates/span-policies.md).
+
+## Making a masked copy of the audit log (it sends nothing)
+
+`send/mask_log.ts` makes a copy of the gates' audit log (the decision log) on your own machine, with sensitive information removed. **This tool sends nothing.** Whether to send the copy anywhere, and how, is up to you. The copy keeps only the fields on a list. Fixed words outside the list become `other`, identifiers become salted hashes, gate versions (a commit head or vX.Y.Z) are kept as is, free text is never written, and timestamps keep only the minute. Your own rules in `~/.config/maynae/send.json` (`{"drop": [...], "hash": [...]}`) can only make the copy smaller; any other key stops the run and writes nothing. It prints counts only, never values.
 
 ```
 node packages/send/mask_log.ts IN OUT [--day YYYY-MM-DD]

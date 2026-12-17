@@ -88,9 +88,9 @@ description: maynae は、AI エージェントが仕事の作法を守らなか
       <p class="rh-src"><a href="../../packages/manners/skills/">packages/manners/skills/</a></p>
     </article>
     <article class="rh-card rh-feature">
-      <h3>送る道具</h3>
+      <h3>隠した写しを作る道具</h3>
       <p>門の監査ログから機微な情報を取り除きます。名簿に載った欄だけを書き、自由な文は書きません。</p>
-      <p class="rh-scope">範囲: 取り除いた写しを作るところまで。どこへ送るかは使う人が決めます。</p>
+      <p class="rh-scope">範囲: 取り除いた写しを手元に作るところまでで、何も送りません。送るかどうか、どこへ送るかは使う人が決めます。</p>
       <p class="rh-src"><a href="../../packages/send/mask_log.ts">packages/send/mask_log.ts</a> <a href="../../packages/send/fields.json">fields.json</a></p>
     </article>
     <article class="rh-card rh-feature">
@@ -106,7 +106,7 @@ description: maynae は、AI エージェントが仕事の作法を守らなか
   <h2 id="architecture">しくみ</h2>
   <figure class="rh-figure">
     <svg class="rh-diagram" viewBox="0 0 720 400" role="img" aria-labelledby="arch-title">
-      <title id="arch-title">ハーネスは、道具を使う前とターンの終わりに maynae の門を呼びます。門は判定のたびに監査ログへ 1 行書きます。送る道具は、監査ログから機微な情報を取り除いた写しを作ります。体はハーネスが起こす下位エージェントで、作法は門が止めたときの文が指すスキルです。</title>
+      <title id="arch-title">ハーネスは、道具を使う前とターンの終わりに maynae の門を呼びます。門は判定のたびに監査ログへ 1 行書きます。隠した写しを作る道具は、監査ログから機微な情報を取り除いた写しを作ります。体はハーネスが起こす下位エージェントで、作法は門が止めたときの文が指すスキルです。</title>
       <g class="d-node">
         <rect x="10" y="140" width="160" height="64" rx="6"/>
         <text x="90" y="167" class="d-title">ハーネス</text>
@@ -137,7 +137,7 @@ description: maynae は、AI エージェントが仕事の作法を守らなか
         <text x="620" y="145" class="d-title">監査ログ</text>
         <text x="620" y="165" class="d-sub">判定ごとに 1 行</text>
         <rect x="530" y="230" width="180" height="64" rx="6"/>
-        <text x="620" y="257" class="d-title">送る道具</text>
+        <text x="620" y="257" class="d-title">隠した写しを作る道具</text>
         <text x="620" y="277" class="d-sub">名簿の欄だけ</text>
       </g>
       <g class="d-edge">
@@ -216,7 +216,7 @@ tail -n 5 ~/.local/state/maynae/guard.jsonl</code></pre>
     <li><strong>答えの正しさは判じません。</strong>門が見るのは動きの形（確かめずに言い切った・切った出力で「全部」と言った、など）です。中身が正しいかは、人や試験が確かめます。</li>
     <li><strong>止めた後を直しません。</strong>直すのはエージェントです。門は、何が当たったかと、どう直せば通るかを示すだけです。</li>
     <li><strong>ハーネスの権限の設定の代わりにはなりません。</strong>AI にも書ける許しの語で通る門は、強制ではなく記録です。</li>
-    <li><strong>監査ログを自分では外へ送りません。</strong>送る道具は、機微な情報を取り除いた写しを作るところまでです。どこへ送るかは使う人が決めます。</li>
+    <li><strong>監査ログを自分では外へ送りません。</strong>隠した写しを作る道具は、機微な情報を取り除いた写しを作るところまでです。どこへ送るかは使う人が決めます。</li>
   </ul>
 </section>
 
