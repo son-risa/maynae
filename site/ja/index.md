@@ -137,7 +137,7 @@ description: maynae は、AI エージェントが仕事の作法を守らなか
         <text x="620" y="145" class="d-title">監査ログ</text>
         <text x="620" y="165" class="d-sub">判定ごとに 1 行</text>
         <rect x="530" y="230" width="180" height="64" rx="6"/>
-        <text x="620" y="257" class="d-title">写しを作る道具</text>
+        <text x="620" y="257" class="d-title">隠した写しを作る道具</text>
         <text x="620" y="277" class="d-sub">名簿の欄だけ</text>
       </g>
       <g class="d-edge">
