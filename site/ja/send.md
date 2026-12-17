@@ -1,8 +1,8 @@
-# 送る道具
+# 隠した写しを作る道具
 
 [English](../en/send.md)
 
-`packages/send/mask_log.ts` は、門の監査ログ（判定の記録）から機微な情報を取り除いて、転送できる形にします。
+`packages/send/mask_log.ts` は、門の監査ログ（判定の記録）から機微な情報を取り除いた写しを、あなたの機械の中に作ります。**この道具は何も送りません。** 写しを送るかどうか、どう送るかは、あなたが決めます。
 
 ```
 node packages/send/mask_log.ts IN OUT [--day YYYY-MM-DD] [--fields F] [--site S] [--salt S]
@@ -47,7 +47,7 @@ node packages/send/mask_log.ts IN OUT [--day YYYY-MM-DD] [--fields F] [--site S]
 
 ## 試験
 
-`test_smoke.ts` の送る道具の節が確かめること:
+`test_smoke.ts` の、隠した写しを作る道具の節が確かめること:
 
 - 作り物の秘密も塩も、出力にも表示にも出ないこと。
 - 同じ値は同じ仮名になり、塩を変えれば別の仮名になること。

@@ -64,7 +64,7 @@ nav:
   - 門（フック）: gates.md
   - 作法（スキル）: skills.md
   - 体（下位エージェント）: agents.md
-  - 送る道具: send.md
+  - 隠した写しを作る道具: send.md
   - 試験と確かめ: tests.md
   - 拡張のしかた: extending.md
   - 要件の表: requirements.md

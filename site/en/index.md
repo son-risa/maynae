@@ -88,9 +88,9 @@ description: maynae is an open-source set of hooks (gates), subagents (bodies) a
       <p class="rh-src"><a href="../../packages/manners/skills/">packages/manners/skills/</a></p>
     </article>
     <article class="rh-card rh-feature">
-      <h3>Forwarding tool</h3>
+      <h3>Masking tool</h3>
       <p>Filters sensitive information out of the gates' audit log. Only fields on a list are written; free text never is.</p>
-      <p class="rh-scope">Scope: it makes a filtered copy. Where the copy goes is up to the user.</p>
+      <p class="rh-scope">Scope: it makes a filtered copy on your machine and sends nothing. Whether and where the copy goes is up to the user.</p>
       <p class="rh-src"><a href="../../packages/send/mask_log.ts">packages/send/mask_log.ts</a> <a href="../../packages/send/fields.json">fields.json</a></p>
     </article>
     <article class="rh-card rh-feature">
@@ -106,7 +106,7 @@ description: maynae is an open-source set of hooks (gates), subagents (bodies) a
   <h2 id="architecture">Architecture</h2>
   <figure class="rh-figure">
     <svg class="rh-diagram" viewBox="0 0 720 400" role="img" aria-labelledby="arch-title">
-      <title id="arch-title">The harness calls maynae's gates before a tool runs and at the end of a turn. Each gate writes one line per decision to the audit log. The forwarding tool makes a copy of the audit log with sensitive information filtered out. Bodies are subagents the harness starts, and manners are skills a stop message points to.</title>
+      <title id="arch-title">The harness calls maynae's gates before a tool runs and at the end of a turn. Each gate writes one line per decision to the audit log. The masking tool makes a copy of the audit log with sensitive information filtered out. Bodies are subagents the harness starts, and manners are skills a stop message points to.</title>
       <g class="d-node">
         <rect x="10" y="140" width="160" height="64" rx="6"/>
         <text x="90" y="167" class="d-title">Harness</text>
@@ -137,7 +137,7 @@ description: maynae is an open-source set of hooks (gates), subagents (bodies) a
         <text x="620" y="145" class="d-title">Audit log</text>
         <text x="620" y="165" class="d-sub">one line per decision</text>
         <rect x="530" y="230" width="180" height="64" rx="6"/>
-        <text x="620" y="257" class="d-title">Forwarding tool</text>
+        <text x="620" y="257" class="d-title">Masking tool</text>
         <text x="620" y="277" class="d-sub">listed fields only</text>
       </g>
       <g class="d-edge">
@@ -216,7 +216,7 @@ tail -n 5 ~/.local/state/maynae/guard.jsonl</code></pre>
     <li><strong>It does not judge whether an answer is right.</strong> Gates look at the shape of a move (saying "none" without checking, saying "all" after cutting the output). Whether the content is right is for people and tests.</li>
     <li><strong>It does not fix things after a stop.</strong> The agent fixes them. A gate only says what it hit and how to get through.</li>
     <li><strong>It does not replace the harness's permission settings.</strong> A gate that an allow word the AI can also write gets through is a record, not enforcement.</li>
-    <li><strong>It does not send audit logs anywhere by itself.</strong> The forwarding tool stops at making a copy with sensitive information removed. Where it goes is up to the user.</li>
+    <li><strong>It does not send audit logs anywhere by itself.</strong> The masking tool stops at making a copy with sensitive information removed. Where it goes is up to the user.</li>
   </ul>
 </section>
 

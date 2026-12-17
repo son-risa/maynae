@@ -1,8 +1,8 @@
-# Forwarding tool
+# Masking tool
 
 [日本語](../ja/send.md)
 
-`packages/send/mask_log.ts` filters sensitive information out of the gates' audit log (the decision log) for forwarding.
+`packages/send/mask_log.ts` makes a copy of the gates' audit log (the decision log) on your own machine, with sensitive information removed. **This tool sends nothing.** Whether to send the copy anywhere, and how, is up to you.
 
 ```
 node packages/send/mask_log.ts IN OUT [--day YYYY-MM-DD] [--fields F] [--site S] [--salt S]
@@ -47,7 +47,7 @@ Counts only, never values: rows read and written, lines that were not JSON, drop
 
 ## Tests
 
-The forwarding part of `test_smoke.ts` checks that:
+The masking-tool part of `test_smoke.ts` checks that:
 
 - no made-up secret and not the salt reaches the output or the screen;
 - the same value gets the same pseudonym, and a new salt gives a new one;

@@ -19,7 +19,7 @@ env -u NODE_TEST_CONTEXT node --test tests/*.ts
 | Kind | Tests | What they check |
 |---|---|---|
 | Per gate | `test_gate_<gate>.ts` (22 files) | It stops what it should and lets through what it should; the stop message and the audit-log line. |
-| Entry and wiring | `test_smoke.ts` | Every script in `registry.json` exists; the entry point wraps plain text as a note; cut-note's rewrite; list-guard and the forwarding tool. |
+| Entry and wiring | `test_smoke.ts` | Every script in `registry.json` exists; the entry point wraps plain text as a note; cut-note's rewrite; list-guard and the masking tool. |
 | Bodies | `test_agents.ts` | The five bodies exist with names matching their files; the gatekeeper outputs a `VERDICT:` line. |
 | Gate messages | `test_gate_messages.ts` | Every message key a gate calls is in the table as a Japanese/English pair, with matching names; the check itself goes red on a broken table. |
 | Word files | `test_repo_words.ts` | How a repo's word file is read; an unreadable file stops the end of the turn. |

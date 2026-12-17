@@ -9,7 +9,7 @@
 | Stop before irreversible steps and secrets | gates secret-guard, discard-guard, push-guard, transcript-guard and others | Now |
 | Review with several reviewers without handing them the answer | five bodies; gates peer-guard, payload-guard, body-guard | Now |
 | Keep the AI inside a list a person chose | gate list-guard | Now |
-| Filter sensitive information out of the audit log for forwarding | forwarding tool mask_log.ts | Now |
+| Make a copy of the audit log with sensitive information removed (sends nothing) | masking tool mask_log.ts | Now |
 | Use the same gates on other harnesses | split each gate into a core and an adapter | Planned |
 
 ## Stop claims that go beyond what was checked
@@ -35,9 +35,9 @@ One point is reviewed by several bodies that do not know each other's judgments.
 
 A person writes a list in a JSON file and points `MAYNAE_LIST` at it. When the AI adds something not on the list with Write or Edit, list-guard stops it. Only a person's hand can change the list file itself.
 
-## Filter sensitive information out of the audit log for forwarding
+## Make a copy of the audit log with sensitive information removed
 
-Each gate writes one line to the audit log (the decision log) per decision. `mask_log.ts` copies only the fields on a list and writes a copy with sensitive information taken out. See [Forwarding tool](send.md).
+Each gate writes one line to the audit log (the decision log) per decision. `mask_log.ts` copies only the fields on a list and writes a copy with sensitive information taken out. The tool sends nothing; whether and how to send the copy is up to you. See [Masking tool](send.md).
 
 ## Use the same gates on other harnesses (planned)
 

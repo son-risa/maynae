@@ -19,7 +19,7 @@ env -u NODE_TEST_CONTEXT node --test tests/*.ts
 | 種類 | 試験 | 確かめること |
 |---|---|---|
 | 門ごと | `test_gate_<門>.ts`（22 本） | 止めるべき形で止め、通すべき形で通すこと。止めたときの文と、監査ログの行。 |
-| 入口と配線 | `test_smoke.ts` | `registry.json` の script が全部在ること。受け口が素の文を注記に包むこと。cut-note の書き換え。list-guard と送る道具。 |
+| 入口と配線 | `test_smoke.ts` | `registry.json` の script が全部在ること。受け口が素の文を注記に包むこと。cut-note の書き換え。list-guard と、隠した写しを作る道具。 |
 | 体 | `test_agents.ts` | 5 体が在り名前が file と同じこと。門番が `VERDICT:` の行を出すこと。 |
 | 門の文 | `test_gate_messages.ts` | 門が呼ぶ文の鍵が、日本語と英語の組で表に在ること。差し込む名前が合っていること。この試験自身も、壊した表で赤になること。 |
 | 語の file | `test_repo_words.ts` | repo ごとの語の file の読み方。読めない file はターンの終わりで止めること。 |
