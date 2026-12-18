@@ -1,6 +1,6 @@
 # 日本語版。英語版の出力の下（site/public/ja/）へ出す。site/build.sh が英語版の後に build する。
 site_name: maynae
-site_description: AI エージェントが同じ失敗をくり返さないための門（フック）・作法（スキル）・体（下位エージェント）。
+site_description: 実世界の入口：AI エージェントが人と社会に働きかける一手ごとの守り。門（フック）・作法（スキル）・体（下位エージェント）。
 site_url: !ENV [SITE_URL_JA, "https://docs.amate.ai/maynae/ja/"]
 repo_url: https://github.com/son-risa/maynae
 repo_name: son-risa/maynae

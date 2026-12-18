@@ -2,7 +2,7 @@
 template: home.html
 hide:
   - footer
-title: Parts that make an AI agent keep its working manners
+title: The entrance to the real world — a guard on each move an AI agent makes on people and society
 description: maynae is an open-source set of hooks (gates), subagents (bodies) and skills (manners) that stop an AI agent when it breaks a working manner. It runs as a Claude Code plugin.
 ---
 
@@ -10,7 +10,7 @@ description: maynae is an open-source set of hooks (gates), subagents (bodies) a
 
 <header class="rh-hero">
   <p class="rh-eyebrow">maynae <span aria-hidden="true">·</span> open-source <a class="rh-lang" href="ja/" hreflang="ja" lang="ja">日本語</a></p>
-  <h1>Parts that make an AI agent keep its working manners</h1>
+  <h1>The entrance to the real world — a guard on each move an AI agent makes on people and society</h1>
   <p class="rh-lead">Manners asked for in words get forgotten in the middle of a long task. maynae turns some of them into hooks (gates), and a machine stops the AI when it does not keep them.</p>
   <p class="rh-actions"><a class="rh-button rh-button--primary" href="get-started/">Get started</a> <a class="rh-button" href="gates/">Gates</a> <a class="rh-button" href="../../README.md">GitHub</a></p>
   <ul class="rh-status" aria-label="Project status">
