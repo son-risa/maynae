@@ -2,7 +2,7 @@
 template: home.html
 hide:
   - footer
-title: The entrance to the real world: a guard on each step where an AI agent acts on people and society
+title: "The entrance to the real world: a guard on each step where an AI agent acts on people and society"
 description: maynae is an open-source set of hooks (gates), subagents (bodies) and skills (manners) that stop an AI agent when it breaks a working manner. It runs as a Claude Code plugin.
 ---
 
