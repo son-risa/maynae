@@ -11,7 +11,7 @@ description: maynae は、AI エージェントが仕事の作法を守らなか
 <header class="rh-hero">
   <p class="rh-eyebrow">maynae <span aria-hidden="true">·</span> オープンソース <a class="rh-lang" href="../" hreflang="en" lang="en">English</a></p>
   <h1>実世界の入口：AI エージェントが人と社会に働きかける一手ごとの守り</h1>
-  <p class="rh-lead">作法を文で頼むだけでは、長い仕事の途中で忘れられます。maynae は、守ってほしい作法の一部をフック（門）にして、守らなかったときに機械が止めます。</p>
+  <p class="rh-lead">作法を文で頼むだけでは、長い仕事の途中で忘れられます。maynae は、守ってほしい作法の一部をフック（門）にして、守らなかったときに機械が止めます。push や PR の着地のように、仕事が手元から外へ出ていく一手の手前で止める門もあります（まだ一部の一手だけです）。</p>
   <p class="rh-actions"><a class="rh-button rh-button--primary" href="get-started/">使い始める</a> <a class="rh-button" href="gates/">門</a> <a class="rh-button" href="../../README.md">GitHub</a></p>
   <ul class="rh-status" aria-label="いまの状態">
     <li><code>v0.31.0</code></li>
