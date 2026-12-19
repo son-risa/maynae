@@ -26,10 +26,10 @@
 //   every Unicode decimal digit, \w and \b use Unicode letters and digits, and cuts like [:40] count code points.
 //   門は最初 Python で書かれ、その読み方を保つ: \s・str.split()・str.strip() は Python の空白（PY_WS）、\d は Unicode の 10 進の数字すべて、
 //   \w と \b は Unicode の字と数字、[:40] などの切り出しは符号位置で数える。
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
-import { emit, falsy, isEntry, maskHeredoc, PY_WS, recorder, run, text, type Payload } from "./lib/gate.mts";
+import { dirname, join } from "node:path";
+import { emit, falsy, isEntry, maskHeredoc, PY_WS, recorder, run, text, turnMark, type Payload } from "./lib/gate.mts";
 
 const HOOK = "cut-note";
 
@@ -273,7 +273,7 @@ function noteFor(cmd: string, stdout: unknown): string | null {
   //     either and is weakened to "may be cut"
   //   実際に切れたかを、出力の行数で確かめる。命令が 1 本だけで、最後の段が `head -n N`・`tail -n N` なら、出力が N 行に届いていれば言い切る。
   //     届いていなくても消さずに弱める（末尾の空行は数えられない。Claude Code が門に渡す前に落とす）。それ以外（複数の段・列で切る・行数が読めない）も
-  //     確かめられないので「切られている可能性があります」に弱める
+  //     確かめられないので「切ったかもしれない」に弱める
   if (spans.length === 1) {
     const [shown, kind] = cuts[0];
     const m = kind === "rows" ? COUNTED.exec(shown) : null;
@@ -361,11 +361,23 @@ function bashSearchNote(cmd: string): string | null {
   return out.length ? "[" + out.join(say("cut-note.sentence_sep")) + "]" : null;
 }
 
-//   Each note ends by naming the skill paired with hearsay-guard: a skill that no note names is rarely read before the judgment it is
-//   for / 知らせの終わりに、hearsay-guard と対のスキルを名指しする。どの知らせも名指さないスキルは、判じる前にほとんど読まれない
-const write = (event: string, context: string): void => {
-  const named = context + " " + say("cut-note.skill");
-  emit({ note: { event, text: named } });
+//   The first note of a conversation ends by naming the skill paired with hearsay-guard: a skill that no note names is rarely read before
+//   the judgment it is for. Later notes leave it out: it was about 1.1% of everything read in a month, mostly this same sentence again
+//   (2026-12-19). A conversation is the mark's key (session, transcript, agent: a subagent gets its own first note). A mark that cannot be
+//   read or written leaves the sentence in /
+//   会話の最初の知らせの終わりに、hearsay-guard と対のスキルを名指しする。どの知らせも名指さないスキルは、判じる前にほとんど読まれない。
+//   2 度目からは付けない: ひと月に読んだ量の約 1.1% が知らせで、その多くがこの同じ一文のくり返しだった（2026-12-19）。会話は印の鍵
+//   （会話・記録の道・子の体。子の体は自分の最初の知らせで読む）。印が読めない・書けないときは付ける
+const SKILL_MARK = "cut-note-skill";
+function skillOnce(d: Payload): string {
+  let p = "";
+  try { p = turnMark(d, SKILL_MARK); } catch { return " " + say("cut-note.skill"); }
+  if (existsSync(p)) return "";
+  try { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, "{}"); } catch { /* the sentence stays / 一文は付ける */ }
+  return " " + say("cut-note.skill");
+}
+const write = (d: Payload, event: string, context: string): void => {
+  emit({ note: { event, text: context + skillOnce(d) } });
 };
 
 function main(input: Payload): void {
@@ -382,7 +394,7 @@ function main(input: Payload): void {
       return;
     }
     record(d, "note", "searched", { tool: d.tool_name });
-    write("PostToolUse", t);
+    write(d, "PostToolUse", t);
     return;
   }
   if (d.tool_name !== "Bash" || (event !== "PreToolUse" && event !== "PostToolUse")) {
@@ -429,7 +441,7 @@ function main(input: Payload): void {
   }
   if (cutText) record(d, "note", "noted", { cmd: cp(cmd, 200) });
   else record(d, "note", "searched", { cmd: cp(cmd, 200) });
-  write("PostToolUse", [cutText, searchText].filter((x) => x).join(" "));
+  write(d, "PostToolUse", [cutText, searchText].filter((x) => x).join(" "));
 }
 export { main, noteFor, plan, rewrite };
 
