@@ -207,7 +207,7 @@ test("**cut-note: 注記は切っている段だけを名指し、ヒアドキ�
   //   本体に引用符を置かない（引用として伏せられ、ヒアドキュメントの伏せが試せなくなる）
   const here = cn("PostToolUse", "cat <<'EOF' > notes.txt\ngrep x f | cut -c1-80\nEOF").out;
   const quoted = cn("PostToolUse", "echo 'a | head -3'").out;
-  assert.ok(t.includes("`tail -8` の段の出力は切られている可能性があります") && !t.includes("\n") && !here.trim() && !quoted.trim(),
+  assert.ok(t.includes("切ったかもしれない段: `tail -8`") && !t.includes("\n") && !here.trim() && !quoted.trim(),
     `途中の段=${JSON.stringify(t)} ／ ヒアドキュメント=${JSON.stringify(here.slice(0, 120))} ／ 引用=${JSON.stringify(quoted.slice(0, 120))}`);
 });
 
@@ -257,7 +257,7 @@ const cnOutN = (n: number): string =>
     tool_response: { stdout: Array.from({ length: n }, (_, i) => `l${i}`).join("\n") + "\n", stderr: "" } })).out;
 test("**cut-note: 1 本だけの命令の head -n N は、出力が N 行に届いていれば言い切り、届いていなければ弱める**（消さない: 末尾の空行は数えられない。ほかも「切られている可能性があります」）", () => {
   const r3 = cnOutN(3), r5 = cnOutN(5);
-  assert.ok(r3.includes("`head -n 5` で切られている可能性があります") && r5.includes("`head -n 5` で切られています"),
+  assert.ok(r3.includes("`head -n 5` で切ったかもしれません") && r5.includes("`head -n 5` で切りました。"),
     `3 行=${JSON.stringify(r3.slice(0, 80))} ／ 5 行=${JSON.stringify(r5.slice(0, 120))}`);
 });
 
@@ -266,12 +266,53 @@ test("**cut-note: 書き換えなかった切り方には注記を添え、書�
   //   The command rewritten by the first check (the same fallback as the old check when it was not rewritten) /
   //   最初の検査が書き換えた命令（書き換えなかったときの代わりは旧い検査と同じ）
   const c4 = cn("PostToolUse", rewrittenSeq || 'T=$(mktemp); { x ; } > "$T"; head -n 5 "$T"').out;
-  assert.ok(c3.includes("で切られている可能性があります") && !c4.trim(), `注記=${JSON.stringify(c3)} ／ 書き換えた命令への出力=${JSON.stringify(c4)}`);
+  assert.ok(c3.includes("で切ったかもしれません") && !c4.trim(), `注記=${JSON.stringify(c3)} ／ 書き換えた命令への出力=${JSON.stringify(c4)}`);
 });
 
 test("**cut-note: 注記の終わりに、hearsay-guard と対のスキル research-manners を名指しする**（スキルを運ぶのは名指しするフックの知らせだけ）", () => {
   const c = ctxOf(cn("PostToolUse", "ls | head -c 20").out);
-  assert.ok(c.includes("で切られている可能性があります") && c.endsWith("research-manners］"), `注記=${JSON.stringify(c)}`);
+  assert.ok(c.includes("で切ったかもしれません") && c.endsWith("research-manners］"), `注記=${JSON.stringify(c)}`);
+});
+
+test("**cut-note: スキルの一文は会話ごとに 1 度だけ。2 度目の知らせには付けない。子の体は自分の 1 度目で付く**（12 月の読み込みの約 1.1% が知らせで、多くがこの一文のくり返し）", () => {
+  const st = mkdtempSync(join(wk, "once-"));
+  const env = { MAYNAE_STATE_DIR: st };
+  const one = (agent?: string): string => ctxOf(call((p) => ({ ...bashPayload("PostToolUse", "ls | head -c 20")(p), transcript_path: join(st, "t.jsonl"),
+    ...(agent ? { agent_id: agent } : {}) }), env).out);
+  const [a1, a2, b1, b2] = [one(), one(), one("sub-1"), one("sub-1")];
+  rmSync(st, { recursive: true, force: true });
+  assert.ok(a1.endsWith("research-manners］") && !a2.includes("research-manners") && a2.includes("で切ったかもしれません")
+    && b1.endsWith("research-manners］") && !b2.includes("research-manners"), JSON.stringify([a1, a2, b1, b2]));
+});
+
+test("**cut-note: 鍵が 1 つも無い入力（渡さないハーネス）では、毎回スキルの一文を付ける**（全部の会話が 1 つの印を分け合わない。査読 2）", () => {
+  const st = mkdtempSync(join(wk, "nokey-"));
+  const bare = (p: ReturnType<typeof place>): Row => {
+    const r = bashPayload("PostToolUse", "ls | head -c 20")(p);
+    delete r.session_id; delete r.transcript_path;
+    return r;
+  };
+  const [c, c2] = [ctxOf(call(bare, { MAYNAE_STATE_DIR: st }).out), ctxOf(call(bare, { MAYNAE_STATE_DIR: st }).out)];
+  rmSync(st, { recursive: true, force: true });
+  assert.ok(c.endsWith("research-manners］") && c2.endsWith("research-manners］"), JSON.stringify([c, c2]));
+});
+
+test("**cut-note: 鍵が作れない入力（session_id が数）でも、スキルの一文を付け、門は落ちない**（査読 5）", () => {
+  const st = mkdtempSync(join(wk, "badkey-"));
+  const odd = (p: ReturnType<typeof place>): Row => ({ ...bashPayload("PostToolUse", "ls | head -c 20")(p), session_id: 123 });
+  const c = ctxOf(call(odd, { MAYNAE_STATE_DIR: st }).out);
+  rmSync(st, { recursive: true, force: true });
+  assert.ok(c.includes("で切ったかもしれません") && c.endsWith("research-manners］"), JSON.stringify(c));
+});
+
+test("**cut-note: 印を書けない置き場でも、スキルの一文は付ける**（言わないより言い過ぎ）", () => {
+  const st = mkdtempSync(join(wk, "ro-"));
+  writeFileSync(join(st, "cut-note-skill"), "a file where the folder should be");
+  const same = (p: ReturnType<typeof place>): Row => ({ ...bashPayload("PostToolUse", "ls | head -c 20")(p), transcript_path: join(st, "t.jsonl") });
+  const c = ctxOf(call(same, { MAYNAE_STATE_DIR: st }).out);
+  const c2 = ctxOf(call(same, { MAYNAE_STATE_DIR: st }).out);
+  rmSync(st, { recursive: true, force: true });
+  assert.ok(c.endsWith("research-manners］") && c2.endsWith("research-manners］"), JSON.stringify([c, c2]));
 });
 
 //   Through the entry (dispatch.mts), started from outside as Claude Code starts it / 受け口（dispatch.mts）を通す。Claude Code と同じく外から起こす

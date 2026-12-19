@@ -72,28 +72,28 @@
   "en": "{{capped}}. Showing lines {{a}}-{{b}}; nothing else was seen]"
  },
  "cut-note.tail_cols": {
-  "ja": "各行の後ろ、または途中から先は見ていません",
-  "en": "The end of each line, or the part after a point, was not seen"
+  "ja": "行の後ろは見ていません",
+  "en": "the rest of each line was not seen"
  },
  "cut-note.tail_rows": {
-  "ja": "全体の行数は数えていません。切った先は見ていません",
-  "en": "The total line count was not counted, and what was cut off was not seen"
+  "ja": "行数は数えず、切った先は見ていません",
+  "en": "the lines were not counted, and what was cut off was not seen"
  },
  "cut-note.cut_sure": {
-  "ja": "[この結果は `{{shown}}` で切られています。{{tail}}]",
-  "en": "[This result was cut by `{{shown}}`. {{tail}}]"
+  "ja": "[`{{shown}}` で切りました。{{tail}}]",
+  "en": "[Cut by `{{shown}}`: {{tail}}]"
  },
  "cut-note.cut_maybe": {
-  "ja": "[この結果は `{{shown}}` で切られている可能性があります。{{tail}}]",
-  "en": "[This result may have been cut by `{{shown}}`. {{tail}}]"
+  "ja": "[`{{shown}}` で切ったかもしれません。{{tail}}]",
+  "en": "[Maybe cut by `{{shown}}`: {{tail}}]"
  },
  "cut-note.sep": {
   "ja": "、",
   "en": ", "
  },
  "cut-note.cut_parts": {
-  "ja": "[この結果のうち、{{named}} の段の出力は切られている可能性があります（他の段は切っていません）。切った段の{{said}}]",
-  "en": "[In this result, the output of {{named}} may have been cut (the other stages were not cut). For the cut stages: {{said}}]"
+  "ja": "[切ったかもしれない段: {{named}}（ほかの段は切っていません）。{{said}}]",
+  "en": "[Maybe cut: the output of {{named}} (the other stages were not cut). For those: {{said}}]"
  },
  "cut-note.workdir": {
   "ja": "作業場所",

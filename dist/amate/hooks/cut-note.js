@@ -29,7 +29,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { emit, falsy, isEntry, maskHeredoc, PY_WS, recorder, run, text,              } from "./lib/gate.js";
+import { emit, falsy, isEntry, maskHeredoc, PY_WS, recorder, run, state, text, turnKey,              } from "./lib/gate.js";
 
 const HOOK = "cut-note";
 
@@ -273,7 +273,7 @@ function noteFor(cmd        , stdout         )                {
   //     either and is weakened to "may be cut"
   //   実際に切れたかを、出力の行数で確かめる。命令が 1 本だけで、最後の段が `head -n N`・`tail -n N` なら、出力が N 行に届いていれば言い切る。
   //     届いていなくても消さずに弱める（末尾の空行は数えられない。Claude Code が門に渡す前に落とす）。それ以外（複数の段・列で切る・行数が読めない）も
-  //     確かめられないので「切られている可能性があります」に弱める
+  //     確かめられないので「切ったかもしれない」に弱める
   if (spans.length === 1) {
     const [shown, kind] = cuts[0];
     const m = kind === "rows" ? COUNTED.exec(shown) : null;
@@ -361,11 +361,25 @@ function bashSearchNote(cmd        )                {
   return out.length ? "[" + out.join(say("cut-note.sentence_sep")) + "]" : null;
 }
 
-//   Each note ends by naming the skill paired with hearsay-guard: a skill that no note names is rarely read before the judgment it is
-//   for / 知らせの終わりに、hearsay-guard と対のスキルを名指しする。どの知らせも名指さないスキルは、判じる前にほとんど読まれない
-const write = (event        , context        )       => {
+//   The first note of a conversation ends by naming the skill paired with hearsay-guard: a skill that no note names is rarely read before
+//   the judgment it is for. Later notes leave it out: it was about 1.1% of everything read in a month, mostly this same sentence again
+//   (2026-12-19). A conversation is the mark's key (session, transcript, agent: a subagent gets its own first note). A mark that cannot be
+//   read or written leaves the sentence in /
+//   会話の最初の知らせの終わりに、hearsay-guard と対のスキルを名指しする。どの知らせも名指さないスキルは、判じる前にほとんど読まれない。
+//   2 度目からは付けない: ひと月に読んだ量の約 1.1% が知らせで、その多くがこの同じ一文のくり返しだった（2026-12-19）。会話は印の鍵
+//   （会話・記録の道・子の体。子の体は自分の最初の知らせで読む）。印が読めない・書けないときは付ける
+const SKILL_MARK = "cut-note-skill";
+function skillOnce(d         )          {
+  //   No key at all (a harness that sends none) would make every conversation share one mark: name the skill every time (review 2) /
+  //   鍵が 1 つも無い（渡さないハーネス）と、全部の会話が 1 つの印を分け合う: 毎回名指す（査読 2）
+  if (["session_id", "transcript_path", "agent_id"].every((k) => falsy(d[k]))) return true;
+  //   Through the state store, checking and making in one step (review 1). A key that cannot be made or a store that fails: name it /
+  //   状態の置き場を通し、確かめと作成を 1 手で（査読 1）。鍵が作れない・置き場が失敗したら名指す
+  try { return state().createOnce(SKILL_MARK, turnKey(d), ""); } catch { return true; }
+}
+const write = (d         , event        , context        )       => {
   const named = context + " " + say("cut-note.skill");
-  emit({ note: { event, text: named } });
+  emit({ note: { event, text: skillOnce(d) ? named : context } });
 };
 
 function main(input         )       {
@@ -382,7 +396,7 @@ function main(input         )       {
       return;
     }
     record(d, "note", "searched", { tool: d.tool_name });
-    write("PostToolUse", t);
+    write(d, "PostToolUse", t);
     return;
   }
   if (d.tool_name !== "Bash" || (event !== "PreToolUse" && event !== "PostToolUse")) {
@@ -429,7 +443,7 @@ function main(input         )       {
   }
   if (cutText) record(d, "note", "noted", { cmd: cp(cmd, 200) });
   else record(d, "note", "searched", { cmd: cp(cmd, 200) });
-  write("PostToolUse", [cutText, searchText].filter((x) => x).join(" "));
+  write(d, "PostToolUse", [cutText, searchText].filter((x) => x).join(" "));
 }
 export { main, noteFor, plan, rewrite };
 
