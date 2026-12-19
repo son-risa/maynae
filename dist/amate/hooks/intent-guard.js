@@ -25,10 +25,10 @@
 //   見に行ったこと（探す道具の PostToolUse の入力にそれが出ること）。正しいかは判定しない。判定するのは探したかだけ。逃げ道（どちらも
 //   判定の記録に残る）: 同じ文で断る（「確かめていない」「試験は見ていない」など）／ `allow INTENT` と書く。
 //
-//   Limits. The vocabulary does not cover "putting the cause outside" (2026-08-26, family T-8: "Google 側の変化により" passes); if anything
+//   Limits. The vocabulary does not cover "putting the cause outside" (2026-08-26, family T-8: "外部サービス側の変化により" passes); if anything
 //   is added it is words, not the judging. It does not tell whose code it is: an explanation of our own code is hit too and gets out by
 //   a hedge. "Searched" is read from the tool's input, not from what was read.
-//   限界。「原因を外部に置く断定」は語彙に無い（2026-08-26、族 T-8。「Google 側の変化により」は通る）。足すなら語彙で、判定の作りは
+//   限界。「原因を外部に置く断定」は語彙に無い（2026-08-26、族 T-8。「外部サービス側の変化により」は通る）。足すなら語彙で、判定の作りは
 //   変えなくてよい。書き手を区別しない（自分の実装の説明でも当たり、断り書きで抜ける）。「探した」は道具の入力で見る。読んだ中身は見ない。
 //
 //   Moved from intent-guard.py to TS on 2026-10-31 (the eleventh gate of the move). The judging did not change. Python's re on str was

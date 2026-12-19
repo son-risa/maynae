@@ -101,12 +101,12 @@ test("intent-guard: **止めた段も通した段も、判定の記録で区別�
 });
 
 // ---- **intent-guard's words do not cover the fourth case of family T-8** (2026-08-26) / **`intent-guard` の語彙が、族 T-8 の 4 件目を覆っていない** ----
-//   **The mechanism works as designed**, measured: "上流のバグ" stops / "**Google 側の変化により**" does not / asserting after reading
+//   **The mechanism works as designed**, measured: "上流のバグ" stops / "**外部サービス側の変化により**" does not / asserting after reading
 //   `scrape.js` stops (it is not in PROBE) / reading `test_foo.py` passes (**it works**). **If anything is added, it is words; the judging
 //   need not change.** None is added now (how wide it would misfire is not known), and **not covering is pinned**, so that no one reads
 //   "it should stop". We once misread the implementation and wrote a wrong docstring ("one tool use passes", from `if probes:` alone,
 //   without reading what fills `probes`: family T-8 itself). **This check caught it.** Each call gets a state folder of its own, as before
-//   **機構は設計どおり動いている。** 実測で確かめた ——「上流のバグ」→ **止まる** ／「**Google 側の変化により**」→ **止まらない** ／
+//   **機構は設計どおり動いている。** 実測で確かめた ——「上流のバグ」→ **止まる** ／「**外部サービス側の変化により**」→ **止まらない** ／
 //   `scrape.js` を読んで断定 → **止まる**（`PROBE` に当たらない）／ `test_foo.py` を読む → **通る**（**正しく効いている**）。
 //   **足すなら語彙。判定の作りは変えなくてよい。** いまは足していない（誤爆の幅が読めていない）。**覆っていないことを固定する。**
 //   「止まるはずだ」と読まれないために。**こちらは一度、実装を読み違えて docstring に誤りを書いた**（`if probes:` の 1 行だけ見て
@@ -129,7 +129,7 @@ test("intent-guard: **試験を読んでいれば通る**（逃げ道が効く�
 });
 //   The old check's kind was 仕様 (spec), not 機構; node:test has no kinds / 旧い検査の種類は「仕様」（機構ではない）。node:test に種類は無い
 test("intent-guard: **「原因を外部に置く断定」は、いまの語彙に入っていない**（**族 T-8 の4件目がここを通った**。足していないことを固定する）", () => {
-  assert.ok(!intent("Google 側の変化により標的が用意できない。"), "止まった。**語彙が増えている。** docstring と `docs/11` T-8 を直すこと");
+  assert.ok(!intent("外部サービス側の変化により標的が用意できない。"), "止まった。**語彙が増えている。** docstring と `docs/11` T-8 を直すこと");
 });
 
 //   The one verdict no test saw (found 2026-12-08 by removing each of the 22 verdicts one at a time): a words file that cannot be read stops
