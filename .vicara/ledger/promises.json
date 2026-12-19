@@ -1837,7 +1837,7 @@
   "check": "TS の試験 test_gate_secret.ts: secret-guard: `cat ./.en*` は殻が秘密の file に広げるので止める"
  },
  "PRM-361": {
-  "text": "cut-note は、道具の結果に添える注記の終わりに、hearsay-guard と対のスキル research-manners を名指しする 1 文を足す（gate_replay が、両機とも判じる前にスキルが届いたターン 0 と数えた。スキルを運ぶのは名指しするフックの知らせだけ）",
+  "text": "cut-note は、道具の結果に添える注記の終わりに、hearsay-guard と対のスキル research-manners を名指しする 1 文を、会話ごとに最初の 1 度だけ足す（会話は session・transcript・agent の鍵で分け、子の agent は自分の最初の 1 度を持つ。鍵が無い・印を置けないときは毎回足す）。2026-12-19 オーナーの決め: 毎回の 1 文が 12 月の読み込みの約 1.1% を占めたため（gate_replay が、両機とも判じる前にスキルが届いたターン 0 と数えた。スキルを運ぶのは名指しするフックの知らせだけ）",
   "state": "active",
   "kind": "own",
   "source": "failure",
