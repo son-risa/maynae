@@ -72,19 +72,19 @@
   "en": "{{capped}}. Showing lines {{a}}-{{b}}; nothing else was seen]"
  },
  "cut-note.tail_cols": {
-  "ja": "行の後ろは見ていない",
+  "ja": "行の後ろは見ていません",
   "en": "the rest of each line was not seen"
  },
  "cut-note.tail_rows": {
-  "ja": "切った先は見ていない",
-  "en": "what was cut off was not seen"
+  "ja": "行数は数えず、切った先は見ていません",
+  "en": "the lines were not counted, and what was cut off was not seen"
  },
  "cut-note.cut_sure": {
-  "ja": "[`{{shown}}` で切った。{{tail}}]",
+  "ja": "[`{{shown}}` で切りました。{{tail}}]",
   "en": "[Cut by `{{shown}}`: {{tail}}]"
  },
  "cut-note.cut_maybe": {
-  "ja": "[`{{shown}}` で切ったかもしれない。{{tail}}]",
+  "ja": "[`{{shown}}` で切ったかもしれません。{{tail}}]",
   "en": "[Maybe cut by `{{shown}}`: {{tail}}]"
  },
  "cut-note.sep": {
@@ -92,8 +92,8 @@
   "en": ", "
  },
  "cut-note.cut_parts": {
-  "ja": "[切ったかもしれない段: {{named}}（ほかの段は切っていない）。{{said}}]",
-  "en": "[Maybe cut: {{named}} (no other stage): {{said}}]"
+  "ja": "[切ったかもしれない段: {{named}}（ほかの段は切っていません）。{{said}}]",
+  "en": "[Maybe cut: the output of {{named}} (the other stages were not cut). For those: {{said}}]"
  },
  "cut-note.workdir": {
   "ja": "作業場所",

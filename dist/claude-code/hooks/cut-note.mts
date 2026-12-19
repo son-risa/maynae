@@ -26,10 +26,10 @@
 //   every Unicode decimal digit, \w and \b use Unicode letters and digits, and cuts like [:40] count code points.
 //   門は最初 Python で書かれ、その読み方を保つ: \s・str.split()・str.strip() は Python の空白（PY_WS）、\d は Unicode の 10 進の数字すべて、
 //   \w と \b は Unicode の字と数字、[:40] などの切り出しは符号位置で数える。
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
-import { emit, falsy, isEntry, maskHeredoc, PY_WS, recorder, run, text, turnMark, type Payload } from "./lib/gate.mts";
+import { join } from "node:path";
+import { emit, falsy, isEntry, maskHeredoc, PY_WS, recorder, run, state, text, turnKey, type Payload } from "./lib/gate.mts";
 
 const HOOK = "cut-note";
 
@@ -369,15 +369,17 @@ function bashSearchNote(cmd: string): string | null {
 //   2 度目からは付けない: ひと月に読んだ量の約 1.1% が知らせで、その多くがこの同じ一文のくり返しだった（2026-12-19）。会話は印の鍵
 //   （会話・記録の道・子の体。子の体は自分の最初の知らせで読む）。印が読めない・書けないときは付ける
 const SKILL_MARK = "cut-note-skill";
-function skillOnce(d: Payload): string {
-  let p = "";
-  try { p = turnMark(d, SKILL_MARK); } catch { return " " + say("cut-note.skill"); }
-  if (existsSync(p)) return "";
-  try { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, "{}"); } catch { /* the sentence stays / 一文は付ける */ }
-  return " " + say("cut-note.skill");
+function skillOnce(d: Payload): boolean {
+  //   No key at all (a harness that sends none) would make every conversation share one mark: name the skill every time (review 2) /
+  //   鍵が 1 つも無い（渡さないハーネス）と、全部の会話が 1 つの印を分け合う: 毎回名指す（査読 2）
+  if (["session_id", "transcript_path", "agent_id"].every((k) => falsy(d[k]))) return true;
+  //   Through the state store, checking and making in one step (review 1). A key that cannot be made or a store that fails: name it /
+  //   状態の置き場を通し、確かめと作成を 1 手で（査読 1）。鍵が作れない・置き場が失敗したら名指す
+  try { return state().createOnce(SKILL_MARK, turnKey(d), ""); } catch { return true; }
 }
 const write = (d: Payload, event: string, context: string): void => {
-  emit({ note: { event, text: context + skillOnce(d) } });
+  const named = context + " " + say("cut-note.skill");
+  emit({ note: { event, text: skillOnce(d) ? named : context } });
 };
 
 function main(input: Payload): void {
