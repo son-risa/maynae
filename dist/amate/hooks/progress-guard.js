@@ -40,6 +40,11 @@
 //       印は読んだらすぐ消す（判定の後に、新しい発言の無い次の Stop を古い印で止めないため）。
 //       **同じターンの 2 回目（stop_hook_active）は止めず、記録だけ残す。** 中の処理が落ちても止めない。
 //
+//   On every Stop, asked or not (2026-12-20): a reply whose first line says no work, but which lists work it will do itself
+//   ("残っている仕事", "次にやる", "順に進めます", "これから〜します") with no reason to wait, is stopped once (idle_with_work; see idleClash)
+//   聞かれたかに依らずどの Stop でも（2026-12-20）: 1 行目が作業なしなのに、自分がやる残りの仕事（「残っている仕事」「次にやる」「順に進めます」
+//   「これから〜します」）を書き、待つ理由を書いていない返事を 1 回止める（idle_with_work。idleClash を参照）
+//
 //   Moved from progress-guard.py to TS on 2026-10-28 (the fourth gate of the move). The judging did not change. The turn mark's path comes
 //   from lib/gate.mts (turnMark), the same formula progress-note writes with, so the writer and the reader cannot drift apart
 //   (the TS port of progress-note once put an emoji in the path as "__" while this gate wrote "_")
@@ -73,6 +78,7 @@ export const RULES = [
   "not_asked",        // the user did not ask this turn / このターンに利用者は進み具合を聞いていない
   "no_turn",          // no turn mark, or it cannot be read / ターンの印が無い・読めない
   "second_stop",      // the rewrite after a stop (not judged, only recorded) / 止めた後の書き直し（判定せず、記録だけ）
+  "idle_with_work",   // the first line says no work, but the reply lists work it will do itself with no reason to wait (2026-12-20) / 1 行目は作業なしなのに、自分がやる残りの仕事を書き、待つ理由を書いていない（2026-12-20）
   "check_failed",     // the check failed (does not stop) / 確かめが落ちた（止めない）
   "not_applicable",   // another event / 行事が違う
   "undeclared",
@@ -179,6 +185,45 @@ export function lacks(msg        )           {
   return out;
 }
 
+//   **No work, yet work left for itself** (2026-12-20). A reply whose first line said "いま実施している作業はありません" also said
+//   "残っている仕事 3 つ。順に進めます" and ended the turn; the session then sat idle for an hour after a merge. The two halves contradict
+//   each other: if the rest is its own work, start it now; if not, say what it waits for. This is read on **every** Stop, asked or not
+//   (the reply that stalled was a merge report, not an answer to "how is it going").
+//   Not stopped: a reply ending in a question (a question to the owner), one that says a run goes on in the background, one that says the
+//   rest waits on the owner's decision or answer, or that names a time to resume. Lists that hide the rest (a reply that says nothing left)
+//   are out of reach here.
+//   **作業なしなのに、自分の残りの仕事を書く**（2026-12-20）。1 行目が「いま実施している作業はありません」の返事が、同じ返事に「残っている仕事 3 つ。
+//   順に進めます」と書いてターンを終え、合流の後に 1 時間止まった。2 つは食い違う: 残りが自分の仕事なら、いま始める。始めないなら、待つ理由を書く。
+//   聞かれたターンかどうかに依らず、**どの** Stop でも読む（止まった返事は合流の報告で、進み具合への答えではなかった）。
+//   止めない: 問いで終わる返事（オーナーへの問い）・背景で走行が続くと書いた返事・残りがオーナーの決めや返事を待つと書いた返事・再開の時刻を書いた返事。
+//   残りを書かずに黙って終える返事には届かない
+export const OWN_WORK = /残っている(?:仕事|作業)|残りの(?:仕事|作業)|次にやる|順に進めます|これから[^。\n]{0,40}?(?:します|進めます)|\b(?:remaining (?:work|tasks)|work (?:left|remaining)|next,? I(?: will|'ll)|I(?: will|'ll) (?:now|next) (?:start|do|continue|proceed|work)|one by one)/iu;
+export const WAIT_REASON = /(?:オーナー|さん)の(?:決め|判断|返事|答え)|返事を待|返事待ち|答えを待|背景の?走行|背景で|バックグラウンド|走行中|走っています|\d{1,2}\s*時(?:\s*\d{1,2}\s*分)?(?:に|から|まで|ごろ)|owner'?s (?:decision|choice|answer|reply)|waiting (?:for|on) (?:the owner|a reply|an answer|your)|in the background|background (?:run|job|task)|\bat \d{1,2}:\d{2}/iu;
+
+/** Whether the last non-empty line ends with a question mark (bold, closing brackets and spaces taken off) /
+ *  最後の空でない行が問いの印で終わるか（太字・閉じ括弧・空白を外して読む） */
+function endsAsking(msg        )          {
+  const last = [...lines(msg)].reverse().find((l) => l) ?? "";
+  return /[?？]$/u.test(last.replace(/[*」』）)\]]+$/gu, "").replace(STRIP, ""));
+}
+
+/** The first line says no work, the reply lists work it will do itself, and it gives no reason to wait /
+ *  1 行目は作業なし・自分がやる残りの仕事を書いた・待つ理由も問いも無い */
+export function idleClash(msg        )          {
+  return stateOf(msg) === "none" && OWN_WORK.test(msg) && !WAIT_REASON.test(msg) && !endsAsking(msg);
+}
+
+/** Stop a reply that says no work but lists its own work. true when it stopped. A reply that is not a string reads as empty here, so the
+ *  rows this gate wrote before (no_turn, not_asked) do not change / 作業なしなのに自分の残りの仕事を書いた返事を止める。止めたら true。
+ *  文字列でない返事はここでは空と読む（これまでの記録 no_turn・not_asked を変えないため） */
+function idleWithWork(d         , extra                          = {})          {
+  const m = d.last_assistant_message;
+  if (!idleClash(typeof m === "string" ? m : "")) return false;
+  record(d, "deny", "idle_with_work", extra);
+  emit({ block: text("progress-guard.idle_with_work") });
+  return true;
+}
+
 /** Remove the turn mark, so an old mark does not stop the next Stop (a Stop with no new words has no mark and passes) /
  *  ターンの印を消す。判定の後に古い印で次の Stop を止めないため（新しい発言の無い Stop は印が無いので通す） */
 const FOLDER = "progress-note";   // the folder progress-note writes in / progress-note が書く置き場
@@ -275,6 +320,7 @@ function main(d         )       {
     } catch { /* no mark, or it cannot be read / 印が無い・読めない */ }
     const mark = turn && typeof turn === "object" && !Array.isArray(turn) ? turn                            : null;
     if (!mark) {
+      if (idleWithWork(d)) return;
       record(d, "idle", "no_turn");
       return;
     }
@@ -288,12 +334,14 @@ function main(d         )       {
     const asked = judge ? judge[0] : !falsy(t.asked);
     by = { judge_by: judge ? judge[1] : "word", word_asked: !falsy(t.asked) };
     if (!asked) {
+      if (idleWithWork(d, by)) return;
       record(d, "skip", "not_asked", by);
       return;
     }
     const msg = reply(d);
     miss = lacks(msg);
     if (!miss.length) {
+      if (idleWithWork(d, { word, ...by })) return;
       record(d, "pass", stateOf(msg) === "none" ? "no_work" : "form_ok", { word, ...by });
       return;
     }

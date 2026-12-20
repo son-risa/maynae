@@ -18,6 +18,7 @@ When the person asked how the work is going, the reply must say in its first lin
   - when a row's state column (header `State`, `Status` or `状態`) in a progress table (a table whose header row also has the Remaining column; other tables, such as past incidents, are not read) says a job had stopped (`stopped`, `stalled` or `止ま`; a negative such as `not stopped` or `止まらずに` does not count): a first line that starts with `It had stopped.`. One stopped job makes the whole reply "had stopped".
 - The first line is read with its bold marks (`**`) and surrounding spaces taken off. It is "no work" only when its first sentence (up to `。`, `.` or the line end) is the phrase alone: "No work is in progress, but CI is running" is not.
 - Passes (`no_work`) when the first line says no work is in progress; no table is needed. Until 2026-12-16 a reply that only said merged or done (or whose remaining cells were all 0 min) passed as `done_reply`; it now needs the no-work first line.
+- On every Stop, asked or not (2026-12-20), stops once (`idle_with_work`) a reply whose first line says no work is in progress, but which lists work it will do itself (`remaining work`, `next I will`, `one by one`; Japanese `残っている仕事`, `次にやる`, `順に進めます`, `これから…します`) with no reason to wait. If the rest is its own work, it starts now; if not, it says what it waits for. Not stopped: a reply whose last line is a question (to the owner), one that says a run goes on in the background, one that says the rest waits on the owner's decision or answer, or one that names a time to resume. On 2026-12-20 a merge report in this form left the session idle for an hour.
 
 ## How to get through
 - Rewrite the reply in that shape.
@@ -43,8 +44,9 @@ None of its own.
 - Texts written between tools: only the last reply is judged.
 - A subagent's reply (not registered at SubagentStop).
 - Whether the minutes in the table are right; only the shape is checked.
+- A reply that ends the turn with work left but does not write the rest at all (`idle_with_work` reads only what the reply says).
 
 ## Where it records
-- Decision log `<state>/guard.jsonl`. Rules: `off_form` (stopped), `form_ok`, `no_work` (passed), `not_asked`, `no_turn`, `second_stop`, `check_failed`.
+- Decision log `<state>/guard.jsonl`. Rules: `off_form`, `idle_with_work` (stopped), `form_ok`, `no_work` (passed), `not_asked`, `no_turn`, `second_stop`, `check_failed`.
 - It reads and then removes `<state>/progress-note/<…>.json`.
 - When a product writes its own judge mark `<state>/progress-judge/<the same key>.json` (`{"asked": true|false, "by": "…", "prompt": "…"}`, or `{"pending": true, "until": <epoch ms>, "fallback": true|false, "by": "…", "prompt": "…"}` while a model is still deciding), the gate uses it instead of the word mark. `prompt` is the first 32 hex characters of the sha256 of the hook input's `prompt` as it came; progress-note writes the same in the word mark, and a judge mark for another prompt (a late answer of an earlier turn) is not used. With no word mark the turn is idle, whatever the judge mark says. A pending mark is waited for up to 8 seconds; then `fallback` decides. Every row carries `judge_by` (who decided: `word`, the judge's name, or `<name>_fallback`) and `word_asked` (what the words said), so the judge can be measured against the words. It removes that mark too.

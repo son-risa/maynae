@@ -299,3 +299,46 @@ test("**progress-guard: 決めている途中の判定の印は、until がも�
   //   One read for the cap, then one per 100 ms sleep until 8 s have passed on the clock / 上限に 1 回、その後は時計で 8 秒たつまで眠りごとに 1 回
   assert.ok(reads >= 7 && reads <= 9, `the clock was read ${reads} times / 時計を ${reads} 回読んだ`);
 });
+
+//   No work, yet work left for itself (2026-12-20): a merge report said "いま実施している作業はありません" and "残っている仕事 3 つ。順に進めます"
+//   and ended the turn; the session sat idle for an hour. Read on every Stop, asked or not /
+//   作業なしなのに自分の残りの仕事を書く（2026-12-20）: 合流の報告が「いま実施している作業はありません」と「残っている仕事 3 つ。順に進めます」を
+//   書いてターンを終え、1 時間止まった。聞かれたかに依らず、どの Stop でも読む
+const IDLE_SAMPLE = "残りを自分の仕事と書いたなら、いま始めてください。始めないなら、待つ理由（オーナーの返事・走っている走行・再開の時刻）を書いてください。";
+test("**progress-guard: 1 行目が「いま実施している作業はありません」なのに、自分がやる残りの仕事（残っている仕事・次にやる・順に進めます・これから〜します）を書き、待つ理由を書いていない返事は、聞かれていないターンでも 1 回止める**", () => {
+  const bad = {
+    //   The 2026-12-20 form: a merge report, not asked / 12-20 の形: 合流の報告。聞かれていない
+    "merge-report": turn("合流してください", "いま実施している作業はありません。\n\nPR #77 を合流しました。\n\n残っている仕事 3 つ。順に進めます。\n1. 変異の的\n2. 文書\n3. TODO", "T-pi1"),
+    "next": turn("ありがとう", "**いま実施している作業はありません。**\n\n次にやるのは TODO の本線の段 2 です。", "T-pi2"),
+    "from-now": turn("合流は？", "いま実施している作業はありません。これから文書の直しを進めます。", "T-pi3"),
+    //   Asked: the form is right, but the contradiction still stops / 聞かれたターン: 形は合っていても、食い違いは止める
+    "asked": turn("進捗は？", "いま実施している作業はありません。残りの仕事は的の追加です。", "T-pi4"),
+    //   No turn mark at all / ターンの印が無い
+    "no-mark": turn("", "いま実施している作業はありません。残っている作業を順に進めます。", "T-pi5", {}, false),
+    "english": turn("thanks", "No work is in progress. Remaining work: the docs. Next I will update them one by one.", "T-pi6"),
+  };
+  const miss = Object.entries(bad).filter(([, [r, rule]]) => !reason(r.out).includes(IDLE_SAMPLE) || rule !== "idle_with_work")
+    .map(([k, [r, rule]]) => `${k}: ${r.out.slice(0, 120)} ${rule}`);
+  assert.deepEqual(miss, [], "止めなかった・文が違う");
+});
+
+test("**progress-guard: 作業なしで自分の残りの仕事を書いても、問いで終わる・背景の走行・オーナーの決めや返事を待つ・再開の時刻を書いた返事と、同じターンの 2 回目は止めない**", () => {
+  const ok: Record<string, [ReturnType<typeof turn>, string]> = {
+    "question": [turn("合流してください", "いま実施している作業はありません。\n\n残っている仕事は 2 つです。どちらから進めますか？", "T-pi7"), "not_asked"],
+    "question-bold": [turn("合流してください", "いま実施している作業はありません。次にやるのは A か B です。\n\n**A でよいですか？**", "T-pi8"), "not_asked"],
+    "background": [turn("合流してください", "いま実施している作業はありません。残っている仕事は、背景の走行が終わった後に進めます。", "T-pi9"), "not_asked"],
+    "owner": [turn("合流してください", "いま実施している作業はありません。残っている仕事は 1 つで、オーナーの決めを待っています。", "T-pi10"), "not_asked"],
+    "named-owner": [turn("合流してください", "いま実施している作業はありません。次にやる段は A さんの決めの後です。", "T-pi11"), "not_asked"],
+    "reply": [turn("合流してください", "いま実施している作業はありません。残りの仕事は idp の返事を待ってから進めます。", "T-pi12"), "not_asked"],
+    "time": [turn("合流してください", "いま実施している作業はありません。残りの仕事は 14 時から進めます（CI の枠が空く時刻）。", "T-pi13"), "not_asked"],
+    "english-owner": [turn("thanks", "No work is in progress. Remaining work waits for the owner's decision.", "T-pi14"), "not_asked"],
+    "plain-none": [turn("合流してください", "いま実施している作業はありません。PR #77 を合流しました。", "T-pi15"), "not_asked"],
+    "asked-none": [turn("進捗は？", "いま実施している作業はありません。全部合流しました。", "T-pi16"), "no_work"],
+    //   Not the no-work first line: the contradiction is not read / 作業なしの 1 行目でない: 食い違いは読まない
+    "going": [turn("合流してください", "進めています。いまは CI を待っています（あと約 10 分）。次にやるのは文書です。", "T-pi17"), "not_asked"],
+    "second": [turn("合流してください", "いま実施している作業はありません。残っている仕事を順に進めます。", "T-pi18", { stop_hook_active: true }), "second_stop"],
+  };
+  const bad = Object.entries(ok).filter(([, [[r, rule], want]]) => !quiet(r) || rule !== want)
+    .map(([k, [[r, rule], want]]) => `${k}: ${String(r.threw)} ${r.out.slice(0, 100)} ${rule}≠${want}`);
+  assert.deepEqual(bad, [], "止めた・判定の記録が違う");
+});
