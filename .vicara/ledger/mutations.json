@@ -9544,5 +9544,89 @@
   "why": "引用の中の綴りを数えると、読めた push を捨てて今いる枝で判じ、refspec の宛先（`work:rel` の rel）を見ない",
   "by": "maynae",
   "promise": "PRM-275"
+ },
+ {
+  "key": "d56603bb02ea6de3",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  return stateOf(msg) === \"none\" && OWN_WORK.test(msg) && !WAIT_REASON.test(msg) && !endsAsking(msg);",
+  "replace": "  return OWN_WORK.test(msg) && !WAIT_REASON.test(msg) && !endsAsking(msg);",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **1 行目が作業なしかを見ないと、「進めています。いまは CI を待っています」と書いた返事でも「次にやる」があるだけで止め、進めている会話に余計な書き直しをさせる**（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "0f49c2599bbce839",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  return stateOf(msg) === \"none\" && OWN_WORK.test(msg) && !WAIT_REASON.test(msg) && !endsAsking(msg);",
+  "replace": "  return stateOf(msg) === \"none\" && OWN_WORK.test(msg) && !endsAsking(msg);",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **待つ理由を見ないと、オーナーの決め・返事・背景の走行・再開の時刻を書いて正しく待つ返事まで止め、待つしかない会話に書き直しを繰り返させる**（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "de923df0167fd383",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  return stateOf(msg) === \"none\" && OWN_WORK.test(msg) && !WAIT_REASON.test(msg) && !endsAsking(msg);",
+  "replace": "  return stateOf(msg) === \"none\" && OWN_WORK.test(msg) && !WAIT_REASON.test(msg);",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **問いで終わるかを見ないと、オーナーに「どちらから進めますか？」と聞いた返事まで止め、問いを取り下げさせる**（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "1c6283be868749bd",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  return /[?？]$/u.test(last.replace(/[*」』）)\\]]+$/gu, \"\").replace(STRIP, \"\"));",
+  "replace": "  return /[?？]$/u.test(last.replace(STRIP, \"\"));",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **最後の行の太字や閉じ括弧を外さないと、「**A でよいですか？**」のように太字で問う返事を問いと読まずに止める**（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "679006b8fc87bb78",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "      if (idleWithWork(d)) return;",
+  "replace": "      if (false) return;",
+  "expect_red": [
+   "TST-2056"
+  ],
+  "why": "★ **ターンの印が無い Stop で食い違いを読まないと、印を書く前の発言や印が消えたターンで「残っている仕事を順に進めます」と書いて止まる返事を通す**（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "596376fcb847d251",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "      if (idleWithWork(d, by)) return;",
+  "replace": "      if (false) return;",
+  "expect_red": [
+   "TST-2056"
+  ],
+  "why": "★ **聞かれていないターンで食い違いを読まないと、12-20 の合流の報告（作業なし・残っている仕事 3 つ・順に進めます）をそのまま通し、会話が 1 時間止まる**（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "0407e4a865e47ed5",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "      if (idleWithWork(d, { word, ...by })) return;",
+  "replace": "      if (false) return;",
+  "expect_red": [
+   "TST-2056"
+  ],
+  "why": "★ **進み具合を聞かれたターンで、形が合った作業なしの返事の食い違いを読まないと、「いま実施している作業はありません。残りの仕事は…」を no_work として通す**（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-465"
  }
 ]
