@@ -577,7 +577,33 @@ export function draftFlag(cmd        , gate        )          {
 //   読んだことで、check が通ったことではない）ので、ほかのどの検査より先に、どの repo でも、木の内でも外でも見る。**どの語でも通さない**: 命令に書く `allow` は、
 //   合流したいセッション自身が書ける。本当に要るなら、人が GitHub の画面で合流するか、自分の端末で打つ
 const ADMIN_LOOSE = /(?<![\p{L}\p{N}_-])--admin(?![\p{L}\p{N}_-])(?!=(?:0|f|F|false|FALSE|False)(?![^\s;&|]))/u;
-const MERGE_LOOSE = new RegExp(`${NB}gh${S}+pr${S}+merge${NA}`, "u");
+//   Flags may stand between the words (`gh -R o/r pr merge`), so only the order is asked for (2026-12-20, review A5) /
+//   語の間に旗が入りうる（`gh -R o/r pr merge`）ので、順だけを見る（2026-12-20、査読 A5）
+const MERGE_LOOSE = new RegExp(`${NB}gh${NA}[^;&|\\n]*?${NB}pr${NA}[^;&|\\n]*?${NB}merge${NA}`, "u");
+
+/** Where `gh … pr … merge` stands in a step when flags stand between the words (`gh -R o/r pr merge 5`, `gh pr -R o/r merge 5`): the index
+ *  as if the three words were together (the merge word minus 2), or -1. Only the order is asked for, the stopping side (2026-12-20, review A5) /
+ *  語の間に旗が入った `gh … pr … merge` の位置（3 語が並んだときと同じ、merge の語の位置 − 2）。無ければ -1。順だけを見る（止める側） */
+function mergeApart(seg          )         {
+  const g = seg.findIndex((w) => w === "gh" || w.endsWith("/gh"));
+  if (g < 0) return -1;
+  const p = seg.indexOf("pr", g + 1);
+  const m = p < 0 ? -1 : seg.indexOf("merge", p + 1);
+  return m < 0 ? -1 : m - 2;
+}
+
+/** The words of a step with a value flag's value blanked when that value is itself a value flag: `-t -b --admin` is `-t <value> --admin`,
+ *  so the word before `--admin` is no value flag and `--admin` is read as a flag, as gh reads it (2026-12-20, review A4) /
+ *  値を取る旗の値が、それ自体値を取る旗の綴りなら空にした段の語。`-t -b --admin` は `-t <値> --admin` になり、`--admin` の前の語は値の旗でなくなる
+ *  （gh の読み方と同じ。2026-12-20、査読 A4） */
+function blankFlagValues(seg          , from        )           {
+  const out = [...seg];
+  for (let i = from; i < out.length - 1; i++) {
+    if (VAL_FLAGS_LAND.has(out[i]) && VAL_FLAGS_LAND.has(out[i + 1])) { out[i + 1] = "\u0000"; i++; }
+    else if (VAL_FLAGS_LAND.has(out[i])) i++;
+  }
+  return out;
+}
 
 /** Whether a `gh pr merge` step of the command carries `--admin` (or `--admin=<true>`, read as gh reads it). Read after unwrapping, the
  *  steps inside `bash -c '…'` and `eval` too; the word after a value flag is its value (`--body --admin` is no flag). Unreadable: the
@@ -589,8 +615,17 @@ export function adminMerge(cmd        , depth = 0)          {
   if (segs === null) return MERGE_LOOSE.test(cmd) && ADMIN_LOOSE.test(cmd);
   for (const seg of segs) {
     for (const inner of payloads(seg)) if (adminMerge(inner, depth + 1)) return true;
-    const at = findWords(seg, ["gh", "pr", "merge"]);
+    const at0 = findWords(seg, ["gh", "pr", "merge"]);
+    const at = at0 >= 0 ? at0 : mergeApart(seg);
     if (at < 0) continue;
+    if (flagsAdmin(blankFlagValues(seg, at + 3), at)) return true;
+  }
+  return false;
+}
+
+/** Whether the words after `gh pr merge` (at: where the three words start) carry `--admin` as a flag / `gh pr merge` の後の語が旗の `--admin` を持つか */
+function flagsAdmin(seg          , at        )          {
+  {   // the block keeps the loop's lines as the ledger's targets name them / 台帳の的が名指す行の形を保つための塊
     for (let i = at + 3; i < seg.length; i++) {
       if (VAL_FLAGS_LAND.has(seg[i - 1])) continue;
       const t = seg[i];
@@ -646,14 +681,16 @@ function gate(d         , event         )       {
   let hit = commandHit(cmd, ["gh", "pr", "create"]);
   if (hit === null) hit = PR_LOOSE.test(cmd);
   const g = hit ? "create" : landingGate(cmd);   // create / ready / merge / null
-  if (!g) { record(d, "skip", "not_create"); return; }
   //   **`--admin` first, whatever g is** (2026-12-20): landingGate names the first landing, so `gh pr ready && gh pr merge --admin` is
-  //   "ready" / g が何でも `--admin` を先に見る（landingGate は最初の着地を名指すので、`gh pr ready && gh pr merge --admin` は ready になる）
+  //   "ready". Before the not-a-landing return too: landingGate does not read `gh -R o/r pr merge` (review A5) /
+  //   g が何でも `--admin` を先に見る（landingGate は最初の着地を名指すので、`gh pr ready && gh pr merge --admin` は ready になる）。
+  //   着地でないときに返るより前に見る: landingGate は `gh -R o/r pr merge` を読まない（査読 A5）
   if (adminMerge(cmd)) {
     record(d, "deny", "admin_merge", { x_gate: g });
     deny(text("pr-guard.admin_merge", {}));
     return;
   }
+  if (!g) { record(d, "skip", "not_create"); return; }
 
   //   **`cd X &&`: X first** (2026-08-30). **Every `cd` before the landing, in order** (2026-12-10): only the first was read, so
   //   `cd <scratch> && git clone … aa && cd aa && gh pr ready` judged the scratch folder. A `cd` to a folder that is not there yet (made by

@@ -10266,5 +10266,43 @@
   "why": "短い旗の -n（-nf の塊も）を下書きと読まないと、何も書かない押しを止める（誤爆）",
   "by": "maynae",
   "promise": "PRM-468"
+ },
+ {
+  "key": "afa5c4ae3fb522ea",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "      if (t === \"--admin\") return true;",
+  "replace": "      if (false) return true;",
+  "expect_red": [
+   "TST-2058"
+  ],
+  "why": "旗の --admin を読まないと、記録がある木で gh pr merge --admin が reviewed で通り、枝の保護を飛ばして着地する（査読 A7）",
+  "by": "maynae",
+  "promise": "PRM-467"
+ },
+ {
+  "key": "8eaae750b94475d5",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "if (a !== \"--tags\") every = true;",
+  "replace": "every = true;",
+  "expect_red": [
+   "TST-2061",
+   "TST-2064"
+  ],
+  "why": "--tags を全部の枝の押しと読むと、札だけの押し（main の上の release の札打ちも）を本線への押しとして止める（査読 A7）",
+  "by": "maynae",
+  "promise": "PRM-468"
+ },
+ {
+  "key": "6a83fc246cadd53e",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "    if (a === \"--dry-run\") { dry = true; continue; }",
+  "replace": "    if (a === \"--dry-run\") { continue; }",
+  "expect_red": [
+   "TST-2064",
+   "TST-2065"
+  ],
+  "why": "--dry-run を下書きと読まないと、何も書かない確かめの押し（HEAD:main）まで本線への押しとして止める（査読 A7）",
+  "by": "maynae",
+  "promise": "PRM-468"
  }
 ]

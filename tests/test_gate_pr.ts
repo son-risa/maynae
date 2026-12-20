@@ -1184,6 +1184,11 @@ test("pr-guard: **`gh pr merge --admin` は記録があっても止める**: 旗
   for (const cmd of [
     `${MG} 5 --admin`, `${MG} --admin 5 --squash`, `${MG} 5 --admin=true`, `${MG} 5 --squash --delete-branch --admin`,
     `bash -c '${MG} 5 --admin'`, `${RD} 5 && ${MG} 5 --admin`, `cd ${MAIN} && ${MG} 5 --admin`,
+    //   A value flag whose value is a value flag: `--admin` after it is a flag, as gh reads it (review A4) /
+    //   値の旗の値が値の旗の綴り: その後の `--admin` は旗（gh と同じ読み。査読 A4）
+    `${MG} 5 -t -b --admin`, `${MG} 5 --body --body --admin`,
+    //   Flags between gh, pr and merge (review A5) / gh・pr・merge の間の旗（査読 A5）
+    `gh -R o/r pr ${"mer" + "ge"} 5 --admin`, `gh pr -R o/r ${"mer" + "ge"} 5 --admin`,
   ]) {
     const [row, why] = adminCase(cmd);
     assert.equal(row, "deny/admin_merge", cmd);
@@ -1194,6 +1199,7 @@ test("pr-guard: **`gh pr merge --admin` は木の外・`allow` の語・読め�
   for (const [cmd, cwd] of [
     [`${MG} 5 --admin -R o/r`, NOTREPO], [`${MG} 5 --admin allow NOREVIEW`, MAIN], [`${MG} 5 --admin # allow REPAIR`, MAIN],
     [`${MG} 5 --admin --body 'x`, MAIN],
+    [`gh -R o/r pr ${"mer" + "ge"} 5 --admin --body 'x`, MAIN],
   ] as [string, string][]) assert.equal(adminCase(cmd, cwd)[0], "deny/admin_merge", cmd);
 });
 test("pr-guard: **`--admin` の無い合流・値の中の `--admin`・`--admin=false`・データの中の綴りは admin で止めない**", () => {

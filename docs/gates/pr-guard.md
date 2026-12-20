@@ -61,7 +61,7 @@ The order is: `MAYNAE_REVIEW_REQUIRED`, then `"review": {"required": true|false}
 
 ## Where it cannot see
 - Landing from the GitHub web page, another tool, or a person: only `gh pr` in Bash is seen.
-- The GitHub API called directly (`gh api`, `curl`) and MCP tools.
+- The GitHub API called directly (`gh api`, `curl`) and MCP tools. This includes merges and trunk writes through the API with an admin's key (`pulls/<n>/merge`, `merges`, `git/refs/heads/main`), which skip the branch protection like `--admin` does; neither this gate nor push-guard reads them.
 - Whether the record reflects a real reading: it is not judged.
 - A parent that tells its reviewer which record to write (for example "write --none"): the subagent wrote it, so it counts.
 - Writes to the transcripts themselves: no gate stops the parent from appending to a subagent transcript yet (premise `P-TRANSCRIPTS`).

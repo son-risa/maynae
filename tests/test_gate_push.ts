@@ -804,6 +804,16 @@ test("push-guard: **本線へ直に押す形は止める**: refspec の宛先と
     [`git ${P} origin feat:refs/heads/master`, ["master"]],
     [`git ${P} -f origin +feat:main`, ["main"]],
     [`git ${P} -u origin feat HEAD:main`, ["main"]],
+    //   `heads/main` names refs/heads/main; a glob or a destination that cannot be put in is read as the trunk (review A2) /
+    //   `heads/main` は refs/heads/main。glob と展開できない宛先は本線と読む（査読 A2）
+    [`git ${P} origin HEAD:heads/main`, ["main"]],
+    [`git ${P} origin 'refs/heads/*:refs/heads/*'`, ["refs/heads/*:refs/heads/*"]],
+    [`git ${P} origin HEAD:$X`, ["HEAD:$X"]],
+    //   `--no-dry-run` after `--dry-run` / `-n` undoes it, the last wins (review A1) / 後の `--no-dry-run` で戻る。後勝ち（査読 A1）
+    [`git ${P} --dry-run --no-dry-run origin HEAD:main`, ["main"]],
+    [`git ${P} -n --no-dry-run origin HEAD:main`, ["main"]],
+    //   `--tags` with a ref: the ref is read (review A3) / `--tags` に参照があれば参照を読む（査読 A3）
+    [`git ${P} --tags origin HEAD:main`, ["main"]],
   ];
   for (const [cmd, want] of CASES) assert.deepEqual(trunkOf(cmd), want, cmd);
   //   On main itself a bare push writes main (the first push of a new repo too: the owner types that one) /
@@ -816,6 +826,11 @@ test("push-guard: **本線へ直に押す形は止める**: refspec の宛先と
   assert.deepEqual(trunkOf(`git ${P}`, onMain), ["main"]);
   assert.deepEqual(trunkOf(`git ${P} -u origin main`, onMain), ["main"]);
   assert.deepEqual(trunkOf(`git ${P} origin HEAD`, onMain), ["main"]);
+  //   Tags only write no branch, on main too (review A3) / 札だけの押しは main の上でも枝を書かない（査読 A3）
+  for (const cmd of [`git ${P} --tags`, `git ${P} origin --tags`, `git ${P} origin refs/tags/v1`, `git ${P} origin v1:refs/tags/v1`]) {
+    assert.equal(trunkOf(cmd, onMain), undefined, cmd);
+  }
+  assert.deepEqual(trunkOf(`git ${P} origin refs/tags/v1 HEAD`, onMain), ["main"]);
 });
 test("push-guard: **本線へ直に押す形は止める**: 本線を消す形と全部の枝を押す形", () => {
   assert.deepEqual(trunkOf(`git ${P} origin :main`), ["main"]);
@@ -833,12 +848,15 @@ test("push-guard: **本線へ直に押す形は止める**: 包みの中・-C・
   //   閉じない引用: 段が読めないので、push の語の後の綴りを読む（止める側）
   const open = `git ${P} origin HEAD:main; echo "x`;
   assert.ok(trunkOf(open)?.includes("main"), open);
+  const openHeads = `git ${P} origin HEAD:heads/main; echo "x`;
+  assert.ok(trunkOf(openHeads)?.includes("main"), openHeads);
 });
 test("push-guard: **本線でない枝・下書きの押し・札だけ・データの中の綴りは本線の押しにしない**", () => {
   for (const cmd of [
     `git ${P} origin feat`, `git ${P} -u origin HEAD`, `git ${P}`, `git ${P} origin main-fix`, `git ${P} origin main:feature`,
     `git ${P} --dry-run origin HEAD:main`, `git ${P} -n origin main`, `git ${P} -nf origin HEAD:main`, `git ${P} --tags origin`,
     `git ${P} origin --delete old`, `echo 'git ${P} origin main'`, `git status`,
+    `git ${P} --no-dry-run --dry-run origin HEAD:main`, `git ${P} origin HEAD:heads/feat`, `git ${P} origin refs/tags/v1`,
     `cat > ${trk}/note.md <<'EOF'\ngit ${P} origin main\nEOF`,
   ]) assert.equal(trunkOf(cmd), undefined, cmd);
 });

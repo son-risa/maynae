@@ -525,7 +525,11 @@ function rerunGate(d: Payload, cmd: string, cwd: string): boolean {
  *  only deletes / 命令の中の `git … push` 1 つ: 走る dir、書く枝（null は、そこで今いる枝）、消すだけの枝 */
 //   dry: `--dry-run` / `-n` (writes nothing). every: `--all` / `--branches` / `--mirror` (every branch, the trunk too) (2026-12-20) /
 //   dry: `--dry-run`・`-n`（何も書かない）。every: `--all`・`--branches`・`--mirror`（全部の枝。本線も入る）（2026-12-20）
-export interface PushStep { dir: string; branches: (string | null)[]; deletes: string[]; dry?: boolean; every?: boolean }
+//   cur: false when no ref writes the branch checked out (the null in branches stands for a tag or a ref not read). trunkMore: trunk names
+//   the branches miss (`heads/main`) and destinations that cannot be read or are globs, the stopping side (2026-12-20, review A2・A3) /
+//   cur: 今いる枝を書く参照が無いとき false（branches の null が札や読めない参照の代わり）。trunkMore: branches に出ない本線（`heads/main`）と、
+//   読めない・glob の宛先（止める側）（2026-12-20、査読 A2・A3）
+export interface PushStep { dir: string; branches: (string | null)[]; deletes: string[]; dry?: boolean; every?: boolean; cur?: boolean; trunkMore?: string[] }
 
 const ASSIGN = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/su;
 /** `$X`, `${X}` and a leading `~` put in from the values set so far (and HOME); null when anything is left unknown /
@@ -577,6 +581,8 @@ function gitPush(args: string[], dir: string, vars: Map<string, string | null>):
     if (a === "--") { pos.push(...args.slice(k + 1)); break; }
     if (a === "--delete") { del = true; continue; }
     if (a === "--dry-run") { dry = true; continue; }
+    //   `--no-dry-run` undoes it; the last one wins, as git reads it (2026-12-20, review A1) / `--no-dry-run` で戻す。git と同じく後勝ち（査読 A1）
+    if (a === "--no-dry-run") { dry = false; continue; }
     if (PUSH_ALL.has(a)) { all = true; if (a !== "--tags") every = true; continue; }
     if (PUSH_VALUE.has(a)) { k++; continue; }
     if (a.startsWith("--")) continue;
@@ -590,8 +596,10 @@ function gitPush(args: string[], dir: string, vars: Map<string, string | null>):
     pos.push(a);
   }
   const refs = pos.slice(1);
-  if (all || !refs.length) return { dir: d, branches: [null], deletes: [], dry, every };
-  const branches: (string | null)[] = [], deletes: string[] = [];
+  //   `--tags` alone writes tags only; with refs, the refs are read (2026-12-20, review A3) / `--tags` だけなら札だけを書く。参照があれば参照を読む
+  if (every || !refs.length) return { dir: d, branches: [null], deletes: [], dry, every, ...(all && !every ? { cur: false } : {}) };
+  const branches: (string | null)[] = [], deletes: string[] = [], more: string[] = [];
+  let cur = false;
   for (const r0 of refs) {
     const r = r0.startsWith("+") ? r0.slice(1) : r0;
     const at = r.replace(/\$\{[^}]*\}/gu, (m) => "x".repeat(m.length)).indexOf(":");
@@ -607,8 +615,24 @@ function gitPush(args: string[], dir: string, vars: Map<string, string | null>):
     if (named !== null && (del || (at === 0))) deletes.push(named);
     else if (at === 0 || del) branches.push(null);   // deleting something not read: as before / 読めない物を消す形は前と同じ
     else branches.push(named);
+    const k = trunkRef(dst1);
+    if (k === "cur") { if (!(at === 0 || del)) cur = true; }
+    else if (k === "?") more.push(r0);
+    else if (k !== "none" && TRUNK.has(k)) more.push(k);
   }
-  return { dir: d, branches, deletes, dry, every };
+  return { dir: d, branches, deletes, dry, every, cur, ...(more.length ? { trunkMore: more } : {}) };
+}
+
+/** A destination as the trunk rule reads it (2026-12-20, review A2): "cur" (HEAD, the branch checked out), "none" (a ref that is no
+ *  branch: refs/tags/…), "?" (cannot be read, empty, or a glob: the stopping side), or the branch name without `refs/heads/` or `heads/` /
+ *  本線の規則が読む宛先: "cur"（HEAD・今いる枝）、"none"（枝でない参照: refs/tags/…）、"?"（読めない・空・glob。止める側）、または
+ *  `refs/heads/`・`heads/` を外した枝の名 */
+function trunkRef(dst: string | null): string {
+  if (dst === null || dst === "" || /[*?[]/u.test(dst)) return "?";
+  const n = dst.replace(/^refs\/heads\//u, "").replace(/^heads\//u, "");
+  if (n === "" ) return "?";
+  if (n.toLowerCase() === "head" || n === "@") return "cur";
+  return n.startsWith("refs/") ? "none" : n;
 }
 
 /** Every `git … push` in the command, with the dir it runs in; null when the command cannot be read /
@@ -1052,7 +1076,7 @@ export function pushTargets(cmd: unknown, cwd0: unknown): { targets: [string, st
 //   **The trunk** (2026-12-20): main and master, the same names as the Stop check's on_trunk / **本線**: main と master（Stop の on_trunk と同じ名）
 export const TRUNK = new Set(["main", "master"]);
 //   A trunk written after the push word in its step: `origin main`, `HEAD:main`, `+main`, `refs/heads/main` / 段の push の語の後に書いた本線
-const TRUNK_LOOSE = new RegExp(`${NB}push${NA}[^;&|\\n]*?(?:${S}|:|\\+|refs/heads/)(main|master)(?![\\p{L}\\p{N}_./-])`, "gu");
+const TRUNK_LOOSE = new RegExp(`${NB}push${NA}[^;&|\\n]*?(?:${S}|:|\\+|(?:refs/)?heads/)(main|master)(?![\\p{L}\\p{N}_./-])`, "gu");
 
 /** The trunk branches the read steps write for real: a step with `--dry-run` / `-n` writes nothing and is passed over; a branch not named
  *  is the one checked out; `--all` / `--branches` / `--mirror` count as "--all" (they push the trunk too) /
@@ -1062,7 +1086,8 @@ function trunkOf(steps: PushStep[], c: string): string[] {
   for (const s of steps) {
     if (s.dry) continue;
     if (s.every) out.add("--all");
-    for (const b of s.branches) { const r = b ?? currentBranch(s.dir, c); if (r !== null && TRUNK.has(r)) out.add(r); }
+    for (const b of s.branches) { const r = b ?? currentBranch(s.dir, c); if (r !== null && TRUNK.has(r) && (b !== null || s.cur !== false)) out.add(r); }
+    for (const x of s.trunkMore ?? []) out.add(x);
     for (const x of s.deletes) if (TRUNK.has(x)) out.add(x);
   }
   return [...out];

@@ -959,7 +959,7 @@
   "check": "宛先を refspec で名指す push は、宛先の枝で判じる"
  },
  "PRM-270": {
-  "text": "push-guard は、遠隔の枝を消すだけの push（`--delete`・`-d`・`:枝`）を通し、消す枝を記録の deleting 欄に残す。同じ push に書く枝があれば、書く枝で判じる",
+  "text": "push-guard は、遠隔の枝を消すだけの push（`--delete`・`-d`・`:枝`）を通し、消す枝を記録の deleting 欄に残す。同じ push に書く枝があれば、書く枝で判じる。ただし本線（main・master）を消す形は trunk_push で止める（PRM-468）",
   "state": "active",
   "kind": "own",
   "source": "failure",
