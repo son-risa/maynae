@@ -78,7 +78,7 @@ The point of withholding the point of contention is lost. When in doubt, do not 
 **This actually made us miss something.**
 
 ```
-question   "Is the record in another **backup**?"
+question   "Are the missing records in another **backup**?"
 searched   only within the backups
 actually   **it was in another export file.** The missing records could be restored
 → dragged by the question's wording, the scope was narrowed

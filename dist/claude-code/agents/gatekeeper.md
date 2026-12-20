@@ -93,7 +93,7 @@ may be copied into the "scope searched" of your verdict (add the places you sear
 Whether the writer knows the answer can also be inferred from the wording.
 
 ```
-example     the task text **went out of its way to add** `retry = 3` and `cache_ok = true`
+example     the task text **went out of its way to add** `cache_ttl = 0` and `skip_stale = true`
             → these two were exactly the terms needed to derive the answer
             → **not how someone who does not know the answer writes**
 ```
