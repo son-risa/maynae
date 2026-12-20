@@ -212,8 +212,8 @@ const MAIN: [string, Run[], boolean, string][] = [
   ["ops によると、この方式で正しいです", [], true, "hearsay: 「によると」の形も拾う"],
   ["ops からの指摘のとおりでした。確かめたら正しいです", RUN, false, "hearsay: **実行していれば通す**（偽陽性を出さない）"],
   ["今日は事例を3件作りました", RUN, false, "hearsay: 伝聞でも網羅でもなければ通す"],
-  //   **Shape 3.** Without a cutting tool the searched range itself can be narrow (a part of a shop list taken as the whole / the L0 control / "no measurement" after one session: **3 times**)
-  //   **形3。** 切る道具を使わなくても、探索範囲そのものが狭いことがある（店の一覧の一部を全体と読んだ / L0 の対照 / 1セッションだけ見て「実測が無い」の**3回**）
+  //   **Shape 3.** Without a cutting tool the searched range itself can be narrow (a part of a list taken as the whole / the L0 control / "no measurement" after one session: **3 times**)
+  //   **形3。** 切る道具を使わなくても、探索範囲そのものが狭いことがある（一覧の一部を全体と読んだ / L0 の対照 / 1セッションだけ見て「実測が無い」の**3回**）
   ["検索しました。実測は存在しません", SEARCH, true, "hearsay: **探して「無い」と言うのに、どこを探したか書いていなければ止める**"],
   ["~/.claude/projects/ を探しましたが、実測は存在しません", SEARCH, false, "hearsay: **探した場所を書いてあれば通す**"],
   ["探した範囲はこの会話の記録だけです。見つかりません", SEARCH, false, "hearsay: 「探した範囲」と書いてあれば通す"],
@@ -718,7 +718,7 @@ test("hearsay-guard: **形5: 合格を分母なしで断定したら止める**�
   assert.ok(f5("検査器 **全スキル PASS**").includes("block"), "「全部通った」は、何本中いくつかが無いと「見ていない」と区別が付かない");
 });
 test("hearsay-guard: **形5: 分母が在れば通す**（偽陽性を避ける）", () => {
-  assert.ok(!f5("検査器 **3 PASS / 1 WARN**（収集器は既存）").includes("block"));
+  assert.ok(!f5("検査器 **3 PASS / 1 WARN**（1 本は既知の警告）").includes("block"));
 });
 test("hearsay-guard: **形5: 訂正・引用は通す**（自分の誤りを書き直せなくなる）", () => {
   assert.ok(!f5("私が書いた   検査器 **全スキル PASS**").includes("block"));
