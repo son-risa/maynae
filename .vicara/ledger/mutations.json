@@ -10072,5 +10072,53 @@
   "why": "★ **番号の行を箇条と読まないと、「1. CI の段を軽くする」のような番号の列挙の中の語を待つ理由と読んで通す**（査読 G1、2026-12-20）",
   "by": "maynae",
   "promise": "PRM-465"
+ },
+ {
+  "key": "7c7c1240834bd12c",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "out.push(mark + s + \"\\n\" + rest);",
+  "replace": "out.push(mark + s);",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **項目の文に番号・箇条の行を除いた段落を足さないと、「順に進めます。CI を待っています。」の段落の「1. 次にやる: …」を止める**（PRM-465・466 の文に合わせた直し、2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "b552d37386814d48",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "for (const s of sentences(l.slice(mark.length)))",
+  "replace": "for (const s of [l.slice(mark.length)])",
+  "expect_red": [
+   "TST-2056"
+  ],
+  "why": "★ **項目を文に分けずに行で読むと、「- 次にやる: 文書の直し。CI の段は昨日軽くしました。」を同じ項目の別の文の「CI」で通す**（PRM-465・466 の文に合わせた直し、2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "2d410a8c6c370e51",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  return [...out, ...whole];",
+  "replace": "  return out;",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **段落そのものを最後に並べないと、問いの段落の後に選択肢の段落が続く返事を、最後の 2 項目が問いでないとして止める**（PRM-465・466 の文に合わせた直し、2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "e6ab9596dd5935c6",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "    if (rest) out.push(rest);",
+  "replace": "",
+  "expect_red": [
+   "TST-2056"
+  ],
+  "why": "★ **番号・箇条の行を除いた段落を 1 つの塊にしないと、どの項目にも待つ語がある列挙の上の「順に進めます」を通す**（PRM-465・466 の文に合わせた直し、2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-465"
  }
 ]

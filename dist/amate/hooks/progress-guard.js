@@ -253,28 +253,43 @@ export const WAIT_REASON = new RegExp([
 //   番号・箇条の行。「-」「*」「•」は後ろに空白が要る（太字の行 **…** を箇条と読まない）
 export const LIST_ITEM = /^(?:\d+[.)．）、]|[-*•]\s|・)/u;
 
-/** The blocks of msg, in order. A paragraph is a run of non-empty lines; inside it, each numbered or bulleted line is a block of its own,
- *  and the other lines together are one block, placed where its last line is (review G1, 2026-12-20: "CI", "12:30" or "明日" inside an item
- *  of the list is the content of the work, not a reason to wait for the sentence above the list) /
- *  msg の塊を順に。段落は空でない行の続き。その中で、番号・箇条の行は 1 行ずつ別の塊にし、ほかの行はまとめて 1 つの塊にして、その最後の行の位置に置く
- *  （査読 G1、2026-12-20: 列挙の項目の中の「CI」「12:30」「明日」は仕事の中身で、列挙の上の文の待つ理由ではない） */
+/** The sentences of s: split after 。！？!? and after a "." followed by a space or the end ("0.5" stays one sentence) /
+ *  s の文。「。！？!?」の後と、空白か終わりが続く「.」の後で切る（「0.5」は切らない） */
+function sentences(s        )           {
+  return s.split(/(?<=[。！？!?]|\.(?=\s|$))\s*/u).filter((x) => x.replace(STRIP, ""));
+}
+
+/** The blocks of msg that idleClash reads, then the whole paragraphs. A paragraph is a run of non-empty lines. Inside it, the lines that
+ *  are not numbered or bulleted together make one block; each sentence of a numbered or bulleted line makes a block of its own, with those
+ *  other lines after it. So a word in an item is read with its own sentence and the paragraph without the items, as PRM-465/466 say, and
+ *  "CI", "12:30" or "明日" in another item is not a reason to wait for it (review G1, 2026-12-20). The whole paragraphs come last, in order,
+ *  so that endsAsking reads the last two paragraphs; for idleClash they add nothing, because each of them holds a block above with the same
+ *  word and fewer reasons to wait /
+ *  idleClash が読む塊を並べ、最後に段落そのものを並べる。段落は空でない行の続き。その中で、番号・箇条でない行はまとめて 1 つの塊。番号・箇条の行は
+ *  文ごとに、その文の後に番号・箇条でない行を足して 1 つの塊にする。これで、項目の中の語は「その語のある文」と「番号・箇条の行を除いた段落」で
+ *  読む（PRM-465・466 の文のとおり）。別の項目の「CI」「12:30」「明日」は待つ理由と読まない（査読 G1、2026-12-20）。段落そのものを最後に順に
+ *  並べるのは、endsAsking が最後の 2 段落を読むため。idleClash には何も足さない（どの段落にも、同じ語で待つ理由の少ない塊が上にある） */
 function paragraphs(msg        )           {
   const out           = [];
+  const whole           = [];
   let cur           = [];
   const flush = ()       => {
-    const last = cur.map((l) => !LIST_ITEM.test(l)).lastIndexOf(true);
+    if (!cur.length) return;
     const rest = cur.filter((l) => !LIST_ITEM.test(l)).join("\n");
-    cur.forEach((l, i) => {
-      if (LIST_ITEM.test(l)) out.push(l);
-      if (i === last) out.push(rest);
-    });
+    for (const l of cur) {
+      const mark = l.match(LIST_ITEM)?.[0];
+      if (mark === undefined) continue;
+      for (const s of sentences(l.slice(mark.length))) out.push(mark + s + "\n" + rest);
+    }
+    if (rest) out.push(rest);
+    whole.push(cur.join("\n"));
     cur = [];
   };
   for (const l of [...lines(msg), ""]) {
     if (l) { cur.push(l); continue; }
     flush();
   }
-  return out;
+  return [...out, ...whole];
 }
 
 /** Whether either of the last two paragraphs ends with a question mark (bold, closing brackets and spaces taken off) /

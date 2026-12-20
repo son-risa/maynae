@@ -328,6 +328,12 @@ test("**progress-guard: 1 行目が「いま実施している作業はありま
     //   列挙の項目の中の語は仕事の中身で、待つ理由ではない（査読 G1）
     "list-items": turn("合流してください", "いま実施している作業はありません。\n\n残っている仕事 4 つ。順に進めます。\n1. CI の段を軽くする\n2. 12:30 に見つけた穴\n3. idp が待っている門の直し\n4. 明日の公開の準備", "T-pi24"),
     "story-decision": turn("合流してください", "いま実施している作業はありません。\n\nA さんの決めのとおり PR #77 を合流しました。走行中に見つけた穴も直しました。\n\n残っている仕事 3 つ。順に進めます。", "T-pi23"),
+    //   A word in an item is read with its own sentence, not the whole line: "CI" in the next sentence of the same item does not count (PRM-465) /
+    //   項目の中の語は行でなく、その語のある文で読む。同じ項目の次の文の「CI」では通さない（PRM-465）
+    //   Every item names a wait, but the sentence above the list does not: the paragraph without the items is read on its own (review G1) /
+    //   どの項目にも待つ語があるが、列挙の上の文には無い: 番号・箇条の行を除いた段落を、それだけで読む（査読 G1）
+    "list-items-all-wait": turn("ありがとう", "いま実施している作業はありません。\n\n残っている仕事 2 つ。順に進めます。\n1. CI の段を軽くする\n2. 明日の公開の準備", "T-pi60"),
+    "item-sentence": turn("ありがとう", "いま実施している作業はありません。\n\n- 次にやる: 文書の直し。CI の段は昨日軽くしました。", "T-pi57"),
   };
   const miss = Object.entries(bad).filter(([, [r, rule]]) => !reason(r.out).includes(IDLE_SAMPLE) || rule !== "idle_with_work")
     .map(([k, [r, rule]]) => `${k}: ${r.out.slice(0, 120)} ${rule}`);
@@ -377,6 +383,12 @@ test("**progress-guard: 作業なしで自分の残りの仕事を書いても�
     "session-checks": [turn("ありがとう", "いま実施している作業はありません。これから idp セッションが確認します。", "T-pi54"), "not_asked"],
     "item-wait": [turn("ありがとう", "いま実施している作業はありません。\n\n- 次にやる段は CI の後です。", "T-pi55"), "not_asked"],
     "question-note": [turn("ありがとう", "いま実施している作業はありません。\n\n残っている仕事は 2 つです。どちらから進めますか？\n\n（参考: PR #77）", "T-pi48"), "not_asked"],
+    //   A word in an item, with a reason to wait in the paragraph without the items (PRM-466), and a question followed by a paragraph of
+    //   choices: the question ends one of the last two paragraphs, not one of the last two items (PRM-466) /
+    //   項目の中の語で、番号・箇条の行を除いた段落に待つ理由がある形（PRM-466）。問いの後に選択肢の段落が続く形: 問いは最後の 2 項目でなく、最後の
+    //   2 段落のどちらかの終わり（PRM-466）
+    "item-word-paragraph-wait": [turn("ありがとう", "いま実施している作業はありません。\n\n順に進めます。CI を待っています。\n1. 次にやる: 文書の直し", "T-pi58"), "not_asked"],
+    "question-then-choices": [turn("ありがとう", "いま実施している作業はありません。\n\n残っている仕事は 2 つです。どちらから始めますか？\n\n1. 案 A: 試験を足す\n2. 案 B: 文書を直す", "T-pi59"), "not_asked"],
     "english-owner": [turn("thanks", "No work is in progress. Remaining work waits for the owner's decision.", "T-pi14"), "not_asked"],
     "plain-none": [turn("合流してください", "いま実施している作業はありません。PR #77 を合流しました。", "T-pi15"), "not_asked"],
     "asked-none": [turn("進捗は？", "いま実施している作業はありません。全部合流しました。", "T-pi16"), "no_work"],
