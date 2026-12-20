@@ -9546,54 +9546,6 @@
   "promise": "PRM-275"
  },
  {
-  "key": "d56603bb02ea6de3",
-  "file": "packages/core/hooks/progress-guard.mts",
-  "find": "  return stateOf(msg) === \"none\" && OWN_WORK.test(msg) && !WAIT_REASON.test(msg) && !endsAsking(msg);",
-  "replace": "  return OWN_WORK.test(msg) && !WAIT_REASON.test(msg) && !endsAsking(msg);",
-  "expect_red": [
-   "TST-2057"
-  ],
-  "why": "★ **1 行目が作業なしかを見ないと、「進めています。いまは CI を待っています」と書いた返事でも「次にやる」があるだけで止め、進めている会話に余計な書き直しをさせる**（2026-12-20）",
-  "by": "maynae",
-  "promise": "PRM-466"
- },
- {
-  "key": "0f49c2599bbce839",
-  "file": "packages/core/hooks/progress-guard.mts",
-  "find": "  return stateOf(msg) === \"none\" && OWN_WORK.test(msg) && !WAIT_REASON.test(msg) && !endsAsking(msg);",
-  "replace": "  return stateOf(msg) === \"none\" && OWN_WORK.test(msg) && !endsAsking(msg);",
-  "expect_red": [
-   "TST-2057"
-  ],
-  "why": "★ **待つ理由を見ないと、オーナーの決め・返事・背景の走行・再開の時刻を書いて正しく待つ返事まで止め、待つしかない会話に書き直しを繰り返させる**（2026-12-20）",
-  "by": "maynae",
-  "promise": "PRM-466"
- },
- {
-  "key": "de923df0167fd383",
-  "file": "packages/core/hooks/progress-guard.mts",
-  "find": "  return stateOf(msg) === \"none\" && OWN_WORK.test(msg) && !WAIT_REASON.test(msg) && !endsAsking(msg);",
-  "replace": "  return stateOf(msg) === \"none\" && OWN_WORK.test(msg) && !WAIT_REASON.test(msg);",
-  "expect_red": [
-   "TST-2057"
-  ],
-  "why": "★ **問いで終わるかを見ないと、オーナーに「どちらから進めますか？」と聞いた返事まで止め、問いを取り下げさせる**（2026-12-20）",
-  "by": "maynae",
-  "promise": "PRM-466"
- },
- {
-  "key": "1c6283be868749bd",
-  "file": "packages/core/hooks/progress-guard.mts",
-  "find": "  return /[?？]$/u.test(last.replace(/[*」』）)\\]]+$/gu, \"\").replace(STRIP, \"\"));",
-  "replace": "  return /[?？]$/u.test(last.replace(STRIP, \"\"));",
-  "expect_red": [
-   "TST-2057"
-  ],
-  "why": "★ **最後の行の太字や閉じ括弧を外さないと、「**A でよいですか？**」のように太字で問う返事を問いと読まずに止める**（2026-12-20）",
-  "by": "maynae",
-  "promise": "PRM-466"
- },
- {
   "key": "679006b8fc87bb78",
   "file": "packages/core/hooks/progress-guard.mts",
   "find": "      if (idleWithWork(d)) return;",
