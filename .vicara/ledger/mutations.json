@@ -9988,5 +9988,89 @@
   "why": "★ **待つ理由の枝（\\btomorrow\\b）を外すと、「tomorrow」と待つ理由を書いた返事まで止める**（査読 F5）（2026-12-20）",
   "by": "maynae",
   "promise": "PRM-466"
+ },
+ {
+  "key": "a34d8a569c6b7c95",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "export const NEG_AFTER = new RegExp(\"^[^。.\\\\n]*?(?:\" + [",
+  "replace": "export const NEG_AFTER = new RegExp(\"^[^。.\\\\n]{0,8}?(?:\" + [",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **打ち消しを語の直後 8 字までしか見ないと、「次にやる作業は、いまのところありません。」と何も残っていないと言う返事を止める**（査読 G2、2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "fc15e968abba8371",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "].join(\"|\") + \")\", \"iu\");",
+  "replace": "].join(\"|\") + \")(?:です)?\\\\s*(?:[。.!！]|$)\", \"iu\");",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **打ち消しの後に文の終わりを求めると、「残りの仕事はありませんが、…」と続けた返事を止める**（査読 G2、2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "7b8402433773d8e1",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"[:：]\\\\s*0\\\\b\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **打ち消しの語の枝（[:：]\\s*0\\b）を外すと、「Work left: 0.」と何も残っていないと言う返事を止める**（査読 G2、2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "220c870df47238ee",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "export const NEG_BEFORE = /\\b(?:no|nothing)\\b[^。.\\n]*$/iu;",
+  "replace": "export const NEG_BEFORE = /\\bno\\s+$/iu;",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **語の前の no を直前だけで見ると、「There is no real work left.」と何も残っていないと言う返事を止める**（査読 G2、2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "d4b79ef1aeea32dc",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"(?:セッション|係)(?:が|の)(?:確認|決め|判断|返事|答え)\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **待つ理由の枝（(?:セッション|係)(?:が|の)(?:確認|決め|判断|返事|答え)）を外すと、「これから idp セッションが確認します。」と他のセッションを待つ返事を止める**（査読 G2、2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "b62b77116fb0cba3",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "export const LIST_ITEM = /^(?:\\d+[.)．）、]|[-*•]\\s|・)/u;",
+  "replace": "export const LIST_ITEM = /^$/u;",
+  "expect_red": [
+   "TST-2056"
+  ],
+  "why": "★ **番号・箇条の行を別の塊にしないと、列挙の項目の中の「CI」「12:30」「明日」を待つ理由と読み、12-20 の形に列挙が続く返事を通す**（査読 G1、2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "98439054002f3ef3",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "\\d+[.)．）、]|",
+  "replace": "",
+  "expect_red": [
+   "TST-2056"
+  ],
+  "why": "★ **番号の行を箇条と読まないと、「1. CI の段を軽くする」のような番号の列挙の中の語を待つ理由と読んで通す**（査読 G1、2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-465"
  }
 ]

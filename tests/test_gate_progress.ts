@@ -324,6 +324,9 @@ test("**progress-guard: 1 行目が「いま実施している作業はありま
     "only-next-en": turn("thanks", "No work is in progress. Next I will update the docs.", "T-pi22"),
     //   A reason to wait in another paragraph (the story of the merge) does not count (review F3) /
     //   別の段落（合流の経緯）の待つ理由の語では通さない（査読 F3）
+    //   Words inside the items of a list are the content of the work, not a reason to wait (review G1) /
+    //   列挙の項目の中の語は仕事の中身で、待つ理由ではない（査読 G1）
+    "list-items": turn("合流してください", "いま実施している作業はありません。\n\n残っている仕事 4 つ。順に進めます。\n1. CI の段を軽くする\n2. 12:30 に見つけた穴\n3. idp が待っている門の直し\n4. 明日の公開の準備", "T-pi24"),
     "story-decision": turn("合流してください", "いま実施している作業はありません。\n\nA さんの決めのとおり PR #77 を合流しました。走行中に見つけた穴も直しました。\n\n残っている仕事 3 つ。順に進めます。", "T-pi23"),
   };
   const miss = Object.entries(bad).filter(([, [r, rule]]) => !reason(r.out).includes(IDLE_SAMPLE) || rule !== "idle_with_work")
@@ -364,6 +367,15 @@ test("**progress-guard: 作業なしで自分の残りの仕事を書いても�
     "waiting-en": [turn("thanks", "No work is in progress. Remaining work is waiting for the owner.", "T-pi46"), "not_asked"],
     //   Another person does it, and a question followed by a note (review F4) / 他の人が動く形と、問いの後の注（査読 F4）
     "owner-checks": [turn("ありがとう", "いま実施している作業はありません。これからオーナーが確認します。", "T-pi47"), "not_asked"],
+    //   A negation anywhere in the same sentence, another session's action, and a wait written in the item itself (review G2) /
+    //   同じ文の中の遠い打ち消し・他のセッションの動作・項目の中に書いた待つ理由（査読 G2）
+    "neg-far": [turn("ありがとう", "いま実施している作業はありません。次にやる作業は、いまのところありません。", "T-pi50"), "not_asked"],
+    "neg-ga": [turn("ありがとう", "いま実施している作業はありません。残りの仕事はありませんが、TODO の見出しは見直しました。", "T-pi51"), "not_asked"],
+    "nothing-en": [turn("thanks", "No work is in progress. Nothing remaining; work left: 0.", "T-pi52"), "not_asked"],
+    "neg-far-en": [turn("thanks", "No work is in progress. There is no real work left.", "T-pi56"), "not_asked"],
+    "left-zero-en": [turn("thanks", "No work is in progress. Work left: 0.", "T-pi53"), "not_asked"],
+    "session-checks": [turn("ありがとう", "いま実施している作業はありません。これから idp セッションが確認します。", "T-pi54"), "not_asked"],
+    "item-wait": [turn("ありがとう", "いま実施している作業はありません。\n\n- 次にやる段は CI の後です。", "T-pi55"), "not_asked"],
     "question-note": [turn("ありがとう", "いま実施している作業はありません。\n\n残っている仕事は 2 つです。どちらから進めますか？\n\n（参考: PR #77）", "T-pi48"), "not_asked"],
     "english-owner": [turn("thanks", "No work is in progress. Remaining work waits for the owner's decision.", "T-pi14"), "not_asked"],
     "plain-none": [turn("合流してください", "いま実施している作業はありません。PR #77 を合流しました。", "T-pi15"), "not_asked"],

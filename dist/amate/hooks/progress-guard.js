@@ -216,18 +216,23 @@ export const OWN_WORK = new RegExp([
   "\\bI(?: will|'ll) (?:now|next) (?:start|do|continue|proceed|work)",
   "\\bone by one",
 ].join("|"), "giu");
-//   A negation right after the words, up to the end of the sentence ("はありません。", "は 0 件です", ": none.") /
-//   語の直後、文の終わりまでの打ち消し（「はありません。」「は 0 件です」「: none.」）
-export const NEG_AFTER = new RegExp("^[^。.\\n]{0,8}?(?:" + [
+//   A negation after the words, anywhere up to the end of the sentence ("はありません。", "は、いまのところありません", "はありませんが、",
+//   "は 0 件です", ": none.", "left: 0.") (review G2: the distance does not matter within the sentence) /
+//   語の後、文の終わりまでのどこかの打ち消し（「はありません。」「は、いまのところありません」「はありませんが、」「は 0 件です」「: none.」「left: 0.」）
+//   （査読 G2: 同じ文の中なら距離を問わない）
+export const NEG_AFTER = new RegExp("^[^。.\\n]*?(?:" + [
   "ありません",
   "無い|なし|無し",
   "0\\s*件",
   "none|nothing",
-].join("|") + ")(?:です)?\\s*(?:[。.!！]|$)", "iu");
-//   "no" right before the words ("No remaining work", "There is no work left") / 語の直前の no
-export const NEG_BEFORE = /\bno\s+$/iu;
+  "[:：]\\s*0\\b",
+].join("|") + ")", "iu");
+//   "no" or "nothing" before the words in the same sentence ("No remaining work", "There is no work left", "Nothing remaining; work left") /
+//   同じ文の中で語より前の no・nothing
+export const NEG_BEFORE = /\b(?:no|nothing)\b[^。.\n]*$/iu;
 export const WAIT_REASON = new RegExp([
   "(?:オーナー|さん)(?:が|の)(?:確認|決め|判断|返事|答え)",
+  "(?:セッション|係)(?:が|の)(?:確認|決め|判断|返事|答え)",
   "返事を待|返事待ち|答えを待",
   "待って(?:い)?ます|待ちます",
   "背景の?走行|背景で|バックグラウンド",
@@ -244,14 +249,30 @@ export const WAIT_REASON = new RegExp([
   "\\btomorrow\\b",
 ].join("|"), "iu");
 
-/** The paragraphs of msg (runs of non-empty lines) / msg の段落（空でない行の続き） */
+//   A numbered or bulleted line ("1. ", "2) ", "- ", "* ", "・"). "-", "*" and "•" need a space after them, so a bold line (**…**) is not an item /
+//   番号・箇条の行。「-」「*」「•」は後ろに空白が要る（太字の行 **…** を箇条と読まない）
+export const LIST_ITEM = /^(?:\d+[.)．）、]|[-*•]\s|・)/u;
+
+/** The blocks of msg, in order. A paragraph is a run of non-empty lines; inside it, each numbered or bulleted line is a block of its own,
+ *  and the other lines together are one block, placed where its last line is (review G1, 2026-12-20: "CI", "12:30" or "明日" inside an item
+ *  of the list is the content of the work, not a reason to wait for the sentence above the list) /
+ *  msg の塊を順に。段落は空でない行の続き。その中で、番号・箇条の行は 1 行ずつ別の塊にし、ほかの行はまとめて 1 つの塊にして、その最後の行の位置に置く
+ *  （査読 G1、2026-12-20: 列挙の項目の中の「CI」「12:30」「明日」は仕事の中身で、列挙の上の文の待つ理由ではない） */
 function paragraphs(msg        )           {
   const out           = [];
   let cur           = [];
+  const flush = ()       => {
+    const last = cur.map((l) => !LIST_ITEM.test(l)).lastIndexOf(true);
+    const rest = cur.filter((l) => !LIST_ITEM.test(l)).join("\n");
+    cur.forEach((l, i) => {
+      if (LIST_ITEM.test(l)) out.push(l);
+      if (i === last) out.push(rest);
+    });
+    cur = [];
+  };
   for (const l of [...lines(msg), ""]) {
     if (l) { cur.push(l); continue; }
-    if (cur.length) out.push(cur.join("\n"));
-    cur = [];
+    flush();
   }
   return out;
 }
