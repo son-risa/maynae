@@ -1217,7 +1217,11 @@ const MW = "mer" + "ge";
 test("pr-guard: **段の命令として走る gh の合流だけを admin で止める**（査読 B3）: 走らせ役・改行・`$(…)` の中は読む", () => {
   for (const cmd of [`timeout 9 ${MG} 5 --admin`, `X=1 env -u Y ${MG} 5 --admin`, `echo x\n${MG} 5 --admin`, `echo $(${MG} 5 --admin)`,
     `if ${MG} 5 --admin; then echo; fi`, `${MG} 5 $(echo --admin)`, `echo 5 | xargs -n1 ${MG} --admin`,
-    `bash -c "${MG} 5 $(echo --admin)"`]) {
+    `bash -c "${MG} 5 $(echo --admin)"`,
+    //   review C1: any word but a data reader may run gh / 査読 C1: データを読む命令のほかの語は gh を走らせうる
+    `ssh amate ${MG} 5 --admin`, `watch -n 9 ${MG} 5 --admin`, `doas ${MG} 5 --admin`, `npx ${MG} 5 --admin`,
+    //   review C2: a body still holding this command's `$(…)` / 査読 C2: この命令の `$(…)` が残る本文
+    `bash -c "$(echo ${MG} 5 --admin)"`]) {
     assert.equal(adminCase(cmd)[0], "deny/admin_merge", cmd);
   }
 });

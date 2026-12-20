@@ -889,6 +889,8 @@ test("push-guard: **`$(…)` と逆引用符は 1 語に戻し、中は別の命
   //   中で走る命令（`bash -c "…"`）には `$(…)` の中身を戻して読む（2026-12-21: 流し直しがここで落ちた）
   assert.ok(trunkOf(`bash -c "git ${P} origin $(echo main)"`)?.length);
   assert.equal(trunkOf(`bash -c "$(echo ls)"; git ${P} origin feat`), undefined);
+  //   A command whose name `$(…)` prints cannot be read: the stopping side (review C2) / 名を `$(…)` が出す命令は読めない（止める側、査読 C2）
+  assert.ok(trunkOf(`bash -c "$(printf %s 'git ${P}') origin main"`)?.includes("main"));
   assert.deepEqual(trunkOf(`git ${P} origin "$(git branch --show-current)"`, trMain), ["main"]);
   for (const [cmd, cwd] of [
     [`git ${P} --tags "$(git remote)"`, trMain], [`git ${P} --dry-run origin "$(git branch --show-current)"`, trMain],
@@ -918,6 +920,12 @@ test("push-guard: **前の段が作りうる dir への cd は、dir が分か�
   assert.equal(trunkOf(`D=$(mktemp -d) && cd $D && git ${P}`, trMain), undefined);
   assert.deepEqual(trunkOf(`git worktree add ${wt} -b nb && cd ${wt} && git ${P} origin HEAD:main`, trMain), ["main"]);
   assert.deepEqual(trunkOf(`mkdir -p ${gone} && cd ${gone} && git ${P} -q origin main`, trMain), ["main"]);
+  //   Narrowed by review C3: the dir the command runs in, a new dir in the same repo, and a value not known read the repo's branch /
+  //   査読 C3 で狭めた: 走る dir・同じ repo の中の新しい dir・分からない値は、repo の枝を読む
+  for (const cmd of [`cd "$(git rev-parse --show-toplevel)" && git ${P}`, `git -C "$(pwd)" ${P}`, `R=$(pwd); cd $R && git ${P}`,
+    `cd $REPO && git ${P}`, `cd - && git ${P}`, `mkdir -p sub${ppN++} && cd sub${ppN - 1} && git ${P}`, `git -C "$X" ${P}`]) {
+    assert.deepEqual(trunkOf(cmd, trMain), ["main"], cmd);
+  }
 });
 test("push-guard: **読めない命令で今いる枝を数えるのは、push が段の頭に立つときだけ**（査読 B7）", () => {
   //   A body read by python3 whose push word is only text / python3 が読む本文で、push の語がただの字

@@ -604,24 +604,15 @@ function subcommand(seg: string[], from: number, name: string): number {
   return -1;
 }
 
-//   Words that run the command after them / 後ろの命令を走らせる語
-const RUNNERS = new Set(["env", "timeout", "gtimeout", "nice", "nohup", "command", "exec", "time", "sudo", "xargs", "caffeinate", "stdbuf"]);
-//   The shell's words that a command may follow / 命令の前に立ちうる殻の語
-const SH_WORDS = new Set(["if", "then", "else", "elif", "do", "while", "until", "!", "{"]);
-/** Whether the word at i runs as the step's command (2026-12-21, review B3): only values (`X=1`), runners (`env`, `timeout 9`, `xargs -n1`)
- *  and their flags and values stand before it. `grep -e gh -e pr -e merge -e --admin` and `git log --grep gh …` hold the words as data /
- *  i の語が段の命令として走るか（2026-12-21、査読 B3）: 前に立つのは値（`X=1`）・走らせ役（`env`・`timeout 9`・`xargs -n1`）とその旗と値だけ。
- *  `grep -e gh -e pr -e merge -e --admin`・`git log --grep gh …` の語はデータ */
+//   Commands that read the words after them as data: searches and git (`git log --grep gh …`, `git grep`) / 後ろの語をデータとして読む命令: 探す命令と git
+const DATA_READERS = new Set(["grep", "egrep", "fgrep", "rg", "ag", "ack", "git"]);
+/** Whether the word at i runs as the step's command (2026-12-21, review B3): it does unless a command that reads its words as data stands
+ *  before it. `grep -e gh -e pr -e merge -e --admin` and `git log --grep gh …` hold the words as data; any other word before gh (`ssh amate`,
+ *  `watch -n 9`, `doas`, `npx`, `timeout 9`) may run it, the stopping side (review C1) /
+ *  i の語が段の命令として走るか（2026-12-21、査読 B3）: 前に、語をデータとして読む命令が無ければ走る。`grep -e gh -e pr -e merge -e --admin`・
+ *  `git log --grep gh …` の語はデータ。gh の前のほかの語（`ssh amate`・`watch -n 9`・`doas`・`npx`・`timeout 9`）は gh を走らせうる（止める側、査読 C1） */
 function runsAt(seg: string[], i: number): boolean {
-  let runner = false;
-  for (let k = 0; k < i; k++) {
-    const w = seg[k];
-    if (/^[A-Za-z_][A-Za-z0-9_]*=/u.test(w) || SH_WORDS.has(w)) continue;
-    if (RUNNERS.has((w.split("/").pop() || w).toLowerCase())) { runner = true; continue; }
-    if (runner && (w.startsWith("-") || /^\d+(?:\.\d+)?[smhd]?$/u.test(w) || seg[k - 1].startsWith("-") && !seg[k - 1].includes("="))) continue;
-    return false;
-  }
-  return true;
+  return !seg.slice(0, i).some((w) => DATA_READERS.has((w.split("/").pop() || w).toLowerCase()));
 }
 
 /** The words of a step with a value flag's value blanked when that value is itself a value flag: `-t -b --admin` is `-t <value> --admin`,
@@ -654,6 +645,15 @@ export function adminMerge(cmd: string, depth = 0): boolean {
   if (segs === null) return MERGE_LOOSE.test(cmd) && ADMIN_LOOSE.test(cmd);
   for (const [, , inner] of subs ?? []) if (adminMerge(inner, depth + 1)) return true;
   for (const seg of segs) {
+    //   A body run inside (`bash -c "$(echo gh pr merge 5 --admin)"`) that still holds a `$(…)` of this command: what it runs is printed by
+    //   that `$(…)`. Put back, it is read by the loose spellings, the stopping side (2026-12-21, review C2) /
+    //   中で走る本文（`bash -c "$(echo gh pr merge 5 --admin)"`）にこの命令の `$(…)` が残るなら、走る物はその `$(…)` が出す。戻して区切りを問わない綴りで見る
+    //   （止める側、2026-12-21、査読 C2）
+    for (const inner of payloads(seg)) {
+      if (!/\$\{__S\d+\}/u.test(inner)) continue;
+      const t = inner.replace(/\$\{__S(\d+)\}/gu, (m0, k: string) => (subs?.[Number(k)] ? `$(${subs[Number(k)][2]})` : m0));
+      if (MERGE_LOOSE.test(t) && ADMIN_LOOSE.test(t)) return true;
+    }
     for (const inner of payloads(seg)) if (adminMerge(inner, depth + 1)) return true;
     const f = findWords(seg, ["gh", "pr", "merge"]);
     const at0 = f >= 0 && runsAt(seg, f) ? f : -1;

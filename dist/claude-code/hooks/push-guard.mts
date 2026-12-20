@@ -64,7 +64,7 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
-import { homedir, userInfo } from "node:os";
+import { homedir, tmpdir, userInfo } from "node:os";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deny, falsy, HEREDOC, isEntry, maskHeredoc, PIPED_SH, pyInt, PY_WS, recorder, run, segments, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
@@ -588,9 +588,10 @@ function gitPush(args: string[], dir: string, vars: Map<string, string | null>):
     const a = args[j];
     if (a === "-C") {
       const p = expandWord(args[j + 1] ?? "", vars);
-      //   not a dir yet (made in the same command) or a value not known: the dir is not known (review B8) /
-      //   まだ無い dir（同じ命令で作る）や分からない値: dir が分からない（査読 B8）
-      lost = true;
+      //   not a dir yet (made in the same command): the dir is not known (review B8). A value not known reads the dir it stands in, the
+      //   stopping side (2026-12-21, review C3: `git -C "$X" push` on main) /
+      //   まだ無い dir（同じ命令で作る）: dir が分からない（査読 B8）。分からない値は、今の dir で読む（止める側。2026-12-21、査読 C3）
+      lost = !!p;
       if (p) {
         const q = p.startsWith("/") ? p : pyJoin(d, p);
         if (pyIsdir(q)) d = q;
@@ -708,6 +709,15 @@ export function pushSteps(cmd: string, cwd: string, depth = 0, vars: Map<string,
   //   `$(…)` の中身を戻す: 知らせ（書かれたとおりの宛先）と、中で走る命令が読む本文（`bash -c "git push origin $(…)"`）のため。中の命令は自分の
   //   `$(…)` を探す。ここの `$(…)` でない名（そのまま打たれた物）は残す（2026-12-21: 流し直しが `bash -c "$(…)"` で落ちた。中の命令が外の名に会った）
   const back = (x: string): string => x.replace(/\$\{__S(\d+)\}/gu, (m0, k: string) => (subs[Number(k)] ? `$(${subs[Number(k)][2]})` : m0));
+  //   The values of the forms known (2026-12-21, review C3): `$(pwd)` and `$(git rev-parse --show-toplevel)` are the dir they run in (the
+  //   same repo), `$(mktemp -d)` a new dir outside any repo. Any other is a value not known. The outer command's names are not this one's /
+  //   分かる形の値（2026-12-21、査読 C3）: `$(pwd)`・`$(git rev-parse --show-toplevel)` は走る dir（同じ repo）、`$(mktemp -d)` は repo の外の新しい dir。
+  //   ほかは分からない値。外の命令の名はこの命令の物でない
+  for (const k of [...vars.keys()]) if (/^__S\d+$/u.test(k)) vars.delete(k);
+  for (const [n, [, , inner]] of subs.entries()) {
+    if (HERE_FORM.test(inner)) vars.set(`__S${n}`, ".");
+    else if (TMP_FORM.test(inner)) vars.set(`__S${n}`, pyJoin(tmpdir(), "mktemp.not-made-yet"));
+  }
   const seps: string[] = [];
   const segs = segments(flat, { newline: true, seps });
   if (segs === null) return null;
@@ -726,10 +736,10 @@ export function pushSteps(cmd: string, cwd: string, depth = 0, vars: Map<string,
   //   steps that do not run (nest: how deep, fd: the depth of the cd that failed) /
   //   複合の命令（`for …; do …; done`・`if …; fi`・`{ …; }`）は、それが立つ `&&` の並びの 1 つの命令。中の `;` で走らない段は終わらない
   //   （nest: 深さ、fd: 落ちた cd の深さ）
-  //   lost: a cd went to a dir not known (a value not known, or a dir not there yet that an earlier step may make): the branch checked out
-  //   there is not read as the trunk (2026-12-21, review B8) / lost: cd の先が分からない（分からない値か、前の段が作りうるまだ無い dir）。そこで今いる枝を
-  //   本線と読まない（2026-12-21、査読 B8）
-  let fails = false, made = false, errexit = false, ended = false, nest = 0, fd = 0, lost = false;
+  //   lost: a cd went to a dir not there yet that an earlier clone, init or worktree may make: the branch checked out there is not read as
+  //   the trunk (2026-12-21, review B8; narrowed by review C3) / lost: cd の先が、前の clone・init・worktree が作りうるまだ無い dir。そこで今いる枝を
+  //   本線と読まない（2026-12-21、査読 B8。査読 C3 で狭めた）
+  let fails = false, made = false, cloned = false, errexit = false, ended = false, nest = 0, fd = 0, lost = false;
   for (const [n, seg] of segs.entries()) {
     if (OPENS.has(seg[0])) nest++;
     else if (CLOSES.has(seg[0])) nest = Math.max(0, nest - 1);
@@ -742,6 +752,9 @@ export function pushSteps(cmd: string, cwd: string, depth = 0, vars: Map<string,
     for (let m: RegExpExecArray | null; i < seg.length && (m = ASSIGN.exec(seg[i])); i++) sets.push([m[1], m[2]]);
     //   Only a step of nothing but values sets them (`X=1 cmd` sets X for cmd alone) / 値だけの段だけが値を入れる
     if (i === seg.length || seg[0] === "export") for (const [k, v] of sets) if (!off) vars.set(k, expandWord(v, vars));
+    //   A command whose name `$(…)` prints (`$(printf %s 'git push') origin main`): what runs is not known, the command cannot be read
+    //   (2026-12-21, review C2) / 名を `$(…)` が出す命令: 何が走るか分からないので、命令は読めない（2026-12-21、査読 C2）
+    if (/^\$\{__S\d+\}$/u.test(seg[i] ?? "")) return null;
     const head = (seg[i] ?? "").split("/").pop()!.toLowerCase();
     if (!off && (head === "cd" || head === "pushd")) {
       const t = seg[i + 1];
@@ -751,10 +764,17 @@ export function pushSteps(cmd: string, cwd: string, depth = 0, vars: Map<string,
         if (pyIsdir(q)) dir = q;
         if (dir === q) lost = false;
         else if (!made) { fails = seps[n] === "&&"; fd = nest; ended = errexit && (seps[n] === ";" || seps[n] === "\n"); }
+        //   Only after a clone, init or worktree can the new dir be another repo (2026-12-21, review C3): after `mkdir -p sub` the dir is in
+        //   the repo of its nearest dir that is there, whose branch is read (none outside a repo) / 別の repo になりうるのは clone・init・worktree の後だけ
+        //   （2026-12-21、査読 C3）。`mkdir -p sub` の後の dir は、在るいちばん近い親の dir の repo の中なので、その枝を読む（repo の外なら無い）
+        else if (!cloned) { let a = dirname(q); while (a !== dirname(a) && !pyIsdir(a)) a = dirname(a); dir = a; }
         else lost = true;   // a dir an earlier step may make: not known (review B8) / 前の段が作りうる dir: 分からない（査読 B8）
-      } else lost = true;
+      }
+      //   A value not known (`cd $REPO`, `cd "$(git rev-parse --show-toplevel)"`, `cd -`): the dir stays, the stopping side (review C3) /
+      //   分からない値（`cd $REPO`・`cd "$(git rev-parse --show-toplevel)"`・`cd -`）: dir はそのまま（止める側、査読 C3）
     }
     if (!off && i < seg.length && !(NO_DIR.has(head) || (head === "git" || head === "gh") && !seg.some((w) => GIT_MAKES_DIR.has(w)))) made = true;
+    if (!off && (head === "git" || head === "gh") && seg.some((w) => GIT_MAKES_DIR.has(w) && w !== "submodule")) cloned = true;
     for (const w of seg) for (const m of w.matchAll(/\$\{__S(\d+)\}/gu)) {
       if (!subs[Number(m[1])]) continue;   // typed as it is: a value not known / そのまま打たれた名: 分からない値
       const got = pushSteps(subs[Number(m[1])][2], dir, depth + 1, new Map(vars));
@@ -782,6 +802,10 @@ export function pushSteps(cmd: string, cwd: string, depth = 0, vars: Map<string,
   return out.map((x) => (x.trunkMore ? { ...x, trunkMore: x.trunkMore.map(back) } : x));
 }
 
+//   The forms that print the dir they run in, or its repo's top / 走る dir か、その repo の頂を出す形
+const HERE_FORM = /^\s*(?:pwd(?:\s+-[LP])?|git\s+rev-parse\s+--show-toplevel)\s*$/u;
+//   The forms that make a new dir in the temp dir / 一時の置き場に新しい dir を作る形
+const TMP_FORM = /^\s*mktemp\s+-d(?:\s+-t\s+\S+)?\s*$/u;
 //   The forms that only print the branch checked out / 今いる枝を出すだけの形
 const CUR_FORM = /^\s*git\s+(?:branch\s+--show-current|rev-parse\s+--abbrev-ref\s+HEAD|symbolic-ref\s+--short\s+HEAD)\s*$/u;
 
