@@ -59,11 +59,11 @@ Stage 3  the type of proposition. **Used only to refine the axis. Always 2 agent
 
 ### On stage 1 — **a mixed question looks split when it is not**
 
-A real case (actually caught by this judgment).
+An example of the form (this judgment has caught it).
 
 ```
-question   "It stopped at 2,570 items and was recorded as OK. Is this by design or a bug?"
-actually   ① stopping at 2,570 → **by design**
+question   "The batch stopped at its page limit and was recorded as OK. Is this by design or a bug?"
+actually   ① stopping at the page limit → **by design**
            ② OK being attached to that → **a bug**
            → two independent propositions. Put as a binary choice to 2 agents,
              **they answer about different terms and look split when they are not**
@@ -93,7 +93,7 @@ may be copied into the "scope searched" of your verdict (add the places you sear
 Whether the writer knows the answer can also be inferred from the wording.
 
 ```
-real case   the task text **went out of its way to add** `sort_order = newest` and `warmup_ok = true`
+example     the task text **went out of its way to add** `retry = 3` and `cache_ok = true`
             → these two were exactly the terms needed to derive the answer
             → **not how someone who does not know the answer writes**
 ```
