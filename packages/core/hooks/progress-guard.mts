@@ -40,6 +40,11 @@
 //       印は読んだらすぐ消す（判定の後に、新しい発言の無い次の Stop を古い印で止めないため）。
 //       **同じターンの 2 回目（stop_hook_active）は止めず、記録だけ残す。** 中の処理が落ちても止めない。
 //
+//   On every Stop, asked or not (2026-12-20): a reply whose first line says no work, but which lists work it will do itself
+//   ("残っている仕事", "次にやる", "順に進めます", "これから〜します") with no reason to wait, is stopped once (idle_with_work; see idleClash)
+//   聞かれたかに依らずどの Stop でも（2026-12-20）: 1 行目が作業なしなのに、自分がやる残りの仕事（「残っている仕事」「次にやる」「順に進めます」
+//   「これから〜します」）を書き、待つ理由を書いていない返事を 1 回止める（idle_with_work。idleClash を参照）
+//
 //   Moved from progress-guard.py to TS on 2026-10-28 (the fourth gate of the move). The judging did not change. The turn mark's path comes
 //   from lib/gate.mts (turnMark), the same formula progress-note writes with, so the writer and the reader cannot drift apart
 //   (the TS port of progress-note once put an emoji in the path as "__" while this gate wrote "_")
@@ -73,6 +78,7 @@ export const RULES = [
   "not_asked",        // the user did not ask this turn / このターンに利用者は進み具合を聞いていない
   "no_turn",          // no turn mark, or it cannot be read / ターンの印が無い・読めない
   "second_stop",      // the rewrite after a stop (not judged, only recorded) / 止めた後の書き直し（判定せず、記録だけ）
+  "idle_with_work",   // the first line says no work, but the reply lists work it will do itself with no reason to wait (2026-12-20) / 1 行目は作業なしなのに、自分がやる残りの仕事を書き、待つ理由を書いていない（2026-12-20）
   "check_failed",     // the check failed (does not stop) / 確かめが落ちた（止めない）
   "not_applicable",   // another event / 行事が違う
   "undeclared",
@@ -179,6 +185,144 @@ export function lacks(msg: string): string[] {
   return out;
 }
 
+//   **No work, yet work left for itself** (2026-12-20). A reply whose first line said "いま実施している作業はありません" also said
+//   "残っている仕事 3 つ。順に進めます" and ended the turn; the session then sat idle for an hour after a merge. The two halves contradict
+//   each other: if the rest is its own work, start it now; if not, say what it waits for. This is read on **every** Stop, asked or not
+//   (the reply that stalled was a merge report, not an answer to "how is it going").
+//   Not stopped: a reply ending in a question (a question to the owner), one that says a run goes on in the background, one that says the
+//   rest waits on the owner's decision or answer, or that names a time to resume. Lists that hide the rest (a reply that says nothing left)
+//   are out of reach here.
+//   **作業なしなのに、自分の残りの仕事を書く**（2026-12-20）。1 行目が「いま実施している作業はありません」の返事が、同じ返事に「残っている仕事 3 つ。
+//   順に進めます」と書いてターンを終え、合流の後に 1 時間止まった。2 つは食い違う: 残りが自分の仕事なら、いま始める。始めないなら、待つ理由を書く。
+//   聞かれたターンかどうかに依らず、**どの** Stop でも読む（止まった返事は合流の報告で、進み具合への答えではなかった）。
+//   止めない: 問いで終わる返事（オーナーへの問い）・背景で走行が続くと書いた返事・残りがオーナーの決めや返事を待つと書いた返事・再開の時刻を書いた返事。
+//   残りを書かずに黙って終える返事には届かない
+//   Review of 2026-12-20 (F1–F4): a negation right after the words ("残っている仕事はありません", "No remaining work") is not work left; the
+//   reason to wait is looked for only in the paragraph where the words are (a "決め" in the story of the merge does not count); the words the
+//   block message itself suggests (走っている, CI, a time) count as a reason; a question in either of the last two paragraphs counts.
+//   2026-12-20 の査読（F1〜F4）: 語の直後の打ち消し（「残っている仕事はありません」「No remaining work」）は残りと読まない。待つ理由は、語が
+//   当たった段落の中だけで探す（合流の経緯に出た「決め」では通さない）。止める文が勧める語（走っている・CI・時刻）は待つ理由と読む。
+//   最後の 2 段落のどちらかが問いで終われば問いと読む。
+//   One branch per line, so a target can take out each branch / 枝は 1 行に 1 つ。的が枝ごとに外せるように
+export const OWN_WORK = new RegExp([
+  "残っている(?:仕事|作業)",
+  "残りの(?:仕事|作業)",
+  "次にやる",
+  "順に進めます",
+  "これから[^。\\n]{0,40}?(?:します|進めます)",
+  "\\bremaining (?:work|tasks)",
+  "\\bwork (?:left|remaining)",
+  "\\bnext,? I(?: will|'ll)",
+  "\\bI(?: will|'ll) (?:now|next) (?:start|do|continue|proceed|work)",
+  "\\bone by one",
+].join("|"), "giu");
+//   A negation after the words, anywhere up to the end of the sentence ("はありません。", "は、いまのところありません", "はありませんが、",
+//   "は 0 件です", ": none.", "left: 0.") (review G2: the distance does not matter within the sentence) /
+//   語の後、文の終わりまでのどこかの打ち消し（「はありません。」「は、いまのところありません」「はありませんが、」「は 0 件です」「: none.」「left: 0.」）
+//   （査読 G2: 同じ文の中なら距離を問わない）
+export const NEG_AFTER = new RegExp("^[^。.\\n]*?(?:" + [
+  "ありません",
+  "無い|なし|無し",
+  "0\\s*件",
+  "none|nothing",
+  "[:：]\\s*0\\b",
+].join("|") + ")", "iu");
+//   "no" or "nothing" before the words in the same sentence ("No remaining work", "There is no work left", "Nothing remaining; work left") /
+//   同じ文の中で語より前の no・nothing
+export const NEG_BEFORE = /\b(?:no|nothing)\b[^。.\n]*$/iu;
+export const WAIT_REASON = new RegExp([
+  "(?:オーナー|さん)(?:が|の)(?:確認|決め|判断|返事|答え)",
+  "(?:セッション|係)(?:が|の)(?:確認|決め|判断|返事|答え)",
+  "返事を待|返事待ち|答えを待",
+  "待って(?:い)?ます|待ちます",
+  "背景の?走行|背景で|バックグラウンド",
+  "走行中|走って(?:い)?(?:る|ます)",
+  "\\bCI\\b",
+  "\\d{1,2}\\s*時(?:\\s*\\d{1,2}\\s*分)?(?:に|から|まで|ごろ)",
+  "\\d{1,2}[:：]\\d{2}",
+  "明日|明朝",
+  "owner'?s (?:decision|choice|answer|reply)",
+  "waiting (?:for|on) (?:the owner|a reply|an answer|your)",
+  "(?:once|when|after) you reply",
+  "in the background|background (?:run|job|task)",
+  "\\bat \\d{1,2}\\s*[ap]\\.?m\\b",
+  "\\btomorrow\\b",
+].join("|"), "iu");
+
+//   A numbered or bulleted line ("1. ", "2) ", "- ", "* ", "・"). "-", "*" and "•" need a space after them, so a bold line (**…**) is not an item /
+//   番号・箇条の行。「-」「*」「•」は後ろに空白が要る（太字の行 **…** を箇条と読まない）
+export const LIST_ITEM = /^(?:\d+[.)．）、]|[-*•]\s|・)/u;
+
+/** The sentences of s: split after 。！？!? and after a "." followed by a space or the end ("0.5" stays one sentence) /
+ *  s の文。「。！？!?」の後と、空白か終わりが続く「.」の後で切る（「0.5」は切らない） */
+function sentences(s: string): string[] {
+  return s.split(/(?<=[。！？!?]|\.(?=\s|$))\s*/u).filter((x) => x.replace(STRIP, ""));
+}
+
+/** The blocks of msg that idleClash reads, then the whole paragraphs. A paragraph is a run of non-empty lines. Inside it, the lines that
+ *  are not numbered or bulleted together make one block; each sentence of a numbered or bulleted line makes a block of its own, with those
+ *  other lines after it. So a word in an item is read with its own sentence and the paragraph without the items, as PRM-465/466 say, and
+ *  "CI", "12:30" or "明日" in another item is not a reason to wait for it (review G1, 2026-12-20). The whole paragraphs come last, in order,
+ *  so that endsAsking reads the last two paragraphs; for idleClash they add nothing, because each of them holds a block above with the same
+ *  word and fewer reasons to wait /
+ *  idleClash が読む塊を並べ、最後に段落そのものを並べる。段落は空でない行の続き。その中で、番号・箇条でない行はまとめて 1 つの塊。番号・箇条の行は
+ *  文ごとに、その文の後に番号・箇条でない行を足して 1 つの塊にする。これで、項目の中の語は「その語のある文」と「番号・箇条の行を除いた段落」で
+ *  読む（PRM-465・466 の文のとおり）。別の項目の「CI」「12:30」「明日」は待つ理由と読まない（査読 G1、2026-12-20）。段落そのものを最後に順に
+ *  並べるのは、endsAsking が最後の 2 段落を読むため。idleClash には何も足さない（どの段落にも、同じ語で待つ理由の少ない塊が上にある） */
+function paragraphs(msg: string): string[] {
+  const out: string[] = [];
+  const whole: string[] = [];
+  let cur: string[] = [];
+  const flush = (): void => {
+    if (!cur.length) return;
+    const rest = cur.filter((l) => !LIST_ITEM.test(l)).join("\n");
+    for (const l of cur) {
+      const mark = l.match(LIST_ITEM)?.[0];
+      if (mark === undefined) continue;
+      for (const s of sentences(l.slice(mark.length))) out.push(mark + s + "\n" + rest);
+    }
+    if (rest) out.push(rest);
+    whole.push(cur.join("\n"));
+    cur = [];
+  };
+  for (const l of [...lines(msg), ""]) {
+    if (l) { cur.push(l); continue; }
+    flush();
+  }
+  return [...out, ...whole];
+}
+
+/** Whether either of the last two paragraphs ends with a question mark (bold, closing brackets and spaces taken off) /
+ *  最後の 2 段落のどちらかが問いの印で終わるか（太字・閉じ括弧・空白を外して読む） */
+function endsAsking(msg: string): boolean {
+  return paragraphs(msg).slice(-2).some((p) => /[?？]$/u.test(p.replace(/[*」』）)\]]+$/gu, "").replace(STRIP, "")));
+}
+
+/** Whether the paragraph names work left for itself that is not negated / 段落が、打ち消されていない自分の残りの仕事を言うか */
+function ownWork(p: string): boolean {
+  return [...p.matchAll(OWN_WORK)].some((m) => {
+    const at = m.index ?? 0;
+    return !NEG_AFTER.test(p.slice(at + m[0].length)) && !NEG_BEFORE.test(p.slice(0, at));
+  });
+}
+
+/** The first line says no work, a paragraph lists work it will do itself with no reason to wait in that paragraph, and the reply does not
+ *  end in a question / 1 行目は作業なし・ある段落が自分の残りの仕事を書き、その段落に待つ理由が無い・返事は問いで終わらない */
+export function idleClash(msg: string): boolean {
+  return stateOf(msg) === "none" && paragraphs(msg).some((p) => ownWork(p) && !WAIT_REASON.test(p)) && !endsAsking(msg);
+}
+
+/** Stop a reply that says no work but lists its own work. true when it stopped. A reply that is not a string reads as empty here, so the
+ *  rows this gate wrote before (no_turn, not_asked) do not change / 作業なしなのに自分の残りの仕事を書いた返事を止める。止めたら true。
+ *  文字列でない返事はここでは空と読む（これまでの記録 no_turn・not_asked を変えないため） */
+function idleWithWork(d: Payload, extra: Record<string, unknown> = {}): boolean {
+  const m = d.last_assistant_message;
+  if (!idleClash(typeof m === "string" ? m : "")) return false;
+  record(d, "deny", "idle_with_work", extra);
+  emit({ block: text("progress-guard.idle_with_work") });
+  return true;
+}
+
 /** Remove the turn mark, so an old mark does not stop the next Stop (a Stop with no new words has no mark and passes) /
  *  ターンの印を消す。判定の後に古い印で次の Stop を止めないため（新しい発言の無い Stop は印が無いので通す） */
 const FOLDER = "progress-note";   // the folder progress-note writes in / progress-note が書く置き場
@@ -275,6 +419,7 @@ function main(d: Payload): void {
     } catch { /* no mark, or it cannot be read / 印が無い・読めない */ }
     const mark = turn && typeof turn === "object" && !Array.isArray(turn) ? turn as Record<string, unknown> : null;
     if (!mark) {
+      if (idleWithWork(d)) return;
       record(d, "idle", "no_turn");
       return;
     }
@@ -288,12 +433,14 @@ function main(d: Payload): void {
     const asked = judge ? judge[0] : !falsy(t.asked);
     by = { judge_by: judge ? judge[1] : "word", word_asked: !falsy(t.asked) };
     if (!asked) {
+      if (idleWithWork(d, by)) return;
       record(d, "skip", "not_asked", by);
       return;
     }
     const msg = reply(d);
     miss = lacks(msg);
     if (!miss.length) {
+      if (idleWithWork(d, { word, ...by })) return;
       record(d, "pass", stateOf(msg) === "none" ? "no_work" : "form_ok", { word, ...by });
       return;
     }
