@@ -197,20 +197,83 @@ export function lacks(msg        )           {
 //   聞かれたターンかどうかに依らず、**どの** Stop でも読む（止まった返事は合流の報告で、進み具合への答えではなかった）。
 //   止めない: 問いで終わる返事（オーナーへの問い）・背景で走行が続くと書いた返事・残りがオーナーの決めや返事を待つと書いた返事・再開の時刻を書いた返事。
 //   残りを書かずに黙って終える返事には届かない
-export const OWN_WORK = /残っている(?:仕事|作業)|残りの(?:仕事|作業)|次にやる|順に進めます|これから[^。\n]{0,40}?(?:します|進めます)|\b(?:remaining (?:work|tasks)|work (?:left|remaining)|next,? I(?: will|'ll)|I(?: will|'ll) (?:now|next) (?:start|do|continue|proceed|work)|one by one)/iu;
-export const WAIT_REASON = /(?:オーナー|さん)の(?:決め|判断|返事|答え)|返事を待|返事待ち|答えを待|背景の?走行|背景で|バックグラウンド|走行中|走っています|\d{1,2}\s*時(?:\s*\d{1,2}\s*分)?(?:に|から|まで|ごろ)|owner'?s (?:decision|choice|answer|reply)|waiting (?:for|on) (?:the owner|a reply|an answer|your)|in the background|background (?:run|job|task)|\bat \d{1,2}:\d{2}/iu;
+//   Review of 2026-12-20 (F1–F4): a negation right after the words ("残っている仕事はありません", "No remaining work") is not work left; the
+//   reason to wait is looked for only in the paragraph where the words are (a "決め" in the story of the merge does not count); the words the
+//   block message itself suggests (走っている, CI, a time) count as a reason; a question in either of the last two paragraphs counts.
+//   2026-12-20 の査読（F1〜F4）: 語の直後の打ち消し（「残っている仕事はありません」「No remaining work」）は残りと読まない。待つ理由は、語が
+//   当たった段落の中だけで探す（合流の経緯に出た「決め」では通さない）。止める文が勧める語（走っている・CI・時刻）は待つ理由と読む。
+//   最後の 2 段落のどちらかが問いで終われば問いと読む。
+//   One branch per line, so a target can take out each branch / 枝は 1 行に 1 つ。的が枝ごとに外せるように
+export const OWN_WORK = new RegExp([
+  "残っている(?:仕事|作業)",
+  "残りの(?:仕事|作業)",
+  "次にやる",
+  "順に進めます",
+  "これから[^。\\n]{0,40}?(?:します|進めます)",
+  "\\bremaining (?:work|tasks)",
+  "\\bwork (?:left|remaining)",
+  "\\bnext,? I(?: will|'ll)",
+  "\\bI(?: will|'ll) (?:now|next) (?:start|do|continue|proceed|work)",
+  "\\bone by one",
+].join("|"), "giu");
+//   A negation right after the words, up to the end of the sentence ("はありません。", "は 0 件です", ": none.") /
+//   語の直後、文の終わりまでの打ち消し（「はありません。」「は 0 件です」「: none.」）
+export const NEG_AFTER = new RegExp("^[^。.\\n]{0,8}?(?:" + [
+  "ありません",
+  "無い|なし|無し",
+  "0\\s*件",
+  "none|nothing",
+].join("|") + ")(?:です)?\\s*(?:[。.!！]|$)", "iu");
+//   "no" right before the words ("No remaining work", "There is no work left") / 語の直前の no
+export const NEG_BEFORE = /\bno\s+$/iu;
+export const WAIT_REASON = new RegExp([
+  "(?:オーナー|さん)(?:が|の)(?:確認|決め|判断|返事|答え)",
+  "返事を待|返事待ち|答えを待",
+  "待って(?:い)?ます|待ちます",
+  "背景の?走行|背景で|バックグラウンド",
+  "走行中|走って(?:い)?(?:る|ます)",
+  "\\bCI\\b",
+  "\\d{1,2}\\s*時(?:\\s*\\d{1,2}\\s*分)?(?:に|から|まで|ごろ)",
+  "\\d{1,2}[:：]\\d{2}",
+  "明日|明朝",
+  "owner'?s (?:decision|choice|answer|reply)",
+  "waiting (?:for|on) (?:the owner|a reply|an answer|your)",
+  "(?:once|when|after) you reply",
+  "in the background|background (?:run|job|task)",
+  "\\bat \\d{1,2}\\s*[ap]\\.?m\\b",
+  "\\btomorrow\\b",
+].join("|"), "iu");
 
-/** Whether the last non-empty line ends with a question mark (bold, closing brackets and spaces taken off) /
- *  最後の空でない行が問いの印で終わるか（太字・閉じ括弧・空白を外して読む） */
-function endsAsking(msg        )          {
-  const last = [...lines(msg)].reverse().find((l) => l) ?? "";
-  return /[?？]$/u.test(last.replace(/[*」』）)\]]+$/gu, "").replace(STRIP, ""));
+/** The paragraphs of msg (runs of non-empty lines) / msg の段落（空でない行の続き） */
+function paragraphs(msg        )           {
+  const out           = [];
+  let cur           = [];
+  for (const l of [...lines(msg), ""]) {
+    if (l) { cur.push(l); continue; }
+    if (cur.length) out.push(cur.join("\n"));
+    cur = [];
+  }
+  return out;
 }
 
-/** The first line says no work, the reply lists work it will do itself, and it gives no reason to wait /
- *  1 行目は作業なし・自分がやる残りの仕事を書いた・待つ理由も問いも無い */
+/** Whether either of the last two paragraphs ends with a question mark (bold, closing brackets and spaces taken off) /
+ *  最後の 2 段落のどちらかが問いの印で終わるか（太字・閉じ括弧・空白を外して読む） */
+function endsAsking(msg        )          {
+  return paragraphs(msg).slice(-2).some((p) => /[?？]$/u.test(p.replace(/[*」』）)\]]+$/gu, "").replace(STRIP, "")));
+}
+
+/** Whether the paragraph names work left for itself that is not negated / 段落が、打ち消されていない自分の残りの仕事を言うか */
+function ownWork(p        )          {
+  return [...p.matchAll(OWN_WORK)].some((m) => {
+    const at = m.index ?? 0;
+    return !NEG_AFTER.test(p.slice(at + m[0].length)) && !NEG_BEFORE.test(p.slice(0, at));
+  });
+}
+
+/** The first line says no work, a paragraph lists work it will do itself with no reason to wait in that paragraph, and the reply does not
+ *  end in a question / 1 行目は作業なし・ある段落が自分の残りの仕事を書き、その段落に待つ理由が無い・返事は問いで終わらない */
 export function idleClash(msg        )          {
-  return stateOf(msg) === "none" && OWN_WORK.test(msg) && !WAIT_REASON.test(msg) && !endsAsking(msg);
+  return stateOf(msg) === "none" && paragraphs(msg).some((p) => ownWork(p) && !WAIT_REASON.test(p)) && !endsAsking(msg);
 }
 
 /** Stop a reply that says no work but lists its own work. true when it stopped. A reply that is not a string reads as empty here, so the

@@ -9628,5 +9628,413 @@
   "why": "★ **進み具合を聞かれたターンで、形が合った作業なしの返事の食い違いを読まないと、「いま実施している作業はありません。残りの仕事は…」を no_work として通す**（2026-12-20）",
   "by": "maynae",
   "promise": "PRM-465"
+ },
+ {
+  "key": "ae9041747c864b5d",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  return stateOf(msg) === \"none\" && paragraphs(msg).some((p) => ownWork(p) && !WAIT_REASON.test(p)) && !endsAsking(msg);",
+  "replace": "  return paragraphs(msg).some((p) => ownWork(p) && !WAIT_REASON.test(p)) && !endsAsking(msg);",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **1 行目が作業なしかを見ないと、「進めています。いまは CI を待っています」と書いた返事でも「次にやる」があるだけで止め、進めている会話に余計な書き直しをさせる**（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "6d0200a2942627d8",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  return stateOf(msg) === \"none\" && paragraphs(msg).some((p) => ownWork(p) && !WAIT_REASON.test(p)) && !endsAsking(msg);",
+  "replace": "  return stateOf(msg) === \"none\" && paragraphs(msg).some((p) => ownWork(p)) && !endsAsking(msg);",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **待つ理由を見ないと、オーナーの決め・返事・走行・CI・再開の時刻を書いて正しく待つ返事まで止め、待つしかない会話に書き直しを繰り返させる**（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "00a42b8c9c541977",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  return stateOf(msg) === \"none\" && paragraphs(msg).some((p) => ownWork(p) && !WAIT_REASON.test(p)) && !endsAsking(msg);",
+  "replace": "  return stateOf(msg) === \"none\" && paragraphs(msg).some((p) => ownWork(p) && !WAIT_REASON.test(p));",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **問いで終わるかを見ないと、オーナーに「どちらから進めますか？」と聞いた返事まで止め、問いを取り下げさせる**（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "df8dc5cc547c8051",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  return stateOf(msg) === \"none\" && paragraphs(msg).some((p) => ownWork(p) && !WAIT_REASON.test(p)) && !endsAsking(msg);",
+  "replace": "  return stateOf(msg) === \"none\" && ownWork(msg) && !WAIT_REASON.test(msg) && !endsAsking(msg);",
+  "expect_red": [
+   "TST-2056"
+  ],
+  "why": "★ **待つ理由を返事全体で探すと、合流の経緯に出た「A さんの決め」「走行中」で、12-20 の形（残っている仕事 3 つ。順に進めます）を通す**（査読 F3）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "73fdef78b1cc510f",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  return paragraphs(msg).slice(-2).some(",
+  "replace": "  return paragraphs(msg).slice(-1).some(",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **最後の段落だけを見ると、問いの後に注の 1 行（「（参考: PR #77）」）を置いた返事を問いと読まずに止める**（査読 F4）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "34b3c02627a51181",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "p.replace(/[*」』）)\\]]+$/gu, \"\").replace(STRIP, \"\")",
+  "replace": "p.replace(STRIP, \"\")",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **最後の行の太字や閉じ括弧を外さないと、「**A でよいですか？**」のように太字で問う返事を問いと読まずに止める**（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "b59db4760aff7884",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "    return !NEG_AFTER.test(p.slice(at + m[0].length)) && !NEG_BEFORE.test(p.slice(0, at));",
+  "replace": "    return !NEG_BEFORE.test(p.slice(0, at));",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **語の直後の打ち消しを見ないと、「残っている仕事はありません。」と言う点検や見回りの返事を毎回止める**（査読 F1）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "e03d450431a97d20",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "    return !NEG_AFTER.test(p.slice(at + m[0].length)) && !NEG_BEFORE.test(p.slice(0, at));",
+  "replace": "    return !NEG_AFTER.test(p.slice(at + m[0].length));",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **語の直前の no を見ないと、「No remaining work.」「There is no work left.」と言う返事を止める**（査読 F1）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "9de7d8ab7dd601b6",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"残っている(?:仕事|作業)\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2056"
+  ],
+  "why": "★ **残りの語の枝（残っている(?:仕事|作業)）を外すと、「残っている仕事が 2 つあります。」と書いて止まる返事を通す**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "66141c81aed48b14",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"残りの(?:仕事|作業)\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2056"
+  ],
+  "why": "★ **残りの語の枝（残りの(?:仕事|作業)）を外すと、「残りの仕事は的の追加です。」と書いて止まる返事を通す**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "2417fc341a4fb20e",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"次にやる\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2056"
+  ],
+  "why": "★ **残りの語の枝（次にやる）を外すと、「次にやるのは TODO の本線の段 2 です。」と書いて止まる返事を通す**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "26423a7e98f7eb17",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"順に進めます\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2056"
+  ],
+  "why": "★ **残りの語の枝（順に進めます）を外すと、「A と B を順に進めます。」と書いて止まる返事を通す**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "b288b09c1bca3ff2",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"これから[^。\\\\n]{0,40}?(?:します|進めます)\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2056"
+  ],
+  "why": "★ **残りの語の枝（これから[^。\\n]{0,40}?(?:します|進めます)）を外すと、「これから文書の直しを進めます。」と書いて止まる返事を通す**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "bd0f6f9aae444554",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"\\\\bremaining (?:work|tasks)\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2056"
+  ],
+  "why": "★ **残りの語の枝（\\bremaining (?:work|tasks)）を外すと、「Remaining work: the docs.」と書いて止まる返事を通す**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "8918858afa0b559c",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"\\\\bnext,? I(?: will|'ll)\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2056"
+  ],
+  "why": "★ **残りの語の枝（\\bnext,? I(?: will|'ll)）を外すと、「Next I will update the docs.」と書いて止まる返事を通す**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-465"
+ },
+ {
+  "key": "b00fb7ced20130fd",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"ありません\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **打ち消しの語の枝（ありません）を外すと、「残っている仕事はありません。」と何も残っていないと言う返事を止める**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "353d274b5dd80bdb",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"無い|なし|無し\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **打ち消しの語の枝（無い|なし|無し）を外すと、「残りの仕事は無い。」と何も残っていないと言う返事を止める**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "3b748db0467823b9",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"0\\\\s*件\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **打ち消しの語の枝（0\\s*件）を外すと、「残りの作業は 0 件です。」と何も残っていないと言う返事を止める**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "7605288bfc7bfd4a",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"none|nothing\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **打ち消しの語の枝（none|nothing）を外すと、「Remaining work: none.」と何も残っていないと言う返事を止める**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "b873976d4d9d7e9a",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"(?:オーナー|さん)(?:が|の)(?:確認|決め|判断|返事|答え)\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **待つ理由の枝（(?:オーナー|さん)(?:が|の)(?:確認|決め|判断|返事|答え)）を外すと、「A さんの決めの後」と待つ理由を書いた返事まで止める**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "f333774790a1dd5d",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"返事を待|返事待ち|答えを待\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **待つ理由の枝（返事を待|返事待ち|答えを待）を外すと、「idp の返事を待ってから」と待つ理由を書いた返事まで止める**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "9cbd63bbfcd0c5a9",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"待って(?:い)?ます|待ちます\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **待つ理由の枝（待って(?:い)?ます|待ちます）を外すと、「検証の結果を待っています」と待つ理由を書いた返事まで止める**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "68733035d15ada3a",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"背景の?走行|背景で|バックグラウンド\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **待つ理由の枝（背景の?走行|背景で|バックグラウンド）を外すと、「背景の走行が終わった後に」と待つ理由を書いた返事まで止める**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "38599267eeb7cb9a",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"走行中|走って(?:い)?(?:る|ます)\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **待つ理由の枝（走行中|走って(?:い)?(?:る|ます)）を外すと、「走っている走行の後に」（止める文の語）と待つ理由を書いた返事まで止める**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "f20103f9d51aba78",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"\\\\bCI\\\\b\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **待つ理由の枝（\\bCI\\b）を外すと、「CI が終わったら」と待つ理由を書いた返事まで止める**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "edbddb801ddf6be1",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"\\\\d{1,2}\\\\s*時(?:\\\\s*\\\\d{1,2}\\\\s*分)?(?:に|から|まで|ごろ)\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **待つ理由の枝（\\d{1,2}\\s*時(?:\\s*\\d{1,2}\\s*分)?(?:に|から|まで|ごろ)）を外すと、「14 時から」と待つ理由を書いた返事まで止める**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "6d0dd6d5cf5aeaef",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"\\\\d{1,2}[:：]\\\\d{2}\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **待つ理由の枝（\\d{1,2}[:：]\\d{2}）を外すと、「13:59 のリセットの後」と待つ理由を書いた返事まで止める**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "b1602e0ac13629ac",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"明日|明朝\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **待つ理由の枝（明日|明朝）を外すと、「明日の朝に」と待つ理由を書いた返事まで止める**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "220305d3a64943ae",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"owner'?s (?:decision|choice|answer|reply)\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **待つ理由の枝（owner'?s (?:decision|choice|answer|reply)）を外すと、「waits for the owner's decision」と待つ理由を書いた返事まで止める**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "d7b92e95e87649c4",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"waiting (?:for|on) (?:the owner|a reply|an answer|your)\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **待つ理由の枝（waiting (?:for|on) (?:the owner|a reply|an answer|your)）を外すと、「is waiting for the owner」と待つ理由を書いた返事まで止める**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "55546eba8f2c3451",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"(?:once|when|after) you reply\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **待つ理由の枝（(?:once|when|after) you reply）を外すと、「once you reply」と待つ理由を書いた返事まで止める**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "6b77b9be79596fc2",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"in the background|background (?:run|job|task)\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **待つ理由の枝（in the background|background (?:run|job|task)）を外すと、「runs in the background」と待つ理由を書いた返事まで止める**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "ab010b034c821598",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"\\\\bat \\\\d{1,2}\\\\s*[ap]\\\\.?m\\\\b\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **待つ理由の枝（\\bat \\d{1,2}\\s*[ap]\\.?m\\b）を外すと、「at 2 pm」と待つ理由を書いた返事まで止める**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
+ },
+ {
+  "key": "c1e1bec779069b43",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "  \"\\\\btomorrow\\\\b\",",
+  "replace": "",
+  "expect_red": [
+   "TST-2057"
+  ],
+  "why": "★ **待つ理由の枝（\\btomorrow\\b）を外すと、「tomorrow」と待つ理由を書いた返事まで止める**（査読 F5）（2026-12-20）",
+  "by": "maynae",
+  "promise": "PRM-466"
  }
 ]

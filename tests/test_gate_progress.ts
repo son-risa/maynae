@@ -316,12 +316,24 @@ test("**progress-guard: 1 行目が「いま実施している作業はありま
     //   No turn mark at all / ターンの印が無い
     "no-mark": turn("", "いま実施している作業はありません。残っている作業を順に進めます。", "T-pi5", {}, false),
     "english": turn("thanks", "No work is in progress. Remaining work: the docs. Next I will update them one by one.", "T-pi6"),
+    //   One branch of the words each, so a target that takes out a branch turns this red (review F5) /
+    //   語の枝 1 つずつに当たる形。枝を外す的がここを赤にする（査読 F5）
+    "only-left": turn("ありがとう", "いま実施している作業はありません。\n\n残っている仕事が 2 つあります。", "T-pi19"),
+    "only-in-order": turn("ありがとう", "いま実施している作業はありません。\n\nA と B を順に進めます。", "T-pi20"),
+    "only-remaining-en": turn("thanks", "No work is in progress. Remaining work: the docs.", "T-pi21"),
+    "only-next-en": turn("thanks", "No work is in progress. Next I will update the docs.", "T-pi22"),
+    //   A reason to wait in another paragraph (the story of the merge) does not count (review F3) /
+    //   別の段落（合流の経緯）の待つ理由の語では通さない（査読 F3）
+    "story-decision": turn("合流してください", "いま実施している作業はありません。\n\nA さんの決めのとおり PR #77 を合流しました。走行中に見つけた穴も直しました。\n\n残っている仕事 3 つ。順に進めます。", "T-pi23"),
   };
   const miss = Object.entries(bad).filter(([, [r, rule]]) => !reason(r.out).includes(IDLE_SAMPLE) || rule !== "idle_with_work")
     .map(([k, [r, rule]]) => `${k}: ${r.out.slice(0, 120)} ${rule}`);
   assert.deepEqual(miss, [], "止めなかった・文が違う");
 });
 
+//   The name stays as recorded in the ledger (TST-2057). Since the 2026-12-20 review it also covers: negated words (ありません, 0 件, no remaining),
+//   a question in either of the last two paragraphs, a reason to wait in the same paragraph (走っている, CI, a time, 明日), and a first line that is not no work /
+//   名前は台帳（TST-2057）のまま。2026-12-20 の査読から、打ち消した語・最後の 2 段落の問い・同じ段落の待つ理由（走っている・CI・時刻・明日）・作業なしでない 1 行目も見る
 test("**progress-guard: 作業なしで自分の残りの仕事を書いても、問いで終わる・背景の走行・オーナーの決めや返事を待つ・再開の時刻を書いた返事と、同じターンの 2 回目は止めない**", () => {
   const ok: Record<string, [ReturnType<typeof turn>, string]> = {
     "question": [turn("合流してください", "いま実施している作業はありません。\n\n残っている仕事は 2 つです。どちらから進めますか？", "T-pi7"), "not_asked"],
@@ -330,12 +342,35 @@ test("**progress-guard: 作業なしで自分の残りの仕事を書いても�
     "owner": [turn("合流してください", "いま実施している作業はありません。残っている仕事は 1 つで、オーナーの決めを待っています。", "T-pi10"), "not_asked"],
     "named-owner": [turn("合流してください", "いま実施している作業はありません。次にやる段は A さんの決めの後です。", "T-pi11"), "not_asked"],
     "reply": [turn("合流してください", "いま実施している作業はありません。残りの仕事は idp の返事を待ってから進めます。", "T-pi12"), "not_asked"],
-    "time": [turn("合流してください", "いま実施している作業はありません。残りの仕事は 14 時から進めます（CI の枠が空く時刻）。", "T-pi13"), "not_asked"],
+    "time": [turn("合流してください", "いま実施している作業はありません。残りの仕事は 14 時から進めます（枠が空く時刻）。", "T-pi13"), "not_asked"],
+    //   A negation right after the words is not work left (review F1) / 語の直後の打ち消しは残りと読まない（査読 F1）
+    "neg-none": [turn("ありがとう", "いま実施している作業はありません。残っている仕事はありません。", "T-pi30"), "not_asked"],
+    "neg-next": [turn("ありがとう", "いま実施している作業はありません。次にやることはありません。", "T-pi31"), "not_asked"],
+    "neg-zero": [turn("ありがとう", "いま実施している作業はありません。残りの作業は 0 件です。", "T-pi32"), "not_asked"],
+    "neg-nai": [turn("ありがとう", "いま実施している作業はありません。残りの仕事は無い。", "T-pi33"), "not_asked"],
+    "neg-no-en": [turn("thanks", "No work is in progress. No remaining work.", "T-pi34"), "not_asked"],
+    "neg-left-en": [turn("thanks", "No work is in progress. There is no work left.", "T-pi35"), "not_asked"],
+    "neg-none-en": [turn("thanks", "No work is in progress. Remaining work: none.", "T-pi36"), "not_asked"],
+    //   The words the block message suggests, and the usual ways to say a wait (review F2) / 止める文が勧める語と、ふだんの待ちの言い方（査読 F2）
+    "running": [turn("ありがとう", "いま実施している作業はありません。残りの仕事は、走っている走行の後に進めます。", "T-pi37"), "not_asked"],
+    "ci": [turn("ありがとう", "いま実施している作業はありません。残りの仕事は CI が終わったら進めます。", "T-pi38"), "not_asked"],
+    "waiting": [turn("ありがとう", "いま実施している作業はありません。次にやる段は、検証の結果を待っています。", "T-pi39"), "not_asked"],
+    "clock": [turn("ありがとう", "いま実施している作業はありません。残りの仕事は 13:59 のリセットの後に進めます。", "T-pi40"), "not_asked"],
+    "tomorrow": [turn("ありがとう", "いま実施している作業はありません。残りの仕事は明日の朝に進めます。", "T-pi41"), "not_asked"],
+    "bg-en": [turn("thanks", "No work is in progress. Remaining work runs in the background.", "T-pi42"), "not_asked"],
+    "reply-en": [turn("thanks", "No work is in progress. Next I will start the docs once you reply.", "T-pi43"), "not_asked"],
+    "pm-en": [turn("thanks", "No work is in progress. Remaining work: the docs, at 2 pm.", "T-pi44"), "not_asked"],
+    "tomorrow-en": [turn("thanks", "No work is in progress. Next I will do the docs tomorrow.", "T-pi45"), "not_asked"],
+    "waiting-en": [turn("thanks", "No work is in progress. Remaining work is waiting for the owner.", "T-pi46"), "not_asked"],
+    //   Another person does it, and a question followed by a note (review F4) / 他の人が動く形と、問いの後の注（査読 F4）
+    "owner-checks": [turn("ありがとう", "いま実施している作業はありません。これからオーナーが確認します。", "T-pi47"), "not_asked"],
+    "question-note": [turn("ありがとう", "いま実施している作業はありません。\n\n残っている仕事は 2 つです。どちらから進めますか？\n\n（参考: PR #77）", "T-pi48"), "not_asked"],
     "english-owner": [turn("thanks", "No work is in progress. Remaining work waits for the owner's decision.", "T-pi14"), "not_asked"],
     "plain-none": [turn("合流してください", "いま実施している作業はありません。PR #77 を合流しました。", "T-pi15"), "not_asked"],
     "asked-none": [turn("進捗は？", "いま実施している作業はありません。全部合流しました。", "T-pi16"), "no_work"],
     //   Not the no-work first line: the contradiction is not read / 作業なしの 1 行目でない: 食い違いは読まない
     "going": [turn("合流してください", "進めています。いまは CI を待っています（あと約 10 分）。次にやるのは文書です。", "T-pi17"), "not_asked"],
+    "going-next": [turn("合流してください", "進めています。いまは文書を直しています。\n\n次にやるのは TODO の本線の段 2 です。", "T-pi49"), "not_asked"],
     "second": [turn("合流してください", "いま実施している作業はありません。残っている仕事を順に進めます。", "T-pi18", { stop_hook_active: true }), "second_stop"],
   };
   const bad = Object.entries(ok).filter(([, [[r, rule], want]]) => !quiet(r) || rule !== want)
