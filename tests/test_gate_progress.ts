@@ -389,6 +389,7 @@ test("**progress-guard: 作業なしで自分の残りの仕事を書いても�
     //   2 段落のどちらかの終わり（PRM-466）
     "item-word-paragraph-wait": [turn("ありがとう", "いま実施している作業はありません。\n\n順に進めます。CI を待っています。\n1. 次にやる: 文書の直し", "T-pi58"), "not_asked"],
     "question-then-choices": [turn("ありがとう", "いま実施している作業はありません。\n\n残っている仕事は 2 つです。どちらから始めますか？\n\n1. 案 A: 試験を足す\n2. 案 B: 文書を直す", "T-pi59"), "not_asked"],
+    "question-then-bullets": [turn("ありがとう", "いま実施している作業はありません。\n\n残っている仕事は 2 つです。どちらから進めますか？\n\n- A: 文書\n- B: 的", "T-pi61"), "not_asked"],
     "english-owner": [turn("thanks", "No work is in progress. Remaining work waits for the owner's decision.", "T-pi14"), "not_asked"],
     "plain-none": [turn("合流してください", "いま実施している作業はありません。PR #77 を合流しました。", "T-pi15"), "not_asked"],
     "asked-none": [turn("進捗は？", "いま実施している作業はありません。全部合流しました。", "T-pi16"), "no_work"],
