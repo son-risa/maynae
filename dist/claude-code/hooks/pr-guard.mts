@@ -48,10 +48,10 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { emit, close, deny, falsy, isEntry, noteCrash, pyShlexSplit, PY_WS, recorder, run, segments, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
+import { emit, close, deny, falsy, isEntry, maskHeredoc, noteCrash, pyShlexSplit, PY_WS, recorder, run, segments, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
 import {
   commandHit, contentKey, findWords, isDict, originRepo, payloads, pyExists, pyExpanduser, pyGet, pyIsdir, pyIsfile, pyIter, pyJoin,
-  pyError, pyJsonParse, pyRun, pyStr, pyStrip, pyType, repoConfig, splitRepo,
+  pyError, pyJsonParse, pyRun, pyStr, pyStrip, pyType, repoConfig, splitRepo, substitutions,
 } from "./push-guard.mts";
 
 //   Re-exported for the contract test (the key of this tree, counted as this gate counts it) / 契約試験が呼ぶ（この門と同じ数え方の鍵）
@@ -585,11 +585,43 @@ const MERGE_LOOSE = new RegExp(`${NB}gh${NA}[^;&|\\n]*?${NB}pr${NA}[^;&|\\n]*?${
  *  as if the three words were together (the merge word minus 2), or -1. Only the order is asked for, the stopping side (2026-12-20, review A5) /
  *  語の間に旗が入った `gh … pr … merge` の位置（3 語が並んだときと同じ、merge の語の位置 − 2）。無ければ -1。順だけを見る（止める側） */
 function mergeApart(seg: string[]): number {
-  const g = seg.findIndex((w) => w === "gh" || w.endsWith("/gh"));
+  const g = seg.findIndex((w, i) => (w === "gh" || w.endsWith("/gh")) && runsAt(seg, i));
   if (g < 0) return -1;
-  const p = seg.indexOf("pr", g + 1);
-  const m = p < 0 ? -1 : seg.indexOf("merge", p + 1);
+  const p = subcommand(seg, g + 1, "pr");
+  const m = p < 0 ? -1 : subcommand(seg, p + 1, "merge");
   return m < 0 ? -1 : m - 2;
+}
+
+/** Where the first word from `from` that is no flag (nor the value of `-R` / `--repo`) stands, when it is `name`; else -1. gh takes that
+ *  word as the subcommand (2026-12-21, review B3: `gh pr list --label merge --admin` lists) /
+ *  from から、旗（と `-R`・`--repo` の値）でない最初の語が name なら、その位置。でなければ -1。gh はその語を子の命令と読む（査読 B3） */
+function subcommand(seg: string[], from: number, name: string): number {
+  for (let i = from; i < seg.length; i++) {
+    if (seg[i] === "-R" || seg[i] === "--repo") { i++; continue; }
+    if (seg[i].startsWith("-")) continue;
+    return seg[i] === name ? i : -1;
+  }
+  return -1;
+}
+
+//   Words that run the command after them / 後ろの命令を走らせる語
+const RUNNERS = new Set(["env", "timeout", "gtimeout", "nice", "nohup", "command", "exec", "time", "sudo", "xargs", "caffeinate", "stdbuf"]);
+//   The shell's words that a command may follow / 命令の前に立ちうる殻の語
+const SH_WORDS = new Set(["if", "then", "else", "elif", "do", "while", "until", "!", "{"]);
+/** Whether the word at i runs as the step's command (2026-12-21, review B3): only values (`X=1`), runners (`env`, `timeout 9`, `xargs -n1`)
+ *  and their flags and values stand before it. `grep -e gh -e pr -e merge -e --admin` and `git log --grep gh …` hold the words as data /
+ *  i の語が段の命令として走るか（2026-12-21、査読 B3）: 前に立つのは値（`X=1`）・走らせ役（`env`・`timeout 9`・`xargs -n1`）とその旗と値だけ。
+ *  `grep -e gh -e pr -e merge -e --admin`・`git log --grep gh …` の語はデータ */
+function runsAt(seg: string[], i: number): boolean {
+  let runner = false;
+  for (let k = 0; k < i; k++) {
+    const w = seg[k];
+    if (/^[A-Za-z_][A-Za-z0-9_]*=/u.test(w) || SH_WORDS.has(w)) continue;
+    if (RUNNERS.has((w.split("/").pop() || w).toLowerCase())) { runner = true; continue; }
+    if (runner && (w.startsWith("-") || /^\d+(?:\.\d+)?[smhd]?$/u.test(w) || seg[k - 1].startsWith("-") && !seg[k - 1].includes("="))) continue;
+    return false;
+  }
+  return true;
 }
 
 /** The words of a step with a value flag's value blanked when that value is itself a value flag: `-t -b --admin` is `-t <value> --admin`,
@@ -611,14 +643,33 @@ function blankFlagValues(seg: string[], from: number): string[] {
  *  命令の `gh pr merge` の段が `--admin`（か gh が真と読む `--admin=<値>`）を持つか。ほどいてから読み、`bash -c '…'`・`eval` の中の段も読む。値を取る旗の
  *  次の語は値（`--body --admin` は旗でない）。読めなければ区切りを問わない綴りで見る（止める側） */
 export function adminMerge(cmd: string, depth = 0): boolean {
-  const segs = depth > 8 ? null : segments(cmd);
+  //   Only the words that run as gh are read (2026-12-21, review B3): a step is cut at a newline too, and what `$(…)` and backquotes run
+  //   is read as its own command (the step keeps one word in its place), so the head of each step is its command /
+  //   gh として走る語だけを読む（2026-12-21、査読 B3）: 改行でも段を割り、`$(…)`・逆引用符で走る物は別の命令として読む（段にはその所に 1 語を残す）。
+  //   それで段の頭がその段の命令になる
+  const subs = depth > 8 ? null : substitutions(maskHeredoc(cmd));
+  let flat = maskHeredoc(cmd);
+  for (let n = (subs ?? []).length - 1; n >= 0; n--) flat = flat.slice(0, subs![n][0]) + `\${__S${n}}` + flat.slice(subs![n][1]);
+  const segs = subs === null ? null : segments(flat, { newline: true });
   if (segs === null) return MERGE_LOOSE.test(cmd) && ADMIN_LOOSE.test(cmd);
+  for (const [, , inner] of subs ?? []) if (adminMerge(inner, depth + 1)) return true;
   for (const seg of segs) {
     for (const inner of payloads(seg)) if (adminMerge(inner, depth + 1)) return true;
-    const at0 = findWords(seg, ["gh", "pr", "merge"]);
+    const f = findWords(seg, ["gh", "pr", "merge"]);
+    const at0 = f >= 0 && runsAt(seg, f) ? f : -1;
     const at = at0 >= 0 ? at0 : mergeApart(seg);
     if (at < 0) continue;
+    //   `--admin=<true>` before merge (`gh pr --admin=true merge 5`): gh takes a flag in that form wherever it stands while it looks for
+    //   the subcommand (2026-12-21, review B4) / merge の前の `--admin=<真>`。gh は子の命令を探す間、どこに立つその形も旗と読む（査読 B4）
+    if (at0 < 0 && seg.slice(0, at + 2).some((t) => /^--admin=/u.test(t) && GH_TRUE.has(t.slice(t.indexOf("=") + 1)))) return true;
     if (flagsAdmin(blankFlagValues(seg, at + 3), at)) return true;
+    //   A word put in by `$(…)` that may print `--admin` (`gh pr merge 5 $(echo --admin)`): the stopping side /
+    //   `--admin` を出しうる `$(…)` の語（`gh pr merge 5 $(echo --admin)`）は止める側
+    //   A name of no `$(…)` of this command (one of the command around it, reaching here through `bash -c "gh pr merge 5 $(…)"`, or typed as
+    //   it is) is a value not known: the stopping side (2026-12-21: push-guard's replay crashed on that form) /
+    //   この命令の `$(…)` でない名（`bash -c "gh pr merge 5 $(…)"` から届いた外の命令の物か、そのまま打たれた物）は分からない値: 止める側
+    //   （2026-12-21: push-guard の流し直しがその形で落ちた）
+    for (const w of seg.slice(at + 3)) for (const m of w.matchAll(/\$\{__S(\d+)\}/gu)) if (ADMIN_LOOSE.test(subs![Number(m[1])]?.[2] ?? "--admin")) return true;
   }
   return false;
 }

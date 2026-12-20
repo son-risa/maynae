@@ -529,7 +529,13 @@ function rerunGate(d: Payload, cmd: string, cwd: string): boolean {
 //   the branches miss (`heads/main`) and destinations that cannot be read or are globs, the stopping side (2026-12-20, review A2・A3) /
 //   cur: 今いる枝を書く参照が無いとき false（branches の null が札や読めない参照の代わり）。trunkMore: branches に出ない本線（`heads/main`）と、
 //   読めない・glob の宛先（止める側）（2026-12-20、査読 A2・A3）
-export interface PushStep { dir: string; branches: (string | null)[]; deletes: string[]; dry?: boolean; every?: boolean; cur?: boolean; trunkMore?: string[] }
+//   run: false for a push that does not run: it follows `cd <a dir that is not there> &&` (2026-12-21, the owner's 12-20 choice: only the
+//   steps that run are read). Counted against the spelling, never judged /
+//   run: 走らない push は false。`cd <無い dir> &&` の後の段（2026-12-21、オーナーの 12-20 の決め「実行される段だけを読む」）。綴りとの数合わせには
+//   数え、判じない。lost: dir が分からない（`cd`・`-C` の先が解けない、査読 B8）。今いる枝を本線と読まない（名指した本線は数える）
+//   lost: the dir is not known (a `cd` or `-C` target not resolved, review B8): the branch checked out is not read as the trunk (a trunk named
+//   still counts)
+export interface PushStep { dir: string; branches: (string | null)[]; deletes: string[]; dry?: boolean; every?: boolean; cur?: boolean; trunkMore?: string[]; run?: false; lost?: true }
 
 const ASSIGN = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/su;
 /** `$X`, `${X}` and a leading `~` put in from the values set so far (and HOME); null when anything is left unknown /
@@ -552,16 +558,43 @@ const PUSH_VALUE = new Set(["--repo", "-o", "--push-option", "--receive-pack", "
 //   Push every branch, or tags: not one branch named / 全部の枝や札を押す。枝を 1 つに名指さない
 const PUSH_ALL = new Set(["--all", "--branches", "--mirror", "--tags"]);
 
+//   push's long options (`git help push`, git 2.54) and the `no-` forms git makes / push の長い旗（`git help push`、git 2.54）と git が作る `no-` の形
+const PUSH_LONG = ["verbose", "quiet", "repo", "all", "branches", "mirror", "delete", "tags", "dry-run", "porcelain", "force", "force-with-lease",
+  "force-if-includes", "recurse-submodules", "thin", "receive-pack", "exec", "set-upstream", "progress", "prune", "verify", "follow-tags",
+  "signed", "sign", "atomic", "push-option", "ipv4", "ipv6"].flatMap((n) => [n, "no-" + n]);
+/** A long option as git reads a prefix of one (2026-12-21, review B2: git takes `--no-dry` for `--no-dry-run` and `--mir` for `--mirror`):
+ *  the full spelling when one option starts with it, or, when several do, `--no-dry-run` or `--all` if one of them is that (the stopping
+ *  side: git refuses the word, so nothing is pushed). A prefix never turns `--dry-run` on (the stopping side). Any other word as it is /
+ *  git が長い旗の前置きを読むとおりの旗（2026-12-21、査読 B2: git は `--no-dry` を `--no-dry-run`、`--mir` を `--mirror` と読む）。前置きに当たる旗が 1 つなら
+ *  その綴り、いくつもあれば、その中に `--no-dry-run` か `--all` の族があればそれ（止める側。git はその語を断るので何も押さない）。前置きで `--dry-run` には
+ *  しない（止める側）。ほかの語はそのまま */
+export function pushLong(a: string): string {
+  if (!a.startsWith("--") || a === "--") return a;
+  const eq = a.indexOf("=");
+  const name = a.slice(2, eq < 0 ? undefined : eq);
+  if (!name || PUSH_LONG.includes(name)) return a;
+  const hits = PUSH_LONG.filter((n) => n.startsWith(name));
+  const tail = eq < 0 ? "" : a.slice(eq);
+  if (hits.length === 1) return hits[0] === "dry-run" ? a : "--" + hits[0] + tail;
+  if (hits.includes("no-dry-run")) return "--no-dry-run";
+  if (hits.some((n) => n === "all" || n === "branches" || n === "mirror")) return "--all";
+  return a;
+}
+
 /** The push after `git` (args: the words after it), or null when it is not a push / `git` の後の語が push なら、その中身 */
 function gitPush(args: string[], dir: string, vars: Map<string, string | null>): PushStep | null {
-  let d = dir, j = 0;
+  let d = dir, j = 0, lost = false;
   for (; j < args.length; j++) {
     const a = args[j];
     if (a === "-C") {
       const p = expandWord(args[j + 1] ?? "", vars);
+      //   not a dir yet (made in the same command) or a value not known: the dir is not known (review B8) /
+      //   まだ無い dir（同じ命令で作る）や分からない値: dir が分からない（査読 B8）
+      lost = true;
       if (p) {
         const q = p.startsWith("/") ? p : pyJoin(d, p);
-        if (pyIsdir(q)) d = q;   // not a dir yet (made in the same command): as before / まだ無い dir（同じ命令で作る）は前と同じ
+        if (pyIsdir(q)) d = q;
+        if (d === q) lost = false;
       }
       j++;
       continue;
@@ -573,7 +606,7 @@ function gitPush(args: string[], dir: string, vars: Map<string, string | null>):
   let del = false, all = false, dry = false, every = false;
   const pos: string[] = [];
   for (let k = j + 1; k < args.length; k++) {
-    const a = args[k];
+    const a = pushLong(args[k]);
     //   A redirect (`2>&1`, `> file`, `<<'EOF'`): the mark, the word after it, and a number stuck before it are not push's words /
     //   向け先（`2>&1`・`> file`・`<<'EOF'`）: 記号と次の語、記号の前に付いた数は push の語でない
     if (/^[<>&]+$/u.test(a) && a !== "&") { k++; continue; }
@@ -597,7 +630,8 @@ function gitPush(args: string[], dir: string, vars: Map<string, string | null>):
   }
   const refs = pos.slice(1);
   //   `--tags` alone writes tags only; with refs, the refs are read (2026-12-20, review A3) / `--tags` だけなら札だけを書く。参照があれば参照を読む
-  if (every || !refs.length) return { dir: d, branches: [null], deletes: [], dry, every, ...(all && !every ? { cur: false } : {}) };
+  const lo = lost ? { lost: true as const } : {};
+  if (every || !refs.length) return { dir: d, branches: [null], deletes: [], dry, every, ...(all && !every ? { cur: false } : {}), ...lo };
   const branches: (string | null)[] = [], deletes: string[] = [], more: string[] = [];
   let cur = false;
   for (const r0 of refs) {
@@ -620,7 +654,7 @@ function gitPush(args: string[], dir: string, vars: Map<string, string | null>):
     else if (k === "?") more.push(r0);
     else if (k !== "none" && TRUNK.has(k)) more.push(k);
   }
-  return { dir: d, branches, deletes, dry, every, cur, ...(more.length ? { trunkMore: more } : {}) };
+  return { dir: d, branches, deletes, dry, every, cur, ...(more.length ? { trunkMore: more } : {}), ...lo };
 }
 
 /** A destination as the trunk rule reads it (2026-12-20, review A2): "cur" (HEAD, the branch checked out), "none" (a ref that is no
@@ -635,6 +669,17 @@ function trunkRef(dst: string | null): string {
   return n.startsWith("refs/") ? "none" : n;
 }
 
+//   The heads of steps that make no dir: after only these, a cd to a dir that is not there fails (2026-12-21). git makes one only with
+//   the subcommands in GIT_MAKES_DIR / dir を作らない段の頭。これだけの後なら、無い dir への cd は落ちる。git は GIT_MAKES_DIR の語があるときだけ作る
+const NO_DIR = new Set(["cd", "pushd", "cat", "echo", "printf", "ls", "pwd", "grep", "head", "tail", "wc", "sleep", "true", "false", "test",
+  "[", "pgrep", "date", "export", "set", "read", "for", "while", "until", "do", "done", "if", "then", "else", "elif", "fi", "case", "esac",
+  "{", "}", "break", "continue"]);
+//   git and gh make a dir only with these words / git と gh は、この語があるときだけ dir を作る
+const GIT_MAKES_DIR = new Set(["clone", "init", "worktree", "submodule"]);
+//   The words that open and close a compound command / 複合の命令を開く語と閉じる語
+const OPENS = new Set(["for", "while", "until", "if", "case", "select", "{"]);
+const CLOSES = new Set(["done", "fi", "esac", "}"]);
+
 /** Every `git … push` in the command, with the dir it runs in; null when the command cannot be read /
  *  命令の中の `git … push` を、走る dir と一緒にすべて。読めなければ null */
 export function pushSteps(cmd: string, cwd: string, depth = 0, vars: Map<string, string | null> = new Map()): PushStep[] | null {
@@ -643,27 +688,81 @@ export function pushSteps(cmd: string, cwd: string, depth = 0, vars: Map<string,
   //   A cd inside parentheses does not last after them (`(cd X)`, `$(cd X && pwd)`), but the steps would carry it on: not read /
   //   括弧の中の cd は括弧の後に残らないが、段の読みは引き継ぐ。読まない
   if (/\([ \t]*(?:cd|pushd)(?![\p{L}\p{N}_-])/u.test(masked)) return null;
-  const segs = segments(cmd, { newline: true });
+  //   **`$(…)` and backquotes** (2026-12-21, review B1): each is put back as one word, `${__S<n>}` (a value not known: the stopping side
+  //   as a destination), or `HEAD` for the forms that only print the branch checked out; what runs inside is read as its own command where
+  //   the word stands. The steps used to split it into words, which moved the remote and the refs, so the whole push was read as the
+  //   branch checked out (`git push --mirror $(git remote)` passed on a feature branch) /
+  //   **`$(…)` と逆引用符**（2026-12-21、査読 B1）: それぞれを 1 語に戻す。`${__S<n>}`（分からない値。宛先なら止める側）か、今いる枝を出すだけの形は `HEAD`。
+  //   中で走る命令は、その語の所で別の命令として読む。前は段が中を語に割り、remote と参照の位置がずれたので、押し全体を今いる枝として読んでいた
+  //   （feat の上の `git push --mirror $(git remote)` が通った）
+  const subs = substitutions(masked);
+  if (subs === null) return null;
+  let flat = masked;
+  for (let n = subs.length - 1; n >= 0; n--) {
+    const [a, b, inner] = subs[n];
+    flat = flat.slice(0, a) + (CUR_FORM.test(inner) ? "HEAD" : `\${__S${n}}`) + flat.slice(b);
+  }
+  //   What `$(…)` held, put back: for the message (the destination as it was written) and for the text a command run inside reads
+  //   (`bash -c "git push origin $(…)"`), which finds its own `$(…)`. A name of no `$(…)` here (one typed as it is) stays (2026-12-21: the
+  //   replay crashed on `bash -c "$(…)"`, whose inner command met a name of the outer one) /
+  //   `$(…)` の中身を戻す: 知らせ（書かれたとおりの宛先）と、中で走る命令が読む本文（`bash -c "git push origin $(…)"`）のため。中の命令は自分の
+  //   `$(…)` を探す。ここの `$(…)` でない名（そのまま打たれた物）は残す（2026-12-21: 流し直しが `bash -c "$(…)"` で落ちた。中の命令が外の名に会った）
+  const back = (x: string): string => x.replace(/\$\{__S(\d+)\}/gu, (m0, k: string) => (subs[Number(k)] ? `$(${subs[Number(k)][2]})` : m0));
+  const seps: string[] = [];
+  const segs = segments(flat, { newline: true, seps });
   if (segs === null) return null;
   let dir = cwd;
   const out: PushStep[] = [];
-  for (const seg of segs) {
+  //   **A cd that fails** (2026-12-21): `cd <a dir that is not there> && …` does not run what its `&&` (and the pipes after it) hold, so
+  //   those steps are not read: a push there is counted, never judged (run: false). After `;`, a newline, `&` or `||` the steps run, from
+  //   the dir before the cd. A dir that an earlier step may make (anything but the heads in NO_DIR) is not known to be missing: read as
+  //   before. The replay of 12-14 to 12-20 stopped 51 pushes as trunk pushes for a clone gone since (`cd <gone> && git push`, judged on the
+  //   branch the session's cwd has today) /
+  //   **落ちる cd**（2026-12-21）: `cd <無い dir> && …` は、`&&`（とその後のパイプ）の先を走らせないので、その段は読まない。そこの push は数えるが
+  //   判じない（run: false）。`;`・改行・`&`・`||` の後の段は、cd の前の dir で走る。前の段が作りうる dir（NO_DIR の頭の段のほか）は無いと決められないので、
+  //   前と同じに読む。12-14〜12-20 の流し直しは、今は消えた clone への `cd <消えた dir> && git push` を、会話の cwd の今の枝で判じて 51 回、本線への押しとして止めた
+  //   Under `set -e` a cd that fails before `;` or a newline ends the shell: nothing after it runs / `set -e` の下では、`;`・改行の前で落ちる cd が殻を終える。後ろは何も走らない
+  //   A compound command (`for …; do …; done`, `if …; fi`, `{ …; }`) is one command of the `&&` list it stands in: its `;` do not end the
+  //   steps that do not run (nest: how deep, fd: the depth of the cd that failed) /
+  //   複合の命令（`for …; do …; done`・`if …; fi`・`{ …; }`）は、それが立つ `&&` の並びの 1 つの命令。中の `;` で走らない段は終わらない
+  //   （nest: 深さ、fd: 落ちた cd の深さ）
+  //   lost: a cd went to a dir not known (a value not known, or a dir not there yet that an earlier step may make): the branch checked out
+  //   there is not read as the trunk (2026-12-21, review B8) / lost: cd の先が分からない（分からない値か、前の段が作りうるまだ無い dir）。そこで今いる枝を
+  //   本線と読まない（2026-12-21、査読 B8）
+  let fails = false, made = false, errexit = false, ended = false, nest = 0, fd = 0, lost = false;
+  for (const [n, seg] of segs.entries()) {
+    if (OPENS.has(seg[0])) nest++;
+    else if (CLOSES.has(seg[0])) nest = Math.max(0, nest - 1);
+    const off = fails || ended;
+    fails = off && (nest > fd || seps[n] === "&&" || seps[n] === "|");
+    if (!off && seg[0] === "set" && seg.slice(1).some((w, k) => /^-[a-z]*e[a-z]*$/u.test(w) || w === "errexit" && seg[k] === "-o")) errexit = true;
+    const from = out.length;
     let i = seg[0] === "export" ? 1 : 0;
     const sets: [string, string][] = [];
     for (let m: RegExpExecArray | null; i < seg.length && (m = ASSIGN.exec(seg[i])); i++) sets.push([m[1], m[2]]);
     //   Only a step of nothing but values sets them (`X=1 cmd` sets X for cmd alone) / 値だけの段だけが値を入れる
-    if (i === seg.length || seg[0] === "export") for (const [k, v] of sets) vars.set(k, expandWord(v, vars));
+    if (i === seg.length || seg[0] === "export") for (const [k, v] of sets) if (!off) vars.set(k, expandWord(v, vars));
     const head = (seg[i] ?? "").split("/").pop()!.toLowerCase();
-    if (head === "cd" || head === "pushd") {
+    if (!off && (head === "cd" || head === "pushd")) {
       const t = seg[i + 1];
-      const p = t === undefined || [";", "&&", "||", "|", "&"].includes(t) ? homedir() : expandWord(t, vars);
+      const p = t === undefined || [";", "&&", "||", "|", "&"].includes(t) ? homedir() : t === "-" ? null : expandWord(t, vars);
       if (p) {
         const q = p.startsWith("/") ? p : pyJoin(dir, p);
         if (pyIsdir(q)) dir = q;
-      }
+        if (dir === q) lost = false;
+        else if (!made) { fails = seps[n] === "&&"; fd = nest; ended = errexit && (seps[n] === ";" || seps[n] === "\n"); }
+        else lost = true;   // a dir an earlier step may make: not known (review B8) / 前の段が作りうる dir: 分からない（査読 B8）
+      } else lost = true;
+    }
+    if (!off && i < seg.length && !(NO_DIR.has(head) || (head === "git" || head === "gh") && !seg.some((w) => GIT_MAKES_DIR.has(w)))) made = true;
+    for (const w of seg) for (const m of w.matchAll(/\$\{__S(\d+)\}/gu)) {
+      if (!subs[Number(m[1])]) continue;   // typed as it is: a value not known / そのまま打たれた名: 分からない値
+      const got = pushSteps(subs[Number(m[1])][2], dir, depth + 1, new Map(vars));
+      if (got === null) return null;
+      out.push(...got);
     }
     for (const inner of payloads(seg.slice(i))) {
-      const got = pushSteps(inner, dir, depth + 1, new Map(vars));
+      const got = pushSteps(back(inner), dir, depth + 1, new Map(vars));
       if (got === null) return null;
       out.push(...got);
     }
@@ -676,12 +775,51 @@ export function pushSteps(cmd: string, cwd: string, depth = 0, vars: Map<string,
       const st = gitPush(seg.slice(k + 1), dir, vars);
       if (st) { out.push(st); break; }
     }
+    if (off) for (let k = from; k < out.length; k++) out[k] = { ...out[k], run: false };
+    if (lost) for (let k = from; k < out.length; k++) out[k] = { ...out[k], lost: true };
   }
-  //   `$(…)` or a backquote in the push's step: the steps split it into words, which are no branch names. As before /
-  //   push の段の `$(…)` や逆引用符: 段は中を語に割るが、それは枝の名でない。前と同じに読む
-  //   Looked for from each push word up to the end of its step / それぞれの push の語から段の終わりまでで探す
-  const inStep = [...masked.matchAll(/(?<![\p{L}\p{N}_-])push(?![\p{L}\p{N}_-])[^;&|\n]*/gu)].some((m) => /\$\(|`/u.test(m[0]));
-  if (depth === 0 && inStep) return out.map((x) => ({ dir: x.dir, branches: [null], deletes: [] }));
+  //   The message names the destination as it was written / 知らせには、書かれたとおりの宛先を出す
+  return out.map((x) => (x.trunkMore ? { ...x, trunkMore: x.trunkMore.map(back) } : x));
+}
+
+//   The forms that only print the branch checked out / 今いる枝を出すだけの形
+const CUR_FORM = /^\s*git\s+(?:branch\s+--show-current|rev-parse\s+--abbrev-ref\s+HEAD|symbolic-ref\s+--short\s+HEAD)\s*$/u;
+
+/** The outermost `$(…)` (and `$((…))`) and backquotes outside single quotes, as [start, end, what runs inside]; null when one is left
+ *  open / 一重引用の外の、いちばん外の `$(…)`（と `$((…))`）と逆引用符。[始め, 終わり, 中で走る物]。閉じないものがあれば null */
+export function substitutions(s: string): [number, number, string][] | null {
+  const out: [number, number, string][] = [];
+  let q = "";
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q === "'") { if (c === "'") q = ""; continue; }
+    if (c === "\\") { i++; continue; }
+    if (c === '"') { q = q ? "" : '"'; continue; }
+    if (c === "'" && !q) { q = "'"; continue; }
+    if (c === "$" && s[i + 1] === "(") {
+      let d = 0, j = i + 1, qq = "";
+      for (; j < s.length; j++) {
+        const e = s[j];
+        if (qq === "'") { if (e === "'") qq = ""; continue; }
+        if (e === "\\") { j++; continue; }
+        if (qq) { if (e === qq) qq = ""; continue; }
+        if (e === "'" || e === '"') { qq = e; continue; }
+        if (e === "(") d++;
+        else if (e === ")" && --d === 0) break;
+      }
+      if (j >= s.length) return null;
+      out.push([i, j + 1, s.slice(i + 2, j)]);
+      i = j;
+      continue;
+    }
+    if (c === "`") {
+      let j = i + 1;
+      for (; j < s.length && s[j] !== "`"; j++) if (s[j] === "\\") j++;
+      if (j >= s.length) return null;
+      out.push([i, j + 1, s.slice(i + 1, j)]);
+      i = j;
+    }
+  }
   return out;
 }
 
@@ -702,12 +840,14 @@ export const PUSH_ANY = new RegExp(`${NB}git${NA}[^;&|\\n]*?${S}push${NA}`, "gu"
  *  `source /dev/stdin <<EOF`・`python3 - <<EOF` は本文を走らせる） */
 //   **A list of the forms allowed, not of the forms stopped** (2026-12-16, the third review: closing one form at a time left
 //   `cat <<EOF >\` with `>(sh)` on the next line). The marker line, before `<<` and after the word, must be nothing but these:
-//   `cat` or `tee` (its options such as `-a` read as plain names: they run nothing), `>` or `>>` with a plain file name (no `(`, `\`, `|`, `;`, `&`, `$`, backquote, quote, `<`, `>`), and the
+//   `cat` or `tee` (its options such as `-a` read as plain names: they run nothing), `>` or `>>` with a plain file name (no `(`, `\`, `|`, `;`, `&`, backquote, quote, `<`, `>`), and the
 //   word. And the line before must not end in `\` (the line goes on from there) /
 //   **止める形でなく、許す形の一覧**（2026-12-16、3 巡目の査読: 1 形ずつ塞ぐと `cat <<EOF >\` の次の行の `>(sh)` が残った）。`<<` の行の前と
-//   区切りの語の後は、次のものだけ: `cat` か `tee`（`-a` などの旗はふつうの名と同じに読む。何も走らせない）、`>` か `>>` とふつうの file の名（`(`・`\`・`|`・`;`・`&`・`$`・逆引用符・引用符・`<`・`>`
+//   区切りの語の後は、次のものだけ: `cat` か `tee`（`-a` などの旗はふつうの名と同じに読む。何も走らせない）、`>` か `>>` とふつうの file の名（`(`・`\`・`|`・`;`・`&`・逆引用符・引用符・`<`・`>`
 //   を含まない）、区切りの語。前の行が `\` で終わる形も許さない（そこから行が続く）
-const FILE_NAME = String.raw`[^\s()\\|;&$\x60'"<>]+`;
+//   `$X` and `${X}` stand in a file name (2026-12-21: `cat >> $R/notes.txt <<'EOF'` writes a file the same); `$(` does not, as `(` is left out /
+//   `$X`・`${X}` は file の名に立ってよい（2026-12-21: `cat >> $R/notes.txt <<'EOF'` も file に書く）。`(` を外してあるので `$(` は立たない
+const FILE_NAME = String.raw`[^\s()\\|;&\x60'"<>]+`;
 const TO_FILE = String.raw`>>?[ \t]*${FILE_NAME}`;
 const CAT_BEFORE = new RegExp(String.raw`^[ \t]*cat(?:[ \t]+${TO_FILE})?[ \t]*$`, "u");
 const TEE_BEFORE = new RegExp(String.raw`^[ \t]*tee(?:[ \t]+${FILE_NAME})+[ \t]*$`, "u");
@@ -717,7 +857,11 @@ const GIT_BEFORE = new RegExp(String.raw`^[ \t]*git[ \t]+commit(?:[ \t]+[^\s()\\
 export function writesFileOnly(cmd: string, at: number, rest: string): boolean {
   const start = cmd.lastIndexOf("\n", at - 1) + 1;
   if (start > 0 && cmd[start - 2] === "\\") return false;   // the line goes on from the one before / 前の行から続く
-  const before = cmd.slice(start, at);
+  //   Only the step the marker stands in: `mkdir -p d && cat > d/f <<'EOF'` writes a file the same as a line of its own (2026-12-21: the
+  //   replay stopped a command whose body, written to a test file, held `git push` as text) /
+  //   区切りの語が立つ段だけを見る: `mkdir -p d && cat > d/f <<'EOF'` も、1 行だけの形と同じく file に書く（2026-12-21: 試験の file に書く本文に
+  //   `git push` の字があった命令を、流し直しが止めた）
+  const before = cmd.slice(start, at).replace(/^.*(?:&&|\|\||;)/su, "");
   if (!AFTER_OK.test(rest)) return false;
   if (CAT_BEFORE.test(before)) return />/u.test(before + rest);   // cat writes a file only with `>` / cat は `>` があるときだけ file に書く
   if (TEE_BEFORE.test(before)) return true;
@@ -770,7 +914,8 @@ export function maskInert(cmd: string): string {
     if (j < 0 || j >= s.length) return out + s.slice(i);   // left open / 閉じていない
     const inner = s.slice(i + 1, j);
     const prefix = out.slice(step);
-    const keep = SHELL_C.test(prefix) || EVAL.test(prefix) || (c === '"' && /\$\(|`/u.test(inner));
+    //   `\$(` and `` \` `` inside double quotes are plain text, nothing runs (2026-12-21) / 二重引用の中の `\$(`・`` \` `` はただの字で、何も走らない
+    const keep = SHELL_C.test(prefix) || EVAL.test(prefix) || (c === '"' && /(?<!\\)(?:\\\\)*(?:\$\(|`)/u.test(inner));
     out += c + (keep ? inner : inner.replace(/[^\n]/gu, " ")) + c;
     i = j;
   }
@@ -1042,6 +1187,15 @@ export function pushTargets(cmd: unknown, cwd0: unknown): { targets: [string, st
   if (hit === null || steps === null) hit = !!hit || PUSH_LOOSE.test(inert) || new RegExp(GIT_C_PUSH.source, "u").test(inert);
   else hit = hit || steps.length > 0;
   if (!hit) return { targets: null };
+  //   A push that does not run is not judged (2026-12-21); when every push read is one, or none is read and none is spelled outside the
+  //   data, the command pushes nothing (a heredoc body written to a file named `git push` in its text) /
+  //   走らない push は判じない（2026-12-21）。読めた push が全部それか、読めた push が無くデータの外に綴りも無ければ、命令は何も押さない
+  //   （file に書く heredoc の本文に `git push` の字があった）
+  if (steps !== null) {
+    const runs = steps.filter((s) => s.run !== false);
+    if (!runs.length && (steps.length || !PUSH_LOOSE.test(inert) && !new RegExp(GIT_C_PUSH.source, "u").test(inert))) return { targets: null };
+    steps = runs;
+  }
   if (steps !== null && steps.length) {
     const deletes = steps.flatMap((s) => s.deletes);
     const seen = new Set<string>();
@@ -1054,27 +1208,41 @@ export function pushTargets(cmd: unknown, cwd0: unknown): { targets: [string, st
   }
 
   //   `cd X && git push`: X first; a relative path from the session's cwd (2026-10-20) / X を優先。相対の道はセッションの cwd から
+  //   A cd or -C to a dir that is not there leaves the dir unknown (lost) / 無い dir への cd・-C は、dir を分からなくする（lost）
+  let lost = false;
   for (const m of c.matchAll(CD)) {
     const p0 = pyExpanduser(m[1].replace(/^['"]+|['"]+$/gu, ""));
     const p = p0.startsWith("/") ? p0 : pyJoin(cwd, p0);
     if (pyIsdir(p)) cwd = p;
+    else lost = true;
   }
   //   **`git -C X push` pushes X's repo** (2026-10-20) / X の repo を押す
   for (const m of c.matchAll(GIT_C_PUSH)) {
     const p0 = pyExpanduser(m[1].replace(/^['"]+|['"]+$/gu, ""));
     const p = p0.startsWith("/") ? p0 : pyJoin(cwd, p0);
     if (pyIsdir(p)) cwd = p;
+    else lost = true;
   }
   const br = currentBranch(cwd, c);   // a str here: git() failed on anything else / git() が型を確かめた
   //   Unreadable: the branch checked out, or a trunk spelled after the push word, the stopping side (2026-12-20) /
   //   読めないとき: 今いる枝か、push の語の後に綴られた本線（止める側）
+  //   2026-12-21 (review B7, B8): the branch checked out counts only when a push stands at the head of a step (after a separator, a quote,
+  //   `(`, a backquote, values and runners such as `timeout 9`), and the dir is known. A body that only holds the word as text (`"git push"`
+  //   in a test file's lines) and a cd to a dir not there are no push of the branch checked out; a trunk named after the push still counts /
+  //   2026-12-21（査読 B7・B8）: 今いる枝を数えるのは、push が段の頭に立ち（区切り・引用符・`(`・逆引用符・値・`timeout 9` などの走らせ役の後）、dir が
+  //   分かるときだけ。字として語を持つだけの本文（試験の file の行の `"git push"`）や、無い dir への cd は、今いる枝の push でない。push の後に名指した
+  //   本線は今までどおり数える
+  const atHead = HEAD_PUSH.test(inert);
   const loose = [...inert.matchAll(TRUNK_LOOSE)].map((m) => m[1]);
-  const trunk = [...new Set([...(br !== null && TRUNK.has(br) ? [br] : []), ...loose])];
+  const trunk = [...new Set([...(br !== null && TRUNK.has(br) && atHead && !lost ? [br] : []), ...loose])];
   return { targets: [[cwd as string, br]], ...(trunk.length ? { trunk } : {}) };
 }
 
 //   **The trunk** (2026-12-20): main and master, the same names as the Stop check's on_trunk / **本線**: main と master（Stop の on_trunk と同じ名）
 export const TRUNK = new Set(["main", "master"]);
+//   A push at the head of a step: after the start, a separator, a quote, `(`, `$(` or a backquote, values, runners and their flags /
+//   段の頭の push: 始め・区切り・引用符・`(`・`$(`・逆引用符の後、値・走らせ役とその旗の後
+const HEAD_PUSH = new RegExp(String.raw`(?:^|[;&|\n(\x60'"])[ \t]*(?:(?:[A-Za-z_][A-Za-z0-9_]*=\S*|env|timeout|gtimeout|nice|nohup|command|exec|sudo|time|xargs|-\S+|\d\S*)[ \t]+)*(?:\S*/)?(?:git|\$\{?[A-Za-z_][A-Za-z0-9_]*\}?)(?:[ \t]+-(?:C|c)[ \t]+\S+|[ \t]+--?[A-Za-z][A-Za-z-]*(?:=\S*)?)*[ \t]+push${NA}`, "u");
 //   A trunk written after the push word in its step: `origin main`, `HEAD:main`, `+main`, `refs/heads/main` / 段の push の語の後に書いた本線
 const TRUNK_LOOSE = new RegExp(`${NB}push${NA}[^;&|\\n]*?(?:${S}|:|\\+|(?:refs/)?heads/)(main|master)(?![\\p{L}\\p{N}_./-])`, "gu");
 
@@ -1086,7 +1254,7 @@ function trunkOf(steps: PushStep[], c: string): string[] {
   for (const s of steps) {
     if (s.dry) continue;
     if (s.every) out.add("--all");
-    for (const b of s.branches) { const r = b ?? currentBranch(s.dir, c); if (r !== null && TRUNK.has(r) && (b !== null || s.cur !== false)) out.add(r); }
+    for (const b of s.branches) { const r = b ?? currentBranch(s.dir, c); if (r !== null && TRUNK.has(r) && (b !== null || s.cur !== false && !s.lost)) out.add(r); }
     for (const x of s.trunkMore ?? []) out.add(x);
     for (const x of s.deletes) if (TRUNK.has(x)) out.add(x);
   }

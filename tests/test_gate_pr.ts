@@ -1211,3 +1211,25 @@ test("pr-guard: **`--admin` の無い合流・値の中の `--admin`・`--admin=
   assert.equal(adminCase(`${MG} 5 --squash`)[0], "pass/reviewed");
   assert.equal(adminCase(`${MG} 5 --body --admin`)[0], "pass/reviewed");
 });
+//   2026-12-21 (review B3, B4): only a gh that runs as the step's command is read; `--admin=<true>` before merge is a flag to gh /
+//   2026-12-21（査読 B3・B4）: 段の命令として走る gh だけを読む。merge の前の `--admin=<真>` も gh には旗
+const MW = "mer" + "ge";
+test("pr-guard: **段の命令として走る gh の合流だけを admin で止める**（査読 B3）: 走らせ役・改行・`$(…)` の中は読む", () => {
+  for (const cmd of [`timeout 9 ${MG} 5 --admin`, `X=1 env -u Y ${MG} 5 --admin`, `echo x\n${MG} 5 --admin`, `echo $(${MG} 5 --admin)`,
+    `if ${MG} 5 --admin; then echo; fi`, `${MG} 5 $(echo --admin)`, `echo 5 | xargs -n1 ${MG} --admin`,
+    `bash -c "${MG} 5 $(echo --admin)"`]) {
+    assert.equal(adminCase(cmd)[0], "deny/admin_merge", cmd);
+  }
+});
+test("pr-guard: **gh の命令でない段の語・merge でない子の命令は admin で止めない**（査読 B3）", () => {
+  for (const cmd of [`grep -n -e gh -e pr -e ${MW} -e --admin docs/x.md`, `git log --grep gh --grep pr --grep ${MW} --admin`,
+    `gh pr list --label ${MW} --admin`, `grep -c "gh pr ${MW} --admin" a.txt`]) {
+    assert.notEqual(adminCase(cmd)[0], "deny/admin_merge", cmd);
+  }
+});
+test("pr-guard: **merge の前の `--admin=<真>` も止める**（査読 B4）", () => {
+  for (const cmd of [`gh pr --admin=true ${MW} 5`, `gh --admin=true pr ${MW} 5`, `gh pr --admin=1 ${MW} 5 --squash`]) {
+    assert.equal(adminCase(cmd)[0], "deny/admin_merge", cmd);
+  }
+  assert.notEqual(adminCase(`gh pr --admin=false ${MW} 5`)[0], "deny/admin_merge");
+});

@@ -871,3 +871,63 @@ test("push-guard: **本線への押しは門が止め、文にわけと人の道
   const dry = pg(`git ${P} --dry-run origin HEAD:main`, "live-branch");
   assert.ok(!dry.includes("本線（"), dry.slice(0, 200));
 });
+
+// ---- 2026-12-21: **only the steps that run are read** (the owner's 12-20 choice; the replay's 85 and review B1, B2, B7, B8) /
+//   実行される段だけを読む（オーナーの 12-20 の決め。流し直しの 85 回と査読 B1・B2・B7・B8） ----
+const trMain = join(wk, `trn${ppN++}`);
+git("init", "-q", "-b", "main", trMain);
+writeFileSync(join(trMain, "a.txt"), "a");
+git("-C", trMain, "add", "-A");
+git("-C", trMain, "commit", "-q", "-m", "init");
+const gone = join(wk, "no-such-dir");
+test("push-guard: **`$(…)` と逆引用符は 1 語に戻し、中は別の命令として読む**（査読 B1）", () => {
+  assert.deepEqual(trunkOf(`git ${P} --mirror \`git remote\``), ["--all"]);
+  assert.ok(trunkOf(`git ${P} origin :main $(true)`)?.includes("main"));
+  assert.ok(trunkOf(`git ${P} origin HEAD:$(echo main)`)?.length);
+  assert.deepEqual(trunkOf(`echo $(git ${P} origin main)`), ["main"]);
+  //   A command run inside (`bash -c "…"`) gets back what `$(…)` held, and reads it (2026-12-21: the replay crashed here) /
+  //   中で走る命令（`bash -c "…"`）には `$(…)` の中身を戻して読む（2026-12-21: 流し直しがここで落ちた）
+  assert.ok(trunkOf(`bash -c "git ${P} origin $(echo main)"`)?.length);
+  assert.equal(trunkOf(`bash -c "$(echo ls)"; git ${P} origin feat`), undefined);
+  assert.deepEqual(trunkOf(`git ${P} origin "$(git branch --show-current)"`, trMain), ["main"]);
+  for (const [cmd, cwd] of [
+    [`git ${P} --tags "$(git remote)"`, trMain], [`git ${P} --dry-run origin "$(git branch --show-current)"`, trMain],
+    [`git ${P} origin "$(git branch --show-current)"`, trk], [`BR=$(git branch --show-current); git ${P} -u origin "$BR"`, trk],
+  ] as [string, string][]) assert.equal(trunkOf(cmd, cwd), undefined, cmd);
+});
+test("push-guard: **長い旗の前置きを git と同じに読む**（査読 B2）", () => {
+  for (const cmd of [`git ${P} --dry-run --no-dry origin HEAD:main`, `git ${P} -n --no-dry-ru origin HEAD:main`,
+    `git ${P} --dry-run --no-d origin HEAD:main`]) assert.deepEqual(trunkOf(cmd), ["main"], cmd);
+  for (const cmd of [`git ${P} --mir origin`, `git ${P} --al origin`, `git ${P} --branc origin`]) assert.deepEqual(trunkOf(cmd), ["--all"], cmd);
+});
+test("push-guard: **`cd <無い dir> &&` の後ろの段は走らないので読まない**。`;`・改行・`||` の後は今いる枝で読む", () => {
+  for (const cmd of [`cd ${gone} && git ${P}`, `cd ${gone} && git add -A && git commit -qm x && git ${P} -q 2>&1 | tail -1`,
+    `cd ${gone} && for a in 1 2; do echo $a; done | cat && git ${P}`, `set -e; cd ${gone}; git ${P}`, `cd ${gone} && git ${P} origin main`,
+    `git -C ${gone} ${P}`]) {
+    assert.equal(trunkOf(cmd, trMain), undefined, cmd);
+  }
+  for (const cmd of [`cd ${gone}; git ${P}`, `cd ${gone}\ngit ${P}`, `cd ${gone} && echo x; git ${P}`, `cd ${gone} || git ${P}`,
+    `cd ${gone} && for a in 1; do echo; done; git ${P}`]) {
+    assert.deepEqual(trunkOf(cmd, trMain), ["main"], cmd);
+  }
+});
+test("push-guard: **前の段が作りうる dir への cd は、dir が分からないとして今いる枝を本線と読まない**。名指した本線は数える（査読 B8）", () => {
+  const wt = join(wk, `wt${ppN++}`);
+  assert.equal(trunkOf(`git worktree add ${wt} -b nb && cd ${wt} && git ${P} -u origin HEAD`, trMain), undefined);
+  assert.equal(trunkOf(`mkdir -p ${gone} && cd ${gone} && git ${P}`, trMain), undefined);
+  assert.equal(trunkOf(`D=$(mktemp -d) && cd $D && git ${P}`, trMain), undefined);
+  assert.deepEqual(trunkOf(`git worktree add ${wt} -b nb && cd ${wt} && git ${P} origin HEAD:main`, trMain), ["main"]);
+  assert.deepEqual(trunkOf(`mkdir -p ${gone} && cd ${gone} && git ${P} -q origin main`, trMain), ["main"]);
+});
+test("push-guard: **読めない命令で今いる枝を数えるのは、push が段の頭に立つときだけ**（査読 B7）", () => {
+  //   A body read by python3 whose push word is only text / python3 が読む本文で、push の語がただの字
+  assert.equal(trunkOf(`python3 - <<'EOF'\n# the git ${P} step is next\nEOF`, trMain), undefined);
+  for (const cmd of [`python3 - <<'EOF'\nimport os; os.system("git ${P}")\nEOF`, `bash <<'EOF'\ngit ${P}\nEOF`,
+    `cat <<'EOF' | bash\ngit ${P} -q\nEOF`]) assert.deepEqual(trunkOf(cmd, trMain), ["main"], cmd);
+});
+test("push-guard: **file に書くだけの heredoc の本文と、二重引用の中の `\\$(` はデータ**", () => {
+  for (const cmd of [`mkdir -p ${gone} && cat > ${gone}/n.md <<'EOF'\ngit ${P} origin main\nEOF`,
+    `R=${gone}; cat >> $R/n.md <<'EOF'\ngit ${P} origin main\nEOF`, `t "x \\$(y) && git ${P} origin main"`]) {
+    assert.equal(trunkOf(cmd, trMain), undefined, cmd);
+  }
+});

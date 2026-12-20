@@ -657,7 +657,11 @@ export function pyShlexPunct(s        , opts                                    
  *  and only the control operators at depth 0 split: "(", ")" and "`" count the depth and are dropped, redirections stay as words /
  *  命令を段に割る。読めなければ null。heredoc の本文は伏せ、「\」＋改行は畳み、深さ 0 の制御演算子だけで割る。
  *  「(」「)」「`」は深さを数えて捨て、リダイレクトは語として残す */
-export function segments(cmd        , opts                                          = {})                    {
+//   seps: when given, filled with the mark that ends each step, one per step ("\n" for a newline, ";" for the end of the command), so a
+//   reader can tell `a && b` (b runs only when a succeeds) from `a; b` (2026-12-21) /
+//   seps: 渡せば、段ごとに段を終えた記号を 1 つずつ入れる（改行は "\n"、命令の終わりは ";"）。`a && b`（a が成り立つときだけ b が走る）と
+//   `a; b` を読み分けるため（2026-12-21）
+export function segments(cmd        , opts                                                           = {})                    {
   //   newline: a newline outside quotes also splits at depth 0, like ";" (inside "(" it is dropped, as ";" there does not split either).
   //   Without it, "echo …⏎grep … <file>" reads as one echo step
   //   newline: 引用の外の改行も、深さ 0 では「;」と同じく割る（「(」の中では捨てる。そこでは「;」も割らないので同じ扱い）。
@@ -674,6 +678,7 @@ export function segments(cmd        , opts                                      
   let cur           = [], depth = 0, bt = false;
   for (const t of [...toks, ";"]) {
     if (t === NL_WORD) {
+      if ((depth === 0 || NEST) && cur.length) opts.seps?.push("\n");
       if ((depth === 0 || NEST) && cur.length) { segs.push(cur); cur = []; }
       continue;
     }
@@ -686,7 +691,7 @@ export function segments(cmd        , opts                                      
       depth = Math.max(0, depth + cs.filter((c) => c === "(").length - cs.filter((c) => c === ")").length);
       if (cs.every((c) => "()`".includes(c))) continue;      // nesting marks, not words / 入れ子の印。語ではない
       if ((depth === 0 || NEST) && cs.every((c) => ";|&".includes(c))) {
-        if (cur.length) segs.push(cur);
+        if (cur.length) { segs.push(cur); opts.seps?.push(t); }
         cur = [];
         continue;
       }
