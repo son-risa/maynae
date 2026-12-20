@@ -754,7 +754,15 @@ export function pushSteps(cmd        , cwd        , depth = 0, vars             
     if (i === seg.length || seg[0] === "export") for (const [k, v] of sets) if (!off) vars.set(k, expandWord(v, vars));
     //   A command whose name `$(…)` prints (`$(printf %s 'git push') origin main`): what runs is not known, the command cannot be read
     //   (2026-12-21, review C2) / 名を `$(…)` が出す命令: 何が走るか分からないので、命令は読めない（2026-12-21、査読 C2）
-    if (/^\$\{__S\d+\}$/u.test(seg[i] ?? "")) return null;
+    //   When what it prints may be a git push (`eval "$(echo git push)"`), it is read as a push of the branch checked out, with the trunks
+    //   named after it, the stopping side / 出す物が git push でありうるとき（`eval "$(echo git push)"`）は、今いる枝の push と、後ろに名指した本線として読む（止める側）
+    const named = /^\$\{__S(\d+)\}$/u.exec(seg[i] ?? "");
+    if (named) {
+      if (!/(?<![\p{L}\p{N}_-])git(?![\p{L}\p{N}_-])[^;&|\n]*?(?<![\p{L}\p{N}_-])push(?![\p{L}\p{N}_-])/u.test(subs[Number(named[1])]?.[2] ?? "")) return null;
+      const more = seg.slice(i + 1).filter((w) => TRUNK.has(w));
+      out.push({ dir, branches: [null], deletes: [], ...(more.length ? { trunkMore: more } : {}), ...(off ? { run: false          } : {}), ...(lost ? { lost: true          } : {}) });
+      continue;
+    }
     const head = (seg[i] ?? "").split("/").pop() .toLowerCase();
     if (!off && (head === "cd" || head === "pushd")) {
       const t = seg[i + 1];

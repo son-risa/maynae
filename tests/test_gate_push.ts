@@ -891,6 +891,7 @@ test("push-guard: **`$(…)` と逆引用符は 1 語に戻し、中は別の命
   assert.equal(trunkOf(`bash -c "$(echo ls)"; git ${P} origin feat`), undefined);
   //   A command whose name `$(…)` prints cannot be read: the stopping side (review C2) / 名を `$(…)` が出す命令は読めない（止める側、査読 C2）
   assert.ok(trunkOf(`bash -c "$(printf %s 'git ${P}') origin main"`)?.includes("main"));
+  assert.deepEqual(trunkOf(`eval "$(echo git ${P})"`, trMain), ["main"]);
   assert.deepEqual(trunkOf(`git ${P} origin "$(git branch --show-current)"`, trMain), ["main"]);
   for (const [cmd, cwd] of [
     [`git ${P} --tags "$(git remote)"`, trMain], [`git ${P} --dry-run origin "$(git branch --show-current)"`, trMain],
