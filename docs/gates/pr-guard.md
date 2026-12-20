@@ -3,7 +3,7 @@
 [日本語](pr-guard_ja.md) · [All gates](README.md)
 
 ## What it guards
-A PR should not land before someone has read its current contents. This gate stops a landing when there is no record that the contents were read, where review is required.
+A PR should not land before someone has read its current contents. This gate stops a landing when there is no record that the contents were read, where review is required. It also stops `gh pr merge --admin`, which lands past the branch protection.
 
 ## When it runs
 | Event | Tools | Role |
@@ -14,6 +14,7 @@ A PR should not land before someone has read its current contents. This gate sto
 - A landing is `gh pr create` without `--draft`, `gh pr ready`, or `gh pr merge`. A draft (`gh pr create --draft` / `-d`, `gh pr ready --undo`) needs no record (rule `draft`).
 - **No review record** (rule `unreviewed`). The record is `<state>/review/<content key>.json`. The content key is a fingerprint of every tracked file. An older record named by the commit sha is also found. The stop message shows how to write the record. A record that cannot be read counts as none.
   - It stops only where review is required. Otherwise it tells and does not stop (rule `unreviewed_not_required`).
+- **A merge past the branch protection** (rule `admin_merge`, 2026-12-20). `gh pr merge` with `--admin` (or `--admin=true`) is stopped before every other check, in any repository, inside or outside a tree, also inside `bash -c` and when the command cannot be read. A review record does not let it through: the record says the contents were read, not that the required checks passed. No word lets it through, because an `allow` in the command is written by the session that merges. A person who means it merges on the PR's page on GitHub or types the command in their own terminal. A value such as `--body --admin`, and `--admin=false`, are not the flag.
 - **A repair left in the record** (rule `repair_left`). When the record lists findings with `kind: repair`, the landing stops until they are fixed.
 - **A record its author wrote** (rule `author_record`, 2026-12-15). A review record counts only when someone other than the author wrote it: in a subagent transcript of this session, the record tool (`review-record`) run by Bash said it wrote the record, or the same in the transcripts of the other session the record names, on this machine. A key in a prompt or shown by another tool does not count. A record file changed after that output (rewritten by the parent) does not count. Otherwise, where review is required, the landing stops; a session on another machine cannot be checked and stops too. Without a transcript path from the harness it cannot be judged and passes as before (counted as `x_author: unknown`).
 - **Another repository** (rule `other_repo`). `gh pr create -R <owner/repo>` (and `ready` or `merge` with `-R`) for a repo other than this tree's `origin` is stopped, because this tree's contents cannot be judged for it.
@@ -23,6 +24,7 @@ A PR should not land before someone has read its current contents. This gate sto
 - It follows `cd <dir>` before the command. Outside a git tree (and without `-R`) it does not judge.
 
 ## How to get through
+- `admin_merge`: no word lets it through. Run `gh pr merge` without `--admin` (add `--auto` to merge once the checks are done).
 - Write `allow NOREVIEW` in the same command, **outside quotes**. Words inside `--title` or `--body` do not count. The pass is logged (rule `allow_noreview`).
 - Write `allow REPAIR` in the same command, outside quotes, to land with a repair left. The ids of the repairs are logged (rule `allow_repair`).
 - Or write the review record, then land.
@@ -65,5 +67,5 @@ The order is: `MAYNAE_REVIEW_REQUIRED`, then `"review": {"required": true|false}
 - Writes to the transcripts themselves: no gate stops the parent from appending to a subagent transcript yet (premise `P-TRANSCRIPTS`).
 
 ## Where it records
-- The decision log `<state>/guard.jsonl`. Stopping rules: `unreviewed`, `repair_left`, `author_record`, `other_repo`, `head_missing`, `cd_unreadable`. Others: `reviewed`, `draft`, `allow_noreview`, `allow_repair`, `allow_in_quotes`, `same_repo`, `head`, `unreviewed_not_required`, `no_repo`, `not_create`.
+- The decision log `<state>/guard.jsonl`. Stopping rules: `admin_merge`, `unreviewed`, `repair_left`, `author_record`, `other_repo`, `head_missing`, `cd_unreadable`. Others: `reviewed`, `draft`, `allow_noreview`, `allow_repair`, `allow_in_quotes`, `same_repo`, `head`, `unreviewed_not_required`, `no_repo`, `not_create`.
 - It reads review records in `<state>/review/` (or `MAYNAE_REVIEW_DIR`). It does not write them.

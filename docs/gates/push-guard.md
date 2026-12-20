@@ -3,7 +3,7 @@
 [日本語](push-guard_ja.md) · [All gates](README.md)
 
 ## What it guards
-A `git push` at the wrong time loses work or wastes CI time. This gate stops pushes to a branch already merged, pushes while CI is still running, pushes that have not passed the local CI (where a repo asks for it), and the end of a turn that still holds commits for an open PR. It also stops a `gh run rerun` that would reuse an old merge.
+A `git push` at the wrong time loses work or wastes CI time. This gate stops direct pushes to the trunk (main, master), pushes to a branch already merged, pushes while CI is still running, pushes that have not passed the local CI (where a repo asks for it), and the end of a turn that still holds commits for an open PR. It also stops a `gh run rerun` that would reuse an old merge.
 
 ## When it runs
 | Event | Tools | Role |
@@ -13,6 +13,7 @@ A `git push` at the wrong time loses work or wastes CI time. This gate stops pus
 
 ## When it stops or tells
 On a `git push` (each repo and branch the command writes, in order):
+- **A direct push to the trunk** (rule `trunk_push`, 2026-12-20). A push that writes `main` or `master` for real is stopped before the other rules, in any repository: a refspec's target (`origin main`, `HEAD:main`, `feat:refs/heads/main`, `+feat:main`), the branch checked out when none is named, a delete of the trunk, and `--all` / `--branches` / `--mirror`. Inside `bash -c` too; when the command cannot be read, the branch checked out and a trunk spelled after the push word count. `--dry-run` / `-n` write nothing and pass. The first push of a new repository is stopped too. With the admin override of the branch protection kept, an admin's key pushes past the required checks, so no word lets it through; a person pushes from their own terminal.
 - **No local CI stamp** (rule `unchecked`). Only in a repo whose `maynae.json` at the root has a `"ci"` key. The push is stopped when `<state>/ci-local.json` is missing, was written for other contents, or says the run failed. The contents are compared by a fingerprint of every tracked file. A stamp from a narrowed run passes but is counted (rule `fast_stamp`).
 - **Branch already merged** (rule `merged_branch`). It reads the subjects of the last merges on `origin/main` (`Merge pull request #N from <owner>/<branch>`, 200 by default) and stops when the branch name is there.
 - **CI still running on the branch** (rule `ci_running`). It asks `gh run list` for runs that are not completed. It passes when the same command first cancels or waits for every one of those runs (`gh run cancel <id>`, `gh run watch <id>`, or an `until … completed` loop).
@@ -27,11 +28,12 @@ When it cannot judge (no `origin`, `gh` missing or failing, refs not there), it 
 
 ## How to get through
 - No word lets it through.
+- `trunk_push`: cut a branch, push it, and open a PR. A person who means to push to the trunk does it from their own terminal.
 - `unchecked`: run the local CI tool that writes `<state>/ci-local.json`, then push.
 - `merged_branch`: cut a new branch (`git switch -c <new branch>`) and push that.
 - `ci_running`: gather changes and push once, or stop the running runs (`gh run cancel <id>`) in the same command.
 - `held`: push before ending the turn.
-- A push that only deletes a branch (`git push origin --delete <branch>`) is not judged.
+- A push that only deletes a branch (`git push origin --delete <branch>`) is not judged, unless the branch is the trunk.
 
 ## Settings
 | Variable | Default | Meaning |
@@ -70,5 +72,5 @@ When it cannot judge (no `origin`, `gh` missing or failing, refs not there), it 
 - Held commits at the end of a subagent's work: the registry runs it on Stop only.
 
 ## Where it records
-- The decision log `<state>/guard.jsonl`. Stopping rules: `unchecked`, `merged_branch`, `ci_running`, `rerun_stale`, `held`. Passing and counting rules include `checked`, `fast_stamp`, `not_merged`, `ok_after_runs`, `nothing_held`, `held_draft_only`, `held_no_pr`, `no_ci_mirror`, `on_trunk`, `no_repo`, `not_push`.
+- The decision log `<state>/guard.jsonl`. Stopping rules: `trunk_push`, `unchecked`, `merged_branch`, `ci_running`, `rerun_stale`, `held`. Passing and counting rules include `checked`, `fast_stamp`, `not_merged`, `ok_after_runs`, `nothing_held`, `held_draft_only`, `held_no_pr`, `no_ci_mirror`, `on_trunk`, `no_repo`, `not_push`.
 - It reads the local CI stamp `<state>/ci-local.json`. It does not write it.

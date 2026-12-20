@@ -10120,5 +10120,151 @@
   "why": "★ **番号・箇条の行を除いた段落を 1 つの塊にしないと、どの項目にも待つ語がある列挙の上の「順に進めます」を通す**（PRM-465・466 の文に合わせた直し、2026-12-20）",
   "by": "maynae",
   "promise": "PRM-465"
+ },
+ {
+  "key": "e75188c9ff5aa978",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "  if (adminMerge(cmd)) {\n    record(d, \"deny\", \"admin_merge\"",
+  "replace": "  if (false) {\n    record(d, \"deny\", \"admin_merge\"",
+  "expect_red": [
+   "TST-2058",
+   "TST-2059"
+  ],
+  "why": "規則を外すと、査読の記録がある木では --admin の合流が reviewed で通り、枝の保護を飛ばして着地する",
+  "by": "maynae",
+  "promise": "PRM-467"
+ },
+ {
+  "key": "8217b4e6aed6b939",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "    for (const inner of payloads(seg)) if (adminMerge(inner, depth + 1)) return true;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2058"
+  ],
+  "why": "包み（bash -c）の中を読まないと、包んだ --admin の合流が通る",
+  "by": "maynae",
+  "promise": "PRM-467"
+ },
+ {
+  "key": "3c99459aa54720bf",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "      if (VAL_FLAGS_LAND.has(seg[i - 1])) continue;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2060"
+  ],
+  "why": "値を取る旗の次の語を旗と読むと、--body の値の --admin で止める（誤爆）",
+  "by": "maynae",
+  "promise": "PRM-467"
+ },
+ {
+  "key": "7a316054f53562a3",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "t.startsWith(\"--admin=\") && GH_TRUE.has(t.slice(\"--admin=\".length))",
+  "replace": "t.startsWith(\"--admin=\")",
+  "expect_red": [
+   "TST-2060"
+  ],
+  "why": "= の値を gh と同じに読まないと、--admin=false（旗を外す形）で止める",
+  "by": "maynae",
+  "promise": "PRM-467"
+ },
+ {
+  "key": "dec2c99b6b0ba45f",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "  if (segs === null) return MERGE_LOOSE.test(cmd) && ADMIN_LOOSE.test(cmd);",
+  "replace": "  if (segs === null) return false;",
+  "expect_red": [
+   "TST-2059"
+  ],
+  "why": "読めない命令（閉じない引用）を止める側に倒さないと、引用を 1 つ開けるだけで --admin が通る",
+  "by": "maynae",
+  "promise": "PRM-467"
+ },
+ {
+  "key": "725e7f7692b3c14e",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "  if (t.trunk?.length) {\n    record(d, \"deny\", \"trunk_push\"",
+  "replace": "  if (false) {\n    record(d, \"deny\", \"trunk_push\"",
+  "expect_red": [
+   "TST-2065",
+   "TST-2066"
+  ],
+  "why": "規則を外すと、HEAD:main のような本線への直の push が通り、必須の check を飛ばして入る",
+  "by": "maynae",
+  "promise": "PRM-468"
+ },
+ {
+  "key": "c0ec7bd4088bc28f",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "    for (const b of s.branches) { const r = b ?? currentBranch(s.dir, c);",
+  "replace": "    for (const b of s.branches) { const r = b;",
+  "expect_red": [
+   "TST-2061"
+  ],
+  "why": "枝を名指さない push を今いる枝で読まないと、main の上の素の push が通る",
+  "by": "maynae",
+  "promise": "PRM-468"
+ },
+ {
+  "key": "5750940913e01ecb",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "    for (const x of s.deletes) if (TRUNK.has(x)) out.add(x);\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2062"
+  ],
+  "why": "消す形を数えないと、本線を遠隔から消す push（:main・--delete master）が通る",
+  "by": "maynae",
+  "promise": "PRM-468"
+ },
+ {
+  "key": "2cf61654c718dbe2",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "    if (s.every) out.add(\"--all\");\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2062"
+  ],
+  "why": "--all・--branches・--mirror を数えないと、本線も一緒に押す形が通る",
+  "by": "maynae",
+  "promise": "PRM-468"
+ },
+ {
+  "key": "f074f57042e380f7",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "  const loose = [...inert.matchAll(TRUNK_LOOSE)].map((m) => m[1]);",
+  "replace": "  const loose: string[] = [];",
+  "expect_red": [
+   "TST-2063"
+  ],
+  "why": "読めない命令で push の語の後の本線の綴りを見ないと、引用を 1 つ開けるだけで HEAD:main が通る",
+  "by": "maynae",
+  "promise": "PRM-468"
+ },
+ {
+  "key": "1dd15baffd7825bb",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "    if (s.dry) continue;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2064"
+  ],
+  "why": "--dry-run を飛ばさないと、何も書かない確かめの押しまで止める（誤爆）",
+  "by": "maynae",
+  "promise": "PRM-468"
+ },
+ {
+  "key": "a77f4d6dc0500854",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "      if (a.slice(1, o < 0 ? undefined : o).includes(\"n\")) dry = true;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2064"
+  ],
+  "why": "短い旗の -n（-nf の塊も）を下書きと読まないと、何も書かない押しを止める（誤爆）",
+  "by": "maynae",
+  "promise": "PRM-468"
  }
 ]

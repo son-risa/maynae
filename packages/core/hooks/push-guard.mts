@@ -98,6 +98,7 @@ export const RULES = [
   "nothing_held",
   "ok_after_runs",
   "on_trunk",
+  "trunk_push",            // a push that writes main/master (or --all) for real: no word lets it through (2026-12-20) / 本線を本当に書く押し。どの語でも通さない
   "pr_unknown",
   "rerun_not_pr",          // `gh run rerun` of a run that is not pull_request / pull_request でない走行の走り直し
   "rerun_ok",              // a pull_request run, main not moved since / pull_request の走行で、その後 main は動いていない
@@ -522,7 +523,9 @@ function rerunGate(d: Payload, cmd: string, cwd: string): boolean {
 
 /** One `git … push` in a command: the dir it runs in, the branches it writes (null: the branch checked out there) and the branches it
  *  only deletes / 命令の中の `git … push` 1 つ: 走る dir、書く枝（null は、そこで今いる枝）、消すだけの枝 */
-export interface PushStep { dir: string; branches: (string | null)[]; deletes: string[] }
+//   dry: `--dry-run` / `-n` (writes nothing). every: `--all` / `--branches` / `--mirror` (every branch, the trunk too) (2026-12-20) /
+//   dry: `--dry-run`・`-n`（何も書かない）。every: `--all`・`--branches`・`--mirror`（全部の枝。本線も入る）（2026-12-20）
+export interface PushStep { dir: string; branches: (string | null)[]; deletes: string[]; dry?: boolean; every?: boolean }
 
 const ASSIGN = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/su;
 /** `$X`, `${X}` and a leading `~` put in from the values set so far (and HOME); null when anything is left unknown /
@@ -563,7 +566,7 @@ function gitPush(args: string[], dir: string, vars: Map<string, string | null>):
     if (!a.startsWith("-")) break;
   }
   if ((args[j] ?? "").toLowerCase() !== "push") return null;
-  let del = false, all = false;
+  let del = false, all = false, dry = false, every = false;
   const pos: string[] = [];
   for (let k = j + 1; k < args.length; k++) {
     const a = args[k];
@@ -573,19 +576,21 @@ function gitPush(args: string[], dir: string, vars: Map<string, string | null>):
     if (/^\d+$/u.test(a) && /^[<>&]+$/u.test(args[k + 1] ?? "")) continue;
     if (a === "--") { pos.push(...args.slice(k + 1)); break; }
     if (a === "--delete") { del = true; continue; }
-    if (PUSH_ALL.has(a)) { all = true; continue; }
+    if (a === "--dry-run") { dry = true; continue; }
+    if (PUSH_ALL.has(a)) { all = true; if (a !== "--tags") every = true; continue; }
     if (PUSH_VALUE.has(a)) { k++; continue; }
     if (a.startsWith("--")) continue;
     if (a.startsWith("-") && a.length > 1) {
       const o = a.indexOf("o", 1);
       if (a.slice(1, o < 0 ? undefined : o).includes("d")) del = true;
+      if (a.slice(1, o < 0 ? undefined : o).includes("n")) dry = true;
       if (o >= 0 && o === a.length - 1) k++;   // -o takes the rest of its cluster, or the next word / -o は塊の残りか次の語を取る
       continue;
     }
     pos.push(a);
   }
   const refs = pos.slice(1);
-  if (all || !refs.length) return { dir: d, branches: [null], deletes: [] };
+  if (all || !refs.length) return { dir: d, branches: [null], deletes: [], dry, every };
   const branches: (string | null)[] = [], deletes: string[] = [];
   for (const r0 of refs) {
     const r = r0.startsWith("+") ? r0.slice(1) : r0;
@@ -603,7 +608,7 @@ function gitPush(args: string[], dir: string, vars: Map<string, string | null>):
     else if (at === 0 || del) branches.push(null);   // deleting something not read: as before / 読めない物を消す形は前と同じ
     else branches.push(named);
   }
-  return { dir: d, branches, deletes };
+  return { dir: d, branches, deletes, dry, every };
 }
 
 /** Every `git … push` in the command, with the dir it runs in; null when the command cannot be read /
@@ -969,6 +974,17 @@ function main(d: Payload): void {
   //   `gh run rerun` first; it returns only when it stops (2026-12-04) / 先に `gh run rerun`。止めたときだけ返る
   if (typeof cmd === "string" && rerunGate(d, cmd, typeof d.cwd === "string" && d.cwd ? d.cwd : process.cwd())) return;
   const t = pushTargets(cmd, falsy(d.cwd) ? process.cwd() : d.cwd);
+  //   **No direct push to the trunk** (2026-12-20): a public repo's main requires its checks, but the admin override is kept and an AI
+  //   session's key holds the admin's rights, so a push to main lands past the checks. Looked at before the other rules, in any repository.
+  //   **No word lets it through** (an `allow` in the command is written by the session that pushes); a person pushes from their own terminal /
+  //   **本線へ直に押さない**（2026-12-20）: 公開の repo の main は check を必須にしているが、管理者の上書きは残してあり、AI のセッションの鍵は管理者の権限を
+  //   持つので、main への push は check を飛ばして入る。ほかの規則より先に、どの repo でも見る。**どの語でも通さない**（命令の `allow` は押すセッションが書ける）。
+  //   人が自分の端末で押す
+  if (t.trunk?.length) {
+    record(d, "deny", "trunk_push", { branch: t.trunk.join(",") });
+    deny(text("push-guard.trunk_push", { target: t.trunk[0] }));
+    return;
+  }
   if (t.targets === null) {
     if (t.deleting === undefined) record(d, "skip", "not_push");
     else record(d, "skip", "not_push", { deleting: t.deleting });   // only deletes: nothing is written / 消すだけ。何も書かない
@@ -982,7 +998,9 @@ function main(d: Payload): void {
  *  (2026-12-04: a product gate that checks deferred tests before a push) /
  *  **命令がどこへ押すか**: 書き込む [dir, 枝] の組を順に。push でなければ targets は null（deleting: 消すだけの枝）。製品が自分の門で、
  *  命令を読み直さずに同じ押しを判じられるように外へ出す（2026-12-04: 押す前に持ち越しの試験を見る製品の門） */
-export function pushTargets(cmd: unknown, cwd0: unknown): { targets: [string, string | null][] | null; deleting?: string[] } {
+//   trunk (2026-12-20): the trunk branches the command writes for real (not `--dry-run`): pushed, deleted, or `--all` (written as "--all").
+//   Only there when not empty / trunk: 命令が本当に書く本線の枝（`--dry-run` でない）。押す・消す・`--all`（"--all" と書く）。空なら欄ごと無い
+export function pushTargets(cmd: unknown, cwd0: unknown): { targets: [string, string | null][] | null; deleting?: string[]; trunk?: string[] } {
   //   **Unwrapped before matching** (2026-09-04; the same reason as pr-guard) / ほどいてから当てる
   //   The steps skip every heredoc body by themselves; the spelling is counted and matched with the data masked (2026-12-16) /
   //   段は heredoc の本文をどれも自分で飛ばす。綴りはデータを伏せて数え、当てる（2026-12-16）
@@ -1005,8 +1023,10 @@ export function pushTargets(cmd: unknown, cwd0: unknown): { targets: [string, st
     const seen = new Set<string>();
     const targets = steps.flatMap((s) => s.branches.map((b) => [s.dir, b] as [string, string | null]))
       .filter(([w, b]) => !seen.has(w + "\u0000" + b) && !!seen.add(w + "\u0000" + b));
-    if (!targets.length) return { targets: null, deleting: deletes };
-    return { targets: targets.map(([w, b]) => [w, b ?? currentBranch(w, c)] as [string, string | null]) };
+    const trunk = trunkOf(steps, c);
+    const tr = trunk.length ? { trunk } : {};
+    if (!targets.length) return { targets: null, deleting: deletes, ...tr };
+    return { targets: targets.map(([w, b]) => [w, b ?? currentBranch(w, c)] as [string, string | null]), ...tr };
   }
 
   //   `cd X && git push`: X first; a relative path from the session's cwd (2026-10-20) / X を優先。相対の道はセッションの cwd から
@@ -1021,7 +1041,31 @@ export function pushTargets(cmd: unknown, cwd0: unknown): { targets: [string, st
     const p = p0.startsWith("/") ? p0 : pyJoin(cwd, p0);
     if (pyIsdir(p)) cwd = p;
   }
-  return { targets: [[cwd as string, currentBranch(cwd, c)]] };   // a str here: git() failed on anything else / git() が型を確かめた
+  const br = currentBranch(cwd, c);   // a str here: git() failed on anything else / git() が型を確かめた
+  //   Unreadable: the branch checked out, or a trunk spelled after the push word, the stopping side (2026-12-20) /
+  //   読めないとき: 今いる枝か、push の語の後に綴られた本線（止める側）
+  const loose = [...inert.matchAll(TRUNK_LOOSE)].map((m) => m[1]);
+  const trunk = [...new Set([...(br !== null && TRUNK.has(br) ? [br] : []), ...loose])];
+  return { targets: [[cwd as string, br]], ...(trunk.length ? { trunk } : {}) };
+}
+
+//   **The trunk** (2026-12-20): main and master, the same names as the Stop check's on_trunk / **本線**: main と master（Stop の on_trunk と同じ名）
+export const TRUNK = new Set(["main", "master"]);
+//   A trunk written after the push word in its step: `origin main`, `HEAD:main`, `+main`, `refs/heads/main` / 段の push の語の後に書いた本線
+const TRUNK_LOOSE = new RegExp(`${NB}push${NA}[^;&|\\n]*?(?:${S}|:|\\+|refs/heads/)(main|master)(?![\\p{L}\\p{N}_./-])`, "gu");
+
+/** The trunk branches the read steps write for real: a step with `--dry-run` / `-n` writes nothing and is passed over; a branch not named
+ *  is the one checked out; `--all` / `--branches` / `--mirror` count as "--all" (they push the trunk too) /
+ *  読めた段が本当に書く本線の枝。`--dry-run`・`-n` の段は何も書かないので飛ばす。名指さない枝は今いる枝。`--all`・`--branches`・`--mirror` は "--all"（本線も押す） */
+function trunkOf(steps: PushStep[], c: string): string[] {
+  const out = new Set<string>();
+  for (const s of steps) {
+    if (s.dry) continue;
+    if (s.every) out.add("--all");
+    for (const b of s.branches) { const r = b ?? currentBranch(s.dir, c); if (r !== null && TRUNK.has(r)) out.add(r); }
+    for (const x of s.deletes) if (TRUNK.has(x)) out.add(x);
+  }
+  return [...out];
 }
 
 /** The branch checked out in the dir, or **a branch made in the same command before the push** (2026-10-01), unless the branch moves

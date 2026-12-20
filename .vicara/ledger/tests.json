@@ -2394,5 +2394,41 @@
  "TST-2057": {
   "name": "**progress-guard: 作業なしで自分の残りの仕事を書いても、問いで終わる・背景の走行・オーナーの決めや返事を待つ・再開の時刻を書いた返事と、同じターンの 2 回目は止めない**",
   "runner": "node"
+ },
+ "TST-2058": {
+  "name": "pr-guard: **`gh pr merge --admin` は記録があっても止める**: 旗の位置・`=true`・包みの中・ほかの着地の後",
+  "runner": "node"
+ },
+ "TST-2059": {
+  "name": "pr-guard: **`gh pr merge --admin` は木の外・`allow` の語・読めない命令でも止める**",
+  "runner": "node"
+ },
+ "TST-2060": {
+  "name": "pr-guard: **`--admin` の無い合流・値の中の `--admin`・`--admin=false`・データの中の綴りは admin で止めない**",
+  "runner": "node"
+ },
+ "TST-2061": {
+  "name": "push-guard: **本線へ直に押す形は止める**: refspec の宛先と今いる枝",
+  "runner": "node"
+ },
+ "TST-2062": {
+  "name": "push-guard: **本線へ直に押す形は止める**: 本線を消す形と全部の枝を押す形",
+  "runner": "node"
+ },
+ "TST-2063": {
+  "name": "push-guard: **本線へ直に押す形は止める**: 包みの中・-C・読めない命令",
+  "runner": "node"
+ },
+ "TST-2064": {
+  "name": "push-guard: **本線でない枝・下書きの押し・札だけ・データの中の綴りは本線の押しにしない**",
+  "runner": "node"
+ },
+ "TST-2065": {
+  "name": "push-guard: **本線への押しは門が止め、文にわけと人の道を書く。どの語でも通さない**（本線でない枝は止めない）",
+  "runner": "node"
+ },
+ "TST-2066": {
+  "name": "push-guard: main の上の素の押しは本線への押しとして止める（マージ済みの枝としては判じない）",
+  "runner": "node"
  }
 }

@@ -125,6 +125,7 @@ export const RULES = [
   "repair_left",            // the tree's record still has a kind: repair finding (2026-10-11) / repair が残る
   "author_record",          // the record was written by the author, not a subagent or another session (2026-12-15) / 本人が書いた記録
   "allow_repair",           // landed knowing the repair (allow REPAIR) / repair を承知で着地した
+  "admin_merge",            // `gh pr merge --admin`: past the branch protection; no word lets it through (2026-12-20) / 枝の保護を飛ばす合流。どの語でも通さない
   "head",                   // the PR's HEAD differs from the tree's; the record was looked up by the PR's contents (2026-10-20) / PR の HEAD の中身で引いた
   "head_missing",           // the PR's HEAD is not in this clone (asks for a fetch) / PR の HEAD がこの clone に無い
   "undeclared",   // a spelling outside the declaration / 宣言に無い綴りが来たとき
@@ -566,6 +567,40 @@ export function draftFlag(cmd: string, gate: string): boolean {
   return false;
 }
 
+//   **`gh pr merge --admin` lands past the branch protection** (2026-12-20): a public repo's main requires its checks, but the admin override
+//   is kept, and an AI session's gh key holds the admin's rights. `--admin` merges with the checks red or not run. A review record does not
+//   make it safe (the record says the contents were read, not that the checks passed), so this is looked at before everything else, in any
+//   repository, inside or outside a tree. **No word lets it through**: an `allow` written in the command is written by the same session that
+//   wants to merge. A person who means it merges on GitHub's page or types the command in their own terminal /
+//   **`gh pr merge --admin` は枝の保護を飛ばして着地する**（2026-12-20）。公開の repo の main は check を必須にしているが、管理者の上書きは残してあり、
+//   AI のセッションの gh の鍵は管理者の権限を持つ。`--admin` は check が赤でも走っていなくても合流する。査読の記録があっても安全にならない（記録は中身を
+//   読んだことで、check が通ったことではない）ので、ほかのどの検査より先に、どの repo でも、木の内でも外でも見る。**どの語でも通さない**: 命令に書く `allow` は、
+//   合流したいセッション自身が書ける。本当に要るなら、人が GitHub の画面で合流するか、自分の端末で打つ
+const ADMIN_LOOSE = /(?<![\p{L}\p{N}_-])--admin(?![\p{L}\p{N}_-])(?!=(?:0|f|F|false|FALSE|False)(?![^\s;&|]))/u;
+const MERGE_LOOSE = new RegExp(`${NB}gh${S}+pr${S}+merge${NA}`, "u");
+
+/** Whether a `gh pr merge` step of the command carries `--admin` (or `--admin=<true>`, read as gh reads it). Read after unwrapping, the
+ *  steps inside `bash -c '…'` and `eval` too; the word after a value flag is its value (`--body --admin` is no flag). Unreadable: the
+ *  loose spellings, the stopping side /
+ *  命令の `gh pr merge` の段が `--admin`（か gh が真と読む `--admin=<値>`）を持つか。ほどいてから読み、`bash -c '…'`・`eval` の中の段も読む。値を取る旗の
+ *  次の語は値（`--body --admin` は旗でない）。読めなければ区切りを問わない綴りで見る（止める側） */
+export function adminMerge(cmd: string, depth = 0): boolean {
+  const segs = depth > 8 ? null : segments(cmd);
+  if (segs === null) return MERGE_LOOSE.test(cmd) && ADMIN_LOOSE.test(cmd);
+  for (const seg of segs) {
+    for (const inner of payloads(seg)) if (adminMerge(inner, depth + 1)) return true;
+    const at = findWords(seg, ["gh", "pr", "merge"]);
+    if (at < 0) continue;
+    for (let i = at + 3; i < seg.length; i++) {
+      if (VAL_FLAGS_LAND.has(seg[i - 1])) continue;
+      const t = seg[i];
+      if (t === "--admin") return true;
+      if (t.startsWith("--admin=") && GH_TRUE.has(t.slice("--admin=".length))) return true;
+    }
+  }
+  return false;
+}
+
 /** **Is there a record that someone read these contents?** The record and the key that found it. Two keys (2026-08-30): the contents'
  *  key (the house way) and the sha (kept so older records stay readable). **An unreadable record is the same as none** (breaking a
  *  record must not be an escape), and so is one that is not an object /
@@ -612,6 +647,13 @@ function gate(d: Payload, event: unknown): void {
   if (hit === null) hit = PR_LOOSE.test(cmd);
   const g = hit ? "create" : landingGate(cmd);   // create / ready / merge / null
   if (!g) { record(d, "skip", "not_create"); return; }
+  //   **`--admin` first, whatever g is** (2026-12-20): landingGate names the first landing, so `gh pr ready && gh pr merge --admin` is
+  //   "ready" / g が何でも `--admin` を先に見る（landingGate は最初の着地を名指すので、`gh pr ready && gh pr merge --admin` は ready になる）
+  if (adminMerge(cmd)) {
+    record(d, "deny", "admin_merge", { x_gate: g });
+    deny(text("pr-guard.admin_merge", {}));
+    return;
+  }
 
   //   **`cd X &&`: X first** (2026-08-30). **Every `cd` before the landing, in order** (2026-12-10): only the first was read, so
   //   `cd <scratch> && git clone … aa && cd aa && gh pr ready` judged the scratch folder. A `cd` to a folder that is not there yet (made by
