@@ -111,6 +111,11 @@ test("家の道は ~ になる（macOS と Linux）", async () => {
   //   The own home as written, even with a space in the name / 自分の家は字のまま。名に空白があっても
   const own = homedir();
   assert.equal((await one({ tool_name: "Read", tool_input: { file_path: own + "/a.ts" } })).input, "Read ~/a.ts");
+  //   Only up to a "/": the own name with more letters is another user's home, and a root folder under a home is not root's home /
+  //   / までだけ。自分の名に字が続けば別の人の家。家の下の root という folder は root の家ではない
+  assert.equal((await one({ tool_name: "Read", tool_input: { file_path: own + "ki/a.ts" } })).input, own.startsWith("/" + ["Us", "ers"].join("") + "/") || own.startsWith("/" + ["ho", "me"].join("") + "/") ? "Read ~/a.ts" : `Read ${own}ki/a.ts`);
+  assert.equal((await one({ tool_name: "Read", tool_input: { file_path: linux + "/root/a.ts" } })).input, "Read ~/y/root/a.ts");
+  assert.equal((await one({ tool_name: "Read", tool_input: { file_path: "/private/var/root/a.ts" } })).input, "Read ~/a.ts");
   //   Bash keeps no path at all / Bash は道そのものを残さない
   assert.equal((await one(bash(`ls ${mac} ${linux}`))).input, "ls");
 });

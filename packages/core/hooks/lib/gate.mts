@@ -490,10 +490,14 @@ export function deniedInput(d: Payload): string | undefined {
   //   家の道は scrub の後で「~」に（その下の秘密の file の名は伏せたまま。compact-note の scrub は家の道を変えない）
   //   The own home first as written (a name with a space, a home elsewhere), then any user's home, then root's /
   //   先に自分の家を字のまま（空白のある名・ほかの場所の家）、次にだれかの家、最後に root の家
+  //   Each only at the head of a path (the start, or after a space, quote, = : or "(") and up to a "/", a space, a quote or the end /
+  //   どれも道の頭（文の頭、または空白・引用符・= : ( の後）から、/・空白・引用符・文の終わりまで
   const home = homedir();
-  const h = (home.length > 1 ? s.split(home).join("~") : s)
+  const own = home.length > 1
+    ? new RegExp(`(?<=^|[\\s'"\`=:(])${home.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}(?=[/\\s'"\`]|$)`, "gu") : null;
+  const h = (own ? s.replace(own, "~") : s)
     .replace(/\/(?:Users|home)\/[^/\s'"`]+/gu, "~")
-    .replace(/(?<![\w.-])\/(?:var\/)?root(?=[/\s'"`]|$)/gu, "~");
+    .replace(/(?<=^|[\s'"`=:(])(?:\/private)?\/(?:var\/)?root(?=[/\s'"`]|$)/gu, "~");
   const out = Array.from(h);
   return out.length > (cut ? room : INPUT_CHARS) ? out.slice(0, room).join("") + "…" : h + (cut ? "…" : "");
 }
