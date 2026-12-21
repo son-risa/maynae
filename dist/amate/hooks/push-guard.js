@@ -743,7 +743,7 @@ export function pushSteps(cmd        , cwd        , depth = 0, vars             
   for (const [n, seg] of segs.entries()) {
     if (OPENS.has(seg[0])) nest++;
     else if (CLOSES.has(seg[0])) nest = Math.max(0, nest - 1);
-    const off = fails || ended;
+    const off          = fails || ended;
     fails = off && (nest > fd || seps[n] === "&&" || seps[n] === "|");
     if (!off && seg[0] === "set" && seg.slice(1).some((w, k) => /^-[a-z]*e[a-z]*$/u.test(w) || w === "errexit" && seg[k] === "-o")) errexit = true;
     const from = out.length;
