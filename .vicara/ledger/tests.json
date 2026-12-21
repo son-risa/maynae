@@ -2466,5 +2466,61 @@
  "TST-2075": {
   "name": "push-guard: **file に書くだけの heredoc の本文と、二重引用の中の `\\$(` はデータ**",
   "runner": "node"
+ },
+ "TST-2076": {
+  "name": "deny の行に input が入る（Bash は命令の形）",
+  "runner": "node"
+ },
+ "TST-2077": {
+  "name": "pass の行には input を入れない",
+  "runner": "node"
+ },
+ "TST-2078": {
+  "name": "Bash 以外は道具の名と file の道だけで、書く中身は載せない",
+  "runner": "node"
+ },
+ "TST-2079": {
+  "name": "道具の無いイベントの deny には input を載せない",
+  "runner": "node"
+ },
+ "TST-2080": {
+  "name": "鍵の値らしい物があれば input は丸ごと伏せる",
+  "runner": "node"
+ },
+ "TST-2081": {
+  "name": "秘密の file の名の語は伏せ、ほかの語は残す",
+  "runner": "node"
+ },
+ "TST-2082": {
+  "name": "家の道は ~ になる（macOS と Linux）",
+  "runner": "node"
+ },
+ "TST-2083": {
+  "name": "input は 500 字で切り、鍵の値を途中で切った欠片を残さない",
+  "runner": "node"
+ },
+ "TST-2084": {
+  "name": "scrub は compact-note と同じ振る舞い（伏せた語と null）",
+  "runner": "node"
+ },
+ "TST-2085": {
+  "name": "secret-guard: **秘密鍵を読ませない**",
+  "runner": "node"
+ },
+ "TST-2086": {
+  "name": "Bash は段ごとの名・最初のサブコマンド・印だけを残す",
+  "runner": "node"
+ },
+ "TST-2087": {
+  "name": "断片から組み立てた秘密の値は、Bash の input に出ない",
+  "runner": "node"
+ },
+ "TST-2088": {
+  "name": "伏せる器が読めないとき、Bash は命令の形、ほかの道具は〔伏せた〕だけ",
+  "runner": "node"
+ },
+ "TST-2089": {
+  "name": "secret-guard が入口でも門は終わり、deny の行に伏せた input が載る",
+  "runner": "node"
  }
 }

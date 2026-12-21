@@ -4,6 +4,7 @@
   "受け取る欄の名簿（この plugin の門の分）。載っていない欄は書かない。",
   "kind: time=分まで / A=決まった語（values に無い値は other）/ B=数 / C=塩つきの hash / ver=門の版の形だけ生のまま / D=書かない",
   "D is listed only to say it was looked at and left out on purpose. / D は「見て、わざと外した」ことを示すために載せる",
+  "input: the shape of the command (names and marks, no argument's value) or the masked path a gate stopped (deny rows only, 2026-12-20). It stays on this machine: the daily count of false alarms is made on each machine / input: 門が止めた命令の形（名と印だけで引数の値なし）か、伏せた道（deny の行だけ、2026-12-20）。この機械の外へは出さない。誤検知の毎日の数えは各機械で行う",
   "tool: MCP の道具の名は接続の種類が分かるので values に入れない（other になる）",
   "version・prev: 門の版（commit の頭か v0.32.0 の形）。公開の版なので生のまま送る ver（2026-12-15）。ほかの形は落とす",
   "rule の values は、門の RULES と食い違わないことを tests/test_smoke.ts が確かめる",
@@ -229,6 +230,9 @@
    "kind": "ver"
   },
   "cmd": {
+   "kind": "D"
+  },
+  "input": {
    "kind": "D"
   },
   "x_rule": {

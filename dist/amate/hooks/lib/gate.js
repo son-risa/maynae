@@ -309,6 +309,199 @@ export function appendJsonl(path        , row                         )       {
   appendFileSync(path, pyDumps(row) + "\n");
 }
 
+//   Python's (?i:) on these letters: i also takes İ and ı, s takes ſ, k takes K (Kelvin) / Python の (?i:)。i に İ・ı、s に ſ、k に K も取る
+const ci = (w        )         => Array.from(w).map((c) => ({ i: "[iIİı]", s: "[sSſ]", k: "[kKK]" }                          )[c]
+  ?? `[${c}${c.toUpperCase()}]`).join("");
+const LW = "[\\p{L}\\p{N}_]";
+const LS = `[${PY_WS}]`;
+//   What looks like a key's value: text holding it is not copied (the key forms among a skill checker's PII_PATTERNS) /
+//   鍵の値らしい形。入っていれば、その文は写さない（check_skill.py の PII_PATTERNS のうち鍵の形）
+const SECRET_VALUE = new RegExp(`(?<!${LW})(?:sk|pk|ghp|gho|ghs|github_pat|xox[baprs])[-_][A-Za-z0-9_-]{16,}`
+  + `|(?<!${LW})AKIA[0-9A-Z]{16}(?!${LW})`
+  + `|-----BEGIN [A-Z ]*PRIVATE KEY-----`
+  + `|(?:${ci("api")}[_-]?${ci("key")}|${ci("secret")}|${ci("password")}|${ci("passwd")}|${ci("token")})${LS}*[:=]${LS}*['"]?[^'"${PY_WS}]{8,}`, "u");
+const WORD = new RegExp(`[^${PY_WS}]+`, "gu");
+export const HIDDEN = "〔伏せた〕";
+
+/** The words with secrets masked, or null when they hold what looks like a key's value (then they are dropped).
+ *  Moved from compact-note on 2026-12-20 so the decision log can use it too (unchanged: the home folder is put as "~" by deniedInput) /
+ *  機密を伏せた文。鍵の値らしい形があれば null（その文は落とす）。
+ *  2026-12-20 に compact-note から移した（判定の記録でも使うため。振る舞いは同じ。家の道を「~」にするのは deniedInput の側） */
+export function scrub(s        , isSecret                        )                {
+  if (SECRET_VALUE.test(s)) return null;
+  return s.replace(WORD, (w) => isSecret(w) ? HIDDEN : w);
+}
+
+//   secret-guard's name check, loaded once by runOn() before a tool event's gate runs (recorder() is synchronous and cannot load it).
+//   undefined: not loaded yet; null: could not be loaded. Either way a deny row's input is written as HIDDEN /
+//   secret-guard の名前の判定。道具のイベントで門を走らせる前に runOn() が 1 回だけ読む（recorder() は同期で読めない）。
+//   undefined は未読、null は読めなかった。どちらも deny の行の input は HIDDEN にする
+let secretCheck                                             ;
+/** Put the name check in place (secret-guard does, as the entry, so runOn() does not import it mid-evaluation) /
+ *  名前の判定を置く（入口の secret-guard が置く。runOn() が評価中の secret-guard を import しないように） */
+export function useSecretCheck(f                                 )       { secretCheck = f; }
+export async function loadSecretCheck()                                           {
+  if (secretCheck !== undefined) return secretCheck;
+  try {
+    const m = await import("../secret-guard.js");
+    secretCheck = typeof m.isSecretPath === "function" ? m.isSecretPath : null;
+  } catch {
+    secretCheck = null;
+  }
+  return secretCheck;
+}
+
+export const INPUT_CHARS = 500;
+
+//   **The closed vocabulary of a command's shape** (2026-12-20: with words taken from the command, values leaked through four rounds of
+//   review of vicara's replay tool; the same lists as its gate_replay_pre.mts). A program is shown by its name only when it is a key here,
+//   else as "?"; its very next word only when it is in the program's list, else as "?". Add names, never a pattern /
+//   **命令の形の閉じた語彙**（2026-12-20: 命令から取り出した語を出す形では、vicara の再生の道具の査読で値の漏れが 4 巡続いた。一覧は
+//   その gate_replay_pre.mts と同じ）。プログラムはここの鍵にあれば名、無ければ「?」。すぐ次の語は、そのプログラムの一覧にあれば名、
+//   無ければ「?」。足すのは名だけで、形（正規表現）は足さない
+const listOf = (s        )                    => s.split(" ");
+const PROGRAMS = new Map                           ([
+  ["git", listOf("status diff log show add commit push pull fetch checkout switch branch merge rebase reset restore stash tag remote clone init worktree rev-parse ls-files grep blame cherry-pick config describe clean apply mv rm submodule bisect revert shortlog reflog archive")],
+  ["gh", listOf("pr issue run api repo release workflow auth secret search gist browse label cache")],
+  ["npm", listOf("install ci run test exec init publish view ls list update uninstall audit outdated pack version")],
+  ["pnpm", listOf("install add remove run test exec")], ["yarn", listOf("install add remove run test exec")],
+  ["docker", listOf("run build ps images exec logs pull push compose stop rm rmi inspect")],
+  ["brew", listOf("install upgrade update list info search uninstall services doctor")],
+  ["cargo", listOf("build test run check fmt clippy install add doc")], ["go", listOf("build test run mod get vet fmt install")],
+  ["kubectl", listOf("get describe apply delete logs exec")], ["launchctl", listOf("list load unload bootstrap bootout kickstart print")],
+  ["systemctl", listOf("status start stop restart enable disable")], ["apt", listOf("install update upgrade remove")], ["apt-get", listOf("install update upgrade remove")],
+  ["pip", listOf("install uninstall list show freeze")], ["pip3", listOf("install uninstall list show freeze")], ["uv", listOf("pip run sync add")],
+  ["security", listOf("find-generic-password add-generic-password delete-generic-password find-internet-password list-keychains")],
+  ["defaults", listOf("read write delete")], ["claude", listOf("mcp config plugin doctor update")],
+  ...listOf("npx node tsc python python3 bash sh zsh cat grep rg sed awk head tail wc sort uniq cut tr ls cd pwd mkdir rm cp mv ln touch chmod "
+    + "find xargs echo printf test diff jq curl wget ssh scp rsync tar gzip unzip zip open env sudo time timeout sleep kill pgrep ps lsof date which make "
+    + "sshpass htpasswd mysql psql sqlite3 base64 tee mktemp basename dirname realpath stat du df file less").map((p) => [p, []]                               ),
+]);
+const STEP_SEPARATORS = new Set([";", "&&", "||", "|", "|&", "&"]);
+const REDIRECTS = ["<<<", "<<", ">>", ">", "<"]         ;
+const CUT = "…";
+/** Every word a command's shape can hold: the programs, their subcommands, "?", the marks, "…" and HIDDEN /
+ *  命令の形に出うる語のすべて: プログラム・サブコマンド・「?」・印・「…」・HIDDEN */
+export const SHAPE_WORDS                      = new Set(["?", "-c", ...REDIRECTS, ...STEP_SEPARATORS, CUT, HIDDEN,
+  ...PROGRAMS.keys(), ...[...PROGRAMS.values()].flat()]);
+
+/** The command without its heredoc bodies, line by line: after a line with "<<" (not "<<<"), lines are dropped up to the one that is
+ *  the end word (`<<EOF`, `<<'EOF'`, `<<"EOF"`, `<<\EOF`, `<<-EOF`). When the end word cannot be read, every later line is dropped /
+ *  heredoc の本文を行ごとに外した命令。「<<」（「<<<」でない）のある行の後は、区切りの語だけの行まで外す。区切りの語が読めなければ後の行を全部外す */
+function dropHeredocBodies(cmd        )         {
+  const kept           = [];
+  let until                = null;
+  for (const line of cmd.split("\n")) {
+    if (until !== null) { if (line.trim() === until) until = null; continue; }
+    kept.push(line);
+    if (!/(?<!<)<<(?!<)/u.test(line)) continue;
+    const doc = /(?<!<)<<(?!<)-?\s*\\?(['"]?)([^\s'"<>;|&()]+)\1/u.exec(line);
+    until = doc ? doc[2] : "\0";
+  }
+  return kept.join("\n");
+}
+
+/** The shape of a command, with no argument's value (owner's decision, 2026-12-20). **Every word is in SHAPE_WORDS**: per step the
+ *  program's name (the last part of its path) when it is in PROGRAMS, else "?"; for a program with subcommands its very next word when
+ *  it is in the program's list, else "?"; the marks "<<" (heredoc), "<<<", "-c", "<", ">", ">>" and the separators between steps.
+ *  A leading NAME=value is dropped; heredoc bodies are dropped; a command that cannot be read is HIDDEN. Past INPUT_CHARS whole words
+ *  are dropped and "…" put. However a command is misread, only "?" comes out /
+ *  命令の形。引数の値は残さない（オーナーの決め、2026-12-20）。**出す語はみな SHAPE_WORDS の中**: 段ごとにプログラムの名（道の最後の部分）が
+ *  PROGRAMS にあればその名、無ければ「?」。サブコマンドを持つプログラムなら、すぐ次の語がその一覧にあれば名、無ければ「?」。印「<<」（heredoc）・
+ *  「<<<」・「-c」・「<」・「>」・「>>」と段の区切り。前置きの NAME=値 と heredoc の本文は落とす。読めない命令は HIDDEN。INPUT_CHARS を超えれば
+ *  語ごと落として「…」。読み損ねても「?」が出るだけ */
+export function commandShape(cmd        )         {
+  const toks = pyShlexPunct(dropHeredocBodies(cmd).replace(/(?<!\\)((?:\\\\)*)\\\n/gu, "$1 "), { newline: true });
+  if (toks === null) return HIDDEN;
+  const out           = [];
+  let prog = "", sub = "", marks           = [], words = 0, skip = false, pending = "";
+  const mark = (m        )       => { if (!marks.includes(m)) marks.push(m); };
+  const close = ()       => {
+    if (prog || marks.length) {
+      if (out.length) out.push(pending || ";");
+      out.push(prog || "?", ...(sub ? [sub] : []), ...marks);
+      pending = "";
+    }
+    prog = ""; sub = ""; marks = []; words = 0; skip = false;
+  };
+  for (const t of toks) {
+    if (t === NL_WORD) { close(); continue; }
+    if (t && Array.from(t).every((c) => PUNCT.includes(c))) {
+      if (STEP_SEPARATORS.has(t)) { close(); pending = t; continue; }
+      if (/[<>]/u.test(t)) {
+        mark(REDIRECTS.find((r) => t.includes(r)) ?? ">");
+        skip = true;   // the next word is the target, the end word or the string / 次の語は宛先・区切りの語・文字列
+        continue;
+      }
+      close();         // "(", ")", "`": a step inside or after starts anew / 入れ子の印。その中と後は新しい段
+      continue;
+    }
+    if (skip) { skip = false; continue; }
+    if (!prog) {
+      if (/^[A-Za-z_][A-Za-z0-9_]*=/u.test(t)) continue;   // a leading NAME=value / 前置きの NAME=値
+      const base = t.split("/").pop() || t;
+      prog = PROGRAMS.has(base) ? base : "?";
+      continue;
+    }
+    words += 1;
+    if (t === "-c") mark("-c");
+    const subs = PROGRAMS.get(prog);
+    if (words === 1 && subs && subs.length) sub = subs.includes(t) ? t : "?";
+  }
+  close();
+  //   Cut on whole words, so no piece of a name is left / 語ごとに切る（名の欠片を残さない）
+  let cut = false;
+  while (out.length && Array.from([...out, ...(cut ? [CUT] : [])].join(" ")).length > INPUT_CHARS) { out.pop(); cut = true; }
+  return [...out, ...(cut ? [CUT] : [])].join(" ");
+}
+
+/** What a denied tool call asked for, for the decision log: for Bash the command's shape (commandShape: names and marks only, never an
+ *  argument's value), else the tool's name and the file's path (never what it writes). A path is cut at INPUT_CHARS on a word's end,
+ *  masked by scrub() and its home folder put as "~"; HIDDEN when it holds a key's value or the masking could not be loaded.
+ *  undefined when there is no tool. Only deny rows carry it (guard.jsonl is already large) /
+ *  止めた道具の呼び出しの中身（判定の記録用）: Bash は命令の形（commandShape: 名と印だけで、引数の値は残さない）、ほかは道具の名と file の道
+ *  （書く中身は載せない）。道は語の終わりで INPUT_CHARS に切り、scrub() で伏せ、家の道を「~」にする。鍵の値らしい物があるか伏せる器が
+ *  読めなければ HIDDEN。道具が無ければ undefined。deny の行だけに載せる（guard.jsonl はもう大きい） */
+export function deniedInput(d         )                     {
+  const tool = d.tool_name;
+  if (typeof tool !== "string" || !tool) return undefined;
+  const ti = d.tool_input && typeof d.tool_input === "object" && !Array.isArray(d.tool_input) ? d.tool_input            : {};
+  const str = (v         )         => typeof v === "string" ? v : "";
+  if (tool === "Bash") return commandShape(str(ti.command));
+  //   What a tool writes (content, new_string) is never kept: gates whose rows keep counts only (list-guard, compact-note) stay so /
+  //   書く中身（content・new_string）は残さない。数だけを残す門（list-guard・compact-note）の約束をそのまま保つ
+  const path = str(ti.file_path) || str(ti.notebook_path) || str(ti.path);
+  let raw = path ? `${tool} ${path}` : tool;
+  //   Cut first, on a word's end, so a key's value is either whole (and seen by scrub) or gone: a cut through it would leave a piece
+  //   scrub does not know / 先に語の終わりで切る。鍵の値は丸ごと残るか（scrub が見る）消えるかのどちらか。途中で切ると scrub の知らない欠片が残る
+  //   A cut text ends in "…", and the whole stays within INPUT_CHARS / 切った文は「…」で終え、全体で INPUT_CHARS に収める
+  const room = INPUT_CHARS - 1;
+  const cps = Array.from(raw);
+  const cut = cps.length > INPUT_CHARS;
+  if (cut) {
+    let end = room;
+    if (!/\s/u.test(cps[end])) while (end > 0 && !/\s/u.test(cps[end - 1])) end -= 1;
+    raw = cps.slice(0, end).join("");
+  }
+  if (!secretCheck) return HIDDEN;
+  const s = scrub(raw, secretCheck);
+  if (s === null) return HIDDEN;
+  //   The home folder after scrub, so a secret file's name under it stays hidden (compact-note's scrub keeps the home folder) /
+  //   家の道は scrub の後で「~」に（その下の秘密の file の名は伏せたまま。compact-note の scrub は家の道を変えない）
+  //   The own home first as written (a name with a space, a home elsewhere), then any user's home, then root's /
+  //   先に自分の家を字のまま（空白のある名・ほかの場所の家）、次にだれかの家、最後に root の家
+  //   Each only at the head of a path (the start, or after a space, quote, = : or "(") and up to a "/", a space, a quote or the end /
+  //   どれも道の頭（文の頭、または空白・引用符・= : ( の後）から、/・空白・引用符・文の終わりまで
+  const home = homedir();
+  const own = home.length > 1
+    ? new RegExp(`(?<=^|[\\s'"\`=:(])${home.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}(?=[/\\s'"\`]|$)`, "gu") : null;
+  const h = (own ? s.replace(own, "~") : s)
+    .replace(/\/(?:Users|home)\/[^/\s'"`]+/gu, "~")
+    .replace(/(?<=^|[\s'"`=:(])(?:\/private)?\/(?:var\/)?root(?=[/\s'"`]|$)/gu, "~");
+  const out = Array.from(h);
+  return out.length > (cut ? room : INPUT_CHARS) ? out.slice(0, room).join("") + "…" : h + (cut ? "…" : "");
+}
+
 /** The decision log writer of one gate. A spelling outside the declaration is kept as decision_undeclared, not written as is.
  *  The decision log never stops a gate. /
  *  門 1 本の判定の記録の書き手。宣言に無い綴りは、そのまま書かずに decision_undeclared として残す。判定の記録のために門を止めない */
@@ -326,6 +519,9 @@ export function recorder(hook        , decisions                   , rules      
     //   予約語は extra で上書きさせない（extra の "at" で行の時刻が狂う）。書き手が `x_` を付けて残す。捨てると値が誰にも気づかれずに消える
     const rest = Object.fromEntries(Object.entries(extra).map(([k, v]) => [RESERVED.includes(k) ? "x_" + k : k, v]));
     try {
+      //   Only deny rows carry what was stopped, masked (2026-12-20: 227 denies a day could not be sorted into false alarms or not) /
+      //   止めた中身は deny の行だけに、伏せて載せる（2026-12-20: 1 日 227 件の deny を誤検知かどうかに分けられなかった）
+      if (decision === "deny") { const input = deniedInput(d); if (input !== undefined) rest.input = input; }
       state().log({ at: stamp(), event: d.hook_event_name ?? null, session: d.session_id ?? null, hook,
         decision, rule, ...rest, observe: observingGate(hook) });
     } catch { /* never stop for the decision log / 判定の記録のために止めない */ }
@@ -477,6 +673,8 @@ export async function run(hook        , main                                    
 /** Run the gate on a payload already read. **A crash closes** as in run() / 読み終えた入力で門を走らせる。**落ちたら閉じる**のは run() と同じ */
 export async function runOn(hook        , main                                      , d         )                {
   try {
+    //   A tool event may end in a deny row, which needs the masking loaded (about 5 ms, measured 2026-12-20) / 道具のイベントは deny の行に伏せる器が要る
+    if (typeof d.tool_name === "string") await loadSecretCheck();
     await main(d);
   } catch (e) {
     const why = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
