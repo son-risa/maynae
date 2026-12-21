@@ -8,7 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -104,6 +104,13 @@ test("家の道は ~ になる（macOS と Linux）", async () => {
   //   The home folder is put after scrub: a secret file's name under it stays hidden / 家の道は scrub の後。その下の秘密の file の名は伏せたまま
   const env = "." + ["e", "nv"].join("");
   assert.equal((await one({ tool_name: "Read", tool_input: { file_path: `${linux} ${env}` } })).input, `Read ~/y ${lib.HIDDEN}`);
+  //   root's home on Linux and macOS, but not a folder that only ends in root / root の家（Linux と macOS）。名の終わりが root なだけの folder は残す
+  assert.equal((await one({ tool_name: "Read", tool_input: { file_path: "/root/a.ts" } })).input, "Read ~/a.ts");
+  assert.equal((await one({ tool_name: "Read", tool_input: { file_path: "/var/root/a.ts" } })).input, "Read ~/a.ts");
+  assert.equal((await one({ tool_name: "Read", tool_input: { file_path: "/srv/root/a.ts" } })).input, "Read /srv/root/a.ts");
+  //   The own home as written, even with a space in the name / 自分の家は字のまま。名に空白があっても
+  const own = homedir();
+  assert.equal((await one({ tool_name: "Read", tool_input: { file_path: own + "/a.ts" } })).input, "Read ~/a.ts");
   //   Bash keeps no path at all / Bash は道そのものを残さない
   assert.equal((await one(bash(`ls ${mac} ${linux}`))).input, "ls");
 });

@@ -488,7 +488,12 @@ export function deniedInput(d: Payload): string | undefined {
   if (s === null) return HIDDEN;
   //   The home folder after scrub, so a secret file's name under it stays hidden (compact-note's scrub keeps the home folder) /
   //   家の道は scrub の後で「~」に（その下の秘密の file の名は伏せたまま。compact-note の scrub は家の道を変えない）
-  const h = s.replace(/\/(?:Users|home)\/[^/\s'"`]+/gu, "~");
+  //   The own home first as written (a name with a space, a home elsewhere), then any user's home, then root's /
+  //   先に自分の家を字のまま（空白のある名・ほかの場所の家）、次にだれかの家、最後に root の家
+  const home = homedir();
+  const h = (home.length > 1 ? s.split(home).join("~") : s)
+    .replace(/\/(?:Users|home)\/[^/\s'"`]+/gu, "~")
+    .replace(/(?<![\w.-])\/(?:var\/)?root(?=[/\s'"`]|$)/gu, "~");
   const out = Array.from(h);
   return out.length > (cut ? room : INPUT_CHARS) ? out.slice(0, room).join("") + "…" : h + (cut ? "…" : "");
 }
