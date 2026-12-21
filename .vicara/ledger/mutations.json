@@ -10544,5 +10544,191 @@
   "why": "区切りの語が立つ段だけを見ないと、`mkdir -p d && cat > d/f <<EOF` の本文の字の push を止める（止めすぎ）",
   "by": "maynae",
   "promise": "PRM-468"
+ },
+ {
+  "key": "9bee209618e48ea5",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "      if (decision === \"deny\") { const input = deniedInput(d); if (input !== undefined) rest.input = input; }",
+  "replace": "      { const input = deniedInput(d); if (input !== undefined) rest.input = input; }",
+  "expect_red": [
+   "TST-2077"
+  ],
+  "why": "deny 以外の行にも input を載せると、pass の行まで大きくなる（guard.jsonl はもう 512 MiB を超えている）",
+  "by": "maynae",
+  "promise": "PRM-469"
+ },
+ {
+  "key": "c33821f7e2d290f5",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": ".replace(/\\/(?:Users|home)\\/[^/\\s'\"`]+/gu, \"~\")",
+  "replace": "",
+  "expect_red": [
+   "TST-2082"
+  ],
+  "why": "家の道を ~ にしないと、家の道にある利用者の名前が判定の記録に残る",
+  "by": "maynae",
+  "promise": "PRM-469"
+ },
+ {
+  "key": "37e3988e9cb49dc6",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "  if (s === null) return HIDDEN;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2080"
+  ],
+  "why": "鍵の値らしい物で scrub が null を返したときに〔伏せた〕にしないと、行が書けず deny が記録から消える",
+  "by": "maynae",
+  "promise": "PRM-469"
+ },
+ {
+  "key": "21a605ab5c31309c",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "    if (!/\\s/u.test(cps[end])) while (end > 0 && !/\\s/u.test(cps[end - 1])) end -= 1;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2083"
+  ],
+  "why": "語の途中で 500 字に切ると、鍵の値の欠片が scrub の知らない形で残る",
+  "by": "maynae",
+  "promise": "PRM-469"
+ },
+ {
+  "key": "b726f14c07ef33bd",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "  if (!secretCheck) return HIDDEN;\n  const s = scrub(raw, secretCheck);",
+  "replace": "  const s = raw;",
+  "expect_red": [
+   "TST-2080",
+   "TST-2081",
+   "TST-2082"
+  ],
+  "why": "scrub を通さないと、秘密の file の名・鍵の値・家の道が生のまま判定の記録に残る",
+  "by": "maynae",
+  "promise": "PRM-469"
+ },
+ {
+  "key": "5d0e8a41c7b39f26",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "useSecretCheck(isSecretPath);\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2089"
+  ],
+  "why": "入口の secret-guard が判定を先に渡さないと、runOn() が評価中の secret-guard を import し、トップレベルの await が終わらず門が rc 13 で落ちる",
+  "by": "maynae",
+  "promise": "PRM-469"
+ },
+ {
+  "key": "88727212cc874d25",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "  if (tool === \"Bash\") return commandShape(str(ti.command));\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2076"
+  ],
+  "why": "Bash を命令の形にしないと、ほかの道具と同じ扱いになり、何を止めたかが記録に残らない",
+  "by": "maynae",
+  "promise": "PRM-469"
+ },
+ {
+  "key": "dd60ac6ccce82271",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "    if (words === 1 && subs && subs.length) sub = subs.includes(t) ? t : \"?\";",
+  "replace": "    if (words === 1 && subs && subs.length) sub = t;",
+  "expect_red": [
+   "TST-2086",
+   "TST-2087"
+  ],
+  "why": "サブコマンドを一覧で確かめないと、git の次に置いた値（小文字だけの値も）がサブコマンドとして残る",
+  "by": "maynae",
+  "promise": "PRM-469"
+ },
+ {
+  "key": "571edbd21d1efaa2",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "      if (/^[A-Za-z_][A-Za-z0-9_]*=/u.test(t)) continue;   // a leading NAME=value / 前置きの NAME=値\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2086",
+   "TST-2087"
+  ],
+  "why": "前置きの NAME=値 を飛ばさないと、本当のプログラムの名が消え、記録が誤検知を分ける材料にならない",
+  "by": "maynae",
+  "promise": "PRM-469"
+ },
+ {
+  "key": "3d802c546fbd8203",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "    if (t === \"-c\") mark(\"-c\");\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2086"
+  ],
+  "why": "-c の印を残さないと、文字列のコードを走らせた段と、ふつうの段を記録で分けられない",
+  "by": "maynae",
+  "promise": "PRM-469"
+ },
+ {
+  "key": "d46c7f2ad3aabbaf",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "  const toks = pyShlexPunct(dropHeredocBodies(cmd).replace(",
+  "replace": "  const toks = pyShlexPunct(cmd.replace(",
+  "expect_red": [
+   "TST-2086",
+   "TST-2087"
+  ],
+  "why": "heredoc の本体と閉じの行を捨てないと、本体の行や区切りの語が段の名として残る",
+  "by": "maynae",
+  "promise": "PRM-469"
+ },
+ {
+  "key": "91c170a6c4eb0eee",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "      prog = PROGRAMS.has(base) ? base : \"?\";",
+  "replace": "      prog = base;",
+  "expect_red": [
+   "TST-2086",
+   "TST-2087"
+  ],
+  "why": "一覧に無い名を「?」にしないと、段の頭に置いた値（鍵の値の名の file・小文字だけの値）が記録に残る",
+  "by": "maynae",
+  "promise": "PRM-469"
+ },
+ {
+  "key": "1cbcc0c237a33a8a",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "  if (!secretCheck) return HIDDEN;\n",
+  "replace": "  if (!secretCheck) return raw;\n",
+  "expect_red": [
+   "TST-2088"
+  ],
+  "why": "伏せる器が読めない機械で、秘密の file の名を含む道が生のまま記録に残る（査読 R2）",
+  "by": "maynae",
+  "promise": "PRM-469"
+ },
+ {
+  "key": "4173eb52ada80cff",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "      if (STEP_SEPARATORS.has(t)) { close(); pending = t; continue; }\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2086"
+  ],
+  "why": "段の区切りで割らないと、パイプや && の後の段の名が消える",
+  "by": "maynae",
+  "promise": "PRM-469"
+ },
+ {
+  "key": "9f4f34124a6784d4",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "(?!<)-?\\s*\\\\?(['\"]?)",
+  "replace": "(?!<)-?\\s*(['\"]?)",
+  "expect_red": [
+   "TST-2087"
+  ],
+  "why": "`<<\\EOF` の区切りの語を読めないと、heredoc の後の行を全部外し、後の段の名が記録から消える",
+  "by": "maynae",
+  "promise": "PRM-469"
  }
 ]

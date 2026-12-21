@@ -72,7 +72,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
-import { deny, falsy, heredocHead, HEREDOC, isEntry, maskHeredoc, PIPED_SH, PY_WS, pyShlexSplit, recorder, run, segments, text,              } from "./lib/gate.js";
+import { deny, falsy, heredocHead, HEREDOC, isEntry, maskHeredoc, PIPED_SH, PY_WS, pyShlexSplit, recorder, run, segments, text, useSecretCheck,              } from "./lib/gate.js";
 import { humanWords } from "./lib/turn.js";
 
 const HOOK = "secret-guard";
@@ -1534,4 +1534,8 @@ export { main };
 
 //   Run only as the entry (lib/gate.mts compares the real paths). A crash closes (lib/gate.mts run)
 //   入口のときだけ走る（実の道で比べるのは lib/gate.mts）。落ちたら閉じる（lib/gate.mts の run）
+//   Hand the name check to the decision log before running: runOn() would otherwise import this module while it is still being
+//   evaluated, and the top-level await would never settle (2026-12-20) /
+//   走る前に名前の判定を判定の記録へ渡す。渡さないと runOn() が評価中のこの module を import し、トップレベルの await が終わらない（2026-12-20）
+useSecretCheck(isSecretPath);
 if (isEntry(import.meta.url)) await run(HOOK, main);

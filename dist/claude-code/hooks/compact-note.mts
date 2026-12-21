@@ -56,7 +56,7 @@ import { spawnSync } from "node:child_process";
 import { closeSync, fstatSync, openSync, readSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
-import { emit, falsy, isEntry, PY_WS, recorder, run, state, stateDir, text, type Payload } from "./lib/gate.mts";
+import { emit, falsy, isEntry, PY_WS, recorder, run, scrub, state, stateDir, text, type Payload } from "./lib/gate.mts";
 
 const HOOK = "compact-note";
 
@@ -92,23 +92,12 @@ const INJECT_CHARS = 2000;      // characters put out after compaction / 圧縮�
 const TAIL_BYTES = 8_000_000;   // read this much from the end of the transcript (within dispatch's 10 seconds per gate) / 会話の記録は後ろからこれだけ読む
 
 const S = `[${PY_WS}]`;
-const W = "[\\p{L}\\p{N}_]";
 //   Text that shows in the user's role but is not the user's own words (the same shape as NOT_USER in the anchor gate's core) /
 //   会話の記録では利用者の役で載るが、利用者自身の言葉ではない文（錨の門の芯 `NOT_USER` と同じ形）
 const NOT_USER = new RegExp(`^${S}*(?:<cross-session-message|<task-notification|<system-reminder|<command-|<local-command`
   + `|Caveat:|This session is being continued|\\[Request interrupted)`, "u");
 //   A notice inside the words (system-reminder) is taken out of them / 利用者の発言の中に添えられた知らせは、発言から外す
 const REMINDER = /<system-reminder>[\s\S]*?<\/system-reminder>/gu;
-//   Python's (?i:) on these letters: i also takes İ and ı, s takes ſ, k takes K (Kelvin) / Python の (?i:)。i に İ・ı、s に ſ、k に K も取る
-const ci = (w: string): string => Array.from(w).map((c) => ({ i: "[iIİı]", s: "[sSſ]", k: "[kKK]" } as Record<string, string>)[c]
-  ?? `[${c}${c.toUpperCase()}]`).join("");
-//   What looks like a key's value: words holding it are not copied (the key forms among
-//   a skill checker's PII_PATTERNS) / 鍵の値らしい形。入っていれば、その発言は写さない（check_skill.py の PII_PATTERNS のうち鍵の形）
-const SECRET_VALUE = new RegExp(`(?<!${W})(?:sk|pk|ghp|gho|ghs|github_pat|xox[baprs])[-_][A-Za-z0-9_-]{16,}`
-  + `|(?<!${W})AKIA[0-9A-Z]{16}(?!${W})`
-  + `|-----BEGIN [A-Z ]*PRIVATE KEY-----`
-  + `|(?:${ci("api")}[_-]?${ci("key")}|${ci("secret")}|${ci("password")}|${ci("passwd")}|${ci("token")})${S}*[:=]${S}*['"]?[^'"${PY_WS}]{8,}`, "u");
-const WORD = new RegExp(`[^${PY_WS}]+`, "gu");
 const STRIP = new RegExp(`^${S}+|${S}+$`, "gu");
 const strip = (s: string): string => s.replace(STRIP, "");
 const RSTRIP = new RegExp(`${S}+$`, "u");
@@ -198,13 +187,6 @@ async function secretChecker(): Promise<((t: string) => boolean) | null> {
   } catch {
     return null;
   }
-}
-
-/** The words with secrets masked, or null when they hold what looks like a key's value (then they are dropped) /
- *  機密を伏せた文。鍵の値らしい形があれば null（その発言は落とす） */
-function scrub(s: string, isSecret: (t: string) => boolean): string | null {
-  if (SECRET_VALUE.test(s)) return null;
-  return s.replace(WORD, (w) => isSecret(w) ? "〔伏せた〕" : w);
 }
 
 /** The last TAIL_BYTES of the transcript, split into lines (the first line, read from its middle, is dropped) /
