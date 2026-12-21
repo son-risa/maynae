@@ -959,7 +959,7 @@
   "check": "宛先を refspec で名指す push は、宛先の枝で判じる"
  },
  "PRM-270": {
-  "text": "push-guard は、遠隔の枝を消すだけの push（`--delete`・`-d`・`:枝`）を通し、消す枝を記録の deleting 欄に残す。同じ push に書く枝があれば、書く枝で判じる",
+  "text": "push-guard は、遠隔の枝を消すだけの push（`--delete`・`-d`・`:枝`）を通し、消す枝を記録の deleting 欄に残す。同じ push に書く枝があれば、書く枝で判じる。ただし本線（main・master）を消す形は trunk_push で止める（PRM-468）",
   "state": "active",
   "kind": "own",
   "source": "failure",
@@ -3153,5 +3153,40 @@
    "subject": "正しく待つ返事やオーナーへの問いまで止めると、待つしかない会話に書き直しを繰り返させる"
   },
   "check": "TS の試験 test_gate_progress.ts: progress-guard: 作業なしで自分の残りの仕事を書いても、問いで終わる・背景の走行・オーナーの決めや返事を待つ・再開の時刻を書いた返事と、同じターンの 2 回目は止めない"
+ },
+ "PRM-467": {
+  "text": "pr-guard は、`gh pr merge` の `--admin`（gh が真と読む `--admin=<値>` も）を、査読の記録・木の外・`allow` の語・包み（`bash -c`・`eval`）・読めない命令を問わず admin_merge で止める。値を取る旗の次の語と `--admin=false` とデータの中の綴りでは止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "pr-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-20",
+   "subject": "管理者の合流と本線への直の push を門で止める（2026-12-20 オーナーの答え）"
+  },
+  "check": "TS の試験 test_gate_pr.ts: pr-guard: **`gh pr merge --admin` は記録があっても止める**: 旗の位置・`=true`・包みの中・ほかの着地の後"
+ },
+ "PRM-468": {
+  "text": "push-guard は、本線（main・master）を本当に書く push（refspec の宛先・枝を名指さないときの今いる枝・本線を消す形・`--all`・`--branches`・`--mirror`、包みと `-C` と読めない命令の中も）を、どの語でも通さず trunk_push で止める。`--dry-run`・`-n` の押し、本線でない枝、札だけの押しは止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "push-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-20",
+   "subject": "管理者の合流と本線への直の push を門で止める（2026-12-20 オーナーの答え）"
+  },
+  "check": "TS の試験 test_gate_push.ts: push-guard: **本線へ直に押す形は止める**: refspec の宛先と今いる枝"
  }
 }

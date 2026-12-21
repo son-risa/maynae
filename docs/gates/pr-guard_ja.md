@@ -3,7 +3,7 @@
 [English](pr-guard.md) · [門の一覧](README_ja.md)
 
 ## 守るもの
-PR は、誰かが今の中身を読んでから着地させるべきです。この門は、査読を求めた所で、中身を読んだ記録が無いままの着地を止めます。
+PR は、誰かが今の中身を読んでから着地させるべきです。この門は、査読を求めた所で、中身を読んだ記録が無いままの着地を止めます。枝の保護を飛ばして着地する `gh pr merge --admin` も止めます。
 
 ## 動くとき
 | 行事 | 道具 | 役 |
@@ -14,6 +14,7 @@ PR は、誰かが今の中身を読んでから着地させるべきです。�
 - 着地とは、下書きでない `gh pr create`、`gh pr ready`、`gh pr merge` のことです。下書き（`gh pr create --draft`・`-d`、`gh pr ready --undo`）は記録なしで通します（規則 `draft`）。
 - **読んだ記録が無い**（規則 `unreviewed`）。記録は `<state>/review/<中身の鍵>.json` です。中身の鍵は、追跡している全部の file から作った指紋です。commit の sha で名付けた古い記録も探します。止めたときの文に、記録の書き方を示します。読めない記録は「無い」と同じに扱います。
   - 止めるのは、査読を求めた所だけです。ほかでは止めずに知らせます（規則 `unreviewed_not_required`）。
+- **枝の保護を飛ばす合流**（規則 `admin_merge`、2026-12-20）。`--admin`（か `--admin=true`）を付けた `gh pr merge` を、ほかのどの検査より先に止めます。どの repo でも、木の内でも外でも、`bash -c` の中でも、読めない命令でも止めます。査読の記録があっても通しません。記録は中身を読んだ印で、必須の check が通った印ではないからです。命令に書く `allow` は合流するセッション自身が書けるので、どの語でも通しません。本当に要るなら、人が GitHub の PR の画面で合流するか、自分の端末で打ちます。`--body --admin` のような値と `--admin=false` は旗と読みません。
 - **記録に repair が残っている**（規則 `repair_left`）。記録に `kind: repair` の指摘があれば、直すまで着地を止めます。
 - **本人が書いた記録**（規則 `author_record`、2026-12-15）。査読の記録は、本人以外が書いたものだけを数えます。本人以外とは、このセッションの子の体の会話の記録で、Bash で走らせた記録の道具（`review-record`）が「その記録を書いた」と出力した場合か、記録が名指す別のセッション（この機械）の会話の記録で同じことが起きた場合です。頼みの文に書いた鍵や、別の道具が見せた鍵は数えません。その出力より後に記録の file が変わっていれば（親が書き換えた）数えません。どちらでもなければ、査読を求めた所では着地を止めます。別の機械のセッションは確かめられないので、これも止まります。ハーネスが会話の記録の道を渡さなければ判じられないので、今までどおり通します（`x_author: unknown` と数えます）。
 - **別の repo**（規則 `other_repo`）。この木の `origin` と違う repo への `gh pr create -R <持ち主/repo>`（`-R` を付けた `ready`・`merge` も）を止めます。この木の中身では、その PR を判じられないからです。
@@ -23,6 +24,7 @@ PR は、誰かが今の中身を読んでから着地させるべきです。�
 - 命令の前の `cd <folder>` をたどります。git の木の外では（`-R` が無ければ）判じません。
 
 ## 通る道
+- `admin_merge`: 通す語はありません。`--admin` を外して `gh pr merge` を打ってください（check が済んでから合流するなら `--auto` を付けます）。
 - 同じ命令の、**引用符の外**に `allow NOREVIEW` と書けば通ります。`--title` や `--body` の中の語は数えません。通したことは記録に残ります（規則 `allow_noreview`）。
 - repair が残ったまま着地するなら、同じ命令の引用符の外に `allow REPAIR` と書きます。repair の id は記録に残ります（規則 `allow_repair`）。
 - または、読んだ記録を書いてから着地します。
@@ -59,11 +61,11 @@ PR は、誰かが今の中身を読んでから着地させるべきです。�
 
 ## 届かない所
 - GitHub の画面・別の道具・人の手での着地。見るのは Bash の `gh pr` だけ。
-- GitHub の API を直に呼ぶ形（`gh api`・`curl`）と MCP の道具。
+- GitHub の API を直に呼ぶ形（`gh api`・`curl`）と MCP の道具。管理者の鍵で API から合流する形や本線を書き換える形（`pulls/<n>/merge`・`merges`・`git/refs/heads/main`）も含みます。これらは `--admin` と同じく枝の保護を飛ばしますが、この門も push-guard も読みません。
 - 記録が本当に読んだ結果か。判じない。
 - 親が査読の係に書く記録を指図する形（「--none で書け」など）。書いたのは子の体なので数える。
 - 会話の記録そのものへの書き込み。親が子の体の会話の記録に書き足すのを止める門は、まだ無い（前提 `P-TRANSCRIPTS`）。
 
 ## 記録の置き場
-- 判定の記録 `<state>/guard.jsonl`。止める規則は `unreviewed`・`repair_left`・`author_record`・`other_repo`・`head_missing`・`cd_unreadable`。ほかに `reviewed`・`draft`・`allow_noreview`・`allow_repair`・`allow_in_quotes`・`same_repo`・`head`・`unreviewed_not_required`・`no_repo`・`not_create`。
+- 判定の記録 `<state>/guard.jsonl`。止める規則は `admin_merge`・`unreviewed`・`repair_left`・`author_record`・`other_repo`・`head_missing`・`cd_unreadable`。ほかに `reviewed`・`draft`・`allow_noreview`・`allow_repair`・`allow_in_quotes`・`same_repo`・`head`・`unreviewed_not_required`・`no_repo`・`not_create`。
 - 読んだ記録は `<state>/review/`（または `MAYNAE_REVIEW_DIR`）から読みます。門は記録を書きません。

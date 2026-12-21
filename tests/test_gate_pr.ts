@@ -1164,3 +1164,76 @@ test("pr-guard: **会話の記録の道が無いハーネスでは判じず、�
   assert.equal(lastAuthor(o), "unknown");
   assert.equal(lastRow(authorCase({ recSess: "T-ME", required: "0" })), "pass/reviewed");
 });
+
+// ---- **`gh pr merge --admin` lands past the branch protection** (2026-12-20) / 枝の保護を飛ばす合流 ----
+//   A public repo's main requires its checks, but the admin override is kept and an AI session's gh key holds the admin's rights. A
+//   review record does not make `--admin` safe, so it stops with a record, outside a tree, and with any `allow` word /
+//   公開の repo の main は check を必須にしているが、管理者の上書きは残してあり、AI のセッションの gh の鍵は管理者の権限を持つ。査読の記録があっても
+//   `--admin` は安全にならないので、記録があっても・木の外でも・どの `allow` の語があっても止める
+const MG = "gh" + " pr " + "mer" + "ge";
+const RD = "gh" + " pr " + "rea" + "dy";
+/** One landing with a review record of the main tree's contents in place; the last decision / 主の木の中身の記録を置いて 1 回着地させ、最後の判定 */
+function adminCase(cmd: string, cwd = MAIN): [string, string] {
+  clearDir(RV);
+  putRec(RV, CK, { by: "peer", session: "T-OTHER", at: "x" });
+  putRec(RV, SHA, { by: "peer", session: "T-OTHER", at: "x" });
+  const o = pg(cmd, cwd);
+  return [lastRow(o), reasonOf(o.stdout)];
+}
+test("pr-guard: **`gh pr merge --admin` は記録があっても止める**: 旗の位置・`=true`・包みの中・ほかの着地の後", () => {
+  for (const cmd of [
+    `${MG} 5 --admin`, `${MG} --admin 5 --squash`, `${MG} 5 --admin=true`, `${MG} 5 --squash --delete-branch --admin`,
+    `bash -c '${MG} 5 --admin'`, `${RD} 5 && ${MG} 5 --admin`, `cd ${MAIN} && ${MG} 5 --admin`,
+    //   A value flag whose value is a value flag: `--admin` after it is a flag, as gh reads it (review A4) /
+    //   値の旗の値が値の旗の綴り: その後の `--admin` は旗（gh と同じ読み。査読 A4）
+    `${MG} 5 -t -b --admin`, `${MG} 5 --body --body --admin`,
+    //   Flags between gh, pr and merge (review A5) / gh・pr・merge の間の旗（査読 A5）
+    `gh -R o/r pr ${"mer" + "ge"} 5 --admin`, `gh pr -R o/r ${"mer" + "ge"} 5 --admin`,
+  ]) {
+    const [row, why] = adminCase(cmd);
+    assert.equal(row, "deny/admin_merge", cmd);
+    assert.ok(why.includes("`gh pr merge --admin` は止めます") && why.includes("GitHub の PR の画面"), `${cmd} → ${why.slice(0, 160)}`);
+  }
+});
+test("pr-guard: **`gh pr merge --admin` は木の外・`allow` の語・読めない命令でも止める**", () => {
+  for (const [cmd, cwd] of [
+    [`${MG} 5 --admin -R o/r`, NOTREPO], [`${MG} 5 --admin allow NOREVIEW`, MAIN], [`${MG} 5 --admin # allow REPAIR`, MAIN],
+    [`${MG} 5 --admin --body 'x`, MAIN],
+    [`gh -R o/r pr ${"mer" + "ge"} 5 --admin --body 'x`, MAIN],
+  ] as [string, string][]) assert.equal(adminCase(cmd, cwd)[0], "deny/admin_merge", cmd);
+});
+test("pr-guard: **`--admin` の無い合流・値の中の `--admin`・`--admin=false`・データの中の綴りは admin で止めない**", () => {
+  for (const cmd of [`${MG} 5 --squash`, `${MG} 5 --auto --squash`, `${MG} 5 --body --admin`, `${MG} 5 --subject "--admin"`,
+    `${MG} 5 --admin=false`, `echo "${MG} 5 --admin"`, `${RD} 5`]) {
+    const [row] = adminCase(cmd);
+    assert.notEqual(row, "deny/admin_merge", cmd);
+  }
+  assert.equal(adminCase(`${MG} 5 --squash`)[0], "pass/reviewed");
+  assert.equal(adminCase(`${MG} 5 --body --admin`)[0], "pass/reviewed");
+});
+//   2026-12-21 (review B3, B4): only a gh that runs as the step's command is read; `--admin=<true>` before merge is a flag to gh /
+//   2026-12-21（査読 B3・B4）: 段の命令として走る gh だけを読む。merge の前の `--admin=<真>` も gh には旗
+const MW = "mer" + "ge";
+test("pr-guard: **段の命令として走る gh の合流だけを admin で止める**（査読 B3）: 走らせ役・改行・`$(…)` の中は読む", () => {
+  for (const cmd of [`timeout 9 ${MG} 5 --admin`, `X=1 env -u Y ${MG} 5 --admin`, `echo x\n${MG} 5 --admin`, `echo $(${MG} 5 --admin)`,
+    `if ${MG} 5 --admin; then echo; fi`, `${MG} 5 $(echo --admin)`, `echo 5 | xargs -n1 ${MG} --admin`,
+    `bash -c "${MG} 5 $(echo --admin)"`,
+    //   review C1: any word but a data reader may run gh / 査読 C1: データを読む命令のほかの語は gh を走らせうる
+    `ssh amate ${MG} 5 --admin`, `watch -n 9 ${MG} 5 --admin`, `doas ${MG} 5 --admin`, `npx ${MG} 5 --admin`,
+    //   review C2: a body still holding this command's `$(…)` / 査読 C2: この命令の `$(…)` が残る本文
+    `bash -c "$(echo ${MG} 5 --admin)"`]) {
+    assert.equal(adminCase(cmd)[0], "deny/admin_merge", cmd);
+  }
+});
+test("pr-guard: **gh の命令でない段の語・merge でない子の命令は admin で止めない**（査読 B3）", () => {
+  for (const cmd of [`grep -n -e gh -e pr -e ${MW} -e --admin docs/x.md`, `git log --grep gh --grep pr --grep ${MW} --admin`,
+    `gh pr list --label ${MW} --admin`, `grep -c "gh pr ${MW} --admin" a.txt`]) {
+    assert.notEqual(adminCase(cmd)[0], "deny/admin_merge", cmd);
+  }
+});
+test("pr-guard: **merge の前の `--admin=<真>` も止める**（査読 B4）", () => {
+  for (const cmd of [`gh pr --admin=true ${MW} 5`, `gh --admin=true pr ${MW} 5`, `gh pr --admin=1 ${MW} 5 --squash`]) {
+    assert.equal(adminCase(cmd)[0], "deny/admin_merge", cmd);
+  }
+  assert.notEqual(adminCase(`gh pr --admin=false ${MW} 5`)[0], "deny/admin_merge");
+});

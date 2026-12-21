@@ -281,6 +281,10 @@
   "ja": "**この枝（`{{branch}}`）は、もう main に入っている。**\n\n`origin/{{branch_ref}}` は `origin/main` の祖先である。**そこへ押しても、main には入らない。**\n\n2026-08-22 に2回踏んだ。どちらも**査読が見つけた欠陥の修正**だった。\n  1回目: マージの**10分後**に押した → 査読で見つかった修正が main に入らなかった\n  2回目: 同じ形 → 査読で見つかった別の修正が main に入らなかった\n\n**新しい枝を切ること。**\n  `git switch -c <新しい枝>` してから押す",
   "en": "**This branch (`{{branch}}`) is already in main.**\n\n`origin/{{branch_ref}}` is an ancestor of `origin/main`. **Pushing there does not put anything into main.**\n\nThis happened twice on 2026-08-22. Both were **fixes for defects found in review**.\n  First: pushed **10 minutes after** the merge → a fix found in review did not reach main\n  Second: the same shape → another fix found in review did not reach main\n\n**Cut a new branch.**\n  `git switch -c <new branch>`, then push"
  },
+ "push-guard.trunk_push": {
+  "ja": "**本線（`{{target}}`）へ直に押そうとしています。止めます。**\n\n本線には PR を通して入れます。直の push は PR の check も査読も通りません。AI のセッションの鍵は管理者の権限を持つので、check を必須にした本線にも、push はそのまま入ります。どの語を書いても通りません（`--all` は本線も押します）。\n\n**枝を切って押し、PR を立ててください。**\n  `git switch -c <枝>` → `git push -u origin <枝>` → `gh pr create`\n押す先を確かめるだけの `--dry-run` は通ります。\n**人が本当に本線へ押したいときは、人が自分の端末で押してください。**",
+  "en": "**You are about to push straight to the trunk (`{{target}}`). Stopped.**\n\nThe trunk takes changes through a PR. A direct push skips the PR's checks and its review. An AI session's key holds the admin's rights, so the push lands even on a trunk that requires its checks. No word lets it through (`--all` pushes the trunk too).\n\n**Cut a branch, push it, and open a PR.**\n  `git switch -c <branch>` → `git push -u origin <branch>` → `gh pr create`\nA `--dry-run` that only checks where it would push passes.\n**When a person really means to push to the trunk, the person pushes from their own terminal.**"
+ },
  "pr-guard.flags_note": {
   "ja": "（旗は **{{n}}個**。`gh` は**後勝ち**）",
   "en": " (**{{n}} flags**. In `gh`, **the last one wins**)"
@@ -672,6 +676,10 @@
  "pr-guard.author_record": {
   "ja": "**この PR の査読の記録は、書いた本人が書いています**（`gh pr {{gate}}`。記録 `{{rec}}`・by `{{by}}`）。\n  査読の記録は、本人以外が書いたものだけを数えます（オーナーの決め）。\n  本人以外とは、このセッションの子の体（査読の係）か、別のセッションです。\n  査読の係を起こして差分を読ませ、記録は係に書かせてください。係は、記録が無いときに出る文の 1 行（または記録の道具 `review-record`）を自分の Bash で走らせます。\n  本人は記録の file を書き換えたり、別の道で同じ物を作ったりしないこと。\n",
   "en": "**The review record for this PR was written by its author** (`gh pr {{gate}}`. Record `{{rec}}`, by `{{by}}`).\n  A review record counts only when someone other than the author wrote it (the owner's decision):\n  a subagent of this session (a reviewer) or another session.\n  Start a reviewer, have it read the diff, and let it write the record: the reviewer runs, in its own Bash, the one-liner shown when no record exists (or the record tool `review-record`).\n  Do not edit the record file yourself or make the same thing another way.\n"
+ },
+ "pr-guard.admin_merge": {
+  "ja": "**`gh pr merge --admin` は止めます。** `--admin` は枝の保護を飛ばし、必須の check が赤でも、まだ走っていなくても合流します。\n\nAI のセッションの gh の鍵は管理者の権限を持つので、check を必須にした枝でも、この旗で通り抜けられます。査読の記録があっても通しません（記録は中身を読んだ印で、check が通った印ではありません）。どの語を書いても通りません。\n\n**`--admin` を外して `gh pr merge` を打ってください。** check が済むのを待って合流するなら `--auto` を付けます。\n**人が本当に保護を飛ばしたいときは、人が GitHub の PR の画面で合流するか、自分の端末で打ってください。**",
+  "en": "**`gh pr merge --admin` is stopped.** `--admin` bypasses the branch protection and merges even when the required checks are red or have not run yet.\n\nAn AI session's gh key holds the admin's rights, so this flag gets through even on a branch that requires its checks. A review record does not let it through (the record says the contents were read, not that the checks passed). No word lets it through.\n\n**Run `gh pr merge` without `--admin`.** To merge once the checks are done, add `--auto`.\n**When a person really means to bypass the protection, the person merges on the PR's page on GitHub, or types the command in their own terminal.**"
  },
  "span-policies.held": {
   "ja": "（見張りの記録）この会話は、期限 {{minutes}} 分を過ぎても止まったままでした。端末が開いていたので、見張りは起こしていません。この知らせより、同じ行事の人の一言を先にしてください。",

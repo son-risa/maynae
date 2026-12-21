@@ -2394,5 +2394,77 @@
  "TST-2057": {
   "name": "**progress-guard: 作業なしで自分の残りの仕事を書いても、問いで終わる・背景の走行・オーナーの決めや返事を待つ・再開の時刻を書いた返事と、同じターンの 2 回目は止めない**",
   "runner": "node"
+ },
+ "TST-2058": {
+  "name": "pr-guard: **`gh pr merge --admin` は記録があっても止める**: 旗の位置・`=true`・包みの中・ほかの着地の後",
+  "runner": "node"
+ },
+ "TST-2059": {
+  "name": "pr-guard: **`gh pr merge --admin` は木の外・`allow` の語・読めない命令でも止める**",
+  "runner": "node"
+ },
+ "TST-2060": {
+  "name": "pr-guard: **`--admin` の無い合流・値の中の `--admin`・`--admin=false`・データの中の綴りは admin で止めない**",
+  "runner": "node"
+ },
+ "TST-2061": {
+  "name": "push-guard: **本線へ直に押す形は止める**: refspec の宛先と今いる枝",
+  "runner": "node"
+ },
+ "TST-2062": {
+  "name": "push-guard: **本線へ直に押す形は止める**: 本線を消す形と全部の枝を押す形",
+  "runner": "node"
+ },
+ "TST-2063": {
+  "name": "push-guard: **本線へ直に押す形は止める**: 包みの中・-C・読めない命令",
+  "runner": "node"
+ },
+ "TST-2064": {
+  "name": "push-guard: **本線でない枝・下書きの押し・札だけ・データの中の綴りは本線の押しにしない**",
+  "runner": "node"
+ },
+ "TST-2065": {
+  "name": "push-guard: **本線への押しは門が止め、文にわけと人の道を書く。どの語でも通さない**（本線でない枝は止めない）",
+  "runner": "node"
+ },
+ "TST-2066": {
+  "name": "push-guard: main の上の素の押しは本線への押しとして止める（マージ済みの枝としては判じない）",
+  "runner": "node"
+ },
+ "TST-2067": {
+  "name": "pr-guard: **段の命令として走る gh の合流だけを admin で止める**（査読 B3）: 走らせ役・改行・`$(…)` の中は読む",
+  "runner": "node"
+ },
+ "TST-2068": {
+  "name": "pr-guard: **gh の命令でない段の語・merge でない子の命令は admin で止めない**（査読 B3）",
+  "runner": "node"
+ },
+ "TST-2069": {
+  "name": "pr-guard: **merge の前の `--admin=<真>` も止める**（査読 B4）",
+  "runner": "node"
+ },
+ "TST-2070": {
+  "name": "push-guard: **`$(…)` と逆引用符は 1 語に戻し、中は別の命令として読む**（査読 B1）",
+  "runner": "node"
+ },
+ "TST-2071": {
+  "name": "push-guard: **長い旗の前置きを git と同じに読む**（査読 B2）",
+  "runner": "node"
+ },
+ "TST-2072": {
+  "name": "push-guard: **`cd <無い dir> &&` の後ろの段は走らないので読まない**。`;`・改行・`||` の後は今いる枝で読む",
+  "runner": "node"
+ },
+ "TST-2073": {
+  "name": "push-guard: **前の段が作りうる dir への cd は、dir が分からないとして今いる枝を本線と読まない**。名指した本線は数える（査読 B8）",
+  "runner": "node"
+ },
+ "TST-2074": {
+  "name": "push-guard: **読めない命令で今いる枝を数えるのは、push が段の頭に立つときだけ**（査読 B7）",
+  "runner": "node"
+ },
+ "TST-2075": {
+  "name": "push-guard: **file に書くだけの heredoc の本文と、二重引用の中の `\\$(` はデータ**",
+  "runner": "node"
  }
 }

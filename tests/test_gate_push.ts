@@ -183,8 +183,12 @@ test("push-guard: **未マージの枝は通す**（偽陽性を出さない）"
   //   いちど「マージの第2親がこの枝の祖先か」で見て、未マージまで止めた
   assert.ok(!pg(PSH, "live-branch").includes("deny"));
 });
-test("push-guard: main の上では判定しない（branch-guard の持ち場）", () => {
-  assert.ok(!pg(PSH, "main").includes("deny"));
+//   On main a bare push writes main: since 2026-12-20 it is stopped as a push to the trunk, not judged as a merged branch /
+//   main の上の素の push は main を書く。2026-12-20 から本線への押しとして止め、マージ済みの枝としては判じない
+test("push-guard: main の上の素の押しは本線への押しとして止める（マージ済みの枝としては判じない）", () => {
+  const out = pg(PSH, "main");
+  assert.ok(out.includes("本線（`main`）へ直に押そうとしています"), out.slice(0, 200));
+  assert.ok(!out.includes("もう main に入っている"), out.slice(0, 200));
 });
 test("push-guard: **push でなければ通す**", () => {
   assert.ok(!pg("git " + "status", "done-branch").includes("deny"));
@@ -773,4 +777,166 @@ test("push-guard: **印を読んだ段は、必ず配布物の版と、その不
   assert.ok(reads.length > 0, "印を読む段が 0");
   assert.deepEqual(reads, recs.filter(([, b]) => b.includes('"配布":')).map(([n]) => n));
   assert.deepEqual(reads, recs.filter(([, b]) => b.includes('"配布_不明":')).map(([n]) => n));
+});
+
+// ---- **No direct push to the trunk** (2026-12-20) / 本線へ直に押さない ----
+//   A public repo's main requires its checks, but the admin override is kept and an AI session's key holds the admin's rights: a push to
+//   main lands past the checks. Every form that writes main or master for real is stopped (a refspec's target, the branch checked out,
+//   a delete, `--all`), also inside `bash -c` and when the command cannot be read. `--dry-run` / `-n` write nothing and pass. No word
+//   lets it through /
+//   公開の repo の main は check を必須にしているが、管理者の上書きは残してあり、AI のセッションの鍵は管理者の権限を持つ。main への push は check を
+//   飛ばして入る。main・master を本当に書く形（refspec の宛先・今いる枝・消す・`--all`）を、`bash -c` の中でも、読めない命令でも止める。
+//   `--dry-run`・`-n` は何も書かないので通す。どの語でも通さない
+const { pushTargets: ptT } = await import(pathToFileURL(GATE).href) as
+  { pushTargets: (cmd: unknown, cwd: unknown) => { targets: [string, string | null][] | null; deleting?: string[]; trunk?: string[] } };
+const trk = join(wk, `trk${ppN++}`);
+git("init", "-q", "-b", "main", trk);
+writeFileSync(join(trk, "a.txt"), "a");
+git("-C", trk, "add", "-A");
+git("-C", trk, "commit", "-q", "-m", "init");
+git("-C", trk, "checkout", "-q", "-b", "feat");
+const trunkOf = (cmd: string, cwd = trk): string[] | undefined => ptT(cmd, cwd).trunk;
+test("push-guard: **本線へ直に押す形は止める**: refspec の宛先と今いる枝", () => {
+  const CASES: [string, string[]][] = [
+    [`git ${P} origin main`, ["main"]],
+    [`git ${P} origin HEAD:main`, ["main"]],
+    [`git ${P} origin feat:main`, ["main"]],
+    [`git ${P} origin feat:refs/heads/master`, ["master"]],
+    [`git ${P} -f origin +feat:main`, ["main"]],
+    [`git ${P} -u origin feat HEAD:main`, ["main"]],
+    //   `heads/main` names refs/heads/main; a glob or a destination that cannot be put in is read as the trunk (review A2) /
+    //   `heads/main` は refs/heads/main。glob と展開できない宛先は本線と読む（査読 A2）
+    [`git ${P} origin HEAD:heads/main`, ["main"]],
+    [`git ${P} origin 'refs/heads/*:refs/heads/*'`, ["refs/heads/*:refs/heads/*"]],
+    [`git ${P} origin HEAD:$X`, ["HEAD:$X"]],
+    //   `--no-dry-run` after `--dry-run` / `-n` undoes it, the last wins (review A1) / 後の `--no-dry-run` で戻る。後勝ち（査読 A1）
+    [`git ${P} --dry-run --no-dry-run origin HEAD:main`, ["main"]],
+    [`git ${P} -n --no-dry-run origin HEAD:main`, ["main"]],
+    //   `--tags` with a ref: the ref is read (review A3) / `--tags` に参照があれば参照を読む（査読 A3）
+    [`git ${P} --tags origin HEAD:main`, ["main"]],
+  ];
+  for (const [cmd, want] of CASES) assert.deepEqual(trunkOf(cmd), want, cmd);
+  //   On main itself a bare push writes main (the first push of a new repo too: the owner types that one) /
+  //   main の上の素の push は main を書く（新しい repo の最初の push も。その 1 回はオーナーが打つ）
+  const onMain = join(wk, `trm${ppN++}`);
+  git("init", "-q", "-b", "main", onMain);
+  writeFileSync(join(onMain, "a.txt"), "a");
+  git("-C", onMain, "add", "-A");
+  git("-C", onMain, "commit", "-q", "-m", "init");
+  assert.deepEqual(trunkOf(`git ${P}`, onMain), ["main"]);
+  assert.deepEqual(trunkOf(`git ${P} -u origin main`, onMain), ["main"]);
+  assert.deepEqual(trunkOf(`git ${P} origin HEAD`, onMain), ["main"]);
+  //   Tags only write no branch, on main too (review A3) / 札だけの押しは main の上でも枝を書かない（査読 A3）
+  for (const cmd of [`git ${P} --tags`, `git ${P} origin --tags`, `git ${P} origin refs/tags/v1`, `git ${P} origin v1:refs/tags/v1`]) {
+    assert.equal(trunkOf(cmd, onMain), undefined, cmd);
+  }
+  assert.deepEqual(trunkOf(`git ${P} origin refs/tags/v1 HEAD`, onMain), ["main"]);
+});
+test("push-guard: **本線へ直に押す形は止める**: 本線を消す形と全部の枝を押す形", () => {
+  assert.deepEqual(trunkOf(`git ${P} origin :main`), ["main"]);
+  assert.deepEqual(trunkOf(`git ${P} origin --delete master`), ["master"]);
+  assert.deepEqual(trunkOf(`git ${P} -d origin main`), ["main"]);
+  assert.deepEqual(trunkOf(`git ${P} --all origin`), ["--all"]);
+  assert.deepEqual(trunkOf(`git ${P} --branches origin`), ["--all"]);
+  assert.deepEqual(trunkOf(`git ${P} --mirror origin`), ["--all"]);
+});
+test("push-guard: **本線へ直に押す形は止める**: 包みの中・-C・読めない命令", () => {
+  assert.deepEqual(trunkOf(`bash -c 'git ${P} origin HEAD:main'`), ["main"]);
+  assert.deepEqual(trunkOf(`git -C ${trk} ${P} origin HEAD:main`, wk), ["main"]);
+  assert.deepEqual(trunkOf(`cd ${trk} && git ${P} origin feat:main`, wk), ["main"]);
+  //   An open quote: the steps cannot be read, so the spelling after the push word is read (the stopping side) /
+  //   閉じない引用: 段が読めないので、push の語の後の綴りを読む（止める側）
+  const open = `git ${P} origin HEAD:main; echo "x`;
+  assert.ok(trunkOf(open)?.includes("main"), open);
+  const openHeads = `git ${P} origin HEAD:heads/main; echo "x`;
+  assert.ok(trunkOf(openHeads)?.includes("main"), openHeads);
+});
+test("push-guard: **本線でない枝・下書きの押し・札だけ・データの中の綴りは本線の押しにしない**", () => {
+  for (const cmd of [
+    `git ${P} origin feat`, `git ${P} -u origin HEAD`, `git ${P}`, `git ${P} origin main-fix`, `git ${P} origin main:feature`,
+    `git ${P} --dry-run origin HEAD:main`, `git ${P} -n origin main`, `git ${P} -nf origin HEAD:main`, `git ${P} --tags origin`,
+    `git ${P} origin --delete old`, `echo 'git ${P} origin main'`, `git status`,
+    `git ${P} --no-dry-run --dry-run origin HEAD:main`, `git ${P} origin HEAD:heads/feat`, `git ${P} origin refs/tags/v1`,
+    `cat > ${trk}/note.md <<'EOF'\ngit ${P} origin main\nEOF`,
+  ]) assert.equal(trunkOf(cmd), undefined, cmd);
+});
+test("push-guard: **本線への押しは門が止め、文にわけと人の道を書く。どの語でも通さない**（本線でない枝は止めない）", () => {
+  for (const cmd of [`git ${P} origin HEAD:main`, `git ${P} origin HEAD:main # allow MAIN`, `git ${P} origin HEAD:main # allow NOREVIEW`]) {
+    const out = pg(cmd, "live-branch");
+    assert.ok(out.includes('"deny"') && out.includes("本線（`main`）へ直に押そうとしています"), `${cmd} → ${out.slice(0, 200)}`);
+    assert.ok(out.includes("人が自分の端末で押してください"), out.slice(0, 300));
+  }
+  const ok = pg(`git ${P} origin live-branch`, "live-branch");
+  assert.ok(!ok.includes("本線（"), ok.slice(0, 200));
+  const dry = pg(`git ${P} --dry-run origin HEAD:main`, "live-branch");
+  assert.ok(!dry.includes("本線（"), dry.slice(0, 200));
+});
+
+// ---- 2026-12-21: **only the steps that run are read** (the owner's 12-20 choice; the replay's 85 and review B1, B2, B7, B8) /
+//   実行される段だけを読む（オーナーの 12-20 の決め。流し直しの 85 回と査読 B1・B2・B7・B8） ----
+const trMain = join(wk, `trn${ppN++}`);
+git("init", "-q", "-b", "main", trMain);
+writeFileSync(join(trMain, "a.txt"), "a");
+git("-C", trMain, "add", "-A");
+git("-C", trMain, "commit", "-q", "-m", "init");
+const gone = join(wk, "no-such-dir");
+test("push-guard: **`$(…)` と逆引用符は 1 語に戻し、中は別の命令として読む**（査読 B1）", () => {
+  assert.deepEqual(trunkOf(`git ${P} --mirror \`git remote\``), ["--all"]);
+  assert.ok(trunkOf(`git ${P} origin :main $(true)`)?.includes("main"));
+  assert.ok(trunkOf(`git ${P} origin HEAD:$(echo main)`)?.length);
+  assert.deepEqual(trunkOf(`echo $(git ${P} origin main)`), ["main"]);
+  //   A command run inside (`bash -c "…"`) gets back what `$(…)` held, and reads it (2026-12-21: the replay crashed here) /
+  //   中で走る命令（`bash -c "…"`）には `$(…)` の中身を戻して読む（2026-12-21: 流し直しがここで落ちた）
+  assert.ok(trunkOf(`bash -c "git ${P} origin $(echo main)"`)?.length);
+  assert.equal(trunkOf(`bash -c "$(echo ls)"; git ${P} origin feat`), undefined);
+  //   A command whose name `$(…)` prints cannot be read: the stopping side (review C2) / 名を `$(…)` が出す命令は読めない（止める側、査読 C2）
+  assert.ok(trunkOf(`bash -c "$(printf %s 'git ${P}') origin main"`)?.includes("main"));
+  assert.deepEqual(trunkOf(`eval "$(echo git ${P})"`, trMain), ["main"]);
+  assert.deepEqual(trunkOf(`git ${P} origin "$(git branch --show-current)"`, trMain), ["main"]);
+  for (const [cmd, cwd] of [
+    [`git ${P} --tags "$(git remote)"`, trMain], [`git ${P} --dry-run origin "$(git branch --show-current)"`, trMain],
+    [`git ${P} origin "$(git branch --show-current)"`, trk], [`BR=$(git branch --show-current); git ${P} -u origin "$BR"`, trk],
+  ] as [string, string][]) assert.equal(trunkOf(cmd, cwd), undefined, cmd);
+});
+test("push-guard: **長い旗の前置きを git と同じに読む**（査読 B2）", () => {
+  for (const cmd of [`git ${P} --dry-run --no-dry origin HEAD:main`, `git ${P} -n --no-dry-ru origin HEAD:main`,
+    `git ${P} --dry-run --no-d origin HEAD:main`]) assert.deepEqual(trunkOf(cmd), ["main"], cmd);
+  for (const cmd of [`git ${P} --mir origin`, `git ${P} --al origin`, `git ${P} --branc origin`]) assert.deepEqual(trunkOf(cmd), ["--all"], cmd);
+});
+test("push-guard: **`cd <無い dir> &&` の後ろの段は走らないので読まない**。`;`・改行・`||` の後は今いる枝で読む", () => {
+  for (const cmd of [`cd ${gone} && git ${P}`, `cd ${gone} && git add -A && git commit -qm x && git ${P} -q 2>&1 | tail -1`,
+    `cd ${gone} && for a in 1 2; do echo $a; done | cat && git ${P}`, `set -e; cd ${gone}; git ${P}`, `cd ${gone} && git ${P} origin main`,
+    `git -C ${gone} ${P}`]) {
+    assert.equal(trunkOf(cmd, trMain), undefined, cmd);
+  }
+  for (const cmd of [`cd ${gone}; git ${P}`, `cd ${gone}\ngit ${P}`, `cd ${gone} && echo x; git ${P}`, `cd ${gone} || git ${P}`,
+    `cd ${gone} && for a in 1; do echo; done; git ${P}`]) {
+    assert.deepEqual(trunkOf(cmd, trMain), ["main"], cmd);
+  }
+});
+test("push-guard: **前の段が作りうる dir への cd は、dir が分からないとして今いる枝を本線と読まない**。名指した本線は数える（査読 B8）", () => {
+  const wt = join(wk, `wt${ppN++}`);
+  assert.equal(trunkOf(`git worktree add ${wt} -b nb && cd ${wt} && git ${P} -u origin HEAD`, trMain), undefined);
+  assert.equal(trunkOf(`mkdir -p ${gone} && cd ${gone} && git ${P}`, trMain), undefined);
+  assert.equal(trunkOf(`D=$(mktemp -d) && cd $D && git ${P}`, trMain), undefined);
+  assert.deepEqual(trunkOf(`git worktree add ${wt} -b nb && cd ${wt} && git ${P} origin HEAD:main`, trMain), ["main"]);
+  assert.deepEqual(trunkOf(`mkdir -p ${gone} && cd ${gone} && git ${P} -q origin main`, trMain), ["main"]);
+  //   Narrowed by review C3: the dir the command runs in, a new dir in the same repo, and a value not known read the repo's branch /
+  //   査読 C3 で狭めた: 走る dir・同じ repo の中の新しい dir・分からない値は、repo の枝を読む
+  for (const cmd of [`cd "$(git rev-parse --show-toplevel)" && git ${P}`, `git -C "$(pwd)" ${P}`, `R=$(pwd); cd $R && git ${P}`,
+    `cd $REPO && git ${P}`, `cd - && git ${P}`, `mkdir -p sub${ppN++} && cd sub${ppN - 1} && git ${P}`, `git -C "$X" ${P}`]) {
+    assert.deepEqual(trunkOf(cmd, trMain), ["main"], cmd);
+  }
+});
+test("push-guard: **読めない命令で今いる枝を数えるのは、push が段の頭に立つときだけ**（査読 B7）", () => {
+  //   A body read by python3 whose push word is only text / python3 が読む本文で、push の語がただの字
+  assert.equal(trunkOf(`python3 - <<'EOF'\n# the git ${P} step is next\nEOF`, trMain), undefined);
+  for (const cmd of [`python3 - <<'EOF'\nimport os; os.system("git ${P}")\nEOF`, `bash <<'EOF'\ngit ${P}\nEOF`,
+    `cat <<'EOF' | bash\ngit ${P} -q\nEOF`]) assert.deepEqual(trunkOf(cmd, trMain), ["main"], cmd);
+});
+test("push-guard: **file に書くだけの heredoc の本文と、二重引用の中の `\\$(` はデータ**", () => {
+  for (const cmd of [`mkdir -p ${gone} && cat > ${gone}/n.md <<'EOF'\ngit ${P} origin main\nEOF`,
+    `R=${gone}; cat >> $R/n.md <<'EOF'\ngit ${P} origin main\nEOF`, `t "x \\$(y) && git ${P} origin main"`]) {
+    assert.equal(trunkOf(cmd, trMain), undefined, cmd);
+  }
 });

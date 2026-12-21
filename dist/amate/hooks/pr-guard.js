@@ -48,10 +48,10 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { emit, close, deny, falsy, isEntry, noteCrash, pyShlexSplit, PY_WS, recorder, run, segments, stateDir, text, UTF8,              } from "./lib/gate.js";
+import { emit, close, deny, falsy, isEntry, maskHeredoc, noteCrash, pyShlexSplit, PY_WS, recorder, run, segments, stateDir, text, UTF8,              } from "./lib/gate.js";
 import {
   commandHit, contentKey, findWords, isDict, originRepo, payloads, pyExists, pyExpanduser, pyGet, pyIsdir, pyIsfile, pyIter, pyJoin,
-  pyError, pyJsonParse, pyRun, pyStr, pyStrip, pyType, repoConfig, splitRepo,
+  pyError, pyJsonParse, pyRun, pyStr, pyStrip, pyType, repoConfig, splitRepo, substitutions,
 } from "./push-guard.js";
 
 //   Re-exported for the contract test (the key of this tree, counted as this gate counts it) / 契約試験が呼ぶ（この門と同じ数え方の鍵）
@@ -125,6 +125,7 @@ export const RULES = [
   "repair_left",            // the tree's record still has a kind: repair finding (2026-10-11) / repair が残る
   "author_record",          // the record was written by the author, not a subagent or another session (2026-12-15) / 本人が書いた記録
   "allow_repair",           // landed knowing the repair (allow REPAIR) / repair を承知で着地した
+  "admin_merge",            // `gh pr merge --admin`: past the branch protection; no word lets it through (2026-12-20) / 枝の保護を飛ばす合流。どの語でも通さない
   "head",                   // the PR's HEAD differs from the tree's; the record was looked up by the PR's contents (2026-10-20) / PR の HEAD の中身で引いた
   "head_missing",           // the PR's HEAD is not in this clone (asks for a fetch) / PR の HEAD がこの clone に無い
   "undeclared",   // a spelling outside the declaration / 宣言に無い綴りが来たとき
@@ -566,6 +567,126 @@ export function draftFlag(cmd        , gate        )          {
   return false;
 }
 
+//   **`gh pr merge --admin` lands past the branch protection** (2026-12-20): a public repo's main requires its checks, but the admin override
+//   is kept, and an AI session's gh key holds the admin's rights. `--admin` merges with the checks red or not run. A review record does not
+//   make it safe (the record says the contents were read, not that the checks passed), so this is looked at before everything else, in any
+//   repository, inside or outside a tree. **No word lets it through**: an `allow` written in the command is written by the same session that
+//   wants to merge. A person who means it merges on GitHub's page or types the command in their own terminal /
+//   **`gh pr merge --admin` は枝の保護を飛ばして着地する**（2026-12-20）。公開の repo の main は check を必須にしているが、管理者の上書きは残してあり、
+//   AI のセッションの gh の鍵は管理者の権限を持つ。`--admin` は check が赤でも走っていなくても合流する。査読の記録があっても安全にならない（記録は中身を
+//   読んだことで、check が通ったことではない）ので、ほかのどの検査より先に、どの repo でも、木の内でも外でも見る。**どの語でも通さない**: 命令に書く `allow` は、
+//   合流したいセッション自身が書ける。本当に要るなら、人が GitHub の画面で合流するか、自分の端末で打つ
+const ADMIN_LOOSE = /(?<![\p{L}\p{N}_-])--admin(?![\p{L}\p{N}_-])(?!=(?:0|f|F|false|FALSE|False)(?![^\s;&|]))/u;
+//   Flags may stand between the words (`gh -R o/r pr merge`), so only the order is asked for (2026-12-20, review A5) /
+//   語の間に旗が入りうる（`gh -R o/r pr merge`）ので、順だけを見る（2026-12-20、査読 A5）
+const MERGE_LOOSE = new RegExp(`${NB}gh${NA}[^;&|\\n]*?${NB}pr${NA}[^;&|\\n]*?${NB}merge${NA}`, "u");
+
+/** Where `gh … pr … merge` stands in a step when flags stand between the words (`gh -R o/r pr merge 5`, `gh pr -R o/r merge 5`): the index
+ *  as if the three words were together (the merge word minus 2), or -1. Only the order is asked for, the stopping side (2026-12-20, review A5) /
+ *  語の間に旗が入った `gh … pr … merge` の位置（3 語が並んだときと同じ、merge の語の位置 − 2）。無ければ -1。順だけを見る（止める側） */
+function mergeApart(seg          )         {
+  const g = seg.findIndex((w, i) => (w === "gh" || w.endsWith("/gh")) && runsAt(seg, i));
+  if (g < 0) return -1;
+  const p = subcommand(seg, g + 1, "pr");
+  const m = p < 0 ? -1 : subcommand(seg, p + 1, "merge");
+  return m < 0 ? -1 : m - 2;
+}
+
+/** Where the first word from `from` that is no flag (nor the value of `-R` / `--repo`) stands, when it is `name`; else -1. gh takes that
+ *  word as the subcommand (2026-12-21, review B3: `gh pr list --label merge --admin` lists) /
+ *  from から、旗（と `-R`・`--repo` の値）でない最初の語が name なら、その位置。でなければ -1。gh はその語を子の命令と読む（査読 B3） */
+function subcommand(seg          , from        , name        )         {
+  for (let i = from; i < seg.length; i++) {
+    if (seg[i] === "-R" || seg[i] === "--repo") { i++; continue; }
+    if (seg[i].startsWith("-")) continue;
+    return seg[i] === name ? i : -1;
+  }
+  return -1;
+}
+
+//   Commands that read the words after them as data: searches and git (`git log --grep gh …`, `git grep`) / 後ろの語をデータとして読む命令: 探す命令と git
+const DATA_READERS = new Set(["grep", "egrep", "fgrep", "rg", "ag", "ack", "git"]);
+/** Whether the word at i runs as the step's command (2026-12-21, review B3): it does unless a command that reads its words as data stands
+ *  before it. `grep -e gh -e pr -e merge -e --admin` and `git log --grep gh …` hold the words as data; any other word before gh (`ssh amate`,
+ *  `watch -n 9`, `doas`, `npx`, `timeout 9`) may run it, the stopping side (review C1) /
+ *  i の語が段の命令として走るか（2026-12-21、査読 B3）: 前に、語をデータとして読む命令が無ければ走る。`grep -e gh -e pr -e merge -e --admin`・
+ *  `git log --grep gh …` の語はデータ。gh の前のほかの語（`ssh amate`・`watch -n 9`・`doas`・`npx`・`timeout 9`）は gh を走らせうる（止める側、査読 C1） */
+function runsAt(seg          , i        )          {
+  return !seg.slice(0, i).some((w) => DATA_READERS.has((w.split("/").pop() || w).toLowerCase()));
+}
+
+/** The words of a step with a value flag's value blanked when that value is itself a value flag: `-t -b --admin` is `-t <value> --admin`,
+ *  so the word before `--admin` is no value flag and `--admin` is read as a flag, as gh reads it (2026-12-20, review A4) /
+ *  値を取る旗の値が、それ自体値を取る旗の綴りなら空にした段の語。`-t -b --admin` は `-t <値> --admin` になり、`--admin` の前の語は値の旗でなくなる
+ *  （gh の読み方と同じ。2026-12-20、査読 A4） */
+function blankFlagValues(seg          , from        )           {
+  const out = [...seg];
+  for (let i = from; i < out.length - 1; i++) {
+    if (VAL_FLAGS_LAND.has(out[i]) && VAL_FLAGS_LAND.has(out[i + 1])) { out[i + 1] = "\u0000"; i++; }
+    else if (VAL_FLAGS_LAND.has(out[i])) i++;
+  }
+  return out;
+}
+
+/** Whether a `gh pr merge` step of the command carries `--admin` (or `--admin=<true>`, read as gh reads it). Read after unwrapping, the
+ *  steps inside `bash -c '…'` and `eval` too; the word after a value flag is its value (`--body --admin` is no flag). Unreadable: the
+ *  loose spellings, the stopping side /
+ *  命令の `gh pr merge` の段が `--admin`（か gh が真と読む `--admin=<値>`）を持つか。ほどいてから読み、`bash -c '…'`・`eval` の中の段も読む。値を取る旗の
+ *  次の語は値（`--body --admin` は旗でない）。読めなければ区切りを問わない綴りで見る（止める側） */
+export function adminMerge(cmd        , depth = 0)          {
+  //   Only the words that run as gh are read (2026-12-21, review B3): a step is cut at a newline too, and what `$(…)` and backquotes run
+  //   is read as its own command (the step keeps one word in its place), so the head of each step is its command /
+  //   gh として走る語だけを読む（2026-12-21、査読 B3）: 改行でも段を割り、`$(…)`・逆引用符で走る物は別の命令として読む（段にはその所に 1 語を残す）。
+  //   それで段の頭がその段の命令になる
+  const subs = depth > 8 ? null : substitutions(maskHeredoc(cmd));
+  let flat = maskHeredoc(cmd);
+  for (let n = (subs ?? []).length - 1; n >= 0; n--) flat = flat.slice(0, subs [n][0]) + `\${__S${n}}` + flat.slice(subs [n][1]);
+  const segs = subs === null ? null : segments(flat, { newline: true });
+  if (segs === null) return MERGE_LOOSE.test(cmd) && ADMIN_LOOSE.test(cmd);
+  for (const [, , inner] of subs ?? []) if (adminMerge(inner, depth + 1)) return true;
+  for (const seg of segs) {
+    //   A body run inside (`bash -c "$(echo gh pr merge 5 --admin)"`) that still holds a `$(…)` of this command: what it runs is printed by
+    //   that `$(…)`. Put back, it is read by the loose spellings, the stopping side (2026-12-21, review C2) /
+    //   中で走る本文（`bash -c "$(echo gh pr merge 5 --admin)"`）にこの命令の `$(…)` が残るなら、走る物はその `$(…)` が出す。戻して区切りを問わない綴りで見る
+    //   （止める側、2026-12-21、査読 C2）
+    for (const inner of payloads(seg)) {
+      if (!/\$\{__S\d+\}/u.test(inner)) continue;
+      const t = inner.replace(/\$\{__S(\d+)\}/gu, (m0, k        ) => (subs?.[Number(k)] ? `$(${subs[Number(k)][2]})` : m0));
+      if (MERGE_LOOSE.test(t) && ADMIN_LOOSE.test(t)) return true;
+    }
+    for (const inner of payloads(seg)) if (adminMerge(inner, depth + 1)) return true;
+    const f = findWords(seg, ["gh", "pr", "merge"]);
+    const at0 = f >= 0 && runsAt(seg, f) ? f : -1;
+    const at = at0 >= 0 ? at0 : mergeApart(seg);
+    if (at < 0) continue;
+    //   `--admin=<true>` before merge (`gh pr --admin=true merge 5`): gh takes a flag in that form wherever it stands while it looks for
+    //   the subcommand (2026-12-21, review B4) / merge の前の `--admin=<真>`。gh は子の命令を探す間、どこに立つその形も旗と読む（査読 B4）
+    if (at0 < 0 && seg.slice(0, at + 2).some((t) => /^--admin=/u.test(t) && GH_TRUE.has(t.slice(t.indexOf("=") + 1)))) return true;
+    if (flagsAdmin(blankFlagValues(seg, at + 3), at)) return true;
+    //   A word put in by `$(…)` that may print `--admin` (`gh pr merge 5 $(echo --admin)`): the stopping side /
+    //   `--admin` を出しうる `$(…)` の語（`gh pr merge 5 $(echo --admin)`）は止める側
+    //   A name of no `$(…)` of this command (one of the command around it, reaching here through `bash -c "gh pr merge 5 $(…)"`, or typed as
+    //   it is) is a value not known: the stopping side (2026-12-21: push-guard's replay crashed on that form) /
+    //   この命令の `$(…)` でない名（`bash -c "gh pr merge 5 $(…)"` から届いた外の命令の物か、そのまま打たれた物）は分からない値: 止める側
+    //   （2026-12-21: push-guard の流し直しがその形で落ちた）
+    for (const w of seg.slice(at + 3)) for (const m of w.matchAll(/\$\{__S(\d+)\}/gu)) if (ADMIN_LOOSE.test(subs [Number(m[1])]?.[2] ?? "--admin")) return true;
+  }
+  return false;
+}
+
+/** Whether the words after `gh pr merge` (at: where the three words start) carry `--admin` as a flag / `gh pr merge` の後の語が旗の `--admin` を持つか */
+function flagsAdmin(seg          , at        )          {
+  {   // the block keeps the loop's lines as the ledger's targets name them / 台帳の的が名指す行の形を保つための塊
+    for (let i = at + 3; i < seg.length; i++) {
+      if (VAL_FLAGS_LAND.has(seg[i - 1])) continue;
+      const t = seg[i];
+      if (t === "--admin") return true;
+      if (t.startsWith("--admin=") && GH_TRUE.has(t.slice("--admin=".length))) return true;
+    }
+  }
+  return false;
+}
+
 /** **Is there a record that someone read these contents?** The record and the key that found it. Two keys (2026-08-30): the contents'
  *  key (the house way) and the sha (kept so older records stay readable). **An unreadable record is the same as none** (breaking a
  *  record must not be an escape), and so is one that is not an object /
@@ -611,6 +732,15 @@ function gate(d         , event         )       {
   let hit = commandHit(cmd, ["gh", "pr", "create"]);
   if (hit === null) hit = PR_LOOSE.test(cmd);
   const g = hit ? "create" : landingGate(cmd);   // create / ready / merge / null
+  //   **`--admin` first, whatever g is** (2026-12-20): landingGate names the first landing, so `gh pr ready && gh pr merge --admin` is
+  //   "ready". Before the not-a-landing return too: landingGate does not read `gh -R o/r pr merge` (review A5) /
+  //   g が何でも `--admin` を先に見る（landingGate は最初の着地を名指すので、`gh pr ready && gh pr merge --admin` は ready になる）。
+  //   着地でないときに返るより前に見る: landingGate は `gh -R o/r pr merge` を読まない（査読 A5）
+  if (adminMerge(cmd)) {
+    record(d, "deny", "admin_merge", { x_gate: g });
+    deny(text("pr-guard.admin_merge", {}));
+    return;
+  }
   if (!g) { record(d, "skip", "not_create"); return; }
 
   //   **`cd X &&`: X first** (2026-08-30). **Every `cd` before the landing, in order** (2026-12-10): only the first was read, so
