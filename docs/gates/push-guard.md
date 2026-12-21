@@ -13,7 +13,7 @@ A `git push` at the wrong time loses work or wastes CI time. This gate stops dir
 
 ## When it stops or tells
 On a `git push` (each repo and branch the command writes, in order):
-- **A direct push to the trunk** (rule `trunk_push`, 2026-12-20). A push that writes `main` or `master` for real is stopped before the other rules, in any repository: a refspec's target (`origin main`, `HEAD:main`, `feat:refs/heads/main`, `+feat:main`), the branch checked out when none is named, a delete of the trunk, and `--all` / `--branches` / `--mirror`. Inside `bash -c` too; when the command cannot be read, the branch checked out and a trunk spelled after the push word count. `--dry-run` / `-n` write nothing and pass. The first push of a new repository is stopped too. With the admin override of the branch protection kept, an admin's key pushes past the required checks, so no word lets it through; a person pushes from their own terminal.
+- **A direct push to the trunk** (rule `trunk_push`, 2026-12-20). A push that writes `main` or `master` for real is stopped before the other rules, in any repository: a refspec's target (`origin main`, `HEAD:main`, `feat:refs/heads/main`, `+feat:main`), the branch checked out when none is named, a delete of the trunk, and `--all` / `--branches` / `--mirror`. Inside `bash -c` too; when the command cannot be read, a trunk spelled after the push word counts, and the branch checked out counts only when the push starts a step and its dir is known. `--dry-run` / `-n` write nothing and pass. The first push of a new repository is stopped too. With the admin override of the branch protection kept, an admin's key pushes past the required checks, so no word lets it through; a person pushes from their own terminal.
 - **No local CI stamp** (rule `unchecked`). Only in a repo whose `maynae.json` at the root has a `"ci"` key. The push is stopped when `<state>/ci-local.json` is missing, was written for other contents, or says the run failed. The contents are compared by a fingerprint of every tracked file. A stamp from a narrowed run passes but is counted (rule `fast_stamp`).
 - **Branch already merged** (rule `merged_branch`). It reads the subjects of the last merges on `origin/main` (`Merge pull request #N from <owner>/<branch>`, 200 by default) and stops when the branch name is there.
 - **CI still running on the branch** (rule `ci_running`). It asks `gh run list` for runs that are not completed. It passes when the same command first cancels or waits for every one of those runs (`gh run cancel <id>`, `gh run watch <id>`, or an `until … completed` loop).
@@ -67,6 +67,9 @@ When it cannot judge (no `origin`, `gh` missing or failing, refs not there), it 
 ## Where it cannot see
 - A merge whose subject does not name the branch (squash, rebase, a merge queue): it is not seen as merged.
 - A push run inside a script, from another tool, or by a person.
+- A push after `cd` (or `git -C`) into a dir that an earlier `git clone`, `git init` or `git worktree add` in the same command may make (`git clone <url> d && cd d && git push`): the dir is not known, so the branch checked out there is not read; only a trunk named in the push is stopped.
+- A push after `cd <dir> &&` into a dir that is not there and that nothing earlier makes: the push does not run, so it is not judged.
+- A rewrite of the trunk through the API (`gh api`): push-guard does not read it.
 - When `gh` or `origin` cannot be read: it passes and writes why.
 - Whether the local CI really ran: it trusts the stamp `<state>/ci-local.json` that another tool writes.
 - Held commits at the end of a subagent's work: the registry runs it on Stop only.
