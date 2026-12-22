@@ -9498,14 +9498,14 @@
   "promise": "PRM-275"
  },
  {
-  "key": "f3402d18dc2b35a9",
+  "key": "3fe28f570cc23ef8",
   "file": "packages/core/hooks/push-guard.mts",
   "find": "(c === '\"' && /(?<!\\\\)(?:\\\\\\\\)*(?:\\$\\(|`)/u.test(inner))",
   "replace": "false",
   "expect_red": [
    "TST-2092"
   ],
-  "why": "二重引用の中の `$(…)` は走るので、伏せると `echo \"$(git push)\"` を通してしまう",
+  "why": "二重引用の中の `$(…)` は走るので、伏せると、段で読めない命令 `(cd . && true); echo \"$(git push origin work)\"` を通してしまう",
   "by": "maynae",
   "promise": "PRM-275"
  },
