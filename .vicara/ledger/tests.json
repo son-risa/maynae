@@ -2524,11 +2524,11 @@
   "runner": "node"
  },
  "TST-2090": {
-  "name": "**transcript-guard: memory/ の中だけを書く Bash は通す（sed -i の式の [ や *・memory の道だけを名指す 1 行のコードと heredoc）**",
+  "name": "**transcript-guard: 覚え書き（memory/ の .md）だけを書く Bash は通す（sed -i の式の [ や *・覚え書きを名指しで開くだけの Python）**",
   "runner": "node"
  },
  "TST-2091": {
-  "name": "**transcript-guard: memory/ の名を通って記録に届く形は止めたまま（..・波括弧・glob の folder の名・.jsonl・上の folder を取るコード・記録を指すリンク）**",
+  "name": "**transcript-guard: memory/ の名を通って記録に届く形は止めたまま（sed の式でない語・glob・今いる所のずれ・リンク・道を組み替える Python）**",
   "runner": "node"
  }
 }

@@ -29,7 +29,7 @@
 //   If the gate itself fails, it closes (denies), as every gate does (lib/gate.mts run).
 //   門そのものが落ちたら閉じる（止める）。どの門も同じ（lib/gate.mts の run）。
 // 発見者: Claude（2026-11-22、期限つきの許しを記録の全体から読む直しの査読で、記録に書き足す道が残ると気づいた）／決め: 利用者（2026-11-23）
-import { realpathSync } from "node:fs";
+import { lstatSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, posix, resolve } from "node:path";
 import { HEREDOC, deny, isEntry, recorder, run, segments, textOr } from "./lib/gate.mts";
@@ -76,18 +76,15 @@ const LITERAL = /\$.*\.claude\/projects\//iu;
 //   A glob in the middle of a path under the home that may reach the folder (`~/.claude/proj*/…`) / 家の下で置き場に届きうる途中の glob
 const homeGlob = (w: string): boolean => GLOB.test(w) && low(expand(w)).startsWith(low(homedir()) + "/.c");
 
-/** Inside <projects>/<folder>/memory/, as written and as real, with no way out: no `..`, no .jsonl, no glob in the folder's name (a brace
- *  there may name another place), no variable in the directory. A sed expression read as a word there is not a glob that reaches a transcript
- *  (2026-12-22: `cd …/memory && sed -i 's/^- \[x\]…/' MEMORY.md` was stopped) /
- *  <projects>/<folder>/memory/ の中（書いたままの道も実の道も）で、外へ出る道が無い物: `..`・.jsonl・folder の名の glob（波括弧は別の所も
- *  名指せる）・今いる所の変数が無い。そこで語として読んだ sed の式は、記録に届く glob ではない */
-function inMemory(w: string, cwd: string, rs: readonly string[]): boolean {
-  if (w.includes("..") || cwd.includes("$")) return false;
-  return absOf(w, cwd).every((a) => !a.includes(".jsonl") && rs.some((r) => a.startsWith(r + "/") && /^[^/*?[{]+\/memory\/./u.test(a.slice(r.length + 1))));
-}
+/** Whether the path is a link, even one whose target is not there (opening that one to write makes the target) /
+ *  道がリンクか。行き先の無いリンクも数える（書くために開くと、行き先の file ができる） */
+const isLink = (p: string): boolean => { try { return lstatSync(p).isSymbolicLink(); } catch { return false; } };
+/** A note itself: <projects>/<folder>/memory/<name>.md, as written and as real, and not a link /
+ *  覚え書きの file そのもの: <projects>/<folder>/memory/<名>.md（書いたままの道も実の道も）。リンクは除く */
+const isNote = (p: string, rs: readonly string[]): boolean => !p.includes("..") && !isLink(rawAbs(p, "/")) &&
+  absOf(p, "/").every((a) => rs.some((r) => a.startsWith(r + "/") && /^[^/]+\/memory\/[^/]+\.md$/u.test(a.slice(r.length + 1))));
 /** A transcript file (or a glob that may reach one) / 記録の file（か、それに届きうる glob） */
 function isLog(w: string, cwd: string, rs: readonly string[]): boolean {
-  if (inMemory(w, cwd, rs)) return false;
   if (LITERAL.test(w) && /\.jsonl$|\*$/iu.test(w)) return true;
   if (homeGlob(w) && /\.jsonl\}?$|\*\}?$/iu.test(w)) return true;
   const as = absOf(w, cwd);
@@ -128,13 +125,39 @@ const REDIRECT = /^(?:[0-9]*|&)(?:>{1,2}|<>)[|&]?$/u;
 //   Code that names the folder (a string or a join of its parts) / 置き場を名指すコード（字か、部品の join）
 const namesFolder = (code: string, rs: readonly string[]): boolean =>
   /\.claude\W{1,8}projects/iu.test(code) || rs.some((r) => code.toLowerCase().includes(r));
-/** Inline code with the paths into a memory/ folder taken out, so only another place in the folder counts as naming it. Left as it is when the
- *  code has .jsonl or a way up out of memory/ / 1 行のコードから memory/ への道を除く（置き場の別の所を名指すときだけ当てる）。
- *  .jsonl か、memory/ から上へ出る形があれば、除かずに見る */
-function withoutMemory(code: string, rs: readonly string[]): string {
-  if (/\.jsonl|\.\.|\bdirname\b|\bpardir\b|\.parents?\b/iu.test(code)) return code;
-  const at = ["\\.claude/projects", ...rs.map((r) => r.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"))].sort((a, b) => b.length - a.length).join("|");
-  return code.replace(new RegExp(`(?:${at})/[^/\\s'"\`*?{[]+/memory(?=[/'"\`\\s]|$)`, "giu"), "");
+/** Whether the shell passes the text on exactly as written (in single quotes, or in double quotes with nothing to expand) /
+ *  殻がその字をそのまま渡すか（一重引用の中か、展開する物の無い二重引用の中） */
+const verbatim = (cmd: string, w: string): boolean => cmd.includes(`'${w}'`) || (!/[$`\\]/u.test(w) && cmd.includes(`"${w}"`));
+//   One substitution or deletion with nothing that names a file (no w, r or e) / 置き換えか行の削除 1 つ。file を名指す w・r・e は無い
+const SED_ADDR = String.raw`(?:\d+|\$|/(?:\\.|[^/\\\n])*/)?`;
+const SED_EXPR = new RegExp(String.raw`^${SED_ADDR}(?:d|s([/#|,@%:])(?:\\.|(?!\1)[^\\\n])*\1(?:\\.|(?!\1)[^\\\n])*\1[gpI0-9]*)$`, "su");
+/** The place of sed's expression among its arguments (-1: none that is sure). It is not a path, so its [ and * are not globs (2026-12-22:
+ *  `cd …/memory && sed -i '' 's/^- \[x\].*…/' MEMORY.md` was stopped) /
+ *  sed の引数の中の式の位置（確かな物が無ければ -1）。式は道でないので、中の [ や * は glob ではない */
+function sedExprAt(args: readonly string[], cmd: string): number {
+  if (args.some((a) => /^-[A-Za-z]*f/u.test(a) || /^--(?:file|expression)/u.test(a))) return -1;
+  const e = args.findIndex((a) => /^-[A-Za-z]*e$/u.test(a) && !a.includes("i"));
+  const at = e >= 0 ? e + 1 : args.findIndex((a) => a !== "" && !a.startsWith("-"));
+  return at >= 0 && at < args.length && SED_EXPR.test(args[at]) && verbatim(cmd, args[at]) ? at : -1;
+}
+/** Python code whose every open() takes a note by name, and that can reach no other file: the note's path is a literal, or a variable set to that
+ *  literal and used in open() only. A list of the ways out would never be complete, so anything not read here is not this form /
+ *  どの open() も覚え書きを名指しで開き、ほかの file に届かない Python のコード。道は字そのものか、その字を入れて open() だけに使う変数。
+ *  外へ出る形を数え上げても尽きないので、ここで読めない物はこの形とみなさない */
+function onlyNotes(code: string, cmd: string, rs: readonly string[]): boolean {
+  if (/\.jsonl|__|\.name\b|\bopener\b|\b(?:exec|eval|compile|globals|locals|vars|getattr|breakpoint)\b/iu.test(code) || /\b(?:g?ln|symlink)\b/u.test(cmd)) return false;
+  const LIT = String.raw`(?:os\.path\.expanduser\([ \t]*)?(['"])([~/][^'"\\\n]*)`;
+  const vars = new Set<string>();
+  let rest = code.replace(/^[ \t]*import[ \t]+(?:re|os|json|datetime|time)(?:[ \t]*,[ \t]*(?:re|os|json|datetime|time))*[ \t]*(?=;|$)/gmu, "");
+  rest = rest.replace(new RegExp(String.raw`(^|[;\n])[ \t]*([A-Za-z_]\w*)[ \t]*=[ \t]*${LIT}\3\)?[ \t]*(?=[;\n]|$)`, "gu"), (all, sep: string, v: string, _q, p: string) => {
+    if (!isNote(p, rs)) return all;
+    vars.add(v);
+    return sep;
+  });
+  rest = rest.replace(new RegExp(String.raw`\bopen\([ \t]*${LIT}\1\)?[ \t]*(?=[,)])`, "gu"), (all, _q, p: string) => isNote(p, rs) ? "(" : all);
+  rest = rest.replace(/\bopen\([ \t]*([A-Za-z_]\w*)[ \t]*(?=[,)])/gu, (all, v: string) => vars.has(v) ? "(" : all);
+  if (/\b(?:open|import|os)\b/u.test(rest) || WRITE_CODE.test(rest) || namesFolder(rest, rs)) return false;
+  return ![...vars].some((v) => new RegExp(String.raw`\b${v}\b`, "u").test(rest));
 }
 const bodies = (cmd: string): string => [...cmd.matchAll(HEREDOC)].map((m) => m[3]).join("\n");
 
@@ -200,7 +223,10 @@ export function bashHits(cmd: string, cwd: string, rs: readonly string[], depth 
       continue;
     }
     if (name === "sed" || name === "gsed" || name === "perl") {
-      if (args.some((a) => (/^-[a-zA-Z]*i/u.test(a) && !a.startsWith("-M")) || a.startsWith("--in-place"))) for (const a of plain) if (isLog(a, here, rs)) hits.push(`${name} -i ${a}`);
+      if (args.some((a) => (/^-[a-zA-Z]*i/u.test(a) && !a.startsWith("-M")) || a.startsWith("--in-place"))) {
+        const expr = name === "perl" ? -1 : sedExprAt(args, cmd);
+        for (const [j, a] of args.entries()) if (j !== expr && !a.startsWith("-") && isLog(a, here, rs)) hits.push(`${name} -i ${a}`);
+      }
     }
     if (name === "dd") { for (const a of args) if (a.startsWith("of=") && isLog(a.slice(3), here, rs)) hits.push(`dd ${a}`); continue; }
     //   Commands that write to the file named by an option / 旗で名指した file に書く命令
@@ -239,8 +265,9 @@ export function bashHits(cmd: string, cwd: string, rs: readonly string[], depth 
       //   1 行のコードか、解釈器に流す heredoc（segments は heredoc の本文を伏せるので、命令から取り出す）
       const i = args.findIndex(codeFlag);
       const eq = i >= 0 && args[i].startsWith("--eval=") ? args[i].slice(7) : null;
-      const whole = eq ?? (i >= 0 ? (args[i + 1] ?? "") : plain.length === 0 || plain[0] === "-" || args.includes("-") ? bodies(cmd) : "");
-      const code = withoutMemory(whole, rs);
+      const code = eq ?? (i >= 0 ? (args[i + 1] ?? "") : plain.length === 0 || plain[0] === "-" || args.includes("-") ? bodies(cmd) : "");
+      const asIs = i >= 0 ? verbatim(cmd, code) : !/<<-?[ \t]*[A-Za-z_\\]/u.test(cmd);
+      if (name.startsWith("python") && asIs && onlyNotes(code, cmd, rs)) continue;
       if (code && namesFolder(code, rs) && WRITE_CODE.test(code)) hits.push(`${name} (code / コード)`);
     }
   }

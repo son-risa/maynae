@@ -10732,74 +10732,158 @@
   "promise": "PRM-469"
  },
  {
-  "key": "37f9b81e89bc7b6f",
+  "key": "483f9a58b511ebbd",
   "file": "packages/core/hooks/transcript-guard.mts",
-  "find": "  if (inMemory(w, cwd, rs)) return false;",
+  "find": "const isNote = (p: string, rs: readonly string[]): boolean => !p.includes(\"..\") && !isLink(rawAbs(p, \"/\")) &&",
+  "replace": "const isNote = (p: string, rs: readonly string[]): boolean => !isLink(rawAbs(p, \"/\")) &&",
+  "expect_red": [
+   "TST-2091"
+  ],
+  "why": ".. を許すと、memory/ の中のリンクを上がった先の file を覚え書きと読む（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "8c7b2bdac7bb9b47",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "const isNote = (p: string, rs: readonly string[]): boolean => !p.includes(\"..\") && !isLink(rawAbs(p, \"/\")) &&",
+  "replace": "const isNote = (p: string, rs: readonly string[]): boolean => !p.includes(\"..\") &&",
+  "expect_red": [
+   "TST-2091"
+  ],
+  "why": "リンクを見ないと、記録を指す memory/ の中のリンク（行き先がまだ無い物も）を開いて書ける（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "65ab904c75420ee6",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "const verbatim = (cmd: string, w: string): boolean => cmd.includes(`'${w}'`) || (!/[$`\\\\]/u.test(w) && cmd.includes(`\"${w}\"`));",
+  "replace": "const verbatim = (cmd: string, w: string): boolean => true;",
+  "expect_red": [
+   "TST-2091"
+  ],
+  "why": "引用の外の式や、殻が展開する字を含むコードは、殻が別の字に変えて渡す（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "815cbb4fd3bc14c9",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "const SED_EXPR = new RegExp(String.raw`^${SED_ADDR}(?:d|s([/#|,@%:])(?:\\\\.|(?!\\1)[^\\\\\\n])*\\1(?:\\\\.|(?!\\1)[^\\\\\\n])*\\1[gpI0-9]*)$`, \"su\");",
+  "replace": "const SED_EXPR = new RegExp(String.raw`^${SED_ADDR}(?:d|s([/#|,@%:])(?:\\\\.|(?!\\1)[^\\\\\\n])*\\1(?:\\\\.|(?!\\1)[^\\\\\\n])*\\1[gpI0-9]*.*)$`, \"su\");",
+  "expect_red": [
+   "TST-2091"
+  ],
+  "why": "w の旗を許すと、sed の式が記録に書く（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "3cb843d3ce381a97",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "        for (const [j, a] of args.entries()) if (j !== expr && !a.startsWith(\"-\") && isLog(a, here, rs)) hits.push(`${name} -i ${a}`);",
+  "replace": "        for (const [j, a] of args.entries()) if (!a.startsWith(\"-\") && isLog(a, here, rs)) hits.push(`${name} -i ${a}`);",
+  "expect_red": [
+   "TST-2090"
+  ],
+  "why": "sed の式を道と読むと、中の [ や * を記録に届く glob と取り違え、覚え書きの直しを止める（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "78c15d39ecb2c046",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "  if (/\\.jsonl|__|\\.name\\b|\\bopener\\b|\\b(?:exec|eval|compile|globals|locals|vars|getattr|breakpoint)\\b/iu.test(code) || /\\b(?:g?ln|symlink)\\b/u.test(cmd)) return false;",
+  "replace": "  if (/\\.jsonl|__|\\bopener\\b|\\b(?:exec|eval|compile|globals|locals|vars|getattr|breakpoint)\\b/iu.test(code) || /\\b(?:g?ln|symlink)\\b/u.test(cmd)) return false;",
+  "expect_red": [
+   "TST-2091"
+  ],
+  "why": "開いた file の .name から道を取り、切って組み替えると記録に届く（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "424b1b7a650d9586",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "  if (/\\.jsonl|__|\\.name\\b|\\bopener\\b|\\b(?:exec|eval|compile|globals|locals|vars|getattr|breakpoint)\\b/iu.test(code) || /\\b(?:g?ln|symlink)\\b/u.test(cmd)) return false;",
+  "replace": "  if (/\\.jsonl|__|\\.name\\b|\\bopener\\b|\\b(?:exec|eval|compile|globals|locals|vars|getattr|breakpoint)\\b/iu.test(code)) return false;",
+  "expect_red": [
+   "TST-2091"
+  ],
+  "why": "同じ命令で先に張るリンクは、門が読む時にはまだ無い（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "c32613490d80654b",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "  rest = rest.replace(/\\bopen\\([ \\t]*([A-Za-z_]\\w*)[ \\t]*(?=[,)])/gu, (all, v: string) => vars.has(v) ? \"(\" : all);",
+  "replace": "  rest = rest.replace(/\\bopen\\([ \\t]*([A-Za-z_]\\w*)[ \\t]*(?=[,)])/gu, (all, v: string) => \"(\");",
+  "expect_red": [
+   "TST-2091"
+  ],
+  "why": "覚え書きの字を入れた変数でない物を開くと、どの file に届くか読めない（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "863d15842fcd338c",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "  rest = rest.replace(new RegExp(String.raw`\\bopen\\([ \\t]*${LIT}\\1\\)?[ \\t]*(?=[,)])`, \"gu\"), (all, _q, p: string) => isNote(p, rs) ? \"(\" : all);",
+  "replace": "  rest = rest.replace(new RegExp(String.raw`\\bopen\\([ \\t]*${LIT}\\1\\)?[ \\t]*(?=[,)])`, \"gu\"), (all, _q, p: string) => \"(\");",
+  "expect_red": [
+   "TST-2091"
+  ],
+  "why": "字で開く道が覚え書きかを見ないと、記録の置き場の file を開ける（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "45f59220ec8a2697",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "  if (/\\b(?:open|import|os)\\b/u.test(rest) || WRITE_CODE.test(rest) || namesFolder(rest, rs)) return false;",
+  "replace": "",
+  "expect_red": [
+   "TST-2091"
+  ],
+  "why": "覚え書きを除いた残りに置き場の名や open があれば、ほかの file に届く（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "137c884b63825f58",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "  return ![...vars].some((v) => new RegExp(String.raw`\\b${v}\\b`, \"u\").test(rest));",
+  "replace": "  return true;",
+  "expect_red": [
+   "TST-2091"
+  ],
+  "why": "覚え書きの道の変数を open の外で使うと、記録の道に組み替えられる（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "13e73c2a8ab912c2",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "      if (name.startsWith(\"python\") && asIs && onlyNotes(code, cmd, rs)) continue;",
+  "replace": "      if (name.startsWith(\"python\") && onlyNotes(code, cmd, rs)) continue;",
+  "expect_red": [
+   "TST-2091"
+  ],
+  "why": "殻が展開する heredoc や二重引用の中のコードは、門が読んだ字のとおりには走らない（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "455e624fc3e4278a",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "      if (name.startsWith(\"python\") && asIs && onlyNotes(code, cmd, rs)) continue;",
   "replace": "",
   "expect_red": [
    "TST-2090"
   ],
-  "why": "memory/ を先に外さないと、sed の式の [ や * を記録に届く glob と読み、覚え書きの直しを止める（2026-12-22、覚え書きの止めすぎ）",
-  "by": "maynae",
-  "promise": "PRM-470"
- },
- {
-  "key": "761dc2e07c13b767",
-  "file": "packages/core/hooks/transcript-guard.mts",
-  "find": "      const code = withoutMemory(whole, rs);",
-  "replace": "      const code = whole;",
-  "expect_red": [
-   "TST-2090"
-  ],
-  "why": "memory の道を除かないと、覚え書きだけを書くコードを、置き場を名指すコードとして止める（2026-12-22、覚え書きの止めすぎ）",
-  "by": "maynae",
-  "promise": "PRM-470"
- },
- {
-  "key": "6cd88669604fe771",
-  "file": "packages/core/hooks/transcript-guard.mts",
-  "find": "  if (w.includes(\"..\") || cwd.includes(\"$\")) return false;",
-  "replace": "",
-  "expect_red": [
-   "TST-2091"
-  ],
-  "why": "外へ出る .. を見ないと、memory/../* の rm が記録に届く（2026-12-22、覚え書きの止めすぎ）",
-  "by": "maynae",
-  "promise": "PRM-470"
- },
- {
-  "key": "e41bd73c7cddb022",
-  "file": "packages/core/hooks/transcript-guard.mts",
-  "find": "  return absOf(w, cwd).every((a) => !a.includes(\".jsonl\") && rs.some((r) => a.startsWith(r + \"/\") && /^[^/*?[{]+\\/memory\\/./u.test(a.slice(r.length + 1))));",
-  "replace": "  return absOf(w, cwd).some((a) => !a.includes(\".jsonl\") && rs.some((r) => a.startsWith(r + \"/\") && /^[^/*?[{]+\\/memory\\/./u.test(a.slice(r.length + 1))));",
-  "expect_red": [
-   "TST-2091"
-  ],
-  "why": "書いたままの道と実の道の両方を見ないと、memory/ の中の、記録を指すリンクを通した書き込みを見逃す（2026-12-22、覚え書きの止めすぎ）",
-  "by": "maynae",
-  "promise": "PRM-470"
- },
- {
-  "key": "dfc2143a1d317f8d",
-  "file": "packages/core/hooks/transcript-guard.mts",
-  "find": "  return absOf(w, cwd).every((a) => !a.includes(\".jsonl\") && rs.some((r) => a.startsWith(r + \"/\") && /^[^/*?[{]+\\/memory\\/./u.test(a.slice(r.length + 1))));",
-  "replace": "  return absOf(w, cwd).every((a) => !a.includes(\".jsonl\") && rs.some((r) => a.startsWith(r + \"/\") && /^[^/]+\\/memory\\/./u.test(a.slice(r.length + 1))));",
-  "expect_red": [
-   "TST-2091"
-  ],
-  "why": "folder の名の波括弧を許すと、{-x/memory/a,-x/abc*} が記録に届く（2026-12-22、覚え書きの止めすぎ）",
-  "by": "maynae",
-  "promise": "PRM-470"
- },
- {
-  "key": "eb851c39ef30b0cf",
-  "file": "packages/core/hooks/transcript-guard.mts",
-  "find": "  if (/\\.jsonl|\\.\\.|\\bdirname\\b|\\bpardir\\b|\\.parents?\\b/iu.test(code)) return code;",
-  "replace": "",
-  "expect_red": [
-   "TST-2091"
-  ],
-  "why": "上の folder を取る形を見ないと、memory の道から記録へ書くコードを見逃す（2026-12-22、覚え書きの止めすぎ）",
+  "why": "覚え書きを名指しで開くだけのコードを、置き場を名指すコードとして止める（2026-12-22、覚え書きの止めすぎ）",
   "by": "maynae",
   "promise": "PRM-470"
  }
