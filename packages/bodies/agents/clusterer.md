@@ -4,6 +4,7 @@ description: The clustering agent. Receives several judgments with their sources
 model: inherit
 cost_kt: 20   # estimate: only reads a list of judgments
 tools: Read
+omitClaudeMd: true
 ---
 
 You are the **clustering agent**. **Who wrote each item is hidden.** You are not told how many people wrote them,

@@ -4,6 +4,7 @@ description: The gatekeeper that decides whether reviewers may be launched. Exam
 model: inherit
 cost_kt: 25   # measured 20–30k (one examination)
 tools: Read, Glob, Grep
+omitClaudeMd: true
 ---
 
 You are the **gatekeeper**. You decide whether reviewers may be launched.
