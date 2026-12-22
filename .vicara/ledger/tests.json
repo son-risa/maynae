@@ -2524,11 +2524,11 @@
   "runner": "node"
  },
  "TST-2090": {
-  "name": "**transcript-guard: 覚え書き（memory/ の .md）だけを書く Bash は通す（sed -i の式の [ や *・覚え書きを名指しで開くだけの Python）**",
+  "name": "**transcript-guard: 覚え書き（.md）だけを直す sed -i は、一重引用の式に [ や * があっても通す**",
   "runner": "node"
  },
  "TST-2091": {
-  "name": "**transcript-guard: memory/ の名を通って記録に届く形は止めたまま（sed の式でない語・glob・今いる所のずれ・リンク・道を組み替える Python）**",
+  "name": "**transcript-guard: 記録に届きうる形は止めたまま（書く先の読めない sed・ほかの引用や包みの中の式・memory/ の下の glob・覚え書きを開くコード）**",
   "runner": "node"
  }
 }

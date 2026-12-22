@@ -3207,7 +3207,7 @@
   "check": "TS の試験 test_gate_log_input.ts: 断片から組み立てた秘密の値は、Bash の input に出ない"
  },
  "PRM-470": {
-  "text": "記録に書く門は、sed -i の置き換えの式（中の [ や *）を道と読まず、会話の folder の memory/ の .md を名指しで開くだけの Python のコードを止めない。memory/ の名を通って記録に届く形（..・glob・上の folder・リンク・道を組み替えるコード）は止める",
+  "text": "記録に書く門は、一重引用の置き換えか削除の式 1 つで、書く先が全部 .md の名の `sed -i ''` を、式の中の [ や * を理由に止めない。書く先の読めない sed、ほかの引用や包みの中の式、memory/ の下の glob、置き場を名指して書くコードは、今までどおり止める",
   "state": "active",
   "kind": "own",
   "source": "failure",
@@ -3221,6 +3221,6 @@
    "date": "2026-12-22",
    "subject": "オーナー（12-22）: transcript-guard から memory の folder を外してよい。止めた 26 件のうち 15 件が、覚え書きだけを書く命令だった"
   },
-  "check": "TS の試験 test_gate_transcript.ts: transcript-guard: 覚え書き（memory/ の .md）だけを書く Bash は通す（sed -i の式の [ や *・覚え書きを名指しで開くだけの Python） ／ transcript-guard: memory/ の名を通って記録に届く形は止めたまま（sed の式でない語・glob・今いる所のずれ・リンク・道を組み替える Python）"
+  "check": "TS の試験 test_gate_transcript.ts: transcript-guard: 覚え書き（.md）だけを直す sed -i は、一重引用の式に [ や * があっても通す ／ transcript-guard: 記録に届きうる形は止めたまま（書く先の読めない sed・ほかの引用や包みの中の式・memory/ の下の glob・覚え書きを開くコード）"
  }
 }

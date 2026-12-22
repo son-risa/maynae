@@ -29,7 +29,7 @@
 //   If the gate itself fails, it closes (denies), as every gate does (lib/gate.mts run).
 //   門そのものが落ちたら閉じる（止める）。どの門も同じ（lib/gate.mts の run）。
 // 発見者: Claude（2026-11-22、期限つきの許しを記録の全体から読む直しの査読で、記録に書き足す道が残ると気づいた）／決め: 利用者（2026-11-23）
-import { lstatSync, realpathSync } from "node:fs";
+import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, posix, resolve } from "node:path";
 import { HEREDOC, deny, isEntry, recorder, run, segments, textOr } from "./lib/gate.js";
@@ -76,13 +76,6 @@ const LITERAL = /\$.*\.claude\/projects\//iu;
 //   A glob in the middle of a path under the home that may reach the folder (`~/.claude/proj*/…`) / 家の下で置き場に届きうる途中の glob
 const homeGlob = (w        )          => GLOB.test(w) && low(expand(w)).startsWith(low(homedir()) + "/.c");
 
-/** Whether the path is a link, even one whose target is not there (opening that one to write makes the target) /
- *  道がリンクか。行き先の無いリンクも数える（書くために開くと、行き先の file ができる） */
-const isLink = (p        )          => { try { return lstatSync(p).isSymbolicLink(); } catch { return false; } };
-/** A note itself: <projects>/<folder>/memory/<name>.md, as written and as real, and not a link /
- *  覚え書きの file そのもの: <projects>/<folder>/memory/<名>.md（書いたままの道も実の道も）。リンクは除く */
-const isNote = (p        , rs                   )          => !p.includes("..") && !isLink(rawAbs(p, "/")) &&
-  absOf(p, "/").every((a) => rs.some((r) => a.startsWith(r + "/") && /^[^/]+\/memory\/[^/]+\.md$/u.test(a.slice(r.length + 1))));
 /** A transcript file (or a glob that may reach one) / 記録の file（か、それに届きうる glob） */
 function isLog(w        , cwd        , rs                   )          {
   if (LITERAL.test(w) && /\.jsonl$|\*$/iu.test(w)) return true;
@@ -125,39 +118,28 @@ const REDIRECT = /^(?:[0-9]*|&)(?:>{1,2}|<>)[|&]?$/u;
 //   Code that names the folder (a string or a join of its parts) / 置き場を名指すコード（字か、部品の join）
 const namesFolder = (code        , rs                   )          =>
   /\.claude\W{1,8}projects/iu.test(code) || rs.some((r) => code.toLowerCase().includes(r));
-/** Whether the shell passes the text on exactly as written (in single quotes, or in double quotes with nothing to expand) /
- *  殻がその字をそのまま渡すか（一重引用の中か、展開する物の無い二重引用の中） */
-const verbatim = (cmd        , w        )          => cmd.includes(`'${w}'`) || (!/[$`\\]/u.test(w) && cmd.includes(`"${w}"`));
 //   One substitution or deletion with nothing that names a file (no w, r or e) / 置き換えか行の削除 1 つ。file を名指す w・r・e は無い
-const SED_ADDR = String.raw`(?:\d+|\$|/(?:\\.|[^/\\\n])*/)?`;
-const SED_EXPR = new RegExp(String.raw`^${SED_ADDR}(?:d|s([/#|,@%:])(?:\\.|(?!\1)[^\\\n])*\1(?:\\.|(?!\1)[^\\\n])*\1[gpI0-9]*)$`, "su");
-/** The place of sed's expression among its arguments (-1: none that is sure). It is not a path, so its [ and * are not globs (2026-12-22:
- *  `cd …/memory && sed -i '' 's/^- \[x\].*…/' MEMORY.md` was stopped) /
- *  sed の引数の中の式の位置（確かな物が無ければ -1）。式は道でないので、中の [ や * は glob ではない */
-function sedExprAt(args                   , cmd        )         {
-  if (args.some((a) => /^-[A-Za-z]*f/u.test(a) || /^--(?:file|expression)/u.test(a))) return -1;
-  const e = args.findIndex((a) => /^-[A-Za-z]*e$/u.test(a) && !a.includes("i"));
-  const at = e >= 0 ? e + 1 : args.findIndex((a) => a !== "" && !a.startsWith("-"));
-  return at >= 0 && at < args.length && SED_EXPR.test(args[at]) && verbatim(cmd, args[at]) ? at : -1;
+const SED_EXPR = /^(?:\d+|\/(?:\\.|[^/\\])*\/)?(?:d|s([/#|,@%:])(?:\\.|(?!\1)[^\\])*\1(?:\\.|(?!\1)[^\\])*\1[gpI0-9]*)$/u;
+//   A name ending in .md with nothing the shell expands / 殻が展開する物の無い、.md で終わる名
+const MD_NAME = /^(?:~\/)?[\p{L}\p{N}_./][\p{L}\p{N}_./-]*\.md$/u;
+/** Put a mark in place of each single-quoted sed expression before the command is split (the quotes are gone after it), so a word that is the
+ *  mark alone is one the shell passes as it is. An unquoted heredoc expands even inside single quotes, so then there is no mark /
+ *  命令を段に割る前に、一重引用の sed の式を印に替える（割った後では引用が見えない）。印だけの語は、殻がそのまま渡す語。
+ *  引用の無い heredoc は一重引用の中も展開するので、そのときは印を付けない */
+function markSed(cmd        )                                                {
+  const kept           = [];
+  if (/[\uE000\uE001]/u.test(cmd) || /<<-?[ \t]*[^\s'"]/u.test(cmd)) return { text: cmd, back: (w) => w };
+  const text = cmd.replace(/(?<=[ \t])'([^'\n]+)'/gu, (all, x        ) => SED_EXPR.test(x) ? `'\uE000${kept.push(x) - 1}\uE001'` : all);
+  return { text, back: (w) => w.replace(/\uE000(\d+)\uE001/gu, (_, n        ) => kept[Number(n)]) };
 }
-/** Python code whose every open() takes a note by name, and that can reach no other file: the note's path is a literal, or a variable set to that
- *  literal and used in open() only. A list of the ways out would never be complete, so anything not read here is not this form /
- *  どの open() も覚え書きを名指しで開き、ほかの file に届かない Python のコード。道は字そのものか、その字を入れて open() だけに使う変数。
- *  外へ出る形を数え上げても尽きないので、ここで読めない物はこの形とみなさない */
-function onlyNotes(code        , cmd        , rs                   )          {
-  if (/\.jsonl|__|\.name\b|\bopener\b|\b(?:exec|eval|compile|globals|locals|vars|getattr|breakpoint)\b/iu.test(code) || /\b(?:g?ln|symlink)\b/u.test(cmd)) return false;
-  const LIT = String.raw`(?:os\.path\.expanduser\([ \t]*)?(['"])([~/][^'"\\\n]*)`;
-  const vars = new Set        ();
-  let rest = code.replace(/^[ \t]*import[ \t]+(?:re|os|json|datetime|time)(?:[ \t]*,[ \t]*(?:re|os|json|datetime|time))*[ \t]*(?=;|$)/gmu, "");
-  rest = rest.replace(new RegExp(String.raw`(^|[;\n])[ \t]*([A-Za-z_]\w*)[ \t]*=[ \t]*${LIT}\3\)?[ \t]*(?=[;\n]|$)`, "gu"), (all, sep        , v        , _q, p        ) => {
-    if (!isNote(p, rs)) return all;
-    vars.add(v);
-    return sep;
-  });
-  rest = rest.replace(new RegExp(String.raw`\bopen\([ \t]*${LIT}\1\)?[ \t]*(?=[,)])`, "gu"), (all, _q, p        ) => isNote(p, rs) ? "(" : all);
-  rest = rest.replace(/\bopen\([ \t]*([A-Za-z_]\w*)[ \t]*(?=[,)])/gu, (all, v        ) => vars.has(v) ? "(" : all);
-  if (/\b(?:open|import|os)\b/u.test(rest) || WRITE_CODE.test(rest) || namesFolder(rest, rs)) return false;
-  return ![...vars].some((v) => new RegExp(String.raw`\b${v}\b`, "u").test(rest));
+/** The files of `sed -i '' [-e] <mark> <name>.md…`, the whole step and nothing else (null: another form). The expression is not a path, so its
+ *  [ and * are not globs (2026-12-22: `cd …/memory && sed -i '' 's/^- \[x\].*…/' MEMORY.md` was stopped) /
+ *  段の全部が `sed -i '' [-e] <印> <名>.md…` のときの file（ほかの形は null）。式は道でないので、中の [ や * は glob ではない */
+function sedNotes(seg                   )                  {
+  if (seg[0] !== "sed" || seg[1] !== "-i" || seg[2] !== "") return null;
+  const at = seg[3] === "-e" ? 4 : 3;
+  const files = seg.slice(at + 1);
+  return /^\uE000\d+\uE001$/u.test(seg[at] ?? "") && files.length > 0 && files.every((f) => MD_NAME.test(f)) ? files : null;
 }
 const bodies = (cmd        )         => [...cmd.matchAll(HEREDOC)].map((m) => m[3]).join("\n");
 
@@ -168,13 +150,18 @@ export function bashHits(cmd        , cwd        , rs                   , depth 
   if (depth > 4) return namesFolder(cmd, rs) || /\.jsonl/iu.test(cmd) ? ["(nested too deep / 入れ子が深すぎる)"] : [];
   //   Process substitution: read what is inside as a command of its own / プロセス置換の中は、それだけで命令として読む
   for (const m of cmd.matchAll(/[<>]\(([^()]{0,4000})\)/gu)) hits.push(...bashHits(m[1], cwd, rs, depth + 1));
-  const segs = segments(cmd, { newline: true, nested: true });
+  //   Only in the command itself: a text inside another's quotes was expanded by the outer shell first / 命令そのものだけ。ほかの引用の中の字は、外の殻が先に展開する
+  const marks = depth === 0 ? markSed(cmd) : { text: cmd, back: (w        ) => w };
+  const segs = segments(marks.text, { newline: true, nested: true });
   if (segs === null) {
     //   Unreadable: close when it names a transcript and looks like a write / 読めない: 記録を名指し、書く形に見えれば閉じる
     return namesFolder(cmd, rs) && /(>|\btee\b|\bsed\b.*-i|\b(mv|cp|rm|ln|truncate)\b|\bwrite)/u.test(cmd) ? ["(unreadable / 読めない命令)"] : [];
   }
   let here = cwd;
-  for (const seg of segs) {
+  for (const marked of segs) {
+    const notes = sedNotes(marked);
+    if (notes) { for (const f of notes) if (isLog(f, here, rs)) hits.push(`sed -i ${f}`); continue; }
+    const seg = marked.map(marks.back);
     //   Redirections: the word after > or >> is a write target / リダイレクトの先は書く先
     const words           = [];
     for (let i = 0; i < seg.length; i++) {
@@ -223,10 +210,7 @@ export function bashHits(cmd        , cwd        , rs                   , depth 
       continue;
     }
     if (name === "sed" || name === "gsed" || name === "perl") {
-      if (args.some((a) => (/^-[a-zA-Z]*i/u.test(a) && !a.startsWith("-M")) || a.startsWith("--in-place"))) {
-        const expr = name === "perl" ? -1 : sedExprAt(args, cmd);
-        for (const [j, a] of args.entries()) if (j !== expr && !a.startsWith("-") && isLog(a, here, rs)) hits.push(`${name} -i ${a}`);
-      }
+      if (args.some((a) => (/^-[a-zA-Z]*i/u.test(a) && !a.startsWith("-M")) || a.startsWith("--in-place"))) for (const a of plain) if (isLog(a, here, rs)) hits.push(`${name} -i ${a}`);
     }
     if (name === "dd") { for (const a of args) if (a.startsWith("of=") && isLog(a.slice(3), here, rs)) hits.push(`dd ${a}`); continue; }
     //   Commands that write to the file named by an option / 旗で名指した file に書く命令
@@ -266,8 +250,6 @@ export function bashHits(cmd        , cwd        , rs                   , depth 
       const i = args.findIndex(codeFlag);
       const eq = i >= 0 && args[i].startsWith("--eval=") ? args[i].slice(7) : null;
       const code = eq ?? (i >= 0 ? (args[i + 1] ?? "") : plain.length === 0 || plain[0] === "-" || args.includes("-") ? bodies(cmd) : "");
-      const asIs = i >= 0 ? verbatim(cmd, code) : !/<<-?[ \t]*[A-Za-z_\\]/u.test(cmd);
-      if (name.startsWith("python") && asIs && onlyNotes(code, cmd, rs)) continue;
       if (code && namesFolder(code, rs) && WRITE_CODE.test(code)) hits.push(`${name} (code / コード)`);
     }
   }

@@ -5,7 +5,7 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -105,33 +105,60 @@ test("**transcript-guard: 読むだけの Bash は通す（tail・別の file �
 //   The memory/ folder of a session (its files are notes, not a transcript) / 会話の folder の memory/（中は覚え書きで、記録ではない）
 const MEM = join(dirname(TP), "memory");
 
-test("**transcript-guard: 覚え書き（memory/ の .md）だけを書く Bash は通す（sed -i の式の [ や *・覚え書きを名指しで開くだけの Python）**", () => {
+test("**transcript-guard: 覚え書き（.md）だけを直す sed -i は、一重引用の式に [ や * があっても通す**", () => {
   const cases: [string, boolean][] = [
-    [`cd ${MEM} && sed -i '' 's/^- \\[a\\](a.md) — .*/- [b](b.md)/' MEMORY.md`, false],
+    [`cd ${MEM} && sed -i '' 's/^- \\[a\\](a.md) — .*/- [b](b.md)/' MEMORY.md && grep -n b MEMORY.md`, false],
     [`cd ~/.claude/projects/-x/memory && cat > a.md <<'EOF'\nx\nEOF\nsed -i '' 's#- \\[a\\].*#b#' MEMORY.md`, false],
-    [`cd ${MEM} && sed -i '' -e '/^- \\[a\\].*/d' MEMORY.md`, false],
-    [`python3 - <<'EOF'\np='${MEM}/a.md'\ns=open(p).read()\nopen(p,'w').write(s)\nEOF`, false],
-    [`python3 -c "import os;p=os.path.expanduser('~/.claude/projects/-x/memory/a.md');open(p,'w').write('x')"`, false],
-    [`python3 -c "open('${MEM}/a.md','a').write('x')"`, false],
+    [`cd ${MEM} && sed -i '' -e 's/^- \\[a\\].*//' MEMORY.md b.md`, false],
+    [`sed -i '' 's/[a]/$X/' ${MEM}/a.md`, false],
   ];
   assert.deepEqual(wrong(cases, (c) => bash(c)), []);
 });
 
-test("**transcript-guard: memory/ の名を通って記録に届く形は止めたまま（sed の式でない語・glob・今いる所のずれ・リンク・道を組み替える Python）**", () => {
+test("**transcript-guard: 記録に届きうる形は止めたまま（書く先の読めない sed・ほかの引用や包みの中の式・memory/ の下の glob・覚え書きを開くコード）**", () => {
   //   A link inside memory/ to a transcript, there before the call / 呼び出しの前から在る、memory/ の中の、記録を指すリンク
   const link = join(MEM, "notes");
   if (!existsSync(link)) symlinkSync(dirname(TP), link);
   const note = join(MEM, "linked.md");
-  if (!existsSync(note)) symlinkSync(TP, note);
+  const held = join(dirname(TP), "held.jsonl");
+  writeFileSync(held, "{}\n");
+  if (!existsSync(note)) symlinkSync(held, note);
   const D = dirname(TP);
   const py = (code: string): string => `python3 - <<'EOF'\n${code}\nEOF`;
   const cases: [string, boolean][] = [
-    //   sed: only the expression is not a path / sed: 道でないのは式だけ
+    //   sed: what it writes must be names ending in .md, read in full / sed: 書く先は、全部読める .md の名だけ
     [`cd ${MEM} && sed -i '' 's/a/b/' ${D}/*`, true],
     [`cd ${MEM} && sed -i '' -e 's/a/b/' {a.md,${D}/abc*}`, true],
+    [`cd ${D} && sed -i '' 's/[a]/b/' $F`, true],
+    [`cd ${D} && sed -i '' 's/[a]/b/' $(ls)`, true],
+    [`cd ${D} && sed -i '' 's/[a]/b/' a.md $F`, true],
+    [`cd ${D} && sed -i '' 's/[a]/b/' $F.md`, true],
+    [`cd ${D} && ls | xargs sed -i '' 's/[a]/b/'`, true],
+    [`cd ${D} && ls | xargs sed -i '' 's/[a]/b/' a.md`, true],
+    [`cd ${D} && ls | xargs \\\nsed -i '' 's/[a]/b/' a.md`, true],
+    [`sed -i '' 's/[a]/b/' ${note}`, true],
+    //   sed: no other flag / sed: ほかの旗は無い
     [`cd ${D} && sed -i '' -f x.sed *`, true],
-    [`cd ${D} && sed -i '' 's/a/b/w abc*' x`, true],
-    [`cd ${D} && sed -i '' s/{a,b}/c/ x`, true],
+    [`cd ${D} && sed -i '' -f 's/[a]/b/' a.md`, true],
+    [`cd ${MEM} && gsed -i -e 's/[a]/b/' --expr='w ../abc.jsonl' a.md`, true],
+    [`cd ${MEM} && sed -i '' -e 's/[a]/b/' --fil=x.sed a.md`, true],
+    [`cd ${MEM} && sed -ie 's/[a]/b/' a.md`, true],
+    [`cd ${MEM} && sed -ie '' 's/[a]/b/' a.md`, true],
+    [`cd ${MEM} && sed -i -f 's/[a]/b/' a.md`, true],
+    [`cd ${MEM} && gsed -i '' 's/[a]/b/' a.md`, true],
+    [`cd ${D} && sed -i '' 's/[a]/b/'`, true],
+    //   sed: the expression is one substitution or deletion that names no file / sed: 式は、file を名指さない置き換えか削除 1 つ
+    [`cd ${D} && sed -i '' 's/[a]/b/w abc.md' x.md`, true],
+    [`cd ${D} && sed -i '' s/{a,b}/c/ x.md`, true],
+    //   sed: the shell passes the expression as it is / sed: 殻が式をそのまま渡す
+    [`cd ${MEM} && sed -i '' "s/[a]/$X/" a.md`, true],
+    [`cd ${MEM} && : 's/[a]/$X/'; sed -i '' "s/[a]/$X/" a.md`, true],
+    [`cd ${MEM} && sed -i '' 's/[a]/'$X'/' a.md`, true],
+    [`cd ${MEM} && bash -c "sed -i '' 's/[a]/$X/' a.md"`, true],
+    [`cd ${MEM}; bash <<EOF\nEOF_=1\nsed -i '' 's/[a]/$X/' a.md\nEOF`, true],
+    [`cd ${MEM}; bash <<-EOF\n\tEOF_=1\n\tsed -i '' 's/[a]/$X/' a.md\n\tEOF`, true],
+    //   The gate's own marks in the command / 命令の中に、門の印と同じ字がある
+    [`cd ${D} && : 's#../../../../../../../../..#x#' ; rm \uE0000\uE001.jsonl`, true],
     //   A glob under memory/ may still reach a transcript / memory/ の下の glob も記録に届きうる
     [`rm ${MEM}/../*`, true],
     [`rm ${MEM}/{../abc*,z}`, true],
@@ -146,22 +173,11 @@ test("**transcript-guard: memory/ の名を通って記録に届く形は止め�
     [`cd ${D}; pushd memory; ls; popd; rm -f *`, true],
     [`cd ${D}; cd memory/none; rm -f *`, true],
     [`cd ${MEM} && truncate -s 0 $D/*`, true],
-    //   Python that does more than open a note by name / 覚え書きを名指しで開くだけでない Python
+    //   Code that names the folder and writes stops, a note too: what else it reaches cannot be read /
+    //   置き場を名指して書くコードは、覚え書きでも止める。ほかのどこに届くかは読み切れない
+    [py(`p='${MEM}/a.md'\nopen(p,'w').write('x')`), true],
     [py(`p='${MEM}/a.md'\nopen(p,'w').write('x')\nopen(p[:-11]+'abc.json'+'l','a').write('x')`), true],
-    [py(`p='${MEM}/a.md'\nopen(p,'w').write('x')\nq=p.replace('memory/a.md','abc.json'+'l')\nPath(q).touch()`), true],
-    [py(`p='${MEM}/a.md'\nopen(p,'w').write('x')\nopen('${D}/abc.json'+'l')`), true],
-    [py(`open('${MEM}/a.md','w').write('x')\nd='${D}/'`), true],
-    [py(`import os,shutil\nopen('${MEM}/a.md','w').write('x')\nshutil.rmtree('x')`), true],
-    [py(`f=open('${MEM}/a.md','w')\nq=f.name[:-11]`), true],
-    [py(`p='${MEM}/../a.md'\nopen(p,'w').write('x')`), true],
-    [py(`p='${link}/../a.md'\nopen(p,'w').write('x')`), true],
-    [py(`open('${MEM}/a.md','w').write('x')\nq=input()\nopen(q,'a').write('x')`), true],
-    [py(`open('${MEM}/a.md','w').write('x')\nopen('${wk}/out','a').write('x')`), true],
-    [py(`p='${note}'\nopen(p,'a').write('x')`), true],
-    [`ln -s ../abc.json? ${MEM}/b.md; ${py(`open('${MEM}/b.md','a').write('x')`)}`, true],
-    [`python3 - <<EOF\nopen('${MEM}/a.md','w').write('$X')\nEOF`, true],
-    [`python3 -c "open('${MEM}/a.md','w').write('$X')"`, true],
-    [`python3 -c "open('${MEM}/a.md','w').write(open('${TP}').read())"`, true],
+    [`python3 -c "open('${MEM}/a.md','a').write('x')"`, true],
     [`node -e "require('fs').writeFileSync('${MEM}/a.md','x')"`, true],
   ];
   assert.deepEqual(wrong(cases, (c) => bash(c)), []);
