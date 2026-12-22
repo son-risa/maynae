@@ -76,8 +76,18 @@ const LITERAL = /\$.*\.claude\/projects\//iu;
 //   A glob in the middle of a path under the home that may reach the folder (`~/.claude/proj*/…`) / 家の下で置き場に届きうる途中の glob
 const homeGlob = (w        )          => GLOB.test(w) && low(expand(w)).startsWith(low(homedir()) + "/.c");
 
+/** Inside <projects>/<folder>/memory/, as written and as real, with no way out: no `..`, no .jsonl, no glob in the folder's name (a brace
+ *  there may name another place), no variable in the directory. A sed expression read as a word there is not a glob that reaches a transcript
+ *  (2026-12-22: `cd …/memory && sed -i 's/^- \[x\]…/' MEMORY.md` was stopped) /
+ *  <projects>/<folder>/memory/ の中（書いたままの道も実の道も）で、外へ出る道が無い物: `..`・.jsonl・folder の名の glob（波括弧は別の所も
+ *  名指せる）・今いる所の変数が無い。そこで語として読んだ sed の式は、記録に届く glob ではない */
+function inMemory(w        , cwd        , rs                   )          {
+  if (w.includes("..") || cwd.includes("$")) return false;
+  return absOf(w, cwd).every((a) => !a.includes(".jsonl") && rs.some((r) => a.startsWith(r + "/") && /^[^/*?[{]+\/memory\/./u.test(a.slice(r.length + 1))));
+}
 /** A transcript file (or a glob that may reach one) / 記録の file（か、それに届きうる glob） */
 function isLog(w        , cwd        , rs                   )          {
+  if (inMemory(w, cwd, rs)) return false;
   if (LITERAL.test(w) && /\.jsonl$|\*$/iu.test(w)) return true;
   if (homeGlob(w) && /\.jsonl\}?$|\*\}?$/iu.test(w)) return true;
   const as = absOf(w, cwd);
@@ -118,6 +128,14 @@ const REDIRECT = /^(?:[0-9]*|&)(?:>{1,2}|<>)[|&]?$/u;
 //   Code that names the folder (a string or a join of its parts) / 置き場を名指すコード（字か、部品の join）
 const namesFolder = (code        , rs                   )          =>
   /\.claude\W{1,8}projects/iu.test(code) || rs.some((r) => code.toLowerCase().includes(r));
+/** Inline code with the paths into a memory/ folder taken out, so only another place in the folder counts as naming it. Left as it is when the
+ *  code has .jsonl or a way up out of memory/ / 1 行のコードから memory/ への道を除く（置き場の別の所を名指すときだけ当てる）。
+ *  .jsonl か、memory/ から上へ出る形があれば、除かずに見る */
+function withoutMemory(code        , rs                   )         {
+  if (/\.jsonl|\.\.|\bdirname\b|\bpardir\b|\.parents?\b/iu.test(code)) return code;
+  const at = ["\\.claude/projects", ...rs.map((r) => r.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"))].sort((a, b) => b.length - a.length).join("|");
+  return code.replace(new RegExp(`(?:${at})/[^/\\s'"\`*?{[]+/memory(?=[/'"\`\\s]|$)`, "giu"), "");
+}
 const bodies = (cmd        )         => [...cmd.matchAll(HEREDOC)].map((m) => m[3]).join("\n");
 
 /** The words of a Bash command that write a transcript (empty: none) / Bash の命令の中で、記録に書く語（空なら無い） */
@@ -221,7 +239,8 @@ export function bashHits(cmd        , cwd        , rs                   , depth 
       //   1 行のコードか、解釈器に流す heredoc（segments は heredoc の本文を伏せるので、命令から取り出す）
       const i = args.findIndex(codeFlag);
       const eq = i >= 0 && args[i].startsWith("--eval=") ? args[i].slice(7) : null;
-      const code = eq ?? (i >= 0 ? (args[i + 1] ?? "") : plain.length === 0 || plain[0] === "-" || args.includes("-") ? bodies(cmd) : "");
+      const whole = eq ?? (i >= 0 ? (args[i + 1] ?? "") : plain.length === 0 || plain[0] === "-" || args.includes("-") ? bodies(cmd) : "");
+      const code = withoutMemory(whole, rs);
       if (code && namesFolder(code, rs) && WRITE_CODE.test(code)) hits.push(`${name} (code / コード)`);
     }
   }

@@ -10730,5 +10730,77 @@
   "why": "`<<\\EOF` の区切りの語を読めないと、heredoc の後の行を全部外し、後の段の名が記録から消える",
   "by": "maynae",
   "promise": "PRM-469"
+ },
+ {
+  "key": "37f9b81e89bc7b6f",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "  if (inMemory(w, cwd, rs)) return false;",
+  "replace": "",
+  "expect_red": [
+   "TST-2090"
+  ],
+  "why": "memory/ を先に外さないと、sed の式の [ や * を記録に届く glob と読み、覚え書きの直しを止める（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "761dc2e07c13b767",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "      const code = withoutMemory(whole, rs);",
+  "replace": "      const code = whole;",
+  "expect_red": [
+   "TST-2090"
+  ],
+  "why": "memory の道を除かないと、覚え書きだけを書くコードを、置き場を名指すコードとして止める（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "6cd88669604fe771",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "  if (w.includes(\"..\") || cwd.includes(\"$\")) return false;",
+  "replace": "",
+  "expect_red": [
+   "TST-2091"
+  ],
+  "why": "外へ出る .. を見ないと、memory/../* の rm が記録に届く（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "e41bd73c7cddb022",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "  return absOf(w, cwd).every((a) => !a.includes(\".jsonl\") && rs.some((r) => a.startsWith(r + \"/\") && /^[^/*?[{]+\\/memory\\/./u.test(a.slice(r.length + 1))));",
+  "replace": "  return absOf(w, cwd).some((a) => !a.includes(\".jsonl\") && rs.some((r) => a.startsWith(r + \"/\") && /^[^/*?[{]+\\/memory\\/./u.test(a.slice(r.length + 1))));",
+  "expect_red": [
+   "TST-2091"
+  ],
+  "why": "書いたままの道と実の道の両方を見ないと、memory/ の中の、記録を指すリンクを通した書き込みを見逃す（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "dfc2143a1d317f8d",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "  return absOf(w, cwd).every((a) => !a.includes(\".jsonl\") && rs.some((r) => a.startsWith(r + \"/\") && /^[^/*?[{]+\\/memory\\/./u.test(a.slice(r.length + 1))));",
+  "replace": "  return absOf(w, cwd).every((a) => !a.includes(\".jsonl\") && rs.some((r) => a.startsWith(r + \"/\") && /^[^/]+\\/memory\\/./u.test(a.slice(r.length + 1))));",
+  "expect_red": [
+   "TST-2091"
+  ],
+  "why": "folder の名の波括弧を許すと、{-x/memory/a,-x/abc*} が記録に届く（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "eb851c39ef30b0cf",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "  if (/\\.jsonl|\\.\\.|\\bdirname\\b|\\bpardir\\b|\\.parents?\\b/iu.test(code)) return code;",
+  "replace": "",
+  "expect_red": [
+   "TST-2091"
+  ],
+  "why": "上の folder を取る形を見ないと、memory の道から記録へ書くコードを見逃す（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-470"
  }
 ]

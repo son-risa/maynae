@@ -3205,5 +3205,22 @@
    "subject": "オーナーの決め: 門が止めた数を毎日数え、誤検知かどうかを分けて報告する。12-20 の deny 227 件は記録に止めた命令が無く分けられなかった"
   },
   "check": "TS の試験 test_gate_log_input.ts: 断片から組み立てた秘密の値は、Bash の input に出ない"
+ },
+ "PRM-470": {
+  "text": "記録に書く門は、会話の folder の memory/ の中だけを書く Bash（sed -i の式の [ や *、memory の道だけを名指すコード）を止めない。memory/ の名を通って記録に届く形（..・波括弧・上の folder・リンク）は止める",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "transcript-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-22",
+   "subject": "オーナー（12-22）: transcript-guard から memory の folder を外してよい。止めた 26 件のうち 15 件が、覚え書きだけを書く命令だった"
+  },
+  "check": "TS の試験 test_gate_transcript.ts: transcript-guard: memory/ の中だけを書く Bash は通す（sed -i の式の [ や *・memory の道だけを名指す 1 行のコードと heredoc） ／ transcript-guard: memory/ の名を通って記録に届く形は止めたまま（..・波括弧・glob の folder の名・.jsonl・上の folder を取るコード・記録を指すリンク）"
  }
 }

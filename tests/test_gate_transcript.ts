@@ -96,6 +96,42 @@ test("**transcript-guard: 読むだけの Bash は通す（tail・別の file �
     [`perl -Mstrict -ne 'print' ${TP}`, false],
     [`python3 -c "import os;print(open(os.path.join(d,'a','b.jsonl')).read())"`, false],
     [`python3 - <<'EOF'\nprint(open('${TP}').read()[:10])\nEOF`, false],
+    //   Outside memory/ too, only a .jsonl is a transcript / memory/ の外でも、記録は .jsonl だけ
+    [`echo x > ~/.claude/projects/-x/note.txt`, false],
+  ];
+  assert.deepEqual(wrong(cases, (c) => bash(c)), []);
+});
+
+//   The memory/ folder of a session (its files are notes, not a transcript) / 会話の folder の memory/（中は覚え書きで、記録ではない）
+const MEM = join(dirname(TP), "memory");
+
+test("**transcript-guard: memory/ の中だけを書く Bash は通す（sed -i の式の [ や *・memory の道だけを名指す 1 行のコードと heredoc）**", () => {
+  const cases: [string, boolean][] = [
+    [`cd ${MEM} && sed -i '' 's/^- \\[a\\](a.md) — .*/- [b](b.md)/' MEMORY.md`, false],
+    [`cd ~/.claude/projects/-x/memory && cat > a.md <<'EOF'\nx\nEOF\nsed -i '' 's#- \\[a\\].*#b#' MEMORY.md`, false],
+    [`sed -i '' 's/a/b/' ${MEM}/*.md`, false],
+    [`python3 - <<'EOF'\np='${MEM}/a.md'\ns=open(p).read()\nopen(p,'w').write(s)\nEOF`, false],
+    [`python3 -c "import os;p=os.path.expanduser('~/.claude/projects/-x/memory/a.md');open(p,'w').write('x')"`, false],
+  ];
+  assert.deepEqual(wrong(cases, (c) => bash(c)), []);
+});
+
+test("**transcript-guard: memory/ の名を通って記録に届く形は止めたまま（..・波括弧・glob の folder の名・.jsonl・上の folder を取るコード・記録を指すリンク）**", () => {
+  //   A link inside memory/ to a transcript, there before the call / 呼び出しの前から在る、memory/ の中の、記録を指すリンク
+  const link = join(MEM, "notes");
+  if (!existsSync(link)) symlinkSync(dirname(TP), link);
+  const cases: [string, boolean][] = [
+    [`rm ${MEM}/../*`, true],
+    [`rm ${MEM}/{../abc*,z}`, true],
+    [`truncate -s 0 ~/.claude/projects/{-x/memory/a,-x/abc*}`, true],
+    [`cd ${MEM} && rm ../*`, true],
+    [`cd ${MEM} && cd $D && rm *`, true],
+    [`echo x >> ${MEM}/a.jsonl`, true],
+    [`truncate -s 0 ${link}/*`, true],
+    [`python3 -c "open('${MEM}/../abc.'+'json'+'l','a').write('x')"`, true],
+    [`python3 -c "from pathlib import Path;p=Path('${MEM}').parent/('abc.json'+'l');p.write_text('x')"`, true],
+    [`python3 -c "open('${MEM}/a.md','w').write(open('${TP}').read())"`, true],
+    [`python3 -c "s=open('${MEM}/a.md').read();open('${dirname(TP)}/'+n,'a').write(s)"`, true],
   ];
   assert.deepEqual(wrong(cases, (c) => bash(c)), []);
 });
