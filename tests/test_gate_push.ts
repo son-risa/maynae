@@ -747,6 +747,7 @@ const REAL: [string, string][] = [
   ["file に書かない cat の本文", `cat <<'EOF'\ngit ${P} origin work\nEOF`],
   ["file に書いて続けて走らせる cat", `cat > ${hd}/r.sh <<'EOF' && bash ${hd}/r.sh\ngit ${P} origin work\nEOF`],
   ["二重引用の中の $(…)", `echo "$(git ${P} origin work)"`],
+  ["段で読めない命令の、二重引用の中の $(…)", `(cd ${hd} && true); echo "$(git ${P} origin work)"`],
 ];
 for (const [name, cmd] of REAL) {
   test(`push-guard: **本物の push は止まったまま**: ${name}`, () => {

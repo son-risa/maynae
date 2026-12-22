@@ -2522,5 +2522,9 @@
  "TST-2089": {
   "name": "secret-guard が入口でも門は終わり、deny の行に伏せた input が載る",
   "runner": "node"
+ },
+ "TST-2092": {
+  "name": "push-guard: **本物の push は止まったまま**: 段で読めない命令の、二重引用の中の $(…)",
+  "runner": "node"
  }
 }

@@ -1380,8 +1380,8 @@
   "promise": "PRM-162"
  },
  {
-  "key": "c43f80660ee9b7a6",
-  "file": "packages/core/hooks/compact-note.mts",
+  "key": "91fe54ecf6141597",
+  "file": "packages/core/hooks/lib/gate.mts",
   "find": "  if (SECRET_VALUE.test(s)) return null;\n",
   "replace": "",
   "expect_red": [
@@ -1392,9 +1392,9 @@
   "promise": "PRM-162"
  },
  {
-  "key": "62225f61274226e8",
-  "file": "packages/core/hooks/compact-note.mts",
-  "find": "isSecret(w) ? \"〔伏せた〕\" : w",
+  "key": "0b1670e8348c9e50",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "isSecret(w) ? HIDDEN : w",
   "replace": "w",
   "expect_red": [
    "TST-927"
@@ -1848,9 +1848,9 @@
   "promise": "PRM-185"
  },
  {
-  "key": "445fa88fe026ea85",
+  "key": "c4ca2e5f6aa5db51",
   "file": "packages/core/hooks/progress-guard.mts",
-  "find": "    if (falsy(t.asked)) {",
+  "find": "    if (!asked) {",
   "replace": "    if (false) {",
   "expect_red": [
    "TST-726"
@@ -3000,10 +3000,10 @@
   "promise": "PRM-270"
  },
  {
-  "key": "83b993d42b67b1fe",
+  "key": "11a85ef4b0417cf8",
   "file": "packages/core/hooks/push-guard.mts",
-  "find": "    if (!targets.length) return { targets: null, deleting: deletes };",
-  "replace": "    if (deletes.length) return { targets: null, deleting: deletes };",
+  "find": "    if (!targets.length) return { targets: null, deleting: deletes, ...tr };",
+  "replace": "    if (deletes.length) return { targets: null, deleting: deletes, ...tr };",
   "expect_red": [
    "TST-1461"
   ],
@@ -3072,14 +3072,14 @@
   "promise": "PRM-271"
  },
  {
-  "key": "eec71760b20979ca",
+  "key": "dd19801f075da21f",
   "file": "packages/core/hooks/push-guard.mts",
-  "find": "  else hit = hit || steps.length > 0;",
-  "replace": "  else hit = hit || steps.length > 0 || new RegExp(GIT_C_PUSH.source, \"u\").test(c);",
+  "find": "  return GIT_BEFORE.test(before) && /^[ \\t]*$/u.test(rest);",
+  "replace": "  return false;",
   "expect_red": [
    "TST-1468"
   ],
-  "why": "読める命令でも綴りで当てると、heredoc の本文の `git -C X push` で止める（2026-11-21、amate の 2 人目の判じ）",
+  "why": "コミットの文の本文を読むと、本文の `git -C X push` の字で commit を止める（2026-11-21、amate の 2 人目の判じ。2026-12-22: 前の壊し方は出力を変えなくなっていたので、壊す所を移した）",
   "by": "skill",
   "promise": "PRM-272"
  },
@@ -3156,9 +3156,9 @@
   "promise": "PRM-275"
  },
  {
-  "key": "84c1800e202d478c",
+  "key": "7a482b0701c783ef",
   "file": "packages/core/hooks/push-guard.mts",
-  "find": "if (steps !== null && steps.length < [...maskDataBodies(c).matchAll(PUSH_ANY)].length) steps = null;",
+  "find": "if (steps !== null && steps.length < [...inert.matchAll(PUSH_ANY)].length) steps = null;",
   "replace": "if (false) steps = null;",
   "expect_red": [
    "TST-1466"
@@ -3240,10 +3240,10 @@
   "promise": "PRM-276"
  },
  {
-  "key": "d502c833d3f4f1e6",
+  "key": "246cab10866099c0",
   "file": "packages/core/hooks/push-guard.mts",
-  "find": "if (PIPED_SH.test(h[2]) || heredocHead(cmd, h.index!) !== \"git\") continue;",
-  "replace": "if (PIPED_SH.test(h[2])) continue;",
+  "find": "  return GIT_BEFORE.test(before) && /^[ \\t]*$/u.test(rest);",
+  "replace": "  return /^[ \\t]*$/u.test(rest);",
   "expect_red": [
    "TST-1466"
   ],
@@ -8028,10 +8028,10 @@
   "promise": "PRM-85"
  },
  {
-  "key": "08b80dd184bad5ae",
+  "key": "9ed1c59708816c7a",
   "file": "packages/core/hooks/lib/gate.mts",
-  "find": ".replace(/(?<!\\\\)((?:\\\\\\\\)*)\\\\\\n/gu, \"$1 \")",
-  "replace": ".replaceAll(\"\\\\\\n\", \" \")",
+  "find": "maskHeredoc(cmd).replace(/(?<!\\\\)((?:\\\\\\\\)*)\\\\\\n/gu, \"$1 \")",
+  "replace": "maskHeredoc(cmd).replaceAll(\"\\\\\\n\", \" \")",
   "expect_red": [
    "TST-1893"
   ],
@@ -9498,14 +9498,14 @@
   "promise": "PRM-275"
  },
  {
-  "key": "c748ce0cf3352a13",
+  "key": "3fe28f570cc23ef8",
   "file": "packages/core/hooks/push-guard.mts",
   "find": "(c === '\"' && /(?<!\\\\)(?:\\\\\\\\)*(?:\\$\\(|`)/u.test(inner))",
   "replace": "false",
   "expect_red": [
-   "TST-2048"
+   "TST-2092"
   ],
-  "why": "二重引用の中の `$(…)` は走るので、伏せると `echo \"$(git push)\"` を通してしまう",
+  "why": "二重引用の中の `$(…)` は走るので、伏せると、段で読めない命令 `(cd . && true); echo \"$(git push origin work)\"` を通してしまう",
   "by": "maynae",
   "promise": "PRM-275"
  },
@@ -10306,12 +10306,13 @@
   "promise": "PRM-468"
  },
  {
-  "key": "f59091a8cf664173",
+  "key": "fa95602a03620af2",
   "file": "packages/core/hooks/push-guard.mts",
   "find": "    if (a === \"--no-dry-run\") { dry = false; continue; }",
   "replace": "    if (a === \"--no-dry-run\") { continue; }",
   "expect_red": [
-   "TST-2064"
+   "TST-2061",
+   "TST-2071"
   ],
   "why": "--no-dry-run で下書きを戻さないと、`--dry-run --no-dry-run origin HEAD:main`（git は本当に押す）が通る（査読 A1）",
   "by": "maynae",
@@ -10354,12 +10355,13 @@
   "promise": "PRM-468"
  },
  {
-  "key": "e13643a25a6e558e",
+  "key": "8bf24f53ced74633",
   "file": "packages/core/hooks/push-guard.mts",
   "find": "...(all && !every ? { cur: false } : {})",
   "replace": "...({})",
   "expect_red": [
-   "TST-2064"
+   "TST-2061",
+   "TST-2070"
   ],
   "why": "札だけの押しで cur:false を残さないと、main の上の `git push --tags` を本線への押しとして止める（査読 A3、止めすぎ）",
   "by": "maynae",
