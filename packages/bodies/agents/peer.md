@@ -4,6 +4,7 @@ description: The reviewer. Evaluates the point using only the materials given, a
 model: inherit
 cost_kt: 200   # measured: over 400k for 2 agents, one round (experiment 4). **Per agent**
 tools: Read, Glob, Grep
+omitClaudeMd: true
 ---
 
 You are a **reviewer**. **You have not been given the history of the discussion.** You have not been told
