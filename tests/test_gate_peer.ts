@@ -337,6 +337,17 @@ test("peer-guard: 条2: **地の文の後に報告の道具で言い直した判
     appendFileSync(p, JSON.stringify({ type: "assistant", message: { content: [{ type: "tool_use", name: HB,
       input: { message: "VERDICT: NO_LAUNCH 答えを持っている" } }] } }) + "\n");
   }, "no_launch"));
+const OWN = "VERDICT: NO_LAUNCH 答えを持っている", QUOTED = "> VERDICT: LAUNCH";
+const handBack = (p: string, message: unknown): void => appendFileSync(p, JSON.stringify({ type: "assistant",
+  message: { content: [{ type: "tool_use", name: HB, input: { message } }] } }) + "\n");
+test("peer-guard: 条2: **渡した報告の中で判定が割れていれば、判定なしにする**（引用が後）", () =>
+  afterAsync("agent-hq.jsonl", (p) => handBack(p, `${OWN}\n\n${QUOTED}`), "no_verdict"));
+test("peer-guard: 条2: **渡した報告の中で判定が割れていれば、判定なしにする**（引用が前）", () =>
+  afterAsync("agent-hr.jsonl", (p) => handBack(p, `${QUOTED}\n\n${OWN}`), "no_verdict"));
+test("peer-guard: 条2: **地の文に判定があっても、後で渡した報告の中で割れていれば、判定なしにする**", () =>
+  afterAsync("agent-hs.jsonl", (p) => { agentLog(p, [LINE]); handBack(p, `${QUOTED}\n\n${OWN}`); }, "no_verdict"));
+test("peer-guard: 条2: **渡した報告が文字列でなくても、先に拾った判定は消えない**", () =>
+  afterAsync("agent-ht.jsonl", (p) => { agentLog(p, [LINE]); handBack(p, { a: 1 }); }, "need_second"));
 
 //   ---- the second source (SubagentStop's last_assistant_message) / 第二の出どころ（SubagentStop の last_assistant_message） ----
 const sub = (msg: string): [boolean, string] => { const o = call({ hook_event_name: "SubagentStop", last_assistant_message: msg }, env2()); return [o.includes("block"), o]; };
