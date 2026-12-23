@@ -10785,9 +10785,9 @@
   "promise": "PRM-470"
  },
  {
-  "key": "b7ec3f0d5d656a0d",
+  "key": "78447dea4e688240",
   "file": "packages/core/hooks/peer-guard.mts",
-  "find": "if (verdictsDiffer(tx)) { found = \"split\"; continue; }",
+  "find": "if (verdictsDiffer(tx)) { if (!saysNo(found)) found = \"split\"; continue; }",
   "replace": "",
   "expect_red": [
    "TST-2098",
@@ -10800,9 +10800,9 @@
   "promise": "PRM-470"
  },
  {
-  "key": "74fba29f0c7c8643",
+  "key": "72e9731001ed171e",
   "file": "packages/core/hooks/peer-guard.mts",
-  "find": "if (verdictsDiffer(tx)) { found = \"split\"; continue; }",
+  "find": "if (verdictsDiffer(tx)) { if (!saysNo(found)) found = \"split\"; continue; }",
   "replace": "if (verdictsDiffer(tx)) continue;",
   "expect_red": [
    "TST-2100",
@@ -11007,5 +11007,197 @@
   "why": "dir の名を見ないと、語の名の dir の中の文書が通る",
   "by": "maynae",
   "promise": "PRM-472"
+ },
+ {
+  "key": "64c4e7b14b44dfb7",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "if (!saysNo(found)) found = \"split\";",
+  "replace": "found = \"split\";",
+  "expect_red": [
+   "TST-2117"
+  ],
+  "why": "前に読んだ NO_LAUNCH まで消すと、先に記録した LAUNCH 2 つで起動が通る（2026-12-24）",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "4d407c5b7e02b056",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "depth === 0 ? markSed(cmd) : { text: cmd, back: (w: string) => w }",
+  "replace": "markSed(cmd)",
+  "expect_red": [
+   "TST-2116"
+  ],
+  "why": "ほかの引用の中の式は、外の殻が先に展開するので、書いた字のとおりには渡らない（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-473"
+ },
+ {
+  "key": "5c786f97a8fc6bf7",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": " || /<<-?[ \\t]*[^\\s'\"]/u.test(cmd)",
+  "replace": "",
+  "expect_red": [
+   "TST-2116"
+  ],
+  "why": "引用の無い heredoc は一重引用の中も展開する（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-473"
+ },
+ {
+  "key": "2e2876fb0e0034a3",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "/[\\uE000\\uE001]/u.test(cmd) || ",
+  "replace": "",
+  "expect_red": [
+   "TST-2116"
+  ],
+  "why": "命令に印と同じ字があると、書く先の名が別の字に戻り、記録を見失う（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-473"
+ },
+ {
+  "key": "70f18a79f940e868",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "[gpI0-9]*)$/u",
+  "replace": "[gpI0-9]*.*)$/u",
+  "expect_red": [
+   "TST-2116"
+  ],
+  "why": "w の旗を許すと、sed の式が別の file に書く（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-473"
+ },
+ {
+  "key": "c4ec2a855e2492a0",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "seg[0] !== \"sed\" || ",
+  "replace": "",
+  "expect_red": [
+   "TST-2116"
+  ],
+  "why": "gsed は -i の後の空の字を file と読み、旗の並びが違う（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-473"
+ },
+ {
+  "key": "8d30b259e1dd6436",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "seg[1] !== \"-i\" || ",
+  "replace": "",
+  "expect_red": [
+   "TST-2116"
+  ],
+  "why": "-ie では次の語が式で、一重引用の字は file になる（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-473"
+ },
+ {
+  "key": "5751435471764e82",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": " || seg[2] !== \"\"",
+  "replace": "",
+  "expect_red": [
+   "TST-2116"
+  ],
+  "why": "-i の次が空の字でないと、一重引用の字が式とは限らない（-f なら台本の file）（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-473"
+ },
+ {
+  "key": "6ebdeb6d74f685e0",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "/^\\uE000\\d+\\uE001$/u.test(seg[at] ?? \"\") && ",
+  "replace": "",
+  "expect_red": [
+   "TST-2116"
+  ],
+  "why": "式が一重引用の印でなければ、殻が展開した字が渡る（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-473"
+ },
+ {
+  "key": "8ae5116855bcfaf3",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "files.length > 0 && ",
+  "replace": "",
+  "expect_red": [
+   "TST-2116"
+  ],
+  "why": "書く先の無い sed は、書く先を後から渡されうる（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-473"
+ },
+ {
+  "key": "a1ddd0bd5e8b3e28",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "files.every((f) => MD_NAME",
+  "replace": "files.some((f) => MD_NAME",
+  "expect_red": [
+   "TST-2116"
+  ],
+  "why": "書く先の 1 つでも読めなければ、記録に届きうる（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-473"
+ },
+ {
+  "key": "388859b261df9431",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "[\\p{L}\\p{N}_./][\\p{L}\\p{N}_./-]*\\.md$",
+  "replace": ".*\\.md$",
+  "expect_red": [
+   "TST-2116"
+  ],
+  "why": "殻が展開する字のある名は、どの file か読めない（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-473"
+ },
+ {
+  "key": "029035f069b5cca3",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "if (isLog(f, here, rs)) hits.push(`sed -i ${f}`);",
+  "replace": ";",
+  "expect_red": [
+   "TST-2116"
+  ],
+  "why": ".md の名のリンクが記録を指していれば、書く先は記録（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-473"
+ },
+ {
+  "key": "6cfd8dd7aafdf283",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "marked.map(marks.back)",
+  "replace": "[...marked]",
+  "expect_red": [
+   "TST-2116"
+  ],
+  "why": "通す形でない段の印を元の字へ戻さないと、今まで止めた命令を通す（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-473"
+ },
+ {
+  "key": "72cc18e6c51499d6",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "const notes = sedNotes(marked);",
+  "replace": "const notes = null as string[] | null;",
+  "expect_red": [
+   "TST-2115"
+  ],
+  "why": "式を道と読むと、中の [ や * を記録に届く glob と取り違え、覚え書きの直しを止める（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-473"
+ },
+ {
+  "key": "be93ef0c97e21319",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "seg[3] === \"-e\" ? 4 : 3",
+  "replace": "3",
+  "expect_red": [
+   "TST-2115"
+  ],
+  "why": "-e を付けた同じ形の覚え書きの直しを止める（2026-12-22、覚え書きの止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-473"
  }
 ]

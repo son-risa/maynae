@@ -404,8 +404,8 @@
     "P-OOR-SHELLTEXT",
     "P-OOR-SCRIPTFILE"
    ],
-   "en": "transcript-guard does not stop a Bash command that only reads a transcript (cat, grep, tail, copying it out of the folder, python that only opens it to read, a find whose every -exec or -execdir runs stat, ls, grep, wc, cat, head or tail and that has no -delete, -ok, -fprint or -fls, in a command with no word only the shell can open and no xargs), a copy into a memory/ folder, or moving a whole conversation folder.",
-   "ja": "transcript-guard は、会話の記録を読むだけの Bash（cat・grep・tail・置き場の外への写し・読むだけの python・-exec と -execdir が全部 stat・ls・grep・wc・cat・head・tail で、-delete・-ok・-fprint・-fls が無く、命令のどこにも殻にしか開けない語と xargs が無い find）、memory/ の folder への写し、会話の folder ごとの移しを止めない。"
+   "en": "transcript-guard does not stop a Bash command that only reads a transcript (cat, grep, tail, copying it out of the folder, python that only opens it to read, a find whose every -exec or -execdir runs stat, ls, grep, wc, cat, head or tail and that has no -delete, -ok, -fprint or -fls, in a command with no word only the shell can open and no xargs), a copy into a memory/ folder, a `sed -i ''` with one single-quoted substitute or delete expression whose written files are all .md names (even with [ or * in the expression), or moving a whole conversation folder.",
+   "ja": "transcript-guard は、会話の記録を読むだけの Bash（cat・grep・tail・置き場の外への写し・読むだけの python・-exec と -execdir が全部 stat・ls・grep・wc・cat・head・tail で、-delete・-ok・-fprint・-fls が無く、命令のどこにも殻にしか開けない語と xargs が無い find）、memory/ の folder への写し、一重引用の置き換えか削除の式 1 つで、書く先が全部 .md の名の `sed -i ''`（式の中に [ や * があってもよい）、会話の folder ごとの移しを止めない。"
   },
   {
    "id": "RD-32",

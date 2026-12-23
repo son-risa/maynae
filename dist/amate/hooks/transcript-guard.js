@@ -138,6 +138,29 @@ function findReads(cmd        )          {
   const runs = [...flat.matchAll(/-exec(?:dir)?(?:\s+(\S+))?/gu)].map((m) => m[1] ?? "");
   return runs.length > 0 && runs.every((w) => FIND_READ.test(w));
 }
+//   One substitution or deletion with nothing that names a file (no w, r or e) / 置き換えか行の削除 1 つ。file を名指す w・r・e は無い
+const SED_EXPR = /^(?:\d+|\/(?:\\.|[^/\\])*\/)?(?:d|s([/#|,@%:])(?:\\.|(?!\1)[^\\])*\1(?:\\.|(?!\1)[^\\])*\1[gpI0-9]*)$/u;
+//   A name ending in .md with nothing the shell expands / 殻が展開する物の無い、.md で終わる名
+const MD_NAME = /^(?:~\/)?[\p{L}\p{N}_./][\p{L}\p{N}_./-]*\.md$/u;
+/** Put a mark in place of each single-quoted sed expression before the command is split (the quotes are gone after it), so a word that is the
+ *  mark alone is one the shell passes as it is. An unquoted heredoc expands even inside single quotes, so then there is no mark /
+ *  命令を段に割る前に、一重引用の sed の式を印に替える（割った後では引用が見えない）。印だけの語は、殻がそのまま渡す語。
+ *  引用の無い heredoc は一重引用の中も展開するので、そのときは印を付けない */
+function markSed(cmd        )                                                {
+  const kept           = [];
+  if (/[\uE000\uE001]/u.test(cmd) || /<<-?[ \t]*[^\s'"]/u.test(cmd)) return { text: cmd, back: (w) => w };
+  const text = cmd.replace(/(?<=[ \t])'([^'\n]+)'/gu, (all, x        ) => SED_EXPR.test(x) ? `'\uE000${kept.push(x) - 1}\uE001'` : all);
+  return { text, back: (w) => w.replace(/\uE000(\d+)\uE001/gu, (_, n        ) => kept[Number(n)]) };
+}
+/** The files of `sed -i '' [-e] <mark> <name>.md…`, the whole step and nothing else (null: another form). The expression is not a path, so its
+ *  [ and * are not globs (2026-12-22: `cd …/memory && sed -i '' 's/^- \[x\].*…/' MEMORY.md` was stopped) /
+ *  段の全部が `sed -i '' [-e] <印> <名>.md…` のときの file（ほかの形は null）。式は道でないので、中の [ や * は glob ではない */
+function sedNotes(seg                   )                  {
+  if (seg[0] !== "sed" || seg[1] !== "-i" || seg[2] !== "") return null;
+  const at = seg[3] === "-e" ? 4 : 3;
+  const files = seg.slice(at + 1);
+  return /^\uE000\d+\uE001$/u.test(seg[at] ?? "") && files.length > 0 && files.every((f) => MD_NAME.test(f)) ? files : null;
+}
 const bodies = (cmd        )         => [...cmd.matchAll(HEREDOC)].map((m) => m[3]).join("\n");
 
 /** The words of a Bash command that write a transcript (empty: none) / Bash の命令の中で、記録に書く語（空なら無い） */
@@ -147,13 +170,18 @@ export function bashHits(cmd        , cwd        , rs                   , depth 
   if (depth > 4) return namesFolder(cmd, rs) || /\.jsonl/iu.test(cmd) ? ["(nested too deep / 入れ子が深すぎる)"] : [];
   //   Process substitution: read what is inside as a command of its own / プロセス置換の中は、それだけで命令として読む
   for (const m of cmd.matchAll(/[<>]\(([^()]{0,4000})\)/gu)) hits.push(...bashHits(m[1], cwd, rs, depth + 1));
-  const segs = segments(cmd, { newline: true, nested: true });
+  //   Only in the command itself: a text inside another's quotes was expanded by the outer shell first / 命令そのものだけ。ほかの引用の中の字は、外の殻が先に展開する
+  const marks = depth === 0 ? markSed(cmd) : { text: cmd, back: (w        ) => w };
+  const segs = segments(marks.text, { newline: true, nested: true });
   if (segs === null) {
     //   Unreadable: close when it names a transcript and looks like a write / 読めない: 記録を名指し、書く形に見えれば閉じる
     return namesFolder(cmd, rs) && /(>|\btee\b|\bsed\b.*-i|\b(mv|cp|rm|ln|truncate)\b|\bwrite)/u.test(cmd) ? ["(unreadable / 読めない命令)"] : [];
   }
   let here = cwd;
-  for (const seg of segs) {
+  for (const marked of segs) {
+    const notes = sedNotes(marked);
+    if (notes) { for (const f of notes) if (isLog(f, here, rs)) hits.push(`sed -i ${f}`); continue; }
+    const seg = marked.map(marks.back);
     //   Redirections: the word after > or >> is a write target / リダイレクトの先は書く先
     const words           = [];
     for (let i = 0; i < seg.length; i++) {

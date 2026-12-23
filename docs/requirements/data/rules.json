@@ -661,8 +661,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/transcript-guard.mts:265",
-   "why": "transcript-guard.mts:264 not_transcript が skip、265 が deny transcript_write。文に「通す語はありません」と在る",
+   "at": "packages/core/hooks/transcript-guard.mts:293",
+   "why": "transcript-guard.mts:292 not_transcript が skip、293 が deny transcript_write。文に「通す語はありません」と在る",
    "doubt": {
     "ja": "門の文（gate_messages.json の transcript-guard.transcript_write）は「門は利用者の一言（allow DISCARD など）を記録から読む」と書くが、allow DISCARD は記録でなく命令の文から読む（discard-guard.mts:265）。記録から読むのは allow NPM と allow ROUND。",
     "en": "The gate's message says gates read the user's word (allow DISCARD and so on) from the transcript, but allow DISCARD is read from the command text (discard-guard.mts:265). Only allow NPM and allow ROUND are read from the transcript."
