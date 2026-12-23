@@ -942,8 +942,8 @@
     "en": "A review subagent x launch (Agent)"
    },
    "when": {
-    "ja": "門番の判定が「起こさない」だったとき。",
-    "en": "The gatekeeper's verdict was \"do not launch\"."
+    "ja": "門番の判定が「起こさない」だったとき。1 つの文に LAUNCH と NO_LAUNCH の両方があれば「起こさない」と読む。",
+    "en": "The gatekeeper's verdict was \"do not launch\". A text with both LAUNCH and NO_LAUNCH counts as \"do not launch\"."
    },
    "decision": "止める",
    "opener": {
