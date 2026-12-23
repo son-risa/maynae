@@ -401,6 +401,21 @@ function cdDirs(steps            , cwd        )           {
   }
   return dirs;
 }
+//   A glob written for documents or patches (`docs/*.md`, `patches/*.patch`) is not aimed at a secret: a name of letters, digits, "_" and
+//   "-" that holds the credential(s) word joined with "-" (`deploy-credentials.md`) passes (2026-12-23). Every other name with the word is still
+//   stopped (the word alone, "_", ".", a space or a second extension by it), and so are a dir so named and every other secret name /
+//   文書かパッチのための glob（`docs/*.md`・`patches/*.patch`）は秘密を狙っていない: 英数字・「_」・「-」だけの名で、credential(s) の語を「-」で
+//   つないだ物（`deploy-credentials.md`）は通す（2026-12-23）。語を持つほかの名は止めたまま（語だけの名、語に「_」「.」空白や 2 つ目の拡張子が
+//   付く名）。その名の dir の中と、ほかの秘密の名も止める
+const DOC_GLOB = /\.(?:md|patch)$/u;
+const DOC_NAME = new RegExp(`^(?:[\\w-]*-credent${I}als?(?:-[\\w-]*)?|credent${I}als?-[\\w-]*)\\.(?:md|patch)$`, "iu");
+/** Whether a name that a document glob opens to is only a document; `at` is the dir it is in /
+ *  文書の glob が広げた名が、ただの文書か。`at` はその名が在る dir */
+const docName = (basePat        , at        , n        )          =>
+  DOC_GLOB.test(unescape(basePat))
+  && DOC_NAME.test(n)
+  && !SECRET.test(join(at, n))
+  && !fileArg(join(at, "x.md"));
 /** The first glob word in a command that the shell opens to a file with a secret name, outside a step that only looks at names or sizes /
  *  命令の中で、殻が秘密の名の file に広げる最初の glob の語。名前か大きさを見るだけの段のものは除く */
 export function globAny(cmd        , cwd = "", depth = 0)                {
@@ -453,7 +468,8 @@ export function globAny(cmd        , cwd = "", depth = 0)                {
       const dotPat = basePat.startsWith("\\.");
       for (const at of isAbsolute(dir) ? [dir] : dirs.map((d) => join(d, dir))) {
         if (listDir(at).some((n) => re.test(n) && (dots || dotPat || !n.startsWith(".")) && n !== "." && n !== ".."
-          && fileArg((k < 0 ? "" : unescape(dirPat) + "/") + n) && isFile(join(at, n)))) return g.text;
+          && fileArg((k < 0 ? "" : unescape(dirPat) + "/") + n) && !docName(basePat, at, n)
+          && isFile(join(at, n)))) return g.text;
       }
     }
   }

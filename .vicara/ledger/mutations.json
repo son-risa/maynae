@@ -10835,5 +10835,177 @@
   "why": "割れた報告を「まだ書いていない」と同じに扱うと、SubagentStop で控えた LAUNCH が戻る",
   "by": "maynae",
   "promise": "PRM-470"
+ },
+ {
+  "key": "ecd9e8bb526b101e",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": " && !findReads(cmd)) {",
+  "replace": ") {",
+  "expect_red": [
+   "TST-2103"
+  ],
+  "why": "読むだけの find を外さないと、記録の時刻や大きさを見るだけの命令が止まる",
+  "by": "maynae",
+  "promise": "PRM-471"
+ },
+ {
+  "key": "d1cb6287ed606c36",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "  const joined = cmd.replace(/\\\\\\n/gu, \"\");",
+  "replace": "  const joined = cmd;",
+  "expect_red": [
+   "TST-2104"
+  ],
+  "why": "行のつなぎを外さないと、改行をはさんで割った消す旗が通る",
+  "by": "maynae",
+  "promise": "PRM-471"
+ },
+ {
+  "key": "af88e299fe9b929b",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "  const flat = joined.replace(/['\"\\\\]/gu, \"\");",
+  "replace": "  const flat = joined;",
+  "expect_red": [
+   "TST-2104"
+  ],
+  "why": "引用符と「\\」を落とさないと、割って書いた消す旗（-'delete'）が読むだけの find と並んで通る",
+  "by": "maynae",
+  "promise": "PRM-471"
+ },
+ {
+  "key": "ee754485531b7ea2",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "  if (/-(?:delete|ok|fprint|fls)/u.test(flat)) return false;",
+  "replace": "",
+  "expect_red": [
+   "TST-2104"
+  ],
+  "why": "消す旗と file に書く旗を見ないと、読むだけの -exec に並べた消す find が通る",
+  "by": "maynae",
+  "promise": "PRM-471"
+ },
+ {
+  "key": "2f0a2b28bf59355c",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "  if (/[$`]|\\{[^}]|\\bxargs\\b/u.test(flat.replace(/\\$(?:HOME|\\{HOME\\})(?=\\/)/gu, \"\"))) return false;",
+  "replace": "",
+  "expect_red": [
+   "TST-2104"
+  ],
+  "why": "殻にしか開けない語を見ないと、変数に入れた消す旗が通る",
+  "by": "maynae",
+  "promise": "PRM-471"
+ },
+ {
+  "key": "a0a90b3976afeeef",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "|\\bxargs\\b/u.test(flat",
+  "replace": "/u.test(flat",
+  "expect_red": [
+   "TST-2104"
+  ],
+  "why": "xargs を見ないと、xargs が find に足す旗（中身は命令の字から読めない）が通る",
+  "by": "maynae",
+  "promise": "PRM-471"
+ },
+ {
+  "key": "01a1c064603d7539",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "flat.replace(/\\$(?:HOME|\\{HOME\\})(?=\\/)/gu, \"\")",
+  "replace": "flat",
+  "expect_red": [
+   "TST-2103"
+  ],
+  "why": "$HOME を除かないと、置き場を $HOME で書いた読むだけの find まで止まる",
+  "by": "maynae",
+  "promise": "PRM-471"
+ },
+ {
+  "key": "0ff132965e8da6f7",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": " && runs.every((w) => FIND_READ.test(w));",
+  "replace": ";",
+  "expect_red": [
+   "TST-2104"
+  ],
+  "why": "走らせる道具を見ないと、消す道具や殻を走らせる find が通る",
+  "by": "maynae",
+  "promise": "PRM-471"
+ },
+ {
+  "key": "cda825ecf2ced4e6",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "const FIND_READ = /^(?:",
+  "replace": "const FIND_READ = /(?:",
+  "expect_red": [
+   "TST-2104"
+  ],
+  "why": "名の頭を留めないと、同じ名の自作の台本（./cat）を読むだけの道具と読む",
+  "by": "maynae",
+  "promise": "PRM-471"
+ },
+ {
+  "key": "f8feeb12727436cd",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": " && !docName(basePat, at, n)",
+  "replace": "",
+  "expect_red": [
+   "TST-2105"
+  ],
+  "why": "文書の glob を外さないと、説明の文書を並べて読む命令が止まる",
+  "by": "maynae",
+  "promise": "PRM-472"
+ },
+ {
+  "key": "39ed1fe410d99328",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  DOC_GLOB.test(unescape(basePat))\n",
+  "replace": "  true\n",
+  "expect_red": [
+   "TST-2106"
+  ],
+  "why": "拡張子を見ないと、何にでも広がる glob が語つきの名の file を通す",
+  "by": "maynae",
+  "promise": "PRM-472"
+ },
+ {
+  "key": "f5a53e7c289d7b9d",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  && DOC_NAME.test(n)\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2107",
+   "TST-2108",
+   "TST-2111",
+   "TST-2112",
+   "TST-2113"
+  ],
+  "why": "名の形を見ないと、語そのものの名や写しの名に置いた資格情報が通る",
+  "by": "maynae",
+  "promise": "PRM-472"
+ },
+ {
+  "key": "219193443d8963b8",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  && !SECRET.test(join(at, n))\n",
+  "replace": "",
+  "expect_red": [
+   "TST-2109"
+  ],
+  "why": "ほかの秘密の名を見ないと、秘密の置き場の写しに .md を付けた物が通る",
+  "by": "maynae",
+  "promise": "PRM-472"
+ },
+ {
+  "key": "40bf5e1b9661f9bf",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "  && !fileArg(join(at, \"x.md\"));",
+  "replace": "  ;",
+  "expect_red": [
+   "TST-2114"
+  ],
+  "why": "dir の名を見ないと、語の名の dir の中の文書が通る",
+  "by": "maynae",
+  "promise": "PRM-472"
  }
 ]

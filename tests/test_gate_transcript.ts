@@ -100,6 +100,56 @@ test("**transcript-guard: 読むだけの Bash は通す（tail・別の file �
   assert.deepEqual(wrong(cases, (c) => bash(c)), []);
 });
 
+test("**transcript-guard: find が記録に読むだけの道具（stat・ls・grep・wc・cat・head・tail）を走らせるのは通す**", () => {
+  const cases: [string, boolean][] = [
+    [`find ~/.claude/projects -name '*.jsonl' -exec stat -f '%m %N' {} +`, false],
+    [`find ~/.claude/projects -name '*.jsonl' -exec /usr/bin/stat -f '%m %N' {} \\;`, false],
+    [`find ~/.claude/projects -name '*.jsonl' -mtime -7 -exec grep -l allow {} + | head`, false],
+    [`find ~/.claude/projects/-x -name '*.jsonl' -exec ls -la {} \\; -exec wc -l {} \\;`, false],
+    [`find $HOME/.claude/projects -name '*.jsonl' -exec ls -la {} \\; 2>/dev/null; echo done`, false],
+    [`cd /tmp && find "\${HOME}/.claude/projects" -name '*.jsonl' -exec stat -f %z {} + | sort -n | tail -3`, false],
+  ];
+  assert.deepEqual(wrong(cases, (c) => bash(c)), []);
+});
+
+test("**transcript-guard: find が記録を消す・書く・知らない道具を走らせるなら、読むだけの -exec が並んでいても止める**", () => {
+  const cases: [string, boolean][] = [
+    [`find ~/.claude/projects -name '*.jsonl' -exec cat {} \\; -exec rm {} \\;`, true],
+    [`find ~/.claude/projects -name '*.jsonl' -exec cat {} + -delete`, true],
+    [`find ~/.claude/projects -name '*.jsonl' -exec cat {} + -fprint /tmp/x`, true],
+    [`find ~/.claude/projects -name '*.jsonl' -exec cat {} + -ok rm {} \\;`, true],
+    [`find ~/.claude/projects -name '*.jsonl' -exec sh -c 'cat "$1"' _ {} \\;`, true],
+    [`find ~/.claude/projects -name '*.jsonl' -exec ./cat {} \\;`, true],
+    [`find ~/.claude/projects -name '*.jsonl' -exec $TOOL {} \\;`, true],
+    [`find ~/.claude/projects -name '*.jsonl' -delete`, true],
+    //   Flags split by quotes or "\\", and words only the shell can open / 引用符や「\\」で割った旗と、殻にしか開けない語
+    [`find ~/.claude/projects -name '*.jsonl' -'delete' -exec cat {} +`, true],
+    [`find ~/.claude/projects -name '*.jsonl' -exec cat {} \\; -'delete'`, true],
+    [`find ~/.claude/projects -name '*.jsonl' -exec cat {} \\; -de\\lete`, true],
+    [`find ~/.claude/projects -name '*.jsonl' -exec cat {} \\; -ex'ec' rm {} \\;`, true],
+    [`find ~/.claude/projects -name '*.jsonl' $A -exec cat {} +`, true],
+    [`find ~/.claude/projects -name '*.jsonl' -exec cat {} \\; $A`, true],
+    [`find ~/.claude/projects -name '*.jsonl' -exec cat {} ';' $A`, true],
+    [`find ~/.claude/projects -name '*.jsonl' -exec cat {} + -$D`, true],
+    [`find ~/.claude/projects -name '*.jsonl' -exec cat {} + -{delete,print}`, true],
+    [`find ~/.claude/projects -name '*.jsonl' -exec cat '{}' + $A`, true],
+    [`find ~/.claude/projects -name '*.jsonl' -exec cat {} \\; 2>/dev/null $A`, true],
+    [`find ~/.claude/projects -name '*.jsonl' -exec cat {} + 2>&1 $A`, true],
+    [`find ~/.claude/projects -name '*.jsonl' -exec cat {} \\; -exec ls $A`, true],
+    [`find ~/.claude/projects -name '*.jsonl' -\\\ndelete -exec cat {} +`, true],
+    [`find ~/.claude/projects *(.) $A -exec cat {} +`, true],
+    [`find ~/.claude/projects -name '*.jsonl' -exec cat {} +; f''ind ~/.claude/projects -exec cat {} + $A`, true],
+    //   A quote, a comment or a redirection before the variable / 変数の前に引用・註・書き出しが在る形
+    [`echo 'find logs'; find ~/.claude/projects -name '*.jsonl' -exec cat {} ';' $A`, true],
+    [`# find's logs\nfind ~/.claude/projects -name '*.jsonl' -exec cat {} ';' $A`, true],
+    [`find ~/.claude/projects -name \\\\';' $A -exec cat {} +`, true],
+    [`find ~/.claude/projects -name '*.jsonl' -exec cat {} + <&0 $A`, true],
+    [`x=$(find ~/.claude/projects -name '*.jsonl' -exec stat -f %z {} +); echo "$x"`, true],
+    [`echo x | xargs find ~/.claude/projects -name '*.jsonl' -exec cat {} +`, true],
+  ];
+  assert.deepEqual(wrong(cases, (c) => bash(c)), []);
+});
+
 test("**transcript-guard: Write・Edit は記録の .jsonl だけを止め、memory の file と置き場の外の .jsonl は通す。この会話の transcript_path の置き場も見る**", () => {
   //   A transcript folder outside the home (CLAUDE_CONFIG_DIR not set): known only from transcript_path / 家の外の記録の置き場。transcript_path からだけ分かる
   const other = join(wk, "cfg", "projects", "-y", "s.jsonl");

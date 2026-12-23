@@ -19,7 +19,7 @@ AI が会話の記録（`~/.claude/projects` の下の `.jsonl` の file）に�
   - そこへの `sort -o`・`curl -o`・`wget -O`。置き場の中への `tar -C`・`unzip -d`。そこへの `find … -delete`・`-exec`。
   - python・node・perl・ruby などの 1 行のコードで、置き場の名を書き、書き込みの関数を呼ぶもの。
   `bash -c`・`eval`・`xargs`・包みの語（`sudo`・`env`・`timeout` など）・`<(…)` の中も読みます。読めない命令は、置き場の名があり書き込みに見えれば止めます。
-- 通すもの: 読むだけの呼び出し（`cat`・`grep`・`tail`、置き場の外への写し、読むためだけに開くコード）、`memory/` の下の file、置き場の中で会話の folder ごと名前を変える `mv`。
+- 通すもの: 読むだけの呼び出し（`cat`・`grep`・`tail`、置き場の外への写し、読むためだけに開くコード）、`-exec`・`-execdir` が全部、読むだけの道具（`stat`・`ls`・`grep`・`wc`・`cat`・`head`・`tail`）を走らせ、`-delete`・`-ok`・`-fprint`・`-fls` の無い `find`（命令のどこかに、`$HOME/` 以外の `$X`・`$(…)`・`{a,b}` のような殻にしか開けない語か `xargs` があれば通しません）、`memory/` の下の file、置き場の中で会話の folder ごと名前を変える `mv`。
 - 見えないもの: `$HOME` 以外の変数に入れた道、記録に書く台本の file（`python3 x.py`）。
 
 ## 通る道
