@@ -12,7 +12,7 @@ A body is the definition of a subagent that Claude Code starts. Each lives in `p
 | `peer` | The reviewer. Judges the point from the given material only and returns structured judgments. Not told what other reviewers said. | Read, Glob, Grep |
 | `replicator` | Checks the named facts for real and returns only what it observed. Not told the point at issue. | Read, Glob, Grep, Bash |
 | `blind-reader` | Reads only the task text and checks whether the setter's expected answer can be guessed from it. | none (a gate refuses every call) |
-| `clusterer` | Receives judgments with their sources hidden and groups those that point at the same claim. Does not judge correctness. | Read |
+| `clusterer` | Receives judgments with their sources hidden and groups those that point at the same claim. Does not judge correctness. Runs on Sonnet; the other four run on the model of the conversation that starts them. | Read |
 
 ## What the definition binds and what the gates bind
 

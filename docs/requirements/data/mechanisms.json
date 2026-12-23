@@ -384,7 +384,7 @@
       "tools": [
         "Read"
       ],
-      "model": "inherit"
+      "model": "sonnet"
     },
     {
       "name": "gatekeeper",

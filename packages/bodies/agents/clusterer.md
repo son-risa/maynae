@@ -1,7 +1,7 @@
 ---
 name: clusterer
 description: The clustering agent. Receives several judgments with their sources hidden, and groups those that point to the same claim. Does not check correctness. Does not write which is better. Does not guess who wrote what.
-model: inherit
+model: sonnet
 cost_kt: 20   # estimate: only reads a list of judgments
 tools: Read
 omitClaudeMd: true
