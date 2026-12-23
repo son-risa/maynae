@@ -340,12 +340,12 @@ test("peer-guard: 条2: **地の文の後に報告の道具で言い直した判
 const OWN = "VERDICT: NO_LAUNCH 答えを持っている", QUOTED = "> VERDICT: LAUNCH";
 const handBack = (p: string, message: unknown): void => appendFileSync(p, JSON.stringify({ type: "assistant",
   message: { content: [{ type: "tool_use", name: HB, input: { message } }] } }) + "\n");
-test("peer-guard: 条2: **渡した報告の中で判定が割れていれば、判定なしにする**（引用が後）", () =>
-  afterAsync("agent-hq.jsonl", (p) => handBack(p, `${OWN}\n\n${QUOTED}`), "no_verdict"));
-test("peer-guard: 条2: **渡した報告の中で判定が割れていれば、判定なしにする**（引用が前）", () =>
-  afterAsync("agent-hr.jsonl", (p) => handBack(p, `${QUOTED}\n\n${OWN}`), "no_verdict"));
-test("peer-guard: 条2: **地の文に判定があっても、後で渡した報告の中で割れていれば、判定なしにする**", () =>
-  afterAsync("agent-hs.jsonl", (p) => { agentLog(p, [LINE]); handBack(p, `${QUOTED}\n\n${OWN}`); }, "no_verdict"));
+test("peer-guard: 条2: **渡した報告の中で判定が割れていれば、NO_LAUNCH と読む**（引用が後）", () =>
+  afterAsync("agent-hq.jsonl", (p) => handBack(p, `${OWN}\n\n${QUOTED}`), "no_launch"));
+test("peer-guard: 条2: **渡した報告の中で判定が割れていれば、NO_LAUNCH と読む**（引用が前）", () =>
+  afterAsync("agent-hr.jsonl", (p) => handBack(p, `${QUOTED}\n\n${OWN}`), "no_launch"));
+test("peer-guard: 条2: **地の文に LAUNCH があっても、後で渡した報告の中で割れていれば、NO_LAUNCH と読む**", () =>
+  afterAsync("agent-hs.jsonl", (p) => { agentLog(p, [LINE]); handBack(p, `${QUOTED}\n\n${OWN}`); }, "no_launch"));
 test("peer-guard: 条2: **地の文の NO_LAUNCH は、後で渡した報告の中で判定が割れていても残る**（前の LAUNCH 2 つで通さない）", () => {
   const g = fresh();
   for (const n of ["agent-n1.jsonl", "agent-n2.jsonl"]) { agentLog(join(g, n), [LINE]); postAsync(GK, T, join(g, n)); }
@@ -354,6 +354,26 @@ test("peer-guard: 条2: **地の文の NO_LAUNCH は、後で渡した報告の�
   agentLog(p, [OWN]);
   handBack(p, `${OWN}\n\n${QUOTED}`);
   postAsync(GK, T, p);
+  const [ok, got] = decided(preP(PROBE, T), "deny", "no_launch");
+  assert.ok(ok, `弾いた理由: ${got}`);
+});
+const afterTwo = (write: (p: string) => void): void => {
+  const g = fresh();
+  for (const n of ["agent-t1.jsonl", "agent-t2.jsonl"]) { agentLog(join(g, n), [LINE]); postAsync(GK, T, join(g, n)); }
+  assert.ok(!pre(PROBE, T)[0], "LAUNCH 2 つで通る土台");
+  const p = join(g, "agent-t3.jsonl");
+  write(p);
+  postAsync(GK, T, p);
+  const [ok, got] = decided(preP(PROBE, T), "deny", "no_launch");
+  assert.ok(ok, `弾いた理由: ${got}`);
+};
+test("peer-guard: 条2: **先に LAUNCH が 2 つあっても、判定の割れた報告 1 つで止まる**", () =>
+  afterTwo((p) => handBack(p, `${QUOTED}\n\n${OWN}`)));
+test("peer-guard: 条2: **先に LAUNCH が 2 つあっても、判定の割れた地の文 1 つで止まる**（引用が前）", () =>
+  afterTwo((p) => agentLog(p, [`${QUOTED}\n\n${OWN}`])));
+test("peer-guard: 条2: **その場で返った答えの中で判定が割れていれば、NO_LAUNCH と読む**（引用が前）", () => {
+  fresh();
+  post(GK, T, `${QUOTED}\n\n${OWN}`);
   const [ok, got] = decided(preP(PROBE, T), "deny", "no_launch");
   assert.ok(ok, `弾いた理由: ${got}`);
 });
@@ -404,14 +424,20 @@ test("peer-guard: 条2: **SubagentStop が5回鳴っても、判定は1回ぶん
   const [ok, got] = decided(preP(PROBE, T), "deny", "need_second");
   assert.ok(ok, `弾いた理由: ${got}`);
 });
-test("peer-guard: 条2: **渡した報告の中で判定が割れていれば、SubagentStop で控えた判定も使わない**", () => {
+test("peer-guard: 条2: **渡した報告の中で判定が割れていれば、SubagentStop で控えた LAUNCH を使わない**", () => {
   const p = join(fresh(), "agent-hv.jsonl");
   agentLog(p, [LINE]);
   handBack(p, `${QUOTED}\n\n${OWN}`);
   postAsync(GK, T, p);
   sub(LINE);
   assert.ok(isRow(lastRow(), "note", "gate_sub_noted"), JSON.stringify(lastRow()));
-  const [ok, got] = decided(preP(PROBE, T), "deny", "no_verdict");
+  const [ok, got] = decided(preP(PROBE, T), "deny", "no_launch");
+  assert.ok(ok, `弾いた理由: ${got}`);
+});
+test("peer-guard: 条2: **SubagentStop の本文で判定が割れていれば、NO_LAUNCH を控える**（引用が前）", () => {
+  postAsync(GK, T, join(fresh(), "agent-hw.jsonl"));   // **not made on purpose** / **わざと作らない**
+  sub(`${QUOTED}\n\n${OWN}`);
+  const [ok, got] = decided(preP(PROBE, T), "deny", "no_launch");
   assert.ok(ok, `弾いた理由: ${got}`);
 });
 test("peer-guard: 条2: **拾い直しても NO_LAUNCH は押し切れない**", () => {

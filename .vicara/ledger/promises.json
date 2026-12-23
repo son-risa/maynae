@@ -3207,7 +3207,7 @@
   "check": "TS の試験 test_gate_log_input.ts: 断片から組み立てた秘密の値は、Bash の input に出ない"
  },
  "PRM-470": {
-  "text": "背景で起動した門番の判定は、門番自身の記録から読む。読むのは門番が書いた地の文と、報告を渡す道具 SubagentHandback の message の 2 か所で、最後の判定を採る。課題文（user の側）、ほかの道具の入力、SubagentHandback のほかの欄にある VERDICT の行は拾わない。渡した報告の中に LAUNCH と NO_LAUNCH の両方があれば、判定なしにする。ただし、その報告より前に読んだ判定が NO_LAUNCH なら、それを残す（2026-12-24）",
+  "text": "背景で起動した門番の判定は、門番自身の記録から読む。読むのは門番が書いた地の文と、報告を渡す道具 SubagentHandback の message の 2 か所で、判定のある最後の文から採る（1 つの文の中の読み方は PRM-474）。課題文（user の側）、ほかの道具の入力、SubagentHandback のほかの欄にある VERDICT の行は拾わない",
   "state": "active",
   "kind": "own",
   "source": "requirement",
@@ -3274,5 +3274,22 @@
    "subject": "オーナー（12-22）: transcript-guard から memory の folder を外してよい。止めた 26 件のうち 15 件が、覚え書きだけを書く命令だった。合流の許し（2026-12-24）"
   },
   "check": "TS の試験 test_gate_transcript.ts: transcript-guard: 覚え書き（.md）だけを直す sed -i は、一重引用の式に [ や * があっても通す ／ transcript-guard: 記録に届きうる形は止めたまま（書く先の読めない sed・ほかの引用や包みの中の式・memory/ の下の glob・覚え書きを開くコード）"
+ },
+ "PRM-474": {
+  "text": "門番の 1 つの文（その場で返った答え・記録の地の文・SubagentHandback で渡した報告・SubagentStop の本文）に LAUNCH と NO_LAUNCH の両方の判定の行があれば、順番によらず NO_LAUNCH と読む。先に LAUNCH が 2 つ記録されていても、peer-guard は査読の起動を止める",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-24",
+   "subject": "査読の指摘: 割れた答えを判定なしにすると、先に記録した LAUNCH 2 つで起動が通った。過去 14 日の門番の答え 1183 件に、割れた文は 0 件。オーナーの許し（2026-12-24）"
+  },
+  "check": "TS の試験 test_gate_peer.ts: 先に LAUNCH が 2 つあっても、判定の割れた報告 1 つで止まる ／ その場で返った答えの中で判定が割れていれば、NO_LAUNCH と読む"
  }
 }

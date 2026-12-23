@@ -10785,34 +10785,6 @@
   "promise": "PRM-470"
  },
  {
-  "key": "78447dea4e688240",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "if (verdictsDiffer(tx)) { if (!saysNo(found)) found = \"split\"; continue; }",
-  "replace": "",
-  "expect_red": [
-   "TST-2098",
-   "TST-2099",
-   "TST-2100",
-   "TST-2102"
-  ],
-  "why": "割れた報告から 1 つを選ぶと、引用した LAUNCH を門番の判定として採りうる",
-  "by": "maynae",
-  "promise": "PRM-470"
- },
- {
-  "key": "72e9731001ed171e",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "if (verdictsDiffer(tx)) { if (!saysNo(found)) found = \"split\"; continue; }",
-  "replace": "if (verdictsDiffer(tx)) continue;",
-  "expect_red": [
-   "TST-2100",
-   "TST-2102"
-  ],
-  "why": "割れた報告を読み飛ばすだけだと、前に書いた LAUNCH が残り、言い直しが効かない",
-  "by": "maynae",
-  "promise": "PRM-470"
- },
- {
   "key": "3ed5c5013d6addc3",
   "file": "packages/core/hooks/peer-guard.mts",
   "find": "if (typeof tx !== \"string\") continue;",
@@ -10821,18 +10793,6 @@
    "TST-2101"
   ],
   "why": "文字列でない報告で例外になると、先に拾った判定ごと消える",
-  "by": "maynae",
-  "promise": "PRM-470"
- },
- {
-  "key": "fe32602a204f3fac",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "if (m === \"split\") continue;",
-  "replace": "if (m === \"split\") m = null;",
-  "expect_red": [
-   "TST-2102"
-  ],
-  "why": "割れた報告を「まだ書いていない」と同じに扱うと、SubagentStop で控えた LAUNCH が戻る",
   "by": "maynae",
   "promise": "PRM-470"
  },
@@ -11007,18 +10967,6 @@
   "why": "dir の名を見ないと、語の名の dir の中の文書が通る",
   "by": "maynae",
   "promise": "PRM-472"
- },
- {
-  "key": "64c4e7b14b44dfb7",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "if (!saysNo(found)) found = \"split\";",
-  "replace": "found = \"split\";",
-  "expect_red": [
-   "TST-2117"
-  ],
-  "why": "前に読んだ NO_LAUNCH まで消すと、先に記録した LAUNCH 2 つで起動が通る（2026-12-24）",
-  "by": "maynae",
-  "promise": "PRM-470"
  },
  {
   "key": "4d407c5b7e02b056",
@@ -11199,5 +11147,91 @@
   "why": "-e を付けた同じ形の覚え書きの直しを止める（2026-12-22、覚え書きの止めすぎ）",
   "by": "maynae",
   "promise": "PRM-473"
+ },
+ {
+  "key": "7bb2346a433f8aa1",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "all.find((m) => m[1].toUpperCase() === \"NO_LAUNCH\") ?? all[0] ?? null",
+  "replace": "all[0] ?? null",
+  "expect_red": [
+   "TST-2099",
+   "TST-2100",
+   "TST-2102",
+   "TST-2118",
+   "TST-2119",
+   "TST-2120",
+   "TST-2121"
+  ],
+  "why": "最初の判定を採ると、先に引用した LAUNCH が門番の判定になり、起動が通る",
+  "by": "maynae",
+  "promise": "PRM-474"
+ },
+ {
+  "key": "60c563d8859de7bf",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "all.find((m) => m[1].toUpperCase() === \"NO_LAUNCH\") ?? all[0] ?? null",
+  "replace": "all.at(-1) ?? null",
+  "expect_red": [
+   "TST-2098",
+   "TST-2117"
+  ],
+  "why": "最後の判定を採ると、後ろに引用した LAUNCH が門番の判定になり、起動が通る",
+  "by": "maynae",
+  "promise": "PRM-474"
+ },
+ {
+  "key": "bbf808a52152480d",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "all.find((m) => m[1].toUpperCase() === \"NO_LAUNCH\") ?? all[0] ?? null",
+  "replace": "(new Set(all.map((m) => m[1].toUpperCase())).size > 1 ? null : all[0] ?? null)",
+  "expect_red": [
+   "TST-2098",
+   "TST-2099",
+   "TST-2118",
+   "TST-2119",
+   "TST-2120",
+   "TST-2121"
+  ],
+  "why": "割れた答えを判定なしにすると、先に記録した LAUNCH 2 つで起動が通る（2026-12-24）",
+  "by": "maynae",
+  "promise": "PRM-474"
+ },
+ {
+  "key": "e0abc1e540cab1bf",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "const mm = verdictIn(reText(falsy(tx) ? \"\" : tx));",
+  "replace": "const mm = VERDICT_RE.exec(reText(falsy(tx) ? \"\" : tx));",
+  "expect_red": [
+   "TST-2099",
+   "TST-2118",
+   "TST-2119"
+  ],
+  "why": "体の記録を読む所だけ最初の判定を採ると、引用した LAUNCH が門番の判定になる",
+  "by": "maynae",
+  "promise": "PRM-474"
+ },
+ {
+  "key": "9a83ba86d834a8b4",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "const m = verdictIn(tx);",
+  "replace": "const m = VERDICT_RE.exec(tx);",
+  "expect_red": [
+   "TST-2120"
+  ],
+  "why": "その場で返った答えを読む所だけ最初の判定を採ると、引用した LAUNCH が門番の判定になる",
+  "by": "maynae",
+  "promise": "PRM-474"
+ },
+ {
+  "key": "232fa0ddfd022532",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "const m = verdictIn(reText(falsy(lm) ? \"\" : lm));",
+  "replace": "const m = VERDICT_RE.exec(reText(falsy(lm) ? \"\" : lm));",
+  "expect_red": [
+   "TST-2121"
+  ],
+  "why": "SubagentStop の本文を読む所だけ最初の判定を採ると、引用した LAUNCH が控えに残る",
+  "by": "maynae",
+  "promise": "PRM-474"
  }
 ]

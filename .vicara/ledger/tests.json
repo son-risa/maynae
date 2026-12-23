@@ -2548,15 +2548,15 @@
   "runner": "node"
  },
  "TST-2098": {
-  "name": "peer-guard: 条2: **渡した報告の中で判定が割れていれば、判定なしにする**（引用が後）",
+  "name": "peer-guard: 条2: **渡した報告の中で判定が割れていれば、NO_LAUNCH と読む**（引用が後）",
   "runner": "node"
  },
  "TST-2099": {
-  "name": "peer-guard: 条2: **渡した報告の中で判定が割れていれば、判定なしにする**（引用が前）",
+  "name": "peer-guard: 条2: **渡した報告の中で判定が割れていれば、NO_LAUNCH と読む**（引用が前）",
   "runner": "node"
  },
  "TST-2100": {
-  "name": "peer-guard: 条2: **地の文に判定があっても、後で渡した報告の中で割れていれば、判定なしにする**",
+  "name": "peer-guard: 条2: **地の文に LAUNCH があっても、後で渡した報告の中で割れていれば、NO_LAUNCH と読む**",
   "runner": "node"
  },
  "TST-2101": {
@@ -2564,7 +2564,7 @@
   "runner": "node"
  },
  "TST-2102": {
-  "name": "peer-guard: 条2: **渡した報告の中で判定が割れていれば、SubagentStop で控えた判定も使わない**",
+  "name": "peer-guard: 条2: **渡した報告の中で判定が割れていれば、SubagentStop で控えた LAUNCH を使わない**",
   "runner": "node"
  },
  "TST-2103": {
@@ -2625,6 +2625,22 @@
  },
  "TST-2117": {
   "name": "peer-guard: 条2: **地の文の NO_LAUNCH は、後で渡した報告の中で判定が割れていても残る**（前の LAUNCH 2 つで通さない）",
+  "runner": "node"
+ },
+ "TST-2118": {
+  "name": "peer-guard: 条2: **先に LAUNCH が 2 つあっても、判定の割れた報告 1 つで止まる**",
+  "runner": "node"
+ },
+ "TST-2119": {
+  "name": "peer-guard: 条2: **先に LAUNCH が 2 つあっても、判定の割れた地の文 1 つで止まる**（引用が前）",
+  "runner": "node"
+ },
+ "TST-2120": {
+  "name": "peer-guard: 条2: **その場で返った答えの中で判定が割れていれば、NO_LAUNCH と読む**（引用が前）",
+  "runner": "node"
+ },
+ "TST-2121": {
+  "name": "peer-guard: 条2: **SubagentStop の本文で判定が割れていれば、NO_LAUNCH を控える**（引用が前）",
   "runner": "node"
  }
 }
