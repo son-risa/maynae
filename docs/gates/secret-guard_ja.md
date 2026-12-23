@@ -15,6 +15,7 @@
 - **通す file:** 公開鍵と雛形。`.pub`・`.example`・`.sample`・`.template`・`.dist`。
 - **file の道具**（Read・Write・Edit・NotebookEdit）: 道が秘密の file なら止めます。**Grep**: 道や glob が秘密の file を選ぶなら止めます。ただし、名前か数だけを出す形は通します。探す語は値ではないので通します。**Glob** は名前を並べるだけなので通します。
 - **Bash:** 秘密の file が引数・入力（`<`）・宛先（`>`）になっていれば止めます。値を出さないと分かっている形は通します（例: `ls`・`stat`・`wc`・`test`。`echo`・`printf` は宛先だけを見ます）。言語の処理系に渡す台本（`-c`・`-e`）が秘密の file を名指していれば止めます。
+- **命令の中の glob**（`cat ./.en*`）: 殻と同じに広げ、当たった中に秘密の file があれば止めます。文書かパッチのための glob（`docs/*.md` のように `.md`・`.patch` で終わる形）は、英数字・`_`・`-` だけの名で、credential(s) の語を `-` でつないで持つ `.md`・`.patch` の file（`deploy-credentials.md`）に当たっても通します。止めたままの物: 語を持つほかの名（`credentials.md`・`credentials_prod.md`・`credentials copy.md`・`prod-credentials.json.md`）、その名のフォルダの中（`cd` で入った形も）、ほかの秘密の名、拡張子を絞らない glob（`docs/*`）、glob を使わずに名指した file。
 - **フォルダ全体の探し**（`grep -r`・`-R`、`rg` なら `--hidden`・`-uu`）: 探すフォルダの下に秘密の file があり、`--exclude`・`--include`（`rg -g`）で外れておらず、かつ探す語が秘密を探す語（password・token・key・credential・auth・`DB_` など）なら止めます。名前か数だけを出す形（`-l`・`-c`）は通します。止めたときの文で探しの絞り方を知らせます。
 - **鍵束:** macOS の鍵束にある Claude Code 自身のサインインの項目を名指す命令と、しまった合言葉を出す `git credential fill`・helper の `get` を止めます。
 - 確かに読めない命令は、命令全体に当てて判じます。

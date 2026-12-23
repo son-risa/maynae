@@ -118,6 +118,26 @@ const REDIRECT = /^(?:[0-9]*|&)(?:>{1,2}|<>)[|&]?$/u;
 //   Code that names the folder (a string or a join of its parts) / 置き場を名指すコード（字か、部品の join）
 const namesFolder = (code        , rs                   )          =>
   /\.claude\W{1,8}projects/iu.test(code) || rs.some((r) => code.toLowerCase().includes(r));
+//   Tools a find may run on the transcripts: they only read. Named bare or in the system's bin, so a script of the same name is not taken /
+//   find が記録に走らせてよい、読むだけの道具。素の名か system の bin の道だけ（同じ名の台本は取らない）
+const FIND_READ = /^(?:\/usr\/bin\/|\/bin\/)?(?:stat|ls|grep|egrep|fgrep|wc|cat|head|tail)$/u;
+/** Whether every tool the finds of a command run only reads, and no find deletes or writes a file. Read from the whole command: `\;` ends a
+ *  step, so a second `-exec rm` stands outside the step of its find /
+ *  命令の find が走らせる道具が全部読むだけで、消す・file に書く find も無いか。命令の全体から読む（`\;` で段が切れ、2 つ目の `-exec rm` は
+ *  find の段の外に立つ） */
+function findReads(cmd        )          {
+  //   Joined lines, quotes and backslashes are dropped first: `-'delete'` is -delete to the shell /
+  //   行のつなぎ・引用符・「\」を先に落とす。殻には `-'delete'` も -delete
+  const joined = cmd.replace(/\\\n/gu, "");
+  const flat = joined.replace(/['"\\]/gu, "");
+  if (/-(?:delete|ok|fprint|fls)/u.test(flat)) return false;
+  //   A word only the shell can open, or one xargs adds, may hold any flag. Looked for in the whole command, not only in the step of the find:
+  //   where a step ends is easy to misread (quotes, comments, globs) /
+  //   殻にしか開けない語と xargs が足す語は、どの旗でもありうる。find の段だけでなく命令の全体で見る（段の終わりは引用符・註・glob で読み違えやすい）
+  if (/[$`]|\{[^}]|\bxargs\b/u.test(flat.replace(/\$(?:HOME|\{HOME\})(?=\/)/gu, ""))) return false;
+  const runs = [...flat.matchAll(/-exec(?:dir)?(?:\s+(\S+))?/gu)].map((m) => m[1] ?? "");
+  return runs.length > 0 && runs.every((w) => FIND_READ.test(w));
+}
 const bodies = (cmd        )         => [...cmd.matchAll(HEREDOC)].map((m) => m[3]).join("\n");
 
 /** The words of a Bash command that write a transcript (empty: none) / Bash の命令の中で、記録に書く語（空なら無い） */
@@ -194,7 +214,7 @@ export function bashHits(cmd        , cwd        , rs                   , depth 
     if (["tar", "gtar", "bsdtar", "unzip", "ditto", "7z"].includes(name)) {
       for (const v of optVal("-C", "--directory", "-d")) if (v && intoFolder(v, here, rs)) hits.push(`${name} → ${v}`);
     }
-    if (name === "find" && args.some((a) => ["-delete", "-exec", "-execdir", "-ok", "-fprint"].includes(a)) && plain.some((a) => intoFolder(a, here, rs) || isLog(a, here, rs) || atRoot(a, here, rs))) {
+    if (name === "find" && args.some((a) => ["-delete", "-exec", "-execdir", "-ok", "-fprint"].includes(a)) && plain.some((a) => intoFolder(a, here, rs) || isLog(a, here, rs) || atRoot(a, here, rs)) && !findReads(cmd)) {
       hits.push(`find ${plain[0] ?? ""}`);
     }
     if (["awk", "gawk", "mawk", "nawk"].includes(name) && args.some((a) => /[>|]/u.test(a) && (namesFolder(a, rs) || /\.jsonl/iu.test(a)))) hits.push(`${name} (code / コード)`);

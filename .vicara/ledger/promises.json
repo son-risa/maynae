@@ -3222,5 +3222,40 @@
    "subject": "門番が判定を SubagentHandback の message だけに書くと、LAUNCH でも no_verdict で止まった（12-23 に 2 回）"
   },
   "check": "TS の試験 test_gate_peer.ts: 報告の道具の中だけにある判定を拾う"
+ },
+ "PRM-471": {
+  "text": "transcript-guard は、記録の置き場への find の -exec・-execdir が全部、読むだけの道具（stat・ls・grep・egrep・fgrep・wc・cat・head・tail。素の名か /bin・/usr/bin の道）を走らせるなら止めない。ほかの道具・殻・変数の道具が 1 つでも在るか、-delete・-ok・-fprint・-fls が在るか（引用符や「\\」で割った字も）、命令のどこかに、殻にしか開けない語（$HOME/ 以外の変数・逆引用符・中括弧の並び）か xargs が在れば、前と同じに止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "transcript-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-23",
+   "subject": "記録の大きさや時刻を見るだけの find … -exec stat が transcript_write で止まった（12-22〜12-23 に 5 件ほど）。オーナーの許し（2026-12-23）"
+  },
+  "check": "TS の試験 test_gate_transcript.ts: find が記録に読むだけの道具を走らせるのは通す"
+ },
+ "PRM-472": {
+  "text": "secret-guard は、命令の中の glob を広げるとき（PRM-360）、glob の最後の部分が .md か .patch で終わるなら、英数字・「_」・「-」だけの名で、credential(s) の語を「-」でつないで持つ .md・.patch の file に当たっても止めない。語を持つほかの名（語だけの名、語に「_」「.」空白や 2 つ目の拡張子が付く名）・その名の dir の中（cd で入った形も）・ほかの秘密の名に当たれば止める。拡張子を絞らない glob と、glob を使わずに名指した file の読み方は変えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "secret-guard",
+  "spec": [
+   "D-09",
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-23",
+   "subject": "docs/*.md や patches/*.patch を読む命令が、名に語を持つ説明の文書に広がって止まった（12-22〜12-23 に 4 件ほど）。オーナーの許し（2026-12-23）"
+  },
+  "check": "TS の試験 test_gate_secret.ts: secret-guard: 文書とパッチのための glob は、「-」でつないだ語を名に持つだけの file に広がっても止めない"
  }
 }

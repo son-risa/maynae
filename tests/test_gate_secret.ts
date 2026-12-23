@@ -622,7 +622,22 @@ mkdirSync(join(GD, "box", C), { recursive: true });
 for (const n of [E, C, "a.ts"]) writeFileSync(join(GD, n), "");
 mkdirSync(join(GD, "dots"));
 for (const n of [E, `${E}.local`, "b.ts"]) writeFileSync(join(GD, "dots", n), "");
+//   Documents and patches with the word in their names, one kind per dir / 語を名に持つ文書とパッチ。dir ごとに 1 種類
+const NOTES: [string, string][] = [["notes", `deploy-${C}.md`], ["notes", `0001-app-${C}.patch`], ["bare", `${C}.md`], ["hid", `.x-${C}.md`],
+  [".aws", `${C}-old.md`], [join("box", C), "x.md"], [join("box", C), `a-${C}.md`],
+  ["space", `${C} copy.md`], ["under", `${C}_prod.md`], ["ext", `prod-${C}.json.md`]];
+for (const [dir, n] of NOTES) { mkdirSync(join(GD, dir), { recursive: true }); writeFileSync(join(GD, dir, n), ""); }
 const GLOB: [string, boolean, string][] = [
+  [`grep -n TODO notes/*.md notes/*.patch`, false, "**文書とパッチのための glob は、「-」でつないだ語を名に持つだけの file に広がっても止めない**（`docs/*.md`・`patches/*.patch`）"],
+  [`cat notes/*`, true, "**拡張子を絞らない glob は、語を名に持つ文書に広がっても止める**"],
+  [`cat bare/*.md`, true, "**文書の glob でも、語そのものの名の file に広がれば止める**"],
+  [`cat hid/.x*.md`, true, "**文書の glob でも、「.」で始まる語つきの名に広がれば止める**"],
+  [`cat .aws/*.md`, true, "**文書の glob でも、ほかの秘密の名に広がれば止める**"],
+  [`cat space/*.md`, true, "**文書の glob でも、語に空白が付く名（写し）に広がれば止める**"],
+  [`cat under/*.md`, true, "**文書の glob でも、語に「_」が付く名に広がれば止める**"],
+  [`cat ext/*.md`, true, "**文書の glob でも、拡張子の前にもう 1 つ拡張子を持つ名に広がれば止める**"],
+  [`cd box/${C.slice(0, 2)}* && cat *.md`, true, "**文書の glob でも、`cd` で入った語の名の dir の中なら止める**"],
+  [`cat ./box/$'${C}'/*.md`, true, "**文書の glob でも、語の名の dir の中なら止める**"],
   [`cat ./${E.slice(0, 3)}*`, true, "**`cat ./.en*` は殻が秘密の file に広げるので止める**"],
   [`cat ${E.slice(0, 3)}?`, true, "**`?` の glob も秘密の file に広がれば止める**"],
   [`cat .[e]nv`, true, "**`[ ]` の glob も秘密の file に広がれば止める**"],

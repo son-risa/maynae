@@ -2566,5 +2566,53 @@
  "TST-2102": {
   "name": "peer-guard: 条2: **渡した報告の中で判定が割れていれば、SubagentStop で控えた判定も使わない**",
   "runner": "node"
+ },
+ "TST-2103": {
+  "name": "**transcript-guard: find が記録に読むだけの道具（stat・ls・grep・wc・cat・head・tail）を走らせるのは通す**",
+  "runner": "node"
+ },
+ "TST-2104": {
+  "name": "**transcript-guard: find が記録を消す・書く・知らない道具を走らせるなら、読むだけの -exec が並んでいても止める**",
+  "runner": "node"
+ },
+ "TST-2105": {
+  "name": "secret-guard: **文書とパッチのための glob は、「-」でつないだ語を名に持つだけの file に広がっても止めない**（`docs/*.md`・`patches/*.patch`）",
+  "runner": "node"
+ },
+ "TST-2106": {
+  "name": "secret-guard: **拡張子を絞らない glob は、語を名に持つ文書に広がっても止める**",
+  "runner": "node"
+ },
+ "TST-2107": {
+  "name": "secret-guard: **文書の glob でも、語そのものの名の file に広がれば止める**",
+  "runner": "node"
+ },
+ "TST-2108": {
+  "name": "secret-guard: **文書の glob でも、「.」で始まる語つきの名に広がれば止める**",
+  "runner": "node"
+ },
+ "TST-2109": {
+  "name": "secret-guard: **文書の glob でも、ほかの秘密の名に広がれば止める**",
+  "runner": "node"
+ },
+ "TST-2110": {
+  "name": "secret-guard: **文書の glob でも、語の名の dir の中なら止める**",
+  "runner": "node"
+ },
+ "TST-2111": {
+  "name": "secret-guard: **文書の glob でも、語に空白が付く名（写し）に広がれば止める**",
+  "runner": "node"
+ },
+ "TST-2112": {
+  "name": "secret-guard: **文書の glob でも、語に「_」が付く名に広がれば止める**",
+  "runner": "node"
+ },
+ "TST-2113": {
+  "name": "secret-guard: **文書の glob でも、拡張子の前にもう 1 つ拡張子を持つ名に広がれば止める**",
+  "runner": "node"
+ },
+ "TST-2114": {
+  "name": "secret-guard: **文書の glob でも、`cd` で入った語の名の dir の中なら止める**",
+  "runner": "node"
  }
 }
