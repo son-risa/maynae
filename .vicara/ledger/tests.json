@@ -2562,5 +2562,9 @@
  "TST-2101": {
   "name": "peer-guard: 条2: **渡した報告が文字列でなくても、先に拾った判定は消えない**",
   "runner": "node"
+ },
+ "TST-2102": {
+  "name": "peer-guard: 条2: **渡した報告の中で判定が割れていれば、SubagentStop で控えた判定も使わない**",
+  "runner": "node"
  }
 }

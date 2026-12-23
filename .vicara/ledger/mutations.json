@@ -10741,7 +10741,8 @@
   "expect_red": [
    "TST-2093",
    "TST-2097",
-   "TST-2100"
+   "TST-2100",
+   "TST-2102"
   ],
   "why": "報告の道具の中の判定を読まないと、門番が LAUNCH と書いても記録が無いとして止まる（12-23 に 2 回）",
   "by": "maynae",
@@ -10784,26 +10785,28 @@
   "promise": "PRM-470"
  },
  {
-  "key": "6cef606bbecd4395",
+  "key": "b7ec3f0d5d656a0d",
   "file": "packages/core/hooks/peer-guard.mts",
-  "find": "if (verdictsDiffer(tx)) { found = null; continue; }",
+  "find": "if (verdictsDiffer(tx)) { found = \"split\"; continue; }",
   "replace": "",
   "expect_red": [
    "TST-2098",
    "TST-2099",
-   "TST-2100"
+   "TST-2100",
+   "TST-2102"
   ],
   "why": "割れた報告から 1 つを選ぶと、引用した LAUNCH を門番の判定として採りうる",
   "by": "maynae",
   "promise": "PRM-470"
  },
  {
-  "key": "df5741e4bd883ac8",
+  "key": "74fba29f0c7c8643",
   "file": "packages/core/hooks/peer-guard.mts",
-  "find": "if (verdictsDiffer(tx)) { found = null; continue; }",
+  "find": "if (verdictsDiffer(tx)) { found = \"split\"; continue; }",
   "replace": "if (verdictsDiffer(tx)) continue;",
   "expect_red": [
-   "TST-2100"
+   "TST-2100",
+   "TST-2102"
   ],
   "why": "割れた報告を読み飛ばすだけだと、前に書いた LAUNCH が残り、言い直しが効かない",
   "by": "maynae",
@@ -10818,6 +10821,18 @@
    "TST-2101"
   ],
   "why": "文字列でない報告で例外になると、先に拾った判定ごと消える",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "fe32602a204f3fac",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "if (m === \"split\") continue;",
+  "replace": "if (m === \"split\") m = null;",
+  "expect_red": [
+   "TST-2102"
+  ],
+  "why": "割れた報告を「まだ書いていない」と同じに扱うと、SubagentStop で控えた LAUNCH が戻る",
   "by": "maynae",
   "promise": "PRM-470"
  }

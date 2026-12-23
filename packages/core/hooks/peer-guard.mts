@@ -661,14 +661,14 @@ const verdictsDiffer = (t: string): boolean =>
 
 /** The verdict from a body's record: **only what the assistant itself wrote**, its text and the report it hands back (the task text may
  *  hold `VERDICT:` too: the reviewed side would write the answer; other tools' inputs may quote it); the last one counts,
- *  and a handed-back report holding both verdicts leaves none /
+ *  and a handed-back report holding both verdicts leaves none ("split", so that it is not taken for "nothing written yet") /
  *  体の記録から判定を読む。**assistant 自身が書いた物だけ**（地の文と、渡した報告。課題文の `VERDICT:` は審査される側が書ける。ほかの道具の入力は
- *  写しかもしれない）。最後のものを採り、渡した報告の中で判定が割れていれば、判定なしにする */
-export function verdictFromOutput(p: unknown): RegExpExecArray | null {
+ *  写しかもしれない）。最後のものを採り、渡した報告の中で判定が割れていれば、判定なしにする（まだ書いていないのと分けて "split" を返す） */
+export function verdictFromOutput(p: unknown): RegExpExecArray | "split" | null {
   try {
     if (falsy(p) || typeof p !== "string" || !pyExists(p)) return null;
     if (statSync(p).size > 16 * 1024 * 1024) return null;
-    let found: RegExpExecArray | null = null;
+    let found: RegExpExecArray | "split" | null = null;
     const body = uni(readFileSync(p).toString("utf8"));
     const lines = body.split(/(?<=\n)/u);
     for (const line of lines) {
@@ -685,7 +685,7 @@ export function verdictFromOutput(p: unknown): RegExpExecArray | null {
           const inp = pyGet(b, "input");
           tx = isDict(inp) ? pyGet(inp, "message") : null;
           if (typeof tx !== "string") continue;
-          if (verdictsDiffer(tx)) { found = null; continue; }
+          if (verdictsDiffer(tx)) { found = "split"; continue; }
         }
         const mm = VERDICT_RE.exec(reText(falsy(tx) ? "" : tx));
         if (mm) found = mm;
@@ -707,6 +707,7 @@ export function gateResolveAsync(h: string): string[] | null {
     const out = falsy(o0) ? "" : o0;
     let m = verdictFromOutput(out);
     let via = "output";
+    if (m === "split") continue;   // the noted line must not bring back one of the two / 控えた行から片方を戻さない
     if (!m && !falsy(pyGet(a, "verdict_line"))) {
       //   **The second source**: noted by SubagentStop (found even when the body's record cannot be read) / 第二の出どころ
       m = VERDICT_RE.exec(reText(pyGet(a, "verdict_line")));

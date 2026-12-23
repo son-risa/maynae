@@ -393,6 +393,16 @@ test("peer-guard: 条2: **SubagentStop が5回鳴っても、判定は1回ぶん
   const [ok, got] = decided(preP(PROBE, T), "deny", "need_second");
   assert.ok(ok, `弾いた理由: ${got}`);
 });
+test("peer-guard: 条2: **渡した報告の中で判定が割れていれば、SubagentStop で控えた判定も使わない**", () => {
+  const p = join(fresh(), "agent-hv.jsonl");
+  agentLog(p, [LINE]);
+  handBack(p, `${QUOTED}\n\n${OWN}`);
+  postAsync(GK, T, p);
+  sub(LINE);
+  assert.ok(isRow(lastRow(), "note", "gate_sub_noted"), JSON.stringify(lastRow()));
+  const [ok, got] = decided(preP(PROBE, T), "deny", "no_verdict");
+  assert.ok(ok, `弾いた理由: ${got}`);
+});
 test("peer-guard: 条2: **拾い直しても NO_LAUNCH は押し切れない**", () => {
   const g = fresh();
   const out2 = join(g, "agent-y.jsonl");
