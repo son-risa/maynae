@@ -10732,5 +10732,108 @@
   "why": "`<<\\EOF` の区切りの語を読めないと、heredoc の後の行を全部外し、後の段の名が記録から消える",
   "by": "maynae",
   "promise": "PRM-469"
+ },
+ {
+  "key": "1c80a52b34ba1435",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "tx = isDict(inp) ? pyGet(inp, \"message\") : null;",
+  "replace": "tx = null;",
+  "expect_red": [
+   "TST-2093",
+   "TST-2097",
+   "TST-2100",
+   "TST-2102"
+  ],
+  "why": "報告の道具の中の判定を読まないと、門番が LAUNCH と書いても記録が無いとして止まる（12-23 に 2 回）",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "5d21f16f6ff7fee9",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "pyEq(pyGet(b, \"name\"), HANDBACK_TOOL)",
+  "replace": "true",
+  "expect_red": [
+   "TST-2094"
+  ],
+  "why": "道具の名を見ないと、ほかの道具の入力に写した VERDICT の行を門番の判定として採る",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "63a9a01ac15c95d6",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "tx = isDict(inp) ? pyGet(inp, \"message\") : null;",
+  "replace": "tx = isDict(inp) ? Object.values(inp).join(\"\\n\") : null;",
+  "expect_red": [
+   "TST-2095"
+  ],
+  "why": "報告の本文でない欄まで読むと、判定でない行を判定として採る",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "13c2991fb9e99820",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "if (!pyEq(pyGet(j, \"type\"), \"assistant\")) continue;",
+  "replace": "",
+  "expect_red": [
+   "TST-2096"
+  ],
+  "why": "誰が書いた行かを見ないと、審査される側が課題文に書いた VERDICT を門番の判定として採る",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "b7ec3f0d5d656a0d",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "if (verdictsDiffer(tx)) { found = \"split\"; continue; }",
+  "replace": "",
+  "expect_red": [
+   "TST-2098",
+   "TST-2099",
+   "TST-2100",
+   "TST-2102"
+  ],
+  "why": "割れた報告から 1 つを選ぶと、引用した LAUNCH を門番の判定として採りうる",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "74fba29f0c7c8643",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "if (verdictsDiffer(tx)) { found = \"split\"; continue; }",
+  "replace": "if (verdictsDiffer(tx)) continue;",
+  "expect_red": [
+   "TST-2100",
+   "TST-2102"
+  ],
+  "why": "割れた報告を読み飛ばすだけだと、前に書いた LAUNCH が残り、言い直しが効かない",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "3ed5c5013d6addc3",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "if (typeof tx !== \"string\") continue;",
+  "replace": "",
+  "expect_red": [
+   "TST-2101"
+  ],
+  "why": "文字列でない報告で例外になると、先に拾った判定ごと消える",
+  "by": "maynae",
+  "promise": "PRM-470"
+ },
+ {
+  "key": "fe32602a204f3fac",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "if (m === \"split\") continue;",
+  "replace": "if (m === \"split\") m = null;",
+  "expect_red": [
+   "TST-2102"
+  ],
+  "why": "割れた報告を「まだ書いていない」と同じに扱うと、SubagentStop で控えた LAUNCH が戻る",
+  "by": "maynae",
+  "promise": "PRM-470"
  }
 ]
