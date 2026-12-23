@@ -2526,5 +2526,25 @@
  "TST-2092": {
   "name": "push-guard: **本物の push は止まったまま**: 段で読めない命令の、二重引用の中の $(…)",
   "runner": "node"
+ },
+ "TST-2093": {
+  "name": "peer-guard: 条2: **報告の道具の中だけにある判定を拾う**（弾く理由が条2 から条5 に移る）",
+  "runner": "node"
+ },
+ "TST-2094": {
+  "name": "peer-guard: 条2: **ほかの道具の入力にある VERDICT は拾わない**（写しかもしれない）",
+  "runner": "node"
+ },
+ "TST-2095": {
+  "name": "peer-guard: 条2: **報告の道具の、ほかの欄の VERDICT は拾わない**",
+  "runner": "node"
+ },
+ "TST-2096": {
+  "name": "peer-guard: 条2: **user 側の、報告の道具の形は拾わない**（審査される側が書ける）",
+  "runner": "node"
+ },
+ "TST-2097": {
+  "name": "peer-guard: 条2: **地の文の後に報告の道具で言い直した判定は、最後のものを採る**",
+  "runner": "node"
  }
 }

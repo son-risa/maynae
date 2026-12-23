@@ -650,8 +650,14 @@ export function gateNoteAsync(h: string, out: unknown, session: unknown): boolea
   } catch { return false; }
 }
 
-/** The verdict from a body's record: **the assistant's text only** (the task text may hold `VERDICT:` too: the reviewed side would
- *  write the answer); the last one counts / 体の記録から判定を読む。**assistant の本文だけ**。最後のものを採る */
+/** The tool a background body hands its report back with: the report is in `message`, and the body may write no text at all /
+ *  背景の体が報告を渡す道具。報告は `message` に入り、体が地の文を何も書かないことがある */
+const HANDBACK_TOOL = "SubagentHandback";
+
+/** The verdict from a body's record: **only what the assistant itself wrote**, its text and the report it hands back (the task text may
+ *  hold `VERDICT:` too: the reviewed side would write the answer; other tools' inputs may quote it); the last one counts /
+ *  体の記録から判定を読む。**assistant 自身が書いた物だけ**（地の文と、渡した報告。課題文の `VERDICT:` は審査される側が書ける。ほかの道具の入力は
+ *  写しかもしれない）。最後のものを採る */
 export function verdictFromOutput(p: unknown): RegExpExecArray | null {
   try {
     if (falsy(p) || typeof p !== "string" || !pyExists(p)) return null;
@@ -666,11 +672,15 @@ export function verdictFromOutput(p: unknown): RegExpExecArray | null {
       const msg = pyGet(j, "message");
       const c0 = pyGet(falsy(msg) ? {} : msg, "content");
       for (const b of pyIter(falsy(c0) ? [] : c0)) {
-        if (isDict(b) && pyEq(pyGet(b, "type"), "text")) {
-          const tx = pyGet(b, "text");
-          const mm = VERDICT_RE.exec(reText(falsy(tx) ? "" : tx));
-          if (mm) found = mm;
+        if (!isDict(b)) continue;
+        let tx: unknown = null;
+        if (pyEq(pyGet(b, "type"), "text")) tx = pyGet(b, "text");
+        else if (pyEq(pyGet(b, "type"), "tool_use") && pyEq(pyGet(b, "name"), HANDBACK_TOOL)) {
+          const inp = pyGet(b, "input");
+          tx = isDict(inp) ? pyGet(inp, "message") : null;
         }
+        const mm = VERDICT_RE.exec(reText(falsy(tx) ? "" : tx));
+        if (mm) found = mm;
       }
     }
     return found;

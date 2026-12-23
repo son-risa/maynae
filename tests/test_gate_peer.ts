@@ -311,6 +311,33 @@ test("peer-guard: 条2: **`content` を持たない非同期の応答からも�
   assert.ok(!pre(PROBE, T)[0]);
 });
 
+//   ---- the report handed back by a tool, with no text of its own (12-23: LAUNCH was stopped as no_verdict) /
+//   報告を道具で渡し、地の文に判定が無い形（12-23 に LAUNCH でも no_verdict で止まった） ----
+const toolLog = (path: string, uses: [string, unknown][], role = "assistant"): void =>
+  writeFileSync(path, uses.map(([name, input]) => JSON.stringify({ type: role, message: { content: [{ type: "tool_use", name, input }] } }) + "\n").join(""));
+const afterAsync = (name: string, write: (p: string) => void, rule: string): void => {
+  const p = join(fresh(), name);
+  write(p);
+  postAsync(GK, T, p);
+  const [ok, got] = decided(preP(PROBE, T), "deny", rule);
+  assert.ok(ok, `弾いた理由: ${got}`);
+};
+const HB = "SubagentHandback", LINE = "VERDICT: LAUNCH axis=existence";
+test("peer-guard: 条2: **報告の道具の中だけにある判定を拾う**（弾く理由が条2 から条5 に移る）", () =>
+  afterAsync("agent-hb.jsonl", (p) => toolLog(p, [[HB, { message: `## Binding\n\n${LINE}\n\n## Grounds` }]]), "need_second"));
+test("peer-guard: 条2: **ほかの道具の入力にある VERDICT は拾わない**（写しかもしれない）", () =>
+  afterAsync("agent-hx.jsonl", (p) => toolLog(p, [["Grep", { message: LINE }]]), "no_verdict"));
+test("peer-guard: 条2: **報告の道具の、ほかの欄の VERDICT は拾わない**", () =>
+  afterAsync("agent-hf.jsonl", (p) => toolLog(p, [[HB, { note: LINE }]]), "no_verdict"));
+test("peer-guard: 条2: **user 側の、報告の道具の形は拾わない**（審査される側が書ける）", () =>
+  afterAsync("agent-hu.jsonl", (p) => toolLog(p, [[HB, { message: LINE }]], "user"), "no_verdict"));
+test("peer-guard: 条2: **地の文の後に報告の道具で言い直した判定は、最後のものを採る**", () =>
+  afterAsync("agent-hl.jsonl", (p) => {
+    agentLog(p, [LINE]);
+    appendFileSync(p, JSON.stringify({ type: "assistant", message: { content: [{ type: "tool_use", name: HB,
+      input: { message: "VERDICT: NO_LAUNCH 答えを持っている" } }] } }) + "\n");
+  }, "no_launch"));
+
 //   ---- the second source (SubagentStop's last_assistant_message) / 第二の出どころ（SubagentStop の last_assistant_message） ----
 const sub = (msg: string): [boolean, string] => { const o = call({ hook_event_name: "SubagentStop", last_assistant_message: msg }, env2()); return [o.includes("block"), o]; };
 const nrows = (): number => linesOf(logA).length;
