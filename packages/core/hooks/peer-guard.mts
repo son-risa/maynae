@@ -659,11 +659,15 @@ const HANDBACK_TOOL = "SubagentHandback";
 const verdictsDiffer = (t: string): boolean =>
   new Set([...t.matchAll(new RegExp(VERDICT_RE.source, "giu"))].map((m) => m[1].toUpperCase())).size > 1;
 
+const saysNo = (m: RegExpExecArray | "split" | null): boolean => m !== null && m !== "split" && m[1].toUpperCase() === "NO_LAUNCH";
+
 /** The verdict from a body's record: **only what the assistant itself wrote**, its text and the report it hands back (the task text may
  *  hold `VERDICT:` too: the reviewed side would write the answer; other tools' inputs may quote it); the last one counts,
- *  and a handed-back report holding both verdicts leaves none ("split", so that it is not taken for "nothing written yet") /
+ *  and a handed-back report holding both verdicts leaves none ("split", so that it is not taken for "nothing written yet"), except that a
+ *  NO_LAUNCH read before it stays: dropping it would let two earlier LAUNCH verdicts stand (2026-12-24) /
  *  体の記録から判定を読む。**assistant 自身が書いた物だけ**（地の文と、渡した報告。課題文の `VERDICT:` は審査される側が書ける。ほかの道具の入力は
- *  写しかもしれない）。最後のものを採り、渡した報告の中で判定が割れていれば、判定なしにする（まだ書いていないのと分けて "split" を返す） */
+ *  写しかもしれない）。最後のものを採り、渡した報告の中で判定が割れていれば、判定なしにする（まだ書いていないのと分けて "split" を返す）。
+ *  ただし、その前に読んだ NO_LAUNCH は残す。消すと、先に記録した LAUNCH 2 つで通る（2026-12-24） */
 export function verdictFromOutput(p: unknown): RegExpExecArray | "split" | null {
   try {
     if (falsy(p) || typeof p !== "string" || !pyExists(p)) return null;
@@ -685,7 +689,7 @@ export function verdictFromOutput(p: unknown): RegExpExecArray | "split" | null 
           const inp = pyGet(b, "input");
           tx = isDict(inp) ? pyGet(inp, "message") : null;
           if (typeof tx !== "string") continue;
-          if (verdictsDiffer(tx)) { found = "split"; continue; }
+          if (verdictsDiffer(tx)) { if (!saysNo(found)) found = "split"; continue; }
         }
         const mm = VERDICT_RE.exec(reText(falsy(tx) ? "" : tx));
         if (mm) found = mm;

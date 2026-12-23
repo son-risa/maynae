@@ -29,7 +29,7 @@
 - `agents/*.md` の `cost_kt` が `MAYNAE_GATE_COST_KT`（100）より小さい体は、ここで通ります（`cheap`）。配っている体では、門番が要るのは `peer`（200）だけです。
 - 費用の高い体は: 課題文が `<<<TASK … TASK>>>` で挟まれていない（`no_marker`）・そのハッシュの門番の判定が無い（`no_verdict`）・判定が `LAUNCH` でない（`no_launch`）・判定が全部 `MAYNAE_GATE_TTL_SEC` より古い（`stale`）・新しい `LAUNCH` が 2 つ無い（`need_second`）・この課題ですでに 2 体を起こした（`over_bodies`）ときに**止めます**。課題文を 1 字でも変えると、ハッシュが変わります。
 
-体が返ったとき（PostToolUse）と体が終わるとき（SubagentStop）: 門番の `VERDICT: LAUNCH|NO_LAUNCH` の行を、課題のハッシュごとに控えます（非同期の門番は、あとで出力の file から、門番の地の文と `SubagentHandback` で渡した報告を読み、最後の判定を採ります。渡した報告の中に両方の判定があれば、判定なしにします）。返ってきた査読の体は、その課題の「未処理の山」に足し、本文の尾を残します。体（目隠しの読み手と下書きの読み手を除く）の本文が観測を主張し（`観測回数: N回`・`observations: N`・`wc -l`・`grep`・`rg`）、body-guard の記録にその体の道具呼び出しが無いときは、控えておきます。
+体が返ったとき（PostToolUse）と体が終わるとき（SubagentStop）: 門番の `VERDICT: LAUNCH|NO_LAUNCH` の行を、課題のハッシュごとに控えます（非同期の門番は、あとで出力の file から、門番の地の文と `SubagentHandback` で渡した報告を読み、最後の判定を採ります。渡した報告の中に両方の判定があれば、判定なしにします。ただし、その前に読んだ NO_LAUNCH は残します）。返ってきた査読の体は、その課題の「未処理の山」に足し、本文の尾を残します。体（目隠しの読み手と下書きの読み手を除く）の本文が観測を主張し（`観測回数: N回`・`observations: N`・`wc -l`・`grep`・`rg`）、body-guard の記録にその体の道具呼び出しが無いときは、控えておきます。
 
 ターンの終わり（Stop）:
 - **止める**（`vm_left`）: ターンの始めには無かった重い実行系が、いま動いているとき（`ps` で `qemu-system`・`vfkit`・`colima`・`podman`・`OrbStack`・`com.docker`・`VirtualBox`・`VBoxHeadless` を探します）。

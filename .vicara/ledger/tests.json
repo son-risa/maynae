@@ -2614,5 +2614,17 @@
  "TST-2114": {
   "name": "secret-guard: **文書の glob でも、`cd` で入った語の名の dir の中なら止める**",
   "runner": "node"
+ },
+ "TST-2115": {
+  "name": "**transcript-guard: 覚え書き（.md）だけを直す sed -i は、一重引用の式に [ や * があっても通す**",
+  "runner": "node"
+ },
+ "TST-2116": {
+  "name": "**transcript-guard: 記録に届きうる形は止めたまま（書く先の読めない sed・ほかの引用や包みの中の式・memory/ の下の glob・覚え書きを開くコード）**",
+  "runner": "node"
+ },
+ "TST-2117": {
+  "name": "peer-guard: 条2: **地の文の NO_LAUNCH は、後で渡した報告の中で判定が割れていても残る**（前の LAUNCH 2 つで通さない）",
+  "runner": "node"
  }
 }
