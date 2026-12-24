@@ -2674,5 +2674,21 @@
  "TST-2129": {
   "name": "peer-guard: 条2: **理由の中で NO_LAUNCH に触れた LAUNCH は、LAUNCH のまま**",
   "runner": "node"
+ },
+ "TST-2130": {
+  "name": "peer-guard: 条2: **1 行に両方を並べた答えは NO_LAUNCH と読む**（LAUNCH, or NO_LAUNCH axis=causal）",
+  "runner": "node"
+ },
+ "TST-2131": {
+  "name": "peer-guard: 条2: **1 行に両方を並べた答えは NO_LAUNCH と読む**（LAUNCH か NO_LAUNCH）",
+  "runner": "node"
+ },
+ "TST-2132": {
+  "name": "peer-guard: 条2: **小文字の launch も LAUNCH と数える**（後の LAUNCH 2 つを止めない）",
+  "runner": "node"
+ },
+ "TST-2133": {
+  "name": "peer-guard: 条2: **前の NO_LAUNCH で止めるときは、その判定の付記を出す**",
+  "runner": "node"
  }
 }

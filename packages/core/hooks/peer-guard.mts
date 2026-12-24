@@ -607,12 +607,13 @@ export function gateStore(h: string, m: Match, session: unknown, ts: unknown = n
     const t = pyIntOf(falsy(ts) ? now() : ts);
     if (!Array.isArray(prev)) throw pyError("AttributeError", `'${pyType(prev)}' object has no attribute 'append'`);
     const at = stamp(new Date(t * 1000));
-    prev.push({ verdict: m[1], axis: na ? na[1].toLowerCase() : null,
+    const verdict = m[1].toUpperCase();   // `VERDICT: launch` is a LAUNCH / 小文字の launch も LAUNCH
+    prev.push({ verdict, axis: na ? na[1].toLowerCase() : null, detail: pyStrip(m[2]),
       //   **where it came from** (one source only cannot be told from none when it breaks) / どこから拾ったか
       via, at, ts: t,
       //   **whose session** (two sessions on one question would use each other's verdicts) / どのセッションの判定か
       session });
-    writeJson(p, { verdict: m[1], detail: pyStrip(m[2]), verdicts: prev, at, session });
+    writeJson(p, { verdict, detail: pyStrip(m[2]), verdicts: prev, at, session });
     return true;
   } catch { return false; }
 }
@@ -654,9 +655,12 @@ export function gateNoteAsync(h: string, out: unknown, session: unknown): boolea
  *  背景の体が報告を渡す道具。報告は `message` に入り、体が地の文を何も書かないことがある */
 const HANDBACK_TOOL = "SubagentHandback";
 
-//   What follows the first word on a line that lists the choices: `VERDICT: LAUNCH|NO_LAUNCH` (also `/`, a comma, "or"). The line read as
-//   LAUNCH until 2026-12-24 / 1 行に選択肢を並べた形の、最初の語の後ろ。2026-12-24 まで LAUNCH と読んでいた
-const LISTED = new RegExp(`^[${PY_WS}*\`]*(?:[|/／,、]|or${NA}|または)[${PY_WS}*\`]*NO_LAUNCH${NA}`, "iu");
+//   What follows the first word on a line that lists the choices (`VERDICT: LAUNCH|NO_LAUNCH`): only marks or a joining word between the
+//   two, and after the second nothing but marks or an axis. "LAUNCH, NO_LAUNCH does not apply" goes on with a reason and stays LAUNCH.
+//   The line read as LAUNCH until 2026-12-24 / 1 行に選択肢を並べた形の、最初の語の後ろ。2 つの間は記号かつなぎの語だけで、2 つ目の後ろは
+//   記号か axis だけ。「LAUNCH、NO_LAUNCH にする理由は無い」は理由が続くので LAUNCH のまま。2026-12-24 まで並びも LAUNCH と読んでいた
+const MARKS = "[^\\p{L}\\p{N}_]*";
+const LISTED = new RegExp(`^${MARKS}(?:(?:or|and|または|か|と)${MARKS})?NO_LAUNCH${NA}${MARKS}(?:axis${MARKS}=.*)?$`, "iu");
 /** The verdict of one text. **A text that says both LAUNCH and NO_LAUNCH counts as NO_LAUNCH**: one of the two is a quote, which one cannot
  *  be told, and leaving no verdict would let two earlier LAUNCH verdicts stand (2026-12-24) /
  *  1 つの文の判定。**LAUNCH と NO_LAUNCH の両方があれば NO_LAUNCH と読む。** 片方は引用で、どちらが自分の判定かは分からない。
@@ -1358,7 +1362,10 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
   const refused = fresh.find((x) => !pyEq(pyGet(x, "verdict"), "LAUNCH"));
   if (refused !== undefined) {
     record(d, "deny", "no_launch", { task_hash: h, verdict: pyGet(refused, "verdict"), earlier: true }, ti, st);
-    deny(text("peer-guard.no_launch", { verdict: pyStr(pyGet(refused, "verdict")), hash: h, detail: text("peer-guard.none_paren") }));
+    //   when it was said, and its own words / いつの判定かと、その付記
+    const said = pyGet(refused, "detail");
+    deny(text("peer-guard.no_launch", { verdict: pyStr(pyGet(refused, "verdict")), hash: h,
+      detail: `${pyStr(pyGet(refused, "at"))} ${pyStr(falsy(said) ? text("peer-guard.none_paren") : said)}` }));
     return;
   }
 

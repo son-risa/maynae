@@ -400,15 +400,26 @@ test("peer-guard: 条2: **期限の切れた NO_LAUNCH は、新しい LAUNCH 2 
   writeFileSync(gp, JSON.stringify(v));
   assert.ok(!pre(PROBE, T)[0], JSON.stringify(lastRow()));
 });
-for (const both of ["LAUNCH|NO_LAUNCH", "LAUNCH / NO_LAUNCH", "**LAUNCH** or **NO_LAUNCH**"]) {
+for (const both of ["LAUNCH|NO_LAUNCH", "LAUNCH / NO_LAUNCH", "**LAUNCH** or **NO_LAUNCH**", "LAUNCH, or NO_LAUNCH axis=causal", "LAUNCH か NO_LAUNCH"]) {
   test(`peer-guard: 条2: **1 行に両方を並べた答えは NO_LAUNCH と読む**（${both}）`, () => {
     asked(LINE, LINE, `VERDICT: ${both}`);
     stopsAs("no_launch");
   });
 }
 test("peer-guard: 条2: **理由の中で NO_LAUNCH に触れた LAUNCH は、LAUNCH のまま**", () => {
-  asked(`${LINE} NO_LAUNCH にする理由は無い`, LINE);
+  for (const why of [`${LINE} NO_LAUNCH にする理由は無い`, "VERDICT: LAUNCH、NO_LAUNCH にする理由は無い", "VERDICT: LAUNCH, NO_LAUNCH conditions do not apply"]) {
+    asked(why, LINE);
+    assert.ok(!pre(PROBE, T)[0], `${why} ${JSON.stringify(lastRow())}`);
+  }
+});
+test("peer-guard: 条2: **小文字の launch も LAUNCH と数える**（後の LAUNCH 2 つを止めない）", () => {
+  asked("VERDICT: launch", LINE, LINE);
   assert.ok(!pre(PROBE, T)[0], JSON.stringify(lastRow()));
+});
+test("peer-guard: 条2: **前の NO_LAUNCH で止めるときは、その判定の付記を出す**", () => {
+  asked("VERDICT: NO_LAUNCH 答えは記録に在る", LINE, LINE);
+  const [stopped, said] = pre(PROBE, T);
+  assert.ok(stopped && said.includes("答えは記録に在る"), said.slice(0, 600));
 });
 test("peer-guard: 条2: **渡した報告が文字列でなくても、先に拾った判定は消えない**", () =>
   afterAsync("agent-ht.jsonl", (p) => { agentLog(p, [LINE]); handBack(p, { a: 1 }); }, "need_second"));

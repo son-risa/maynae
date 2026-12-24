@@ -11309,5 +11309,41 @@
   "why": "SubagentStop で控えた行を読む所だけ最初の語を採ると、両方を並べた行が LAUNCH になる",
   "by": "maynae",
   "promise": "PRM-476"
+ },
+ {
+  "key": "e84c6e50c89d69ff",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "const verdict = m[1].toUpperCase();",
+  "replace": "const verdict = m[1];",
+  "expect_red": [
+   "TST-2132"
+  ],
+  "why": "小文字の launch を控えると、LAUNCH でない判定と数えて、正しい起動を止める",
+  "by": "maynae",
+  "promise": "PRM-475"
+ },
+ {
+  "key": "e520a1158f0e4366",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "const said = pyGet(refused, \"detail\");",
+  "replace": "const said = null;",
+  "expect_red": [
+   "TST-2133"
+  ],
+  "why": "前の判定の付記を出さないと、なぜ止まったかが読めない",
+  "by": "maynae",
+  "promise": "PRM-475"
+ },
+ {
+  "key": "bf5d041e2342c163",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "${MARKS}(?:axis${MARKS}=.*)?$`",
+  "replace": "`",
+  "expect_red": [
+   "TST-2129"
+  ],
+  "why": "2 つ目の後ろを見ないと、「LAUNCH、NO_LAUNCH にする理由は無い」を起こさないと読む",
+  "by": "maynae",
+  "promise": "PRM-476"
  }
 ]

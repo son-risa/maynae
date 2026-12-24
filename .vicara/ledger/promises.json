@@ -3293,7 +3293,7 @@
   "check": "TS の試験 test_gate_peer.ts: 先に LAUNCH が 2 つあっても、判定の割れた報告 1 つで止まる ／ その場で返った答えの中で判定が割れていれば、NO_LAUNCH と読む"
  },
  "PRM-475": {
-  "text": "同じ課題文への門番の判定のうち、期限（MAYNAE_GATE_TTL_SEC）内の物に NO_LAUNCH が 1 つでもあれば、その前後に LAUNCH がいくつあっても、peer-guard は査読の起動を止める。期限の切れた NO_LAUNCH は数えない",
+  "text": "同じ課題文への門番の判定のうち、期限（MAYNAE_GATE_TTL_SEC）内の物に NO_LAUNCH が 1 つでもあれば、その前後に LAUNCH がいくつあっても、peer-guard は査読の起動を止め、その判定の時刻と付記を出す。期限の切れた NO_LAUNCH は数えない。判定の語の大文字と小文字は区別しない",
   "state": "active",
   "kind": "own",
   "source": "failure",
@@ -3310,7 +3310,7 @@
   "check": "TS の試験 test_gate_peer.ts: NO_LAUNCH の後に LAUNCH が 2 つ出ても止まる ／ 期限の切れた NO_LAUNCH は、新しい LAUNCH 2 つを止めない"
  },
  "PRM-476": {
-  "text": "門番の判定の行に LAUNCH と NO_LAUNCH が選択肢の形（|・/・読点・or・または でつないだ形）で並んでいれば、NO_LAUNCH と読む。SubagentStop で控えた行も同じに読む。LAUNCH の後の理由の文に NO_LAUNCH の語があるだけなら、LAUNCH と読む",
+  "text": "門番の判定の行が LAUNCH と NO_LAUNCH を並べただけの形（間は記号か or・and・または・か・と だけ、後ろは記号か axis だけ）なら、NO_LAUNCH と読む。SubagentStop で控えた行も同じに読む。LAUNCH の後の理由の文に NO_LAUNCH の語があるだけなら、LAUNCH と読む",
   "state": "active",
   "kind": "own",
   "source": "failure",
