@@ -31,16 +31,24 @@ jobs:
           node-version: 24.11.1
       - name: node --test
         run: env -u NODE_TEST_CONTEXT node --test tests/*.ts
-      # A gate's code changed: its promise, requirement and page must change too, or a commit message says why not.
-      # The check is req-tools' (pinned to a commit); .vicara/follow.json says which files belong to which gate /
-      # 門のコードを変えたら、約束・要件・頁も変える。変えないなら理由を commit 文に書く。
-      # 検査は req-tools の物（版は sha で決める）。どの file がどの門の物かは .vicara/follow.json に書く
-      - name: requirements follow the code
-        if: github.event_name == 'pull_request'
+      # req-tools' checks, pinned to a commit / req-tools の検査（版は sha で決める）
+      - name: fetch req-tools
         run: |
           git init -q "$RUNNER_TEMP/req-tools"
           git -C "$RUNNER_TEMP/req-tools" fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY_OWNER}/req-tools" "$REQ_TOOLS"
           git -C "$RUNNER_TEMP/req-tools" checkout -q FETCH_HEAD
-          node "$RUNNER_TEMP/req-tools/drift.ts" --pr "origin/${GITHUB_BASE_REF}" --root .
         env:
-          REQ_TOOLS: 2c87e9328c98b71d647c91ae980e280aaf408543
+          REQ_TOOLS: 5260de80bdc60b07ac1169fb5f29a6e3af9eada3
+      # The ledger fits what really runs: each target's text is in its file once, each test named in the ledger ran under that name, and the
+      # number of tests the ledger does not name stays at or below the cap in .vicara/drift.json (lower the cap when it goes down) /
+      # 台帳が、本当に走った物と合っている: 的の字が file にちょうど 1 回在る・台帳の試験がその名で走った・台帳に無い試験の数が
+      # .vicara/drift.json の上限を超えない（減ったら上限も下げる）
+      - name: the ledger fits the tests that ran
+        run: env -u NODE_TEST_CONTEXT node "$RUNNER_TEMP/req-tools/drift.ts" --config .vicara/drift.json --root . --ledger .vicara/ledger --new-out "$RUNNER_TEMP/unbound.md"
+      # A gate's code changed: its promise, requirement and page must change too, or a commit message says why not.
+      # .vicara/follow.json says which files belong to which gate /
+      # 門のコードを変えたら、約束・要件・頁も変える。変えないなら理由を commit 文に書く。
+      # どの file がどの門の物かは .vicara/follow.json に書く
+      - name: requirements follow the code
+        if: github.event_name == 'pull_request'
+        run: node "$RUNNER_TEMP/req-tools/drift.ts" --pr "origin/${GITHUB_BASE_REF}" --root .

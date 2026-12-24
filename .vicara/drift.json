@@ -1,0 +1,14 @@
+{
+  "name": "maynae",
+  "runners": {
+    "node": {
+      "list": ["bash", "-c", "set -o pipefail; bash .vicara/node-tap.sh | sed -E 's/\\\\([\\\\#])/\\1/g'"],
+      "ignored": ["true"],
+      "line": "^ok [0-9]+ - (?!.*# SKIP)(.+?)(?: # TODO.*)?$"
+    }
+  },
+  "skipped": "tests marked skip",
+  "ledgerOnly": [],
+  "unboundMax": { "tests": 859 },
+  "howto": "the section \"Fixing things not yet linked\" of req-tools `README.md`"
+}

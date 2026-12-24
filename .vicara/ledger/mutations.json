@@ -11940,5 +11940,53 @@
   "why": "until が遠い印を待ち続け、入口の 10 秒で門ごと落ちる",
   "by": "maynae",
   "promise": "PRM-495"
+ },
+ {
+  "key": "0bb630d0ca1cfd17",
+  "file": ".github/workflows/test.yml",
+  "find": "--config .vicara/drift.json --root .",
+  "replace": "--pr origin/main --root .",
+  "expect_red": [
+   "TST-2207"
+  ],
+  "why": "差だけを見て、台帳の全体を照らさない",
+  "by": "maynae",
+  "promise": "PRM-496"
+ },
+ {
+  "key": "33561bd4b18116e6",
+  "file": ".vicara/drift.json",
+  "find": "\"unboundMax\":",
+  "replace": "\"_unboundMax\":",
+  "expect_red": [
+   "TST-2207"
+  ],
+  "why": "台帳に無い試験が増えても赤にならない",
+  "by": "maynae",
+  "promise": "PRM-496"
+ },
+ {
+  "key": "cf282f6362d0f664",
+  "file": ".vicara/drift.json",
+  "find": "(?!.*# SKIP)",
+  "replace": "",
+  "expect_red": [
+   "TST-2207"
+  ],
+  "why": "約束の試験を飛ばしても、走ったと数える",
+  "by": "maynae",
+  "promise": "PRM-496"
+ },
+ {
+  "key": "d54017a8d1909899",
+  "file": ".vicara/drift.json",
+  "find": "set -o pipefail; ",
+  "replace": "",
+  "expect_red": [
+   "TST-2207"
+  ],
+  "why": "試験の一覧が途中で落ちても、全部と読む",
+  "by": "maynae",
+  "promise": "PRM-496"
  }
 ]

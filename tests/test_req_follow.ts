@@ -45,6 +45,19 @@ test("CI: **PR のたびに、履歴を全部取ってから、版を決めた r
   assert.match(yml, /fetch-depth: 0\n/u);
   const step = yml.split("- name: requirements follow the code\n")[1] ?? "";
   assert.match(step, /^\s+if: github\.event_name == 'pull_request'\n/u);
-  assert.match(step, /\n\s+node "\$RUNNER_TEMP\/req-tools\/drift\.ts" --pr "origin\/\$\{GITHUB_BASE_REF\}" --root \.\n/u);
-  assert.match(step, /\n\s+REQ_TOOLS: [0-9a-f]{40}\n/u);
+  assert.match(step, /\n\s+run: node "\$RUNNER_TEMP\/req-tools\/drift\.ts" --pr "origin\/\$\{GITHUB_BASE_REF\}" --root \.\n/u);
+  assert.match(yml.split("- name: fetch req-tools\n")[1] ?? "", /^\s+run: \|\n[^#]*?\n\s+REQ_TOOLS: [0-9a-f]{40}\n/u);
+});
+
+test("CI: **台帳の全体を、走った試験の名と照らす**（台帳に無い試験の数には上限が在り、増えれば赤）", () => {
+  const yml = readFileSync(join(ROOT, ".github/workflows/test.yml"), "utf-8");
+  const step = (yml.split("- name: the ledger fits the tests that ran\n")[1] ?? "").split("\n")[0];
+  assert.match(step, /^\s+run: env -u NODE_TEST_CONTEXT node "\$RUNNER_TEMP\/req-tools\/drift\.ts" --config \.vicara\/drift\.json --root \. --ledger \.vicara\/ledger /u);
+  const c = JSON.parse(readFileSync(join(ROOT, ".vicara/drift.json"), "utf-8")) as { runners: Record<string, { list: string[]; line: string }>; unboundMax?: { tests?: number } };
+  assert.match(c.runners.node.list.join(" "), /\.vicara\/node-tap\.sh/u);
+  assert.equal(typeof c.unboundMax?.tests, "number");
+  //   A skipped test did not run, and a list cut off in the middle is not the list / 飛ばした試験は走っていない。途中で切れた一覧は一覧でない
+  const line = new RegExp(c.runners.node.line, "u");
+  assert.deepEqual(["ok 1 - a # b", "ok 2 - a # TODO later", "ok 3 - a # SKIP", "not ok 4 - a"].map((l) => line.exec(l)?.[1]), ["a # b", "a", undefined, undefined]);
+  assert.match(c.runners.node.list.join(" "), /set -o pipefail;/u);
 });
