@@ -377,6 +377,39 @@ test("peer-guard: 条2: **その場で返った答えの中で判定が割れて
   const [ok, got] = decided(preP(PROBE, T), "deny", "no_launch");
   assert.ok(ok, `弾いた理由: ${got}`);
 });
+//   ---- one NO_LAUNCH in time is enough, and a line that lists both is NO_LAUNCH (2026-12-24) /
+//   期限内の NO_LAUNCH は 1 つで足りる。両方を並べた 1 行は NO_LAUNCH（2026-12-24） ----
+const asked = (...answers: string[]): void => { fresh(); for (const a of answers) post(GK, T, a); };
+const stopsAs = (rule: string): void => {
+  const [ok, got] = decided(preP(PROBE, T), "deny", rule);
+  assert.ok(ok, `弾いた理由: ${got}`);
+};
+test("peer-guard: 条2: **NO_LAUNCH の後に LAUNCH が 2 つ出ても止まる**（出るまで聞き直して通さない）", () => {
+  asked(OWN, LINE, LINE);
+  stopsAs("no_launch");
+});
+test("peer-guard: 条2: **LAUNCH の間に NO_LAUNCH が 1 つあれば止まる**", () => {
+  asked(LINE, OWN, LINE);
+  stopsAs("no_launch");
+});
+test("peer-guard: 条2: **期限の切れた NO_LAUNCH は、新しい LAUNCH 2 つを止めない**", () => {
+  asked(OWN, LINE, LINE);
+  const gp = join(gate, readdirSync(gate).find((n) => n.endsWith(".json"))!);
+  const v = JSON.parse(readFileSync(gp, "utf-8")) as { verdicts: { ts: number }[] };
+  v.verdicts[0].ts -= 60 * 86400;
+  writeFileSync(gp, JSON.stringify(v));
+  assert.ok(!pre(PROBE, T)[0], JSON.stringify(lastRow()));
+});
+for (const both of ["LAUNCH|NO_LAUNCH", "LAUNCH / NO_LAUNCH", "**LAUNCH** or **NO_LAUNCH**"]) {
+  test(`peer-guard: 条2: **1 行に両方を並べた答えは NO_LAUNCH と読む**（${both}）`, () => {
+    asked(LINE, LINE, `VERDICT: ${both}`);
+    stopsAs("no_launch");
+  });
+}
+test("peer-guard: 条2: **理由の中で NO_LAUNCH に触れた LAUNCH は、LAUNCH のまま**", () => {
+  asked(`${LINE} NO_LAUNCH にする理由は無い`, LINE);
+  assert.ok(!pre(PROBE, T)[0], JSON.stringify(lastRow()));
+});
 test("peer-guard: 条2: **渡した報告が文字列でなくても、先に拾った判定は消えない**", () =>
   afterAsync("agent-ht.jsonl", (p) => { agentLog(p, [LINE]); handBack(p, { a: 1 }); }, "need_second"));
 
@@ -439,6 +472,11 @@ test("peer-guard: 条2: **SubagentStop の本文で判定が割れていれば�
   sub(`${QUOTED}\n\n${OWN}`);
   const [ok, got] = decided(preP(PROBE, T), "deny", "no_launch");
   assert.ok(ok, `弾いた理由: ${got}`);
+});
+test("peer-guard: 条2: **SubagentStop で控えた 1 行に両方が並んでいても、NO_LAUNCH と読む**", () => {
+  postAsync(GK, T, join(fresh(), "agent-hy.jsonl"));   // **not made on purpose** / **わざと作らない**
+  sub("VERDICT: LAUNCH|NO_LAUNCH");
+  stopsAs("no_launch");
 });
 test("peer-guard: 条2: **拾い直しても NO_LAUNCH は押し切れない**", () => {
   const g = fresh();

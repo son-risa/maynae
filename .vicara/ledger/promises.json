@@ -3291,5 +3291,39 @@
    "subject": "査読の指摘: 割れた答えを判定なしにすると、先に記録した LAUNCH 2 つで起動が通った。過去 14 日の門番の答え 1183 件に、割れた文は 0 件。オーナーの許し（2026-12-24）"
   },
   "check": "TS の試験 test_gate_peer.ts: 先に LAUNCH が 2 つあっても、判定の割れた報告 1 つで止まる ／ その場で返った答えの中で判定が割れていれば、NO_LAUNCH と読む"
+ },
+ "PRM-475": {
+  "text": "同じ課題文への門番の判定のうち、期限（MAYNAE_GATE_TTL_SEC）内の物に NO_LAUNCH が 1 つでもあれば、その前後に LAUNCH がいくつあっても、peer-guard は査読の起動を止める。期限の切れた NO_LAUNCH は数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-24",
+   "subject": "知らせの文は「1 回でも NO_LAUNCH なら止まる」と言うのに、後で LAUNCH が 2 つ出ると通った。判定の記録 397 件のうち、NO_LAUNCH を含み LAUNCH が 2 つ以上の物が 6 件、うち 2 件で体が起動していた。オーナーの許し（2026-12-24）"
+  },
+  "check": "TS の試験 test_gate_peer.ts: NO_LAUNCH の後に LAUNCH が 2 つ出ても止まる ／ 期限の切れた NO_LAUNCH は、新しい LAUNCH 2 つを止めない"
+ },
+ "PRM-476": {
+  "text": "門番の判定の行に LAUNCH と NO_LAUNCH が選択肢の形（|・/・読点・or・または でつないだ形）で並んでいれば、NO_LAUNCH と読む。SubagentStop で控えた行も同じに読む。LAUNCH の後の理由の文に NO_LAUNCH の語があるだけなら、LAUNCH と読む",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-24",
+   "subject": "査読の指摘: `VERDICT: LAUNCH|NO_LAUNCH` が LAUNCH と読まれた。過去 21 日の門番の答え 1244 件に、この形は 0 件。オーナーの許し（2026-12-24）"
+  },
+  "check": "TS の試験 test_gate_peer.ts: 1 行に両方を並べた答えは NO_LAUNCH と読む ／ 理由の中で NO_LAUNCH に触れた LAUNCH は、LAUNCH のまま"
  }
 }

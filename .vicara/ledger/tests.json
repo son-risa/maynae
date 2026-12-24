@@ -2642,5 +2642,37 @@
  "TST-2121": {
   "name": "peer-guard: 条2: **SubagentStop の本文で判定が割れていれば、NO_LAUNCH を控える**（引用が前）",
   "runner": "node"
+ },
+ "TST-2122": {
+  "name": "peer-guard: 条2: **NO_LAUNCH の後に LAUNCH が 2 つ出ても止まる**（出るまで聞き直して通さない）",
+  "runner": "node"
+ },
+ "TST-2123": {
+  "name": "peer-guard: 条2: **LAUNCH の間に NO_LAUNCH が 1 つあれば止まる**",
+  "runner": "node"
+ },
+ "TST-2124": {
+  "name": "peer-guard: 条2: **期限の切れた NO_LAUNCH は、新しい LAUNCH 2 つを止めない**",
+  "runner": "node"
+ },
+ "TST-2125": {
+  "name": "peer-guard: 条2: **1 行に両方を並べた答えは NO_LAUNCH と読む**（LAUNCH|NO_LAUNCH）",
+  "runner": "node"
+ },
+ "TST-2126": {
+  "name": "peer-guard: 条2: **1 行に両方を並べた答えは NO_LAUNCH と読む**（LAUNCH / NO_LAUNCH）",
+  "runner": "node"
+ },
+ "TST-2127": {
+  "name": "peer-guard: 条2: **1 行に両方を並べた答えは NO_LAUNCH と読む**（**LAUNCH** or **NO_LAUNCH**）",
+  "runner": "node"
+ },
+ "TST-2128": {
+  "name": "peer-guard: 条2: **SubagentStop で控えた 1 行に両方が並んでいても、NO_LAUNCH と読む**",
+  "runner": "node"
+ },
+ "TST-2129": {
+  "name": "peer-guard: 条2: **理由の中で NO_LAUNCH に触れた LAUNCH は、LAUNCH のまま**",
+  "runner": "node"
  }
 }

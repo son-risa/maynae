@@ -654,12 +654,16 @@ export function gateNoteAsync(h: string, out: unknown, session: unknown): boolea
  *  背景の体が報告を渡す道具。報告は `message` に入り、体が地の文を何も書かないことがある */
 const HANDBACK_TOOL = "SubagentHandback";
 
+//   What follows the first word on a line that lists the choices: `VERDICT: LAUNCH|NO_LAUNCH` (also `/`, a comma, "or"). The line read as
+//   LAUNCH until 2026-12-24 / 1 行に選択肢を並べた形の、最初の語の後ろ。2026-12-24 まで LAUNCH と読んでいた
+const LISTED = new RegExp(`^[${PY_WS}*\`]*(?:[|/／,、]|or${NA}|または)[${PY_WS}*\`]*NO_LAUNCH${NA}`, "iu");
 /** The verdict of one text. **A text that says both LAUNCH and NO_LAUNCH counts as NO_LAUNCH**: one of the two is a quote, which one cannot
  *  be told, and leaving no verdict would let two earlier LAUNCH verdicts stand (2026-12-24) /
  *  1 つの文の判定。**LAUNCH と NO_LAUNCH の両方があれば NO_LAUNCH と読む。** 片方は引用で、どちらが自分の判定かは分からない。
  *  判定なしにすると、先に記録した LAUNCH 2 つで通る（2026-12-24） */
 export const verdictIn = (t: string): RegExpExecArray | null => {
   const all = [...t.matchAll(new RegExp(VERDICT_RE.source, "giu"))] as RegExpExecArray[];
+  for (const m of all) if (LISTED.test(m[2])) m[1] = "NO_LAUNCH";   // both on one line / 1 行に両方
   return all.find((m) => m[1].toUpperCase() === "NO_LAUNCH") ?? all[0] ?? null;
 };
 
@@ -711,7 +715,7 @@ export function gateResolveAsync(h: string): string[] | null {
     let via = "output";
     if (!m && !falsy(pyGet(a, "verdict_line"))) {
       //   **The second source**: noted by SubagentStop (found even when the body's record cannot be read) / 第二の出どころ
-      m = VERDICT_RE.exec(reText(pyGet(a, "verdict_line")));
+      m = verdictIn(reText(pyGet(a, "verdict_line")));
       via = "subagent_stop";
     }
     if (!m) continue;   // **still running**: kept / まだ走っている
@@ -1345,6 +1349,16 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
     for (const x of vs) { const t = pyGet(x, "ts"); const n = pyNum(falsy(t) ? 0 : t); if (old === null || n > old) old = n; }
     record(d, "deny", "stale", { task_hash: h, age_h: pyRound1((now() - old!) / 3600) }, ti, st);
     deny(text("peer-guard.stale", { hours: pyFixed1((now() - old!) / 3600), ns: ns().replace(/:+$/u, ""), gate: GATE }));
+    return;
+  }
+
+  //   **One NO_LAUNCH among the verdicts still in time stops it**, whatever came after (2026-12-24: asking again until two LAUNCH came let
+  //   the launch through) / **期限内の判定に NO_LAUNCH が 1 つでもあれば止める。** 後の LAUNCH では消えない（2026-12-24: LAUNCH が 2 つ出るまで
+  //   聞き直すと通った）
+  const refused = fresh.find((x) => !pyEq(pyGet(x, "verdict"), "LAUNCH"));
+  if (refused !== undefined) {
+    record(d, "deny", "no_launch", { task_hash: h, verdict: pyGet(refused, "verdict"), earlier: true }, ti, st);
+    deny(text("peer-guard.no_launch", { verdict: pyStr(pyGet(refused, "verdict")), hash: h, detail: text("peer-guard.none_paren") }));
     return;
   }
 
