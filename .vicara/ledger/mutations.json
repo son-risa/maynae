@@ -11233,5 +11233,117 @@
   "why": "SubagentStop の本文を読む所だけ最初の判定を採ると、引用した LAUNCH が控えに残る",
   "by": "maynae",
   "promise": "PRM-474"
+ },
+ {
+  "key": "86956ef26595b018",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "const refused = fresh.find((x) => !pyEq(pyGet(x, \"verdict\"), \"LAUNCH\"));",
+  "replace": "const refused = undefined;",
+  "expect_red": [
+   "TST-2122",
+   "TST-2123"
+  ],
+  "why": "期限内の NO_LAUNCH を見ないと、LAUNCH が 2 つ出るまで聞き直せば起動が通る",
+  "by": "maynae",
+  "promise": "PRM-475"
+ },
+ {
+  "key": "3b369755f876daa6",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "const refused = fresh.find((x) => !pyEq(pyGet(x, \"verdict\"), \"LAUNCH\"));",
+  "replace": "const refused = vs.find((x) => !pyEq(pyGet(x, \"verdict\"), \"LAUNCH\"));",
+  "expect_red": [
+   "TST-2124"
+  ],
+  "why": "期限の切れた NO_LAUNCH まで数えると、直した資料で聞き直しても起動できない",
+  "by": "maynae",
+  "promise": "PRM-475"
+ },
+ {
+  "key": "67a5556dd9f72089",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "const refused = fresh.find((x) => !pyEq(pyGet(x, \"verdict\"), \"LAUNCH\"));",
+  "replace": "const refused = fresh.slice(-2).find((x) => !pyEq(pyGet(x, \"verdict\"), \"LAUNCH\"));",
+  "expect_red": [
+   "TST-2122"
+  ],
+  "why": "最後の 2 つだけを見ると、その前の NO_LAUNCH が消える",
+  "by": "maynae",
+  "promise": "PRM-475"
+ },
+ {
+  "key": "ca4bf3543d49f783",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "for (const m of all) if (LISTED.test(m[2])) m[1] = \"NO_LAUNCH\";",
+  "replace": "",
+  "expect_red": [
+   "TST-2125",
+   "TST-2126",
+   "TST-2127",
+   "TST-2128"
+  ],
+  "why": "両方を並べた行を最初の語で読むと、決めていない答えが LAUNCH になる",
+  "by": "maynae",
+  "promise": "PRM-476"
+ },
+ {
+  "key": "b824c9107da1c6da",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "for (const m of all) if (LISTED.test(m[2])) m[1] = \"NO_LAUNCH\";",
+  "replace": "for (const m of all) if (/NO_LAUNCH/iu.test(m[2])) m[1] = \"NO_LAUNCH\";",
+  "expect_red": [
+   "TST-2129"
+  ],
+  "why": "行のどこかに NO_LAUNCH の語があるだけで読み替えると、理由を書いた LAUNCH まで止める",
+  "by": "maynae",
+  "promise": "PRM-476"
+ },
+ {
+  "key": "c493f5a4127e098a",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "m = verdictIn(reText(pyGet(a, \"verdict_line\")));",
+  "replace": "m = VERDICT_RE.exec(reText(pyGet(a, \"verdict_line\")));",
+  "expect_red": [
+   "TST-2128"
+  ],
+  "why": "SubagentStop で控えた行を読む所だけ最初の語を採ると、両方を並べた行が LAUNCH になる",
+  "by": "maynae",
+  "promise": "PRM-476"
+ },
+ {
+  "key": "e84c6e50c89d69ff",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "const verdict = m[1].toUpperCase();",
+  "replace": "const verdict = m[1];",
+  "expect_red": [
+   "TST-2132"
+  ],
+  "why": "小文字の launch を控えると、LAUNCH でない判定と数えて、正しい起動を止める",
+  "by": "maynae",
+  "promise": "PRM-475"
+ },
+ {
+  "key": "e520a1158f0e4366",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "const said = pyGet(refused, \"detail\");",
+  "replace": "const said = null;",
+  "expect_red": [
+   "TST-2133"
+  ],
+  "why": "前の判定の付記を出さないと、なぜ止まったかが読めない",
+  "by": "maynae",
+  "promise": "PRM-475"
+ },
+ {
+  "key": "bf5d041e2342c163",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "${MARKS}(?:axis${MARKS}=.*)?$`",
+  "replace": "`",
+  "expect_red": [
+   "TST-2129"
+  ],
+  "why": "2 つ目の後ろを見ないと、「LAUNCH、NO_LAUNCH にする理由は無い」を起こさないと読む",
+  "by": "maynae",
+  "promise": "PRM-476"
  }
 ]
