@@ -3403,7 +3403,7 @@
   "check": "pr-guard: findings の欄が無い古い形の記録は止めずに通し、判定の記録の x_findings を空にする"
  },
  "PRM-493": {
-  "text": "progress-guard は、製品の判定の印（progress-judge）が在れば、語の印の代わりにその答えで決める。決めている途中の印は決まるまで待ち、間に合わなければ印の fallback で決める。どちらで決めたか（judge_by）と語の答え（word_asked）を、毎回の判定の記録に並べる",
+  "text": "progress-guard は、製品の判定の印（progress-judge）が在れば、語の印の代わりにその答えで決める。決めている途中の印は決まるまで待ち、間に合わなければ印の fallback で決める。語の印を読んで決めた回は、どちらで決めたか（judge_by）と語の答え（word_asked）を判定の記録に並べる",
   "state": "active",
   "kind": "own",
   "source": "review",
