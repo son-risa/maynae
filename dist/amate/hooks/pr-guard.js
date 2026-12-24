@@ -727,11 +727,16 @@ const oneLine = (s        )         => s.normalize("NFKC").replace(/\s+/gu, " ")
  *  empty quote (`-b ""`) is still a word, and the digit of a redirect (`2> err`) is no word (`5 > out` keeps the 5). Null when not readable /
  *  段ごとの語。「(…)」「$(…)」の中も割る。**引用の中の物は語のまま**: 引用の中の記号（`-b "a; b"`）は区切りでなく、空の引用（`-b ""`）も 1 語で、
  *  転送の数字（`2> err`）は語でない（`5 > out` の 5 は残る）。読めなければ null */
-const MARKS = "();<>|&`";
+const MARKS = "();<>|&`'\"";
+//   Read from the start: a comment, `\x`, `$'…'`, '…' and "…". An apostrophe in a comment or `\'` opens no quote /
+//   頭から順に読む: 註・`\x`・`$'…'`・'…'・"…"。註の中の `'` と `\'` は、引用を開かない
+const TOKENS = /(?<=^|[\s;|&()`])#[^\n]*|\\[^]|\$'(?:\\[^]|[^'\\])*'|'[^']*'|"(?:\\[^]|[^"\\])*"/gu;
+const hide = (s        )         => s.replace(/[();<>|&`]/gu, (c) => String.fromCharCode(0xE100 + MARKS.indexOf(c)));
+const bareMark = (s        )         => s.replace(/\\([();<>|&`'"])/gu, (_, c        ) => String.fromCharCode(0xE100 + MARKS.indexOf(c)));
 function stepWords(cmd        )                    {
   //   Marks in quotes become private-use characters while the steps are split, then come back / 引用の中の記号は、割る間だけ私用の字に替えて後で戻す
-  const hid = maskHeredoc(cmd).replace(QUOTED, (q) => q.replace(/[();<>|&`]/gu, (c) => String.fromCharCode(0xE100 + MARKS.indexOf(c))))
-    .replace(/(^|[\s;|&(])\d(?=[<>])/gu, "$1");
+  const hid = maskHeredoc(cmd).replace(TOKENS, (q) => q[0] === "#" ? "" : q[0] === "\\" ? bareMark(q) : q[0] === "$" ? hide(bareMark(q.slice(1))) : hide(q))
+    .replace(/(^|[\s;|&()`])\d(?=[<>])/gu, "$1").replace(/\)(?=[<>])/gu, ") ");
   const segs = segments(hid, { newline: true, nested: true });
   if (segs === null) return null;
   const out             = [];
@@ -743,7 +748,7 @@ function stepWords(cmd        )                    {
   }
   return out;
 }
-const shown = (w        )         => w.replace(/[\uE100-\uE107]/gu, (c) => MARKS[c.charCodeAt(0) - 0xE100]);
+const shown = (w        )         => w.replace(/[\uE100-\uE109]/gu, (c) => MARKS[c.charCodeAt(0) - 0xE100]);
 
 /** The PR word and the repo of a step, from its words after `gh pr merge`. A redirect and its target are neither /
  *  `gh pr merge` の後の語から、その段の PR の語と repo を読む。転送とその先は入れない */

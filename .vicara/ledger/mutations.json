@@ -11762,9 +11762,9 @@
   "promise": "PRM-489"
  },
  {
-  "key": "09b507502f772ecb",
+  "key": "39f0307f0a82bf26",
   "file": "packages/core/hooks/pr-guard.mts",
-  "find": ".replace(/(^|[\\s;|&(])\\d(?=[<>])/gu, \"$1\")",
+  "find": ".replace(/(^|[\\s;|&()`])\\d(?=[<>])/gu, \"$1\")",
   "replace": "",
   "expect_red": [
    "TST-2190"
@@ -11810,14 +11810,38 @@
   "promise": "PRM-491"
  },
  {
-  "key": "57e02a13d22d08be",
+  "key": "723a127b16ce07ac",
   "file": "packages/core/hooks/pr-guard.mts",
-  "find": "String.fromCharCode(0xE100 + MARKS.indexOf(c))",
-  "replace": "c",
+  "find": ": hide(q))",
+  "replace": ": q)",
   "expect_red": [
    "TST-2191"
   ],
   "why": "引用の中の `;` で段を割り、番号を落とす",
+  "by": "maynae",
+  "promise": "PRM-491"
+ },
+ {
+  "key": "338888973750fc47",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "(?<=^|[\\s;|&()`])#[^\\n]*|",
+  "replace": "",
+  "expect_red": [
+   "TST-2191"
+  ],
+  "why": "註の中の `'` で引用が始まったと読み、後ろの合流を落とす",
+  "by": "maynae",
+  "promise": "PRM-491"
+ },
+ {
+  "key": "a2a8e5a98333bc71",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "\\\\[^]|\\$'(",
+  "replace": "\\$'(",
+  "expect_red": [
+   "TST-2191"
+  ],
+  "why": "`\\\\'` で引用が始まったと読み、後ろの合流を落とす",
   "by": "maynae",
   "promise": "PRM-491"
  },

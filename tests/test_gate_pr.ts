@@ -1336,8 +1336,10 @@ test("pr-guard: **丸括弧や `$( )` の中・空の本文・転送の後でも
   const { merges } = await import(GATE) as { merges: (cmd: string) => { named: string; sel: string }[] };
   const go = (cmd: string): unknown[] => merges(cmd).map((m) => [m.named, m.sel]);
   for (const cmd of [`(${MG} --squash; sleep 5)`, `(cd x && ${MG} --squash && gh pr view 7)`, `x=$(${MG} --squash; echo 7)`, `(${MG} --squash || echo 7)`,
-    `(${MG} --squash); sleep 7`, `(${MG} --squash & sleep 5)`, `(${MG}\nsleep 5)`]) assert.deepEqual(go(cmd), [["", ""]], cmd);
-  for (const cmd of [`${MG} --body "" 5`, `${MG} -b '' 5 --squash`, `(${MG} -b ";" 5; sleep 3)`, `${MG} --subject "a; b" 5`, `${MG} 5 > out; sort 5>o`, `${MG} 5 2> err`, `${MG} "5"`])
+    `(${MG} --squash); sleep 7`, `(${MG} --squash & sleep 5)`, `(${MG}\nsleep 5)`,
+    `(${MG} --squash)2>&1`, `(${MG} --squash)>out`, `# don't stop\n${MG} --squash && echo 'done'`]) assert.deepEqual(go(cmd), [["", ""]], cmd);
+  for (const cmd of [`${MG} --body "" 5`, `${MG} -b '' 5 --squash`, `(${MG} -b ";" 5; sleep 3)`, `${MG} --subject "a; b" 5`, `${MG} 5 > out; sort 5>o`, `${MG} 5 2> err`, `${MG} "5"`,
+    `# don't stop\necho hi; ${MG} 5 && echo 'done'`, `echo it\\'s; ${MG} 5; echo 'x'`, `(${MG} -b \\; 5)`, `${MG} -t $'it\\'s; x' 5`, `(${MG} 5)>out`, `${MG} -b "say \\"a; b\\"" 5`])
     assert.deepEqual(go(cmd), [["", "5"]], cmd);
   assert.deepEqual(go(`(MAYNAE_APPROVAL='a; b' ${MG} 5; MAYNAE_APPROVAL='c' ${MG} 6)`), [["a; b", "5"], ["c", "6"]]);
 });
