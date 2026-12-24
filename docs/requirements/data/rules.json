@@ -1442,6 +1442,31 @@
    "doubt": null
   },
   {
+   "id": "R-099",
+   "gate": "peer-guard",
+   "event": "PreToolUse Agent",
+   "reg": [
+    "adapters/claude-code/hooks/registry.json:8"
+   ],
+   "group": {
+    "ja": "門番の判定 × 裏で起こした門番の記録から読む",
+    "en": "The gatekeeper's verdict x read from a background gatekeeper's record"
+   },
+   "when": {
+    "ja": "裏で起こした門番の判定がまだ手元に無いとき、門番自身の会話の記録から読む。読むのは門番が書いた地の文と、報告を渡す道具 SubagentHandback の message の 2 か所だけ。記録から読めなければ、門番が終わったとき（SubagentStop）に控えた判定の行を使う。課題文やほかの道具の入力にある VERDICT の行は拾わない。",
+    "en": "When the verdict of a gatekeeper started in the background is not at hand yet, it is read from the gatekeeper's own record, from two places only: the text it wrote and the `message` of the SubagentHandback tool that hands its report back. If the record gives none, the verdict line noted when it ended (SubagentStop) is used. A VERDICT line in the task text or in another tool's input is not taken."
+   },
+   "decision": "記録だけ",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "packages/core/hooks/peer-guard.mts:678",
+   "why": "peer-guard.mts の verdictFromOutput と gateResolveAsync を読んだ。約束は PRM-470",
+   "doubt": null
+  },
+  {
    "id": "R-054",
    "gate": "hearsay-guard",
    "event": "Stop / SubagentStop",
@@ -2482,6 +2507,29 @@
    },
    "at": "packages/core/hooks/lib/gate.mts:194",
    "why": "lib/gate.mts:164 で道を決め、194-210 の recorder、dispatch.mts:174-186 を読んだ",
+   "doubt": null
+  },
+  {
+   "id": "R-098",
+   "gate": "dispatch",
+   "event": "すべての行事",
+   "reg": [],
+   "group": {
+    "ja": "判定の記録 × 足す",
+    "en": "The decision log x add"
+   },
+   "when": {
+    "ja": "門が止めたとき、その行にだけ、止めた道具の入力を伏せて欄 input に載せる。Bash は命令の形（プログラムの名と段の区切り）だけ、ほかの道具は道具の名と file の道だけ。引数の値と書く中身は載せない。伏せられないときは「〔伏せた〕」だけにする。",
+    "en": "When a gate stops a call, that row alone carries the stopped tool's input, masked, in the field `input`: for Bash only the command's shape (program names and separators), for other tools only the tool's name and the file path. Argument values and written content are never kept. If it cannot be masked, only the hidden mark is written."
+   },
+   "decision": "記録だけ",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "packages/core/hooks/lib/gate.mts:524",
+   "why": "lib/gate.mts の commandShape・deniedInput・recorder を読んだ。約束は PRM-469",
    "doubt": null
   },
   {

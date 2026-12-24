@@ -2858,5 +2858,13 @@
  "TST-2175": {
   "name": "body-guard: **家全体を除く glob で探しても止め、止める文でリポジトリと `~/handoff` を名指せと教える**",
   "runner": "node"
+ },
+ "TST-2176": {
+  "name": "follow.json: **赤で止める形で、門・共有の部品・受け口・配線のどの file も、約束・要件・英日の頁の 3 つを求める**",
+  "runner": "node"
+ },
+ "TST-2177": {
+  "name": "CI: **PR のたびに、履歴を全部取ってから、版を決めた req-tools の drift.ts --pr を走らせる**（浅い clone では比べる先が無い）",
+  "runner": "node"
  }
 }

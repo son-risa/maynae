@@ -3316,5 +3316,22 @@
    "subject": "査読の指摘: `VERDICT: LAUNCH|NO_LAUNCH` が LAUNCH と読まれた。過去 21 日の門番の答え 1244 件に、この形は 0 件。オーナーの許し（2026-12-24）"
   },
   "check": "TS の試験 test_gate_peer.ts: 1 行に両方を並べた答えは NO_LAUNCH と読む ／ 理由の中で NO_LAUNCH に触れた LAUNCH は、LAUNCH のまま"
+ },
+ "PRM-477": {
+  "text": "門のコード（packages/core/hooks と、口ごとの hooks の .mts と配線の .json）を変えた PR は、CI が、版を決めた req-tools の `drift.ts --pr` に当てる。設定 .vicara/follow.json は、同じ PR で約束・その門の要件（判定の行か要件詳細）・その門の英日の頁の 3 つとも変わることを求め、欠ければ赤。頁を持たない共有の部品と受け口は、どの門の物でもよいが 3 つとも求める（数え方と、commit 文の `No-Change:` での外し方は req-tools の要件 RD-41〜48）。書いた中身が正しいかは見ない（査読が見る）",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "requirements",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "(this PR)",
+   "date": "2026-12-24",
+   "subject": "#81 と #87 は約束を足したのに要件の表を直さず、査読でも気づかなかった。オーナーの決め: 変え忘れを CI の検査で止める"
+  },
+  "check": "TS の試験 test_req_follow.ts: PR のたびに、履歴を全部取ってから、版を決めた req-tools の drift.ts --pr を走らせる"
  }
 }

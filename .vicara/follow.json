@@ -1,0 +1,62 @@
+{
+ "_why": [
+  "Read by req-tools' `drift.ts --pr` in CI. The fields: README of req-tools, \"Looking at a pull request\"",
+  "CI で req-tools の drift.ts --pr が読む。欄の説明は上の頁"
+ ],
+ "mode": "fail",
+ "units": [
+  {
+   "code": "^packages/core/hooks/([a-z-]+)\\.mts$",
+   "name": "$1",
+   "ifFile": "docs/gates/$1.md",
+   "needs": {
+    "promise": {
+     "by": "any"
+    },
+    "requirement": [
+     {
+      "file": "docs/requirements/data/rules.json",
+      "at": "rules",
+      "where": {
+       "gate": "$1"
+      }
+     },
+     {
+      "file": "docs/requirements/data/details.json",
+      "at": "RD",
+      "where": {
+       "from": "gate:$1"
+      }
+     }
+    ],
+    "page": [
+     "^docs/gates/$1\\.md$",
+     "^docs/gates/$1_ja\\.md$"
+    ]
+   }
+  },
+  {
+   "code": "^(?:packages/core/hooks/|adapters/[a-z-]+/hooks/).+\\.(?:mts|json)$",
+   "name": "shared",
+   "needs": {
+    "promise": {
+     "by": "any"
+    },
+    "requirement": [
+     {
+      "file": "docs/requirements/data/rules.json",
+      "at": "rules"
+     },
+     {
+      "file": "docs/requirements/data/details.json",
+      "at": "RD"
+     }
+    ],
+    "page": [
+     "^docs/gates/[^/]+(?<!_ja)\\.md$",
+     "^docs/gates/[^/]+_ja\\.md$"
+    ]
+   }
+  }
+ ]
+}

@@ -11507,5 +11507,65 @@
   "why": "「それでもいいです」を承認と読まないと、許しをもらった仕事が止まっても見張りが開かない",
   "by": "maynae",
   "promise": "PRM-461"
+ },
+ {
+  "key": "7d7c51de5cd33ab3",
+  "file": ".vicara/follow.json",
+  "find": "\"mode\": \"fail\"",
+  "replace": "\"mode\": \"list\"",
+  "expect_red": [
+   "TST-2176"
+  ],
+  "why": "並べるだけになると、変え忘れた PR が緑で通る",
+  "by": "maynae",
+  "promise": "PRM-477"
+ },
+ {
+  "key": "4baf69ad81956ae9",
+  "file": ".vicara/follow.json",
+  "find": "(?:packages/core/hooks/|adapters/[a-z-]+/hooks/)",
+  "replace": "(?:packages/core/hooks/)",
+  "expect_red": [
+   "TST-2176"
+  ],
+  "why": "#81 のように受け口や配線だけを直した PR を見ない",
+  "by": "maynae",
+  "promise": "PRM-477"
+ },
+ {
+  "key": "6d006068c6b72923",
+  "file": ".github/workflows/test.yml",
+  "find": "if: github.event_name == 'pull_request'",
+  "replace": "if: false",
+  "expect_red": [
+   "TST-2177"
+  ],
+  "why": "検査が在っても CI で走らなければ、忘れに気づけない",
+  "by": "maynae",
+  "promise": "PRM-477"
+ },
+ {
+  "key": "01ea3cdf79ee6382",
+  "file": ".vicara/follow.json",
+  "find": "      \"where\": {\n       \"gate\": \"$1\"\n      }",
+  "replace": "      \"where\": {}",
+  "expect_red": [
+   "TST-2176"
+  ],
+  "why": "ほかの門の判定の行を直しただけの PR が緑で通る",
+  "by": "maynae",
+  "promise": "PRM-477"
+ },
+ {
+  "key": "725764a0bf51caca",
+  "file": ".vicara/follow.json",
+  "find": "\"^docs/gates/$1_ja\\\\.md$\"",
+  "replace": "\"^docs/gates/$1\\\\.md$\"",
+  "expect_red": [
+   "TST-2176"
+  ],
+  "why": "日本語の頁を直し忘れた PR が緑で通る",
+  "by": "maynae",
+  "promise": "PRM-477"
  }
 ]

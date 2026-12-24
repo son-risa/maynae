@@ -4,7 +4,7 @@ description: >-
   Steps for turning an existing system into requirements, requirement details (rules that a test can turn red) and documents:
   what to decide first, the order of the inventory, the seven lists, non-functional requirements, requirement details, the ledger, documents, CI and weekly upkeep.
   The rules on what to write live in req-tools (rules/rules.md, rules/nonfunctional.md, placement.md); this skill holds only the order and the stumbles met so far.
-  Use before starting requirements work on a system, before handing a stage of it to another agent, and before adding a system's ledger or CI.
+  Use before starting requirements work on a system, before handing a stage of it to another agent, before adding a system's ledger or CI, and before changing the behaviour of a system that already has them.
 egress: none   # nothing leaves; reads only the system's code, the req-tools rules and this skill
 purpose: bring a system to requirements, requirement details and documents in an order where each stage can be checked against the one before
 goals:
@@ -141,6 +141,20 @@ Stumbles:
 Clear the three kinds of "not yet tied to the ledger" that `drift.ts` reports (new tests, routes not reached from any requirement detail, code after `synced`) with steps 1 to 4 of req-tools' README, section "how to fix what is not tied".
 
 Right after the first ledger is built, many existing tests appear as not tied (40 in the trial). They do not turn anything red. Tying them or writing their reasons into the unbound file can wait for the next round.
+
+## 10. When you change the system later
+
+One fix to one problem goes in one pull request, in this order:
+
+1. Requirement: change the row or the requirement detail that says what the system should do. If the behaviour stays as it was, there is nothing to change here; go to the last paragraph.
+2. Promise: change the ledger's promise that points to it, or add one. Do not rewrite a promise so that it fits code already written.
+3. Test: write or change the test that guards the promise, run it before touching the code, and see it fail for the reason you expect. Add a way to break it (a target) and tie the target to the promise.
+4. Code: fix it until the test passes.
+5. Documents: change the page in every language it is kept in, and rebuild the generated tables.
+
+In the system's CI, `drift.ts --pr` of req-tools names the code that changed without its promise, requirement or page. The settings are in the system's `.vicara/follow.json`; req-tools' README, section "Looking at a pull request", describes the fields. Start with `"mode": "list"`, count how often it is wrong on past pull requests, and only then decide whether to use `"fail"`.
+
+When the behaviour stays as it was (a rename, a comment, a faster way to the same result), write the reason in the commit message on one line: `No-Change: <name>: <reason>`. Do not use it to put the update off. The check does not read whether the new text is right; the reviewer does.
 
 ## When handing a stage to another agent
 
