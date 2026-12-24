@@ -11543,5 +11543,29 @@
   "why": "検査が在っても CI で走らなければ、忘れに気づけない",
   "by": "maynae",
   "promise": "PRM-477"
+ },
+ {
+  "key": "01ea3cdf79ee6382",
+  "file": ".vicara/follow.json",
+  "find": "      \"where\": {\n       \"gate\": \"$1\"\n      }",
+  "replace": "      \"where\": {}",
+  "expect_red": [
+   "TST-2176"
+  ],
+  "why": "ほかの門の判定の行を直しただけの PR が緑で通る",
+  "by": "maynae",
+  "promise": "PRM-477"
+ },
+ {
+  "key": "725764a0bf51caca",
+  "file": ".vicara/follow.json",
+  "find": "\"^docs/gates/$1_ja\\\\.md$\"",
+  "replace": "\"^docs/gates/$1\\\\.md$\"",
+  "expect_red": [
+   "TST-2176"
+  ],
+  "why": "日本語の頁を直し忘れた PR が緑で通る",
+  "by": "maynae",
+  "promise": "PRM-477"
  }
 ]

@@ -31,6 +31,13 @@ test("follow.json: **赤で止める形で、門・共有の部品・受け口�
     assert.ok(u.needs.promise && u.needs.requirement?.length === 2, u.name);
     assert.equal(u.needs.page?.length, 2, u.name);
   }
+  //   A gate's own requirement and its own two pages, not any gate's / その門の要件と、その門の英日の頁（どの門の物でもよい、ではない）
+  const gate = c.units.find((u) => u.name === "$1")!;
+  assert.deepEqual(gate.needs.requirement!.map((r) => (r as { where?: unknown }).where), [{ gate: "$1" }, { from: "gate:$1" }]);
+  for (const u of c.units) {
+    const fits = (f: string) => u.needs.page!.map((p) => new RegExp(p.replaceAll("$1", "push-guard"), "u").test(f));
+    assert.deepEqual([fits("docs/gates/push-guard.md"), fits("docs/gates/push-guard_ja.md")], [[true, false], [false, true]], u.name);
+  }
 });
 
 test("CI: **PR のたびに、履歴を全部取ってから、版を決めた req-tools の drift.ts --pr を走らせる**（浅い clone では比べる先が無い）", () => {
