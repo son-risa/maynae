@@ -43,13 +43,15 @@ test("check-follow: **頁は英日の両方が変わって初めて数える**",
 test("check-follow: **共有の部品と受け口は、どの門の物でもよいが 3 つとも要る**。門でない file だけの枝は見ない", () => {
   assert.deepEqual(run(["packages/core/hooks/lib/gate.mts"], {}), ["shared: promise requirement page"]);
   assert.deepEqual(run(["adapters/claude-code/hooks/dispatch.mts", P, R, ...PAGES], { ...newPromise, ...rule("R-2") }), []);
+  assert.deepEqual(run(["adapters/claude-code/hooks/registry.json"], {}), ["shared: promise requirement page"]);
   assert.deepEqual(run(["README.md", "tests/test_a.ts"], {}), []);
 });
 
 test("check-follow: **動きが変わらない理由を commit 文に書いた種類だけを外す**（理由の無い行・短い理由・別の門の行は数えない）", () => {
   assert.deepEqual(run([HOOK], {}, "x\n\nNo-Change: a-guard all: renamed a local variable only"), []);
   assert.deepEqual(run([HOOK], {}, "No-Change: a-guard page: the message text is the same"), ["a-guard: promise requirement"]);
-  for (const bad of ["No-Change: a-guard all:", "No-Change: a-guard all: same", "No-Change: b-guard all: renamed a local variable only"])
+  for (const bad of ["No-Change: a-guard all:", "No-Change: a-guard all: same", "No-Change: b-guard all: renamed a local variable only",
+    "No-Change: a-guard all:\n\nCo-Authored-By: Someone <someone@example.invalid>"])
     assert.deepEqual(run([HOOK], {}, bad), ["a-guard: promise requirement page"], bad);
 });
 

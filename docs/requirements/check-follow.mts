@@ -11,7 +11,7 @@
 //     promise      a row of .vicara/ledger/promises.json (any row: a new behaviour is a new card)
 //     requirement  a row of that gate in data/rules.json, or a detail in data/details.json whose `from` names gate:<gate>
 //     page         docs/gates/<gate>.md and docs/gates/<gate>_ja.md
-//   the other files under packages/core/hooks/ and the adapters' hooks (lib/, dispatch): called `shared`
+//   the other files under packages/core/hooks/ and the adapters' hooks (lib/, dispatch, the wiring in *.json): called `shared`
 //     the same three, for any gate / 同じ 3 つ。どの門の物でもよい
 //
 // A change that leaves the behaviour as it was says so in a commit message of the branch, one line per gate, with the reason:
@@ -29,8 +29,9 @@ export type Missing = { gate: string; files: string[]; kinds: Kind[] };
 type Read = (rev: "base" | "head", path: string) => string | null;
 
 const HOOK = /^packages\/core\/hooks\/([a-z-]+)\.mts$/u;
-const SHARED = /^(?:packages\/core\/hooks\/|adapters\/[a-z-]+\/hooks\/).+\.mts$/u;
-const NOTE = /^No-Change:\s*(\S+)\s+(promise|requirement|page|all)\s*:\s*(\S.{9,})$/gmu;
+const SHARED = /^(?:packages\/core\/hooks\/|adapters\/[a-z-]+\/hooks\/).+\.(?:mts|json)$/u;
+//   Within one line: a line break let the next line (a trailer) pass as the reason / 1 行の中だけ。改行を越えると、次の行（末尾の署名）が理由として通る
+const NOTE = /^No-Change:[ \t]*(\S+)[ \t]+(promise|requirement|page|all)[ \t]*:[ \t]*(\S.{9,})$/gmu;
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 const parse = (s: string | null): any => (s === null ? {} : JSON.parse(s));

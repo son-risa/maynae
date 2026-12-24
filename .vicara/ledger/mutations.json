@@ -11593,5 +11593,17 @@
   "why": "検査が在っても CI で走らなければ、忘れに気づけない",
   "by": "maynae",
   "promise": "PRM-477"
+ },
+ {
+  "key": "15744fecc19cd1d3",
+  "file": "docs/requirements/check-follow.mts",
+  "find": "[ \\t]*:[ \\t]*(\\S.{9,})$",
+  "replace": "\\s*:\\s*(\\S.{9,})$",
+  "expect_red": [
+   "TST-2181"
+  ],
+  "why": "理由の無い行が、次の行（commit 文の末尾の署名）を理由として通す（査読の指摘、2026-12-24）",
+  "by": "maynae",
+  "promise": "PRM-477"
  }
 ]

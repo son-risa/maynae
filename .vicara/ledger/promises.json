@@ -3318,7 +3318,7 @@
   "check": "TS の試験 test_gate_peer.ts: 1 行に両方を並べた答えは NO_LAUNCH と読む ／ 理由の中で NO_LAUNCH に触れた LAUNCH は、LAUNCH のまま"
  },
  "PRM-477": {
-  "text": "門のコード（packages/core/hooks と、口ごとの hooks の .mts）を変えた PR は、同じ PR で約束・その門の要件（判定の行か要件詳細）・その門の英日の頁も変わっていなければ、CI が赤にする。頁を持たない共有の部品と受け口は、どの門の物でもよいが 3 つとも求める。動きが変わらない直しは、commit 文の `No-Change: <門か shared> <promise・requirement・page・all>: <10 字以上の理由>` に書いた種類だけを外す。比べる先が読めないときも通さない。書いた中身が正しいかは見ない（査読が見る）",
+  "text": "門のコード（packages/core/hooks と、口ごとの hooks の .mts と配線の .json）を変えた PR は、同じ PR で約束・その門の要件（判定の行か要件詳細）・その門の英日の頁も変わっていなければ、CI が赤にする。頁を持たない共有の部品と受け口は、どの門の物でもよいが 3 つとも求める。動きが変わらない直しは、commit 文の `No-Change: <門か shared> <promise・requirement・page・all>: <10 字以上の理由>` に書いた種類だけを外す。比べる先が読めないときも通さない。書いた中身が正しいかは見ない（査読が見る）。理由は同じ行に在る物だけを読む",
   "state": "active",
   "kind": "own",
   "source": "failure",

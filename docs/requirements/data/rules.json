@@ -1453,8 +1453,8 @@
     "en": "The gatekeeper's verdict x read from a background gatekeeper's record"
    },
    "when": {
-    "ja": "裏で起こした門番の判定がまだ手元に無いとき、門番自身の会話の記録から読む。読むのは門番が書いた地の文と、報告を渡す道具 SubagentHandback の message の 2 か所だけ。課題文やほかの道具の入力にある VERDICT の行は拾わない。",
-    "en": "When the verdict of a gatekeeper started in the background is not at hand yet, it is read from the gatekeeper's own record, from two places only: the text it wrote and the `message` of the SubagentHandback tool that hands its report back. A VERDICT line in the task text or in another tool's input is not taken."
+    "ja": "裏で起こした門番の判定がまだ手元に無いとき、門番自身の会話の記録から読む。読むのは門番が書いた地の文と、報告を渡す道具 SubagentHandback の message の 2 か所だけ。記録から読めなければ、門番が終わったとき（SubagentStop）に控えた判定の行を使う。課題文やほかの道具の入力にある VERDICT の行は拾わない。",
+    "en": "When the verdict of a gatekeeper started in the background is not at hand yet, it is read from the gatekeeper's own record, from two places only: the text it wrote and the `message` of the SubagentHandback tool that hands its report back. If the record gives none, the verdict line noted when it ended (SubagentStop) is used. A VERDICT line in the task text or in another tool's input is not taken."
    },
    "decision": "記録だけ",
    "opener": {
