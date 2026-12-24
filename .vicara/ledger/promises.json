@@ -3384,5 +3384,73 @@
    "subject": "PRM-489 を入れた回の査読で残した指摘 I1〜I4。番号なしの合流で、後ろの命令の語が番号になり、違う PR の名の file に証が残りえた"
   },
   "check": "TS の試験 test_gate_pr.ts: 丸括弧や `$( )` の中・空の本文・転送の後でも、PR の番号はその合流の段の語だけから読む"
+ },
+ "PRM-492": {
+  "text": "pr-guard は、`findings` の欄が無い古い形の査読の記録を、壊れた記録と読まずに通し、判定の記録の x_findings を空にする",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "pr-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "0268ea1",
+   "date": "2026-12-08",
+   "subject": "欄を足す前に書かれた記録で合流が止まると、直す物が無いのに査読をやり直すことになる"
+  },
+  "check": "pr-guard: findings の欄が無い古い形の記録は止めずに通し、判定の記録の x_findings を空にする"
+ },
+ "PRM-493": {
+  "text": "progress-guard は、製品の判定の印（progress-judge）が在れば、語の印の代わりにその答えで決める。決めている途中の印は決まるまで待ち、間に合わなければ印の fallback で決める。語の印を読んで決めた回は、どちらで決めたか（judge_by）と語の答え（word_asked）を判定の記録に並べる",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "progress-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "b987c08",
+   "date": "2026-12-16",
+   "subject": "製品の判定の口（progress-judge）を足した回。動きを言う試験が約束に結ばれていなかった"
+  },
+  "check": "progress-guard: 製品の判定の印（progress-judge）が在れば語の印の代わりに使い、決めている途中の印は決まるまで待ち、間に合わなければ fallback で決める。どちらで決めたか（judge_by）と語の答え（word_asked）を毎回記録に並べる"
+ },
+ "PRM-494": {
+  "text": "progress-guard は、判定の印を、同じ発言の語の印と組のときだけ使う。前のターンに遅れて書かれた印で次のターンを決めず、語の印が無いターンは判定の印だけでは何もしない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "progress-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "b987c08",
+   "date": "2026-12-16",
+   "subject": "製品の判定の口（progress-judge）を足した回。動きを言う試験が約束に結ばれていなかった"
+  },
+  "check": "progress-guard: 判定の印は、同じ発言の語の印と組のときだけ使う（発言の指紋 prompt）。前のターンに遅れて書かれた判定の印で次のターンを止めず、語の印が無いターンは判定の印だけでは何もしない"
+ },
+ "PRM-495": {
+  "text": "progress-guard は、決めている途中の判定の印を、until がもっと先でも 8 秒（JUDGE_WAIT_MS）までしか待たず、fallback で決める",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "progress-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "b987c08",
+   "date": "2026-12-16",
+   "subject": "製品の判定の口（progress-judge）を足した回。動きを言う試験が約束に結ばれていなかった"
+  },
+  "check": "progress-guard: 決めている途中の判定の印は、until がもっと先でも 8 秒（JUDGE_WAIT_MS）までしか待たず、fallback で決める"
  }
 }

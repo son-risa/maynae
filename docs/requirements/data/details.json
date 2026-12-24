@@ -691,8 +691,8 @@
     "P-OOR-HUMAN",
     "P-OOR-SHELLTEXT"
    ],
-   "en": "If the review record of the current tree has a `findings` list and any finding with `kind: repair` is left, pr-guard stops the landing. `allow REPAIR` written outside quotes lets it through, and the ids of the repairs let through are kept in the decision log. Only the record's JSON decides; the round-counting tool is called only to copy the round, advice and counts per kind into the decision log, and its failure does not stop the landing.",
-   "ja": "今の木の査読の記録に `findings` の一覧があり、`kind: repair` の指摘が残っていれば、pr-guard は着地を止める。引用の外に `allow REPAIR` と書けば通り、通した repair の id は判定の記録に残る。止めるかどうかは記録の JSON だけで決める。巡を数える道具は、巡・助言・種類ごとの数を判定の記録に写すためだけに呼び、その道具が落ちても着地は止めない。"
+   "en": "If the review record of the current tree has a `findings` list and any finding with `kind: repair` is left, pr-guard stops the landing. `allow REPAIR` written outside quotes lets it through, and the ids of the repairs let through are kept in the decision log. Only the record's JSON decides; the round-counting tool is called only to copy the round, advice and counts per kind into the decision log, and its failure does not stop the landing. A record of the older form, with no `findings` field, passes, and `x_findings` in the decision log is left empty.",
+   "ja": "今の木の査読の記録に `findings` の一覧があり、`kind: repair` の指摘が残っていれば、pr-guard は着地を止める。引用の外に `allow REPAIR` と書けば通り、通した repair の id は判定の記録に残る。止めるかどうかは記録の JSON だけで決める。巡を数える道具は、巡・助言・種類ごとの数を判定の記録に写すためだけに呼び、その道具が落ちても着地は止めない。 `findings` の欄が無い古い形の記録は止めずに通し、判定の記録の `x_findings` を空にする。"
   },
   {
    "id": "RD-124",
@@ -1773,6 +1773,18 @@
    ],
    "en": "The verdict of a gatekeeper started in the background is read from its own record, from the text it wrote and from the `message` of SubagentHandback, the tool that hands its report back; the last text with a verdict counts. When the record gives none, the verdict line noted when that gatekeeper ended (SubagentStop) is used. A `VERDICT:` line in the task text, in another tool's input or in another field of SubagentHandback is not a verdict.",
    "ja": "裏で起こした門番の判定は、門番自身の記録のうち、門番が書いた地の文と、報告を渡す道具 SubagentHandback の `message` から読み、判定のある最後の文を採る。記録から読めなければ、その門番が終わったとき（SubagentStop）に控えた判定の行を使う。課題文・ほかの道具の入力・SubagentHandback のほかの欄にある `VERDICT:` の行は、判定として読まない。"
+  },
+  {
+   "id": "RD-125",
+   "from": [
+    "gate:progress-guard",
+    "P-PROMPT",
+    "P-LASTREPLY",
+    "P-STOPBLOCK",
+    "P-STOPONCE"
+   ],
+   "en": "A product may write its own answer to \"did the user ask how the work is going?\" for the turn (the progress-judge mark). progress-guard uses it instead of the word mark, but only together with a word mark of the same prompt. It waits for a pending mark up to 8 seconds, however late the mark's `until` is, and then uses the mark's `fallback`. When the gate read a word mark to decide, the row of the decision log says which one decided (`judge_by`) and what the word mark said (`word_asked`).",
+   "ja": "製品は、そのターンに進み具合を聞かれたかの答えを自分で書ける（progress-judge の印）。progress-guard は語の印の代わりにそれを使うが、同じ発言の語の印と組のときだけである。決めている途中の印は、印の `until` がどれだけ先でも 8 秒まで待ち、その後は印の `fallback` で決める。語の印を読んで決めたときは、判定の記録の行に、どちらで決めたか（`judge_by`）と語の印の答え（`word_asked`）が残る。"
   }
  ]
 }

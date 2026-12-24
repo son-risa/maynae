@@ -11856,5 +11856,89 @@
   "why": "引用の中の記号を戻さず、指した言葉が会話の記録に見つからない",
   "by": "maynae",
   "promise": "PRM-491"
+ },
+ {
+  "key": "45ad477648a4fb9f",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "if (Object.hasOwn(r, \"findings\") && fnd === null)",
+  "replace": "if (fnd === null)",
+  "expect_red": [
+   "TST-1076"
+  ],
+  "why": "findings の欄が無い古い記録を壊れた記録と読み、査読の済んだ合流を止める",
+  "by": "maynae",
+  "promise": "PRM-492"
+ },
+ {
+  "key": "8f5daced96b6b840",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "const asked = judge ? judge[0] : !falsy(t.asked);",
+  "replace": "const asked = !falsy(t.asked);",
+  "expect_red": [
+   "TST-1923"
+  ],
+  "why": "製品の判定を見ず、語の表だけで決める",
+  "by": "maynae",
+  "promise": "PRM-493"
+ },
+ {
+  "key": "54a97c5f43c0fe2d",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "{ sleep(100); j = read(); }",
+  "replace": "break;",
+  "expect_red": [
+   "TST-1923"
+  ],
+  "why": "決めている途中の判定を待たずに fallback で決める",
+  "by": "maynae",
+  "promise": "PRM-493"
+ },
+ {
+  "key": "80d57132b5130329",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "return [j.fallback === true, `${by}_fallback`];",
+  "replace": "return [true, `${by}_fallback`];",
+  "expect_red": [
+   "TST-1923"
+  ],
+  "why": "間に合わなかった判定を、いつも「進み具合を聞かれた」と読んで止める",
+  "by": "maynae",
+  "promise": "PRM-493"
+ },
+ {
+  "key": "d04c591f9f3d3c67",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "word_asked: !falsy(t.asked) }",
+  "replace": "}",
+  "expect_red": [
+   "TST-1923"
+  ],
+  "why": "語の答えが記録に残らず、判定と語を比べられない",
+  "by": "maynae",
+  "promise": "PRM-493"
+ },
+ {
+  "key": "2a2ebb02e509e403",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "return prompt && j.prompt === prompt ? j : null;",
+  "replace": "return j;",
+  "expect_red": [
+   "TST-1924"
+  ],
+  "why": "前のターンに遅れて書かれた判定で、次のターンを止める",
+  "by": "maynae",
+  "promise": "PRM-494"
+ },
+ {
+  "key": "3d2ed1c92fed228c",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "Math.min(typeof j.until === \"number\" ? j.until : 0, now() + JUDGE_WAIT_MS)",
+  "replace": "(typeof j.until === \"number\" ? j.until : 0)",
+  "expect_red": [
+   "TST-1925"
+  ],
+  "why": "until が遠い印を待ち続け、入口の 10 秒で門ごと落ちる",
+  "by": "maynae",
+  "promise": "PRM-495"
  }
 ]
