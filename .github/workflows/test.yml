@@ -25,8 +25,14 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24.11.1
       - name: node --test
         run: env -u NODE_TEST_CONTEXT node --test tests/*.ts
+      # A gate's code changed: its promise, requirement and page must change too, or a commit message says why not /
+      # 門のコードを変えたら、約束・要件・頁も変える。変えないなら理由を commit 文に書く
+      - name: requirements follow the code
+        if: github.event_name == 'pull_request'
+        run: node docs/requirements/check-follow.mts --base "origin/${GITHUB_BASE_REF}"

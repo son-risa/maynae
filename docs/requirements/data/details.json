@@ -1730,6 +1730,37 @@
    ],
    "en": "With MAYNAE_OBSERVE_GATES=END:gate,gate (END is a date YYYY-MM-DD), the hook entry does not let the named gates stop anything until that date; each time one of them would have stopped, it writes `observe_gate_pass` to the decision log, and the named gates' rows carry `observe: true`. Other gates stop as usual. If the date is missing, the form is wrong, the date is not a real calendar date or is more than 31 days ahead, or the date has passed, every gate stops as usual and one row is written to the decision log at Stop.",
    "ja": "MAYNAE_OBSERVE_GATES=終わりの日付:門,門（日付は YYYY-MM-DD）と書くと、門の受け口は、名指しした門をその日付まで止めさせない。名指しの門が止めたはずの回は、判定の記録に `observe_gate_pass` として残し、名指しの門の行には `observe: true` を付ける。ほかの門はふつうに止める。日付が無い・形が違う・暦に無い日付や 31 日より先の日付・日付を過ぎたときは、どの門もふつうに止め、Stop のときに判定の記録に 1 行残す。"
+  },
+  {
+   "id": "RD-122",
+   "from": [
+    "gate:dispatch",
+    "P-EVENTS",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL",
+    "P-HOOKTIMEOUT",
+    "P-GATETIMEOUT"
+   ],
+   "en": "When a gate stops a tool call, its row in the decision log carries the stopped input in the field `input`, masked: for Bash only the command's shape, for other tools the tool's name and the file path, at most 500 characters. Argument values, heredoc bodies and written content are never kept, and the home folder is written as `~`. Rows that did not stop anything carry no `input`, and the field is never sent off this machine.",
+   "ja": "門が道具の呼び出しを止めたとき、判定の記録のその行に、止めた入力を伏せて欄 `input` に載せる。Bash は命令の形だけ、ほかの道具は道具の名と file の道だけで、500 字まで。引数の値・heredoc の本文・書く中身は残さず、家の道は `~` にする。止めなかった行に `input` は無く、この欄をこの機械の外へは送らない。"
+  },
+  {
+   "id": "RD-123",
+   "from": [
+    "gate:peer-guard",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE"
+   ],
+   "en": "The verdict of a gatekeeper started in the background is read from its own record, from the text it wrote and from the `message` of SubagentHandback, the tool that hands its report back; the last text with a verdict counts. A `VERDICT:` line in the task text, in another tool's input or in another field of SubagentHandback is not a verdict.",
+   "ja": "裏で起こした門番の判定は、門番自身の記録のうち、門番が書いた地の文と、報告を渡す道具 SubagentHandback の `message` から読み、判定のある最後の文を採る。課題文・ほかの道具の入力・SubagentHandback のほかの欄にある `VERDICT:` の行は、判定として読まない。"
   }
  ]
 }

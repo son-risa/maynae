@@ -23,6 +23,14 @@ Other lists: `settings.json` (every setting and file the gates read), `external.
 - every premise id, rule id and gate named anywhere in the tables or gate pages exists;
 - every file under `packages/`, `adapters/` and `tests/` that the tables cite exists.
 
+`check-follow.mts` runs in CI on every pull request. When a gate's code changed, the same pull request must also change a promise in `.vicara/ledger/`, that gate's rule or requirement detail, and both of its pages; a shared part (`hooks/lib/`, the entry point) needs the same three, for any gate. It checks that they changed, not that they say the right thing: that is the reviewer's to read.
+
+Change a gate in this order: the requirement, the promise, a test that turns red, the code, the pages. If the behaviour stays the same, say so in a commit message, with a reason of 10 characters or more:
+
+```
+No-Change: <gate|shared> <promise|requirement|page|all>: <reason>
+```
+
 Line numbers in the tables are where the text was read when it was written; they can drift as the code changes, and the test does not check them.
 
 ## What these tables do not say
