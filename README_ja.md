@@ -107,7 +107,7 @@ maynae を別の名前で組み込む製品のための設定が 2 つありま�
 
 ほかの設定（どれも任意）:
 
-- 置き場: `MAYNAE_GUARD_LOG`（判定の記録の file）、`MAYNAE_GATE_DIR` と `MAYNAE_REVIEW_DIR`（peer-guard の判定と査読の記録。既定は `<state>/gate` と `<state>/review`）、`MAYNAE_SHELL_SNAPSHOTS`（cut-note が Claude Code の殻の写しを探す所）、`MAYNAE_HANDOFF_TOOL`（bell-guard が文で案内する便の器）、`MAYNAE_PLAIN_CORE`（plain-note を参照）。
+- 置き場: `MAYNAE_GUARD_LOG`（判定の記録の file）、`MAYNAE_GATE_DIR` と `MAYNAE_REVIEW_DIR`（peer-guard の判定と査読の記録。既定は `<state>/gate` と `<state>/review`）、`MAYNAE_APPROVAL_DIR`（合流を許したオーナーの言葉。既定は `<state>/merge`）、`MAYNAE_SHELL_SNAPSHOTS`（cut-note が Claude Code の殻の写しを探す所）、`MAYNAE_HANDOFF_TOOL`（bell-guard が文で案内する便の器）、`MAYNAE_PLAIN_CORE`（plain-note を参照）。
 - 門の出し方と止め方: `MAYNAE_BRAND`（知らせの頭の名前。既定は `maynae`）、`MAYNAE_OBSERVE_GATES`（`終わりの日付:門,門`。日付までは名指しの門は止めずに、止めたはずの回を記録だけする。正しい日付が無ければ、どの門も止める）、`MAYNAE_REPLY_LANG_OBSERVE=1`（lang-guard は数えるだけ）、`MAYNAE_HEARSAY_STOP` と `MAYNAE_HEARSAY_TELL`（hearsay-guard を参照）。
 - peer-guard の上限: `MAYNAE_GATE_TTL_SEC`（門番の判定が効く秒。既定 21600）、`MAYNAE_TASK_MAX_CHARS`（既定 4000）、`MAYNAE_GATE_COST_KT`（既定 100）、`MAYNAE_PEER_TAIL_HOURS` と `MAYNAE_PEER_TAIL_MAX`（判定の記録をどこまで遡って読むか。既定 6 時間と 1 GiB）、`MAYNAE_AGENT_ROOTS`（体の file を確かめる置き場を足す）、`MAYNAE_REVIEW_UNNAMED_AGENTS`（review-recorder が `name` なしで受ける査読の体の名。既定 `peer,maynae:peer`）。
 - push-guard: `MAYNAE_PUSH_LOOKBACK`（遡って見るマージの数。既定 200）。
