@@ -610,6 +610,31 @@
    "doubt": null
   },
   {
+   "id": "R-100",
+   "gate": "pr-guard",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "adapters/claude-code/hooks/registry.json:83"
+   ],
+   "group": {
+    "ja": "PR × 着地させる（ready・merge・下書きでない create）",
+    "en": "A PR x land it (ready, merge, non-draft create)"
+   },
+   "when": {
+    "ja": "通る gh pr merge で、合流を許したオーナーの言葉（前に付けた MAYNAE_APPROVAL）を、会話の記録の、人が打った行から探すとき。見つかれば手元の file に残して PR に載せる 1 行を知らせ、指していない・見つからない・読めないは数えるだけ。",
+    "en": "A gh pr merge that passes: the owner's words that allowed it (MAYNAE_APPROVAL in front) are looked for in the lines a person typed in the transcript. Found, they are kept in a file here and one line for the PR is told; not named, not found or unreadable is only counted."
+   },
+   "decision": "記録だけ",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at": "packages/core/hooks/pr-guard.mts:832",
+   "why": "pr-guard.mts:832 の前後の note approval_missing・approval_not_found・approval_found・approval_unread を見た",
+   "doubt": null
+  },
+  {
    "id": "R-022",
    "gate": "secret-guard",
    "event": "PreToolUse Bash|Read|Write|Edit|NotebookEdit|Glob|Grep",

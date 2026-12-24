@@ -433,6 +433,22 @@
    "parent": null
   },
   {
+   "id": "ST-062",
+   "name": "env:MAYNAE_APPROVAL_DIR",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "infra",
+   "default": "<state>/merge",
+   "effect": {
+    "ja": "合流を許したオーナーの言葉を残す置き場を決める。",
+    "en": "Sets the folder where the owner's words that allowed a merge are kept."
+   },
+   "reader": "packages/core/hooks/pr-guard.mts:719",
+   "parent": null
+  },
+  {
    "id": "ST-028",
    "name": "env:MAYNAE_REVIEW_REQUIRED",
    "place": "環境",

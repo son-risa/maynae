@@ -21,6 +21,9 @@ A PR should not land before someone has read its current contents. This gate sto
 - **A `cd` to a folder that is not there yet** (rule `cd_unreadable`). Every `cd` before the landing is read in order. If one goes to a folder the same command makes (a clone, for example) and no tree is left to judge, the landing is stopped instead of passing as outside a tree. Do the clone and the `cd` in a separate command first.
 - **PR head not in this clone** (rule `head_missing`). For `merge` and `ready`, it looks up the record by the PR's own head commit. If that commit is not in the clone, it asks for a `git fetch`.
 - When the record was written by the same session, it passes but prints a note.
+- **The owner's words that allowed a merge** (2026-12-24; counted only, a merge is never stopped by this). `gh` runs under the owner's own name, so GitHub cannot show whether a merge was allowed. Put some of the owner's words in front: `MAYNAE_APPROVAL='<words of the owner>' gh pr merge 5 …`. The gate looks for them itself, only in the lines a person typed in the transcript (a peer's message, a notice, a summary, a tool result, an accepted suggestion, text the person pasted or the agent's own text does not count). Fewer than four characters must be the whole line. For words said in another conversation on this machine, write `<session id>:<words>`.
+  - Found (rule `approval_found`): the line, its time, the session and the PR's HEAD are added to `<state>/merge/<repo>-<PR>.jsonl`, and a note gives the one line to comment on the PR. The words themselves are left out of that line, because a PR may be public.
+  - Not named (`approval_missing`), not found (`approval_not_found`), or the transcript could not be read or the file not written (`approval_unread`): only a row in the decision log.
 - It follows `cd <dir>` before the command. Outside a git tree (and without `-R`) it does not judge.
 
 ## How to get through
@@ -35,6 +38,7 @@ A PR should not land before someone has read its current contents. This gate sto
 | `MAYNAE_REVIEW_REQUIRED` | (not set) | `1` requires review, `0` turns it off. It wins over the repo's file. |
 | `MAYNAE_REVIEW_DEFAULT` | (not set) | For a product that takes the gates in: `1` requires review by default. A repo's own `"review": {"required": false}` still wins. |
 | `MAYNAE_REVIEW_DIR` | `<state>/review` | The folder of review records. |
+| `MAYNAE_APPROVAL_DIR` | `<state>/merge` | The folder where the owner's words that allowed a merge are kept. |
 | `MAYNAE_CONFIG_NAMES` | (empty) | More settings file names next to `maynae.json`. |
 | `MAYNAE_ROUNDS_CORE_PROJECT` | (unset) | Round counter tool, as a path from the project folder. Read first. Used only for the round written next to a decision. |
 | `MAYNAE_ROUNDS_CORE` | (unset) | Round counter tool, as a path from the plugin folder or absolute. |
@@ -66,6 +70,10 @@ The order is: `MAYNAE_REVIEW_REQUIRED`, then `"review": {"required": true|false}
 - A parent that tells its reviewer which record to write (for example "write --none"): the subagent wrote it, so it counts.
 - Writes to the transcripts themselves: no gate stops the parent from appending to a subagent transcript yet (premise `P-TRANSCRIPTS`).
 
+- A merge inside `bash -c`, with flags before `pr` (`gh -R … pr merge`), or after a draft `gh pr create` in the same command: it is not counted, and its words are not kept.
+- Whether the owner's words really allow this PR: the gate only checks that a person typed them. A person reads the kept file to judge.
+- Whether the merge went through: the words are kept when the command passes this gate, before `gh` runs.
+
 ## Where it records
-- The decision log `<state>/guard.jsonl`. Stopping rules: `admin_merge`, `unreviewed`, `repair_left`, `author_record`, `other_repo`, `head_missing`, `cd_unreadable`. Others: `reviewed`, `draft`, `allow_noreview`, `allow_repair`, `allow_in_quotes`, `same_repo`, `head`, `unreviewed_not_required`, `no_repo`, `not_create`.
-- It reads review records in `<state>/review/` (or `MAYNAE_REVIEW_DIR`). It does not write them.
+- The decision log `<state>/guard.jsonl`. Stopping rules: `admin_merge`, `unreviewed`, `repair_left`, `author_record`, `other_repo`, `head_missing`, `cd_unreadable`. Others: `reviewed`, `draft`, `allow_noreview`, `allow_repair`, `allow_in_quotes`, `same_repo`, `head`, `unreviewed_not_required`, `approval_found`, `approval_missing`, `approval_not_found`, `approval_unread`, `no_repo`, `not_create`.
+- It reads review records in `<state>/review/` (or `MAYNAE_REVIEW_DIR`). It does not write them. The owner's words that allowed a merge go to `<state>/merge/` (or `MAYNAE_APPROVAL_DIR`), readable by you only.

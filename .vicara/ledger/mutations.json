@@ -11567,5 +11567,210 @@
   "why": "日本語の頁を直し忘れた PR が緑で通る",
   "by": "maynae",
   "promise": "PRM-477"
+ },
+ {
+  "key": "fe4a02fd1eb65a25",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "d.origin as Payload).kind === \"human\" && (d.promptSource === \"typed\" || d.promptSource === \"queued\")",
+  "replace": "d.origin as Payload).kind === \"human\"",
+  "expect_red": [
+   "TST-2179"
+  ],
+  "why": "受け入れた候補（AI の文）を許しと数える",
+  "by": "maynae",
+  "promise": "PRM-489"
+ },
+ {
+  "key": "5b7c642de810c088",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "      && !d.isMeta && !d.isCompactSummary && d.toolUseResult === undefined) t = said(",
+  "replace": "      ) t = said(",
+  "expect_red": [
+   "TST-2179"
+  ],
+  "why": "要約や道具の結果の中の言葉を許しと数える",
+  "by": "maynae",
+  "promise": "PRM-489"
+ },
+ {
+  "key": "8c474412ae96727d",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "isDict(att.origin) && (att.origin as Payload).kind === \"human\") t = said(att.prompt);",
+  "replace": "true) t = said(att.prompt);",
+  "expect_red": [
+   "TST-2179"
+  ],
+  "why": "知らせの添え物を許しと数える",
+  "by": "maynae",
+  "promise": "PRM-489"
+ },
+ {
+  "key": "94f160fe9b6458c5",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "if (!isDict(d) || d.isSidechain) continue;",
+  "replace": "if (!isDict(d)) continue;",
+  "expect_red": [
+   "TST-2179"
+  ],
+  "why": "子の体へ渡した文を許しと数える",
+  "by": "maynae",
+  "promise": "PRM-489"
+ },
+ {
+  "key": "dbbafa939bf1d035",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "f === want || ([...want].length >= 4 && i >= 0)",
+  "replace": "i >= 0",
+  "expect_red": [
+   "TST-2182"
+  ],
+  "why": "短い言葉がどの行にも当たる",
+  "by": "maynae",
+  "promise": "PRM-489"
+ },
+ {
+  "key": "c27a0ae87f3d0401",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "const f = join(root, pr, `${sid}.jsonl`); if (existsSync(f)) return f;",
+  "replace": "",
+  "expect_red": [
+   "TST-2185"
+  ],
+  "why": "別の会話で出た許しを指せない",
+  "by": "maynae",
+  "promise": "PRM-489"
+ },
+ {
+  "key": "3cd512ff2f7b373a",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "line: line.text,",
+  "replace": "",
+  "expect_red": [
+   "TST-2178",
+   "TST-2180"
+  ],
+  "why": "どの言葉が許しだったかが残らない",
+  "by": "maynae",
+  "promise": "PRM-489"
+ },
+ {
+  "key": "196339e1f92b6c66",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "if (!line) { record(d, \"note\", \"approval_not_found\", row); continue; }",
+  "replace": "if (!line) { record(d, \"note\", \"approval_not_found\", row); deny(\"x\"); continue; }",
+  "expect_red": [
+   "TST-2183"
+  ],
+  "why": "見つからない合流を止める（数えるだけの決め）",
+  "by": "maynae",
+  "promise": "PRM-490"
+ },
+ {
+  "key": "cf3978407053e997",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "if (!named) { record(d, \"note\", \"approval_missing\", row); continue; }",
+  "replace": "if (!named) continue;",
+  "expect_red": [
+   "TST-2183"
+  ],
+  "why": "指していない合流が数に出ない",
+  "by": "maynae",
+  "promise": "PRM-490"
+ },
+ {
+  "key": "4ba1e51eed6cf223",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "record(d, \"note\", \"approval_unread\", { ...row, x_error: cut(e instanceof Error ? e.message : String(e), 120) });",
+  "replace": "throw e;",
+  "expect_red": [
+   "TST-2184"
+  ],
+  "why": "残せないだけで門が落ち、合流が止まる",
+  "by": "maynae",
+  "promise": "PRM-490"
+ },
+ {
+  "key": "3d142a3e7e243535",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "session, head: head.slice(0, 12), file: kept });",
+  "replace": "session: line.text, head: head.slice(0, 12), file: kept });",
+  "expect_red": [
+   "TST-2178"
+  ],
+  "why": "オーナーの言葉が、PR に載せる 1 行に入る",
+  "by": "maynae",
+  "promise": "PRM-490"
+ },
+ {
+  "key": "b6712dc011f7b947",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "(?=[^>]*=)\\1>|$)/gu",
+  "replace": "\\b[^>]*>|$)/gu",
+  "expect_red": [
+   "TST-2179"
+  ],
+  "why": "貼った文の中の札で終わりと読み、残りを許しと数える",
+  "by": "maynae",
+  "promise": "PRM-489"
+ },
+ {
+  "key": "ab894938a39c0194",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "for (const { named, sel, repo: flag } of all) {",
+  "replace": "for (const { named, repo: flag } of all) { const sel = prSelector(cmd);",
+  "expect_red": [
+   "TST-2188"
+  ],
+  "why": "同じ命令で着地する別の PR の証として残る",
+  "by": "maynae",
+  "promise": "PRM-489"
+ },
+ {
+  "key": "93aea994416cd786",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "i = i ? buf.lastIndexOf(10, i - 1) : -1",
+  "replace": "i = -1",
+  "expect_red": [
+   "TST-2181"
+  ],
+  "why": "かたまりごとに 1 行しか読まず、許しの行を見落とす",
+  "by": "maynae",
+  "promise": "PRM-489"
+ },
+ {
+  "key": "64af50863809f27d",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "Buffer.concat([buf.subarray(i + 1, end), ...tail])",
+  "replace": "buf.subarray(i + 1, end)",
+  "expect_red": [
+   "TST-2189"
+  ],
+  "why": "読みの境をまたぐ行が欠け、許しの行を見落とす",
+  "by": "maynae",
+  "promise": "PRM-489"
+ },
+ {
+  "key": "8e60905f4c25e5eb",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "t = t.replace(/<pasted_content",
+  "replace": "t.replace(/<pasted_content",
+  "expect_red": [
+   "TST-2179"
+  ],
+  "why": "人が貼った、別の者の文を許しと数える",
+  "by": "maynae",
+  "promise": "PRM-489"
+ },
+ {
+  "key": "96e332027b0d6288",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "&& cmd.includes(w + next)) continue;",
+  "replace": "&& false) continue;",
+  "expect_red": [
+   "TST-2190"
+  ],
+  "why": "2>&1 の 2 を PR の番号と読み、別の PR の証が残る",
+  "by": "maynae",
+  "promise": "PRM-489"
  }
 ]

@@ -21,6 +21,9 @@ PR は、誰かが今の中身を読んでから着地させるべきです。�
 - **まだ無い folder への `cd`**（規則 `cd_unreadable`）。着地より前の `cd` を順に全部読みます。同じ命令の中で作る folder（clone の先など）へ `cd` して、判じる木が残らなければ、木の外として通さずに止めます。clone と `cd` は、先に別の命令で済ませてください。
 - **PR の HEAD がこの clone に無い**（規則 `head_missing`）。`merge` と `ready` では、PR 自身の HEAD の中身で記録を引きます。その commit が clone に無ければ、`git fetch` を求めます。
 - 記録を書いたのが同じセッションなら、通しますが、知らせを出します。
+- **合流を許したオーナーの言葉**（2026-12-24。数えるだけで、これで合流を止めることはありません）。`gh` はオーナーの名で走るので、許しの在った合流かどうかは GitHub からは分かりません。合流の前に、オーナーの言葉の一部を付けます: `MAYNAE_APPROVAL='<オーナーの言葉>' gh pr merge 5 …`。門は、会話の記録の、人が打った行からだけ、その言葉を自分で探します（ほかの会話の便・知らせ・要約・道具の結果・受け入れた候補・人が貼った文・エージェント自身の文は数えません）。4 字に満たない言葉は、行の全体と同じときだけ数えます。この機械の別の会話で出た許しなら、`<会話の id>:<言葉>` と書きます。
+  - 見つかった（規則 `approval_found`）: その行・時刻・会話・PR の HEAD を `<state>/merge/<repo>-<PR>.jsonl` に 1 行足し、PR にコメントする 1 行を知らせます。PR は公開のことがあるので、言葉そのものはその 1 行に入れません。
+  - 指していない（`approval_missing`）・見つからない（`approval_not_found`）・会話の記録が読めないか残せない（`approval_unread`）: 判定の記録に行が残るだけです。
 - 命令の前の `cd <folder>` をたどります。git の木の外では（`-R` が無ければ）判じません。
 
 ## 通る道
@@ -35,6 +38,7 @@ PR は、誰かが今の中身を読んでから着地させるべきです。�
 | `MAYNAE_REVIEW_REQUIRED` | （無し） | `1` で査読を求める、`0` で求めない。repo の file より先に効く。 |
 | `MAYNAE_REVIEW_DEFAULT` | （無し） | 門を取り込む製品のための既定。`1` で査読を求める。repo の `"review": {"required": false}` の方が先に効く。 |
 | `MAYNAE_REVIEW_DIR` | `<state>/review` | 読んだ記録の置き場。 |
+| `MAYNAE_APPROVAL_DIR` | `<state>/merge` | 合流を許したオーナーの言葉を残す置き場。 |
 | `MAYNAE_CONFIG_NAMES` | （空） | `maynae.json` のほかに読む設定の file の名前。 |
 | `MAYNAE_ROUNDS_CORE_PROJECT` | （無し） | 巡を数える道具。project の folder からの道。先に読みます。判定の記録に添える巡だけに使います。 |
 | `MAYNAE_ROUNDS_CORE` | （無し） | 巡を数える道具。plugin の置き場からの道か、絶対の道。 |
@@ -66,6 +70,10 @@ PR は、誰かが今の中身を読んでから着地させるべきです。�
 - 親が査読の係に書く記録を指図する形（「--none で書け」など）。書いたのは子の体なので数える。
 - 会話の記録そのものへの書き込み。親が子の体の会話の記録に書き足すのを止める門は、まだ無い（前提 `P-TRANSCRIPTS`）。
 
+- `bash -c` の中の合流、`pr` の前に旗の在る合流（`gh -R … pr merge`）、同じ命令で下書きの `gh pr create` の後に在る合流。数えず、言葉も残しません。
+- 残したオーナーの言葉が、本当にその PR を許すか。門が見るのは、人が打った行に在るかだけ。残した file を人が読んで判じます。
+- 合流が済んだか。言葉を残すのは、命令がこの門を通ったとき（`gh` が走る前）です。
+
 ## 記録の置き場
-- 判定の記録 `<state>/guard.jsonl`。止める規則は `admin_merge`・`unreviewed`・`repair_left`・`author_record`・`other_repo`・`head_missing`・`cd_unreadable`。ほかに `reviewed`・`draft`・`allow_noreview`・`allow_repair`・`allow_in_quotes`・`same_repo`・`head`・`unreviewed_not_required`・`no_repo`・`not_create`。
-- 読んだ記録は `<state>/review/`（または `MAYNAE_REVIEW_DIR`）から読みます。門は記録を書きません。
+- 判定の記録 `<state>/guard.jsonl`。止める規則は `admin_merge`・`unreviewed`・`repair_left`・`author_record`・`other_repo`・`head_missing`・`cd_unreadable`。ほかに `reviewed`・`draft`・`allow_noreview`・`allow_repair`・`allow_in_quotes`・`same_repo`・`head`・`unreviewed_not_required`・`approval_found`・`approval_missing`・`approval_not_found`・`approval_unread`・`no_repo`・`not_create`。
+- 読んだ記録は `<state>/review/`（または `MAYNAE_REVIEW_DIR`）から読みます。査読の記録は書きません。合流を許したオーナーの言葉は `<state>/merge/`（または `MAYNAE_APPROVAL_DIR`）に、本人だけが読める形で書きます。

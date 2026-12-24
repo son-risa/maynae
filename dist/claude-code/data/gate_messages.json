@@ -321,6 +321,10 @@
   "ja": "**この PR（{{gate}}）には、査読の記録がありません。**（HEAD `{{sha12}}`、記録の置き場 `{{review_dir}}`）\n  この repo は査読を求めていないので、**止めていません。** 求めるなら、根の maynae.json に `\"review\": {\"required\": true}` と書きます。\n",
   "en": "**This PR ({{gate}}) has no review record.** (HEAD `{{sha12}}`, record folder `{{review_dir}}`)\n  This repo does not require review, so it is **not stopped**. To require it, write `\"review\": {\"required\": true}` in maynae.json at the root.\n"
  },
+ "pr-guard.approval_found": {
+  "ja": "**この合流を許したオーナーの言葉を、手元に残しました**（`{{file}}`）。合流が済んだら、次の 1 行だけを PR にコメントしてください。言葉そのものは PR に書かないこと。\n  オーナーの許し: {{at}}・会話 {{session}}・HEAD {{head}}\n",
+  "en": "**The owner's words that allowed this merge are kept on this machine** (`{{file}}`). After the merge, comment this one line on the PR, and do not put the words themselves there.\n  Allowed by the owner: {{at}}, session {{session}}, HEAD {{head}}\n"
+ },
  "pr-guard.same_session_review": {
   "ja": "**この PR のレビューの記録は、いまと同じセッションが書いています。**\n  記録: `{{hit}}`  by `{{by}}`\n  **止めていません。** ただし「別の文脈が読んだ」とは区別が付きません。\n  この門の拒否の文面は、記録を作る1行をそのまま印字します ——\n  **打てば、差分を1文字も読まずに開きます**。\n",
   "en": "**The review record for this PR was written by this same session.**\n  Record: `{{hit}}`  by `{{by}}`\n  **Not stopped.** But it cannot be told apart from \"another context read it\".\n  This gate's denial prints, word for word, the one command line that creates the record —\n  **typing it opens the PR without reading a single character of the diff**.\n"

@@ -1237,3 +1237,113 @@ test("pr-guard: **merge の前の `--admin=<真>` も止める**（査読 B4）"
   }
   assert.notEqual(adminCase(`gh pr --admin=false ${MW} 5`)[0], "deny/admin_merge");
 });
+
+// ---- **The owner's words that allowed a merge are kept** (2026-12-24, counted only) / **合流を許したオーナーの言葉を残す**（数えるだけ） ----
+const APD = tmp("ap-");
+const APS = "0a1b2c3d-1111-4222-8333-444455556666";
+/** A line of the transcript; by default one the person typed / 会話の記録の 1 行。既定は人が打った行 */
+const typed = (text: string, over: Record<string, unknown> = {}): string => JSON.stringify({ type: "user", timestamp: "2026-12-24T09:34:00.000Z",
+  origin: { kind: "human" }, promptSource: "typed", message: { role: "user", content: text }, ...over }) + "\n";
+/** One merge with the review record in place: [every row of this gate, what was kept, stdout] / 査読の記録を置いて 1 回合流: [判定の行, 残した物, 標準出力] */
+function approvalCase(cmd: string, lines: string | null, o: { other?: string; required?: string; noRec?: boolean; dir?: string } = {}): [string[], Record<string, unknown> | null, Out] {
+  clearDir(RV); clearDir(APD);
+  if (!o.noRec) { putRec(RV, CK, { by: "peer", session: "T-OTHER", at: "x" }); putRec(RV, SHA, { by: "peer", session: "T-OTHER", at: "x" }); }
+  rmSync(join(TROOT, "other"), { recursive: true, force: true });
+  if (o.other !== undefined) { mkdirSync(join(TROOT, "other"), { recursive: true }); writeFileSync(join(TROOT, "other", `${APS}.jsonl`), o.other); }
+  if (lines !== null) writeFileSync(TP, lines);
+  writeFileSync(LG, "");
+  const out = hook({ hook_event_name: "PreToolUse", tool_name: "Bash", cwd: MAIN, tool_input: { command: cmd }, session_id: "T-ME",
+    ...(lines === null ? {} : { transcript_path: TP }) }, { ...ENV_PG, MAYNAE_REVIEW_REQUIRED: o.required ?? "0", MAYNAE_APPROVAL_DIR: o.dir ?? APD });
+  const kept = readdirSync(APD);
+  return [out.rows.map((r) => `${r.decision}/${r.rule}`), kept.length ? { file: kept.join(), ...JSON.parse(readFileSync(join(APD, kept[0]), "utf8").trim().split("\n").pop()!) } : null, out];
+}
+const YES = "査読で直す指摘が 0 件になったら合流まで進めてよいです";
+const named = (w: string, tail = `${MG} 5 --squash`): string => `MAYNAE_APPROVAL='${w}' ${tail}`;
+test("pr-guard: **合流の前に指した言葉が、人の打った行に在れば、行と時刻と HEAD を手元に残す**", () => {
+  const [rows, kept, out] = approvalCase(named("指摘が 0 件になったら合流まで"), typed("進捗は？") + typed(YES));
+  assert.deepEqual(rows, ["note/approval_found", "pass/reviewed"]);
+  assert.equal(kept!.pr, "5"); assert.equal(kept!.head, SHA); assert.equal(kept!.line, YES);
+  assert.equal(kept!.approved_at, "2026-12-24T09:34:00.000Z"); assert.equal(kept!.session, "T-ME");
+  assert.match(String(kept!.file), /-5\.jsonl$/);
+  const note = JSON.parse(out.stdout).hookSpecificOutput.additionalContext as string;
+  assert.ok(note.includes("2026-12-24T09:34:00.000Z") && note.includes(SHA.slice(0, 12)), note);
+  assert.ok(!note.includes("合流まで進めて"), note);   // the words are not handed on for the PR / 言葉は PR に載せる側へ渡さない
+});
+test("pr-guard: **人の打った行でない所の言葉は、許しと数えない**: 便・知らせ・受け入れた候補・要約・道具の結果・子の体・自分の文", () => {
+  const w = "指摘が 0 件になったら合流まで";
+  for (const [what, line] of [["ほかの会話の便", typed(YES, { origin: { kind: "peer" } })], ["origin の無い行", typed(YES, { origin: undefined, x: "human" })],
+    ["受け入れた候補", typed(YES, { promptSource: "suggestion_accepted" })], ["meta", typed(YES, { isMeta: true })], ["要約", typed(YES, { isCompactSummary: true })],
+    ["道具の結果", typed(YES, { toolUseResult: "x" })], ["子の体", typed(YES, { isSidechain: true })],
+    ["貼った文", typed(`これを読んで\n<pasted_content id="a1">\n${YES}\n</pasted_content id="a1">\nどう思う？`)], ["閉じていない貼り付け", typed(`<pasted_content>${YES}`)],
+    ["貼った文の中の札", typed(`<pasted_content id="a">便 <pasted_content id="b">x</pasted_content id="b"> </pasted_content> ${YES} </pasted_content id="a">`)],
+    ["自分の文", JSON.stringify({ type: "assistant", x: "human", message: { role: "assistant", content: [{ type: "text", text: YES }] } }) + "\n"],
+    ["知らせの添え物", JSON.stringify({ type: "attachment", x: "human", attachment: { type: "queued_command", prompt: YES, origin: { kind: "task-notification" } } }) + "\n"]] as const) {
+    const [rows, kept] = approvalCase(named(w), typed("進捗は？") + line);
+    assert.deepEqual([rows, kept], [["note/approval_not_found", "pass/reviewed"], null], what);
+  }
+});
+test("pr-guard: **ターンの途中に人が送った言葉も、許しとして残す**（添え物の行）", () => {
+  const [rows, kept] = approvalCase(named("合流まで進めてよい"), JSON.stringify({ type: "attachment", timestamp: "2026-12-24T09:00:00.000Z",
+    attachment: { type: "queued_command", prompt: YES, origin: { kind: "human" } } }) + "\n");
+  assert.deepEqual(rows, ["note/approval_found", "pass/reviewed"]); assert.equal(kept!.line, YES);
+});
+test("pr-guard: **同じ言葉が何度も在れば、最後の行を残す**。空白と全角の違いは揃えて探す", () => {
+  const [, kept] = approvalCase(named("指摘が ０ 件"), typed(`1 回目 ${YES}`, { timestamp: "2026-12-23T00:00:00.000Z" }) + typed("直す指摘が  0\n件なら合流"));
+  assert.equal(kept!.approved_at, "2026-12-24T09:34:00.000Z");
+});
+test("pr-guard: **4 字に満たない言葉は、行の全体と同じときだけ数える**", () => {
+  assert.equal(approvalCase(named("よい"), typed(YES))[0][0], "note/approval_not_found");
+  assert.equal(approvalCase(named("OK"), typed("OK"))[0][0], "note/approval_found");
+});
+test("pr-guard: **指していない合流・見つからない合流・記録の読めない合流は、数えるだけで止めず、知らせも出さない**", () => {
+  for (const [cmd, lines, want] of [[`${MG} 5 --squash`, typed(YES), "approval_missing"], [named("言っていない言葉です"), typed(YES), "approval_not_found"],
+    [named("合流まで進めてよい"), null, "approval_unread"], [named(`${APS}:合流まで進めてよい`), typed(YES), "approval_unread"]] as const) {
+    const [rows, kept, out] = approvalCase(cmd, lines);
+    assert.deepEqual([rows, kept, out.stdout], [[`note/${want}`, "pass/reviewed"], null, ""], want);
+  }
+});
+test("pr-guard: **許しの記録を残せなくても、合流は止めない**", () => {
+  const blocked = join(wk, "ap-file"); writeFileSync(blocked, "x");
+  const [rows, , out] = approvalCase(named("合流まで進めてよい"), typed(YES), { dir: join(blocked, "sub") });
+  assert.deepEqual([rows, out.stdout], [["note/approval_unread", "pass/reviewed"], ""]);
+});
+test("pr-guard: **別の会話の許しは、会話の id を付けて指せる**（この機械の会話の記録から探す）", () => {
+  const [rows, kept] = approvalCase(named(`${APS}:合流まで進めてよい`), typed("進捗は？"), { other: typed(YES) });
+  assert.deepEqual(rows, ["note/approval_found", "pass/reviewed"]); assert.equal(kept!.session, APS);
+});
+test("pr-guard: **合流のほか（ready・create・見るだけ）と、止めた合流は、許しを数えない**", () => {
+  for (const cmd of [named(YES, `${RD} 5`), named(YES, `${G} --title x`), named(YES, "gh pr view 5"), `echo "${MG} 5"`])
+    assert.ok(!approvalCase(cmd, typed(YES))[0].some((r) => r.includes("approval")), cmd);
+  const [rows, kept] = approvalCase(named("合流まで進めてよい"), typed(YES), { noRec: true, required: "1" });
+  assert.deepEqual([rows, kept], [["deny/unreviewed"], null]);
+});
+test("pr-guard: **1 つの命令に着地が 2 つ在れば、言葉を指した合流の PR の番号で、合流ごとに残す**", () => {
+  const [a, kept] = approvalCase(`${RD} 7 && ${named("合流まで進めてよい")}`, typed(YES));
+  assert.equal(kept!.pr, "5"); assert.match(String(kept!.file), /-5\.jsonl$/); assert.ok(a.includes("note/approval_found"));
+  const [b, k2] = approvalCase(`${MG} 4 && ${named("合流まで進めてよい")}`, typed(YES));
+  assert.deepEqual(b.filter((r) => r.includes("approval")), ["note/approval_missing", "note/approval_found"]); assert.equal(k2!.pr, "5");
+  for (const cmd of [`echo ${named(YES)}`, named(YES, `${MG} 5 --disable-auto`), named(YES, `${MG} --help`)])
+    assert.ok(!approvalCase(cmd, typed(YES))[0].some((r) => r.includes("approval")), cmd);
+});
+test("pr-guard: **合流の番号は、その段の語から読む**。転送の数・本文の区切りの字・旗の値を番号と取り違えない", () => {
+  for (const [tail, want] of [["--squash 2>&1 | tail -3", ""], [`-b "it's; fine" 5`, "5"], ["5 > out.txt 2> err.txt", "5"], ["-R o/r2 5 --squash 2>&1", "5"]] as const) {
+    const [rows, kept] = approvalCase(named("合流まで進めてよい", `${MG} ${tail}`), typed(YES));
+    assert.ok(rows.includes("note/approval_found"), tail); assert.equal(kept!.pr, want, tail);
+    if (tail.startsWith("-R")) assert.equal(kept!.repo, "o/r2");
+  }
+});
+test("pr-guard: **長い記録も後ろから読み、長い行は当たった所の前後を残す**。打ち直しても前の行は消えない", () => {
+  const pad = JSON.stringify({ type: "assistant", message: { content: "あ".repeat(1 << 20) } }) + "\n";       // 3 MB a line, 8 MB a read / 1 行 3 MB、1 回に読むのは 8 MB
+  const after = `{"x":"${"x".repeat((1 << 23) - 5000 - 9)}"}\n`;       // the read starts 5000 bytes before this, inside the owner's line / 読みの境は、許しの行の途中に来る
+  const [rows, kept] = approvalCase(named("合流まで進めてよい"), pad.repeat(2) + typed("x".repeat(5000) + YES + "y".repeat(5000)) + after);
+  assert.equal(rows[0], "note/approval_found"); assert.ok(String(kept!.line).includes(YES) && String(kept!.line).length < 2100);
+  hook({ hook_event_name: "PreToolUse", tool_name: "Bash", cwd: MAIN, tool_input: { command: named("合流まで進めてよい") }, session_id: "T-ME", transcript_path: TP },
+    { ...ENV_PG, MAYNAE_REVIEW_REQUIRED: "0", MAYNAE_APPROVAL_DIR: APD });
+  assert.equal(readFileSync(join(APD, String(kept!.file)), "utf8").trim().split("\n").length, 2);
+});
+test("pr-guard: **査読を求めない repo の合流・`allow NOREVIEW` の合流でも、許しを残す**", () => {
+  const a = approvalCase(named("合流まで進めてよい"), typed(YES), { noRec: true });
+  assert.deepEqual(a[0], ["note/approval_found", "note/unreviewed_not_required"]);
+  assert.ok(a[2].stdout.includes("査読の記録がありません") && a[2].stdout.includes("2026-12-24T09:34:00.000Z"), a[2].stdout);
+  assert.deepEqual(approvalCase(`${named("合流まで進めてよい")} # allow NOREVIEW`, typed(YES), { noRec: true, required: "1" })[0], ["note/approval_found", "pass/allow_noreview"]);
+});

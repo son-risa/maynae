@@ -200,6 +200,31 @@
    ]
   },
   {
+   "id": "merge/",
+   "did": "D-022",
+   "kind": "状態の folder",
+   "what": {
+    "ja": "合流を許したオーナーの言葉（repo と PR ごとの .jsonl。打つたびに、行・時刻・会話・HEAD を 1 行）。本人だけが読める。",
+    "en": "The owner's words that allowed a merge (one .jsonl per repo and PR; a row for each try: the line, its time, the session, the HEAD). Readable by the user only."
+   },
+   "pk": [
+    "repo と PR の番号"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at": [
+    "packages/core/hooks/pr-guard.mts:719"
+   ],
+   "writers": [
+    "R-100"
+   ],
+   "readers": []
+  },
+  {
    "id": "vm/",
    "did": "D-008",
    "kind": "状態の folder",
@@ -914,6 +939,18 @@
     "guard.jsonl.version",
     1
    ]
+  ],
+  "R-100": [
+   [
+    "D-019",
+    "会話の記録（transcript）",
+    1
+   ],
+   [
+    "D-022",
+    "merge/",
+    1
+   ]
   ]
  },
  "DMOP": {
@@ -955,6 +992,12 @@
   },
   "review/": {
    "c": 4,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "merge/": {
+   "c": 1,
    "e": 0,
    "x": false,
    "u": ""
@@ -1026,7 +1069,7 @@
    "u": ""
   },
   "会話の記録（transcript）": {
-   "c": 6,
+   "c": 7,
    "e": 0,
    "x": false,
    "u": ""

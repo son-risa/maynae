@@ -45,7 +45,7 @@
 // 見つけた所: 別のリポジトリでの実測（2026-08-30）／ 周知の依頼は利用者
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { emit, close, deny, falsy, isEntry, maskHeredoc, noteCrash, pyShlexSplit, PY_WS, recorder, run, segments, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
@@ -128,6 +128,11 @@ export const RULES = [
   "admin_merge",            // `gh pr merge --admin`: past the branch protection; no word lets it through (2026-12-20) / 枝の保護を飛ばす合流。どの語でも通さない
   "head",                   // the PR's HEAD differs from the tree's; the record was looked up by the PR's contents (2026-10-20) / PR の HEAD の中身で引いた
   "head_missing",           // the PR's HEAD is not in this clone (asks for a fetch) / PR の HEAD がこの clone に無い
+  //   A merge and the owner's words that allowed it (2026-12-24). Counted only, never stopped / 合流と、それを許したオーナーの言葉。数えるだけで止めない
+  "approval_found",         // the named words are in a line the person typed; kept in the approval folder / 指した言葉が人の打った行に在った。置き場に残した
+  "approval_not_found",     // named, but no line the person typed holds them / 指したが、人の打った行に無い
+  "approval_missing",       // no words named / 指していない
+  "approval_unread",        // the transcript could not be read, or the record not written / 会話の記録が読めない、または残せない
   "undeclared",   // a spelling outside the declaration / 宣言に無い綴りが来たとき
   //   **Every gate gives the cross-cutting branches** (2026-08-31) / 横断する枝は全部の門が出す
   "decision_undeclared",
@@ -207,14 +212,12 @@ export function prRepo(cmd: string): string {
  *  HEAD, not the session's tree** (2026-10-20, pillar 3: the clone on another branch landed another PR with the tree's record). **`--repo`
  *  is passed too** (a user's report: without it gh looks up the same number upstream) /
  *  着地させる PR の HEAD の sha。読めなければ null。**着地するのは PR の HEAD**。**`--repo` も渡す** */
-export function prHead(cwd: unknown, cmd: string): string | null {
-  const sel = prSelector(cmd);
-  const repo = prRepo(cmd);
+export function prHead(cwd: unknown, cmd: string, sel = prSelector(cmd), repo = prRepo(cmd), sec = 15): string | null {
   let out: string;
   let status: number | null;
   try {
     const r = pyRun(["gh", "pr", "view", ...(sel ? [sel] : []), ...(repo ? ["-R", repo] : []), "--json", "headRefOid", "-q", ".headRefOid"],
-      cwd as string, 15);
+      cwd as string, sec);
     out = pyStrip(r.stdout || "");
     status = r.status;
   } catch { return null; }
@@ -703,6 +706,154 @@ export function reviewed(...keys: (string | null)[]): [Payload | null, string | 
   return [null, null];
 }
 
+// ---- the owner's words that allowed a merge / 合流を許したオーナーの言葉 ----
+
+//   gh runs under the owner's own name, so GitHub cannot say whether a merge was allowed, or by whom it was typed. The agent names the
+//   words (`MAYNAE_APPROVAL='<words of the owner>' gh pr merge …`; `<session id>:<words>` for another conversation on this machine) and
+//   **the gate looks them up itself in the lines the person typed**: a sentence the agent wrote is no evidence. Whether the words really
+//   allow this PR is for a person to read later (2026-12-24, the owner's decision: count only at first) /
+//   gh はオーナーの名で走るので、許しの在った合流かどうかが GitHub からは分からない。エージェントが言葉を指し（この機械の別の会話なら
+//   `<会話の id>:<言葉>`）、**門が、人の打った行からその言葉を自分で探す**。エージェントが書いた文は証にならない。その言葉が本当にこの PR を
+//   許すかは、後から人が読む（2026-12-24、オーナーの決め: 初めは数えるだけ）
+const APPROVAL = "MAYNAE_APPROVAL=";
+const approvalDir = (): string => process.env.MAYNAE_APPROVAL_DIR ?? join(stateDir(), "merge");
+const oneLine = (s: string): string => s.normalize("NFKC").replace(/\s+/gu, " ").trim();
+
+/** A merge step of a command: the words named in front of it ("" when none), the PR word and the repo of that step /
+ *  命令の中の合流の段 1 つ。前で指した言葉（無ければ ""）と、その段の PR の語と repo */
+type Merge = { named: string; sel: string; repo: string };
+
+/** The PR word and the repo of a step, from its words after `gh pr merge`. A redirect and its target are neither: in `--squash 2>&1` the 2 is no PR /
+ *  `gh pr merge` の後の語から、その段の PR の語と repo を読む。転送とその先は入れない（`--squash 2>&1` の 2 は PR でない） */
+function landed(rest: string[], cmd: string): { sel: string; repo: string } {
+  let sel = "", repo = "";
+  for (let i = 0; i < rest.length; i++) {
+    const w = rest[i], next = rest[i + 1] ?? "";
+    if (/^[<>&|]+$/u.test(w)) { i++; continue; }
+    if (/^\d$/u.test(w) && /^[<>]/u.test(next) && cmd.includes(w + next)) continue;
+    if (w === "-R" || w === "--repo") { repo = next; i++; }
+    else if (VAL_FLAGS_LAND.has(w)) i++;
+    else if (/^(?:--repo=|-R)/u.test(w)) repo = w.replace(/^(?:--repo=|-R=?)/u, "");
+    else if (!w.startsWith("-")) sel ||= w;
+  }
+  return { sel, repo };
+}
+
+/** Every `gh pr merge` step the gate can read, in order. Words shown by a reader (`echo gh pr merge`), `--help` and `--disable-auto` merge
+ *  nothing. A merge inside `bash -c` or with flags before `pr` is not read here /
+ *  門が読める `gh pr merge` の段を順に。読み手の材料（`echo gh pr merge`）・`--help`・`--disable-auto` は合流しない。`bash -c` の中や、`pr` の前に旗の
+ *  在る合流は、ここでは読めない */
+export function merges(cmd: string): Merge[] {
+  const segs = segments(maskHeredoc(cmd), { newline: true });
+  if (segs === null) return MERGE_LOOSE.test(cmd) ? [{ named: "", sel: "", repo: "" }] : [];
+  const out: Merge[] = [];
+  for (const seg of segs) {
+    const at = findWords(seg, ["gh", "pr", "merge"]);
+    if (at < 0 || !runsAt(seg, at)) continue;
+    const before = seg.slice(0, at), rest = seg.slice(at + 3).map((w) => w.replace(/\)+$/u, "")).filter(Boolean);
+    if (before.some((w) => /^(?:echo|printf)$/u.test(w)) || blankFlagValues(rest, 0).some((w) => /^(?:-h|--help|--disable-auto)$/u.test(w))) continue;
+    const w = before.filter((t) => t.startsWith(APPROVAL)).pop();
+    out.push({ named: w === undefined ? "" : w.slice(APPROVAL.length).trim(), ...landed(rest, cmd) });
+  }
+  return out;
+}
+
+/** The lines of a file from the last to the first, without holding the whole file (records of 900 MB are in use here) /
+ *  file の行を後ろから順に。丸ごとは持たない（この機械には 900 MB の記録が在る） */
+function* linesBack(file: string): Generator<Buffer> {
+  const fd = openSync(file, "r"), STEP = 1 << 23;
+  try {
+    let pos = fstatSync(fd).size, tail: Buffer[] = [];
+    while (pos > 0) {
+      const n = Math.min(STEP, pos), buf = Buffer.alloc(n);
+      pos -= n;
+      for (let got = 0; got < n;) { const k = readSync(fd, buf, got, n - got, pos + got); if (!k) throw new Error("short read"); got += k; }
+      let end = n;
+      for (let i = buf.lastIndexOf(10); i >= 0; i = i ? buf.lastIndexOf(10, i - 1) : -1) {
+        yield tail.length ? Buffer.concat([buf.subarray(i + 1, end), ...tail]) : buf.subarray(i + 1, end);
+        tail = []; end = i;
+      }
+      tail.unshift(buf.subarray(0, end));
+    }
+    if (tail.length) yield Buffer.concat(tail);
+  } finally { closeSync(fd); }
+}
+
+/** The last line the person typed that holds the words, or null. Typed means origin "human" and promptSource typed or queued: a notice, a
+ *  peer's message, a summary, a tool result and an accepted suggestion are not, nor is what the person pasted (someone else may have written
+ *  it). Fewer than four characters must be the whole line /
+ *  その言葉を含む、人が打った最後の行。無ければ null。打った行とは、origin が human で promptSource が typed か queued の行。知らせ・ほかの会話の便・
+ *  要約・道具の結果・受け入れた候補は入らず、行の中の貼った文も入らない（書いたのが別の者かもしれない）。4 字に満たない言葉は、行の全体と同じときだけ */
+export function typedLine(file: string, words: string): { text: string; at: string } | null {
+  const want = oneLine(words);
+  if (!want) return null;
+  const said = (c: unknown): string => typeof c === "string" ? c : !Array.isArray(c) ? "" :
+    c.filter((x) => isDict(x) && x.type === "text").map((x) => pyStr((x as Payload).text)).join("\n");
+  for (const raw of linesBack(file)) {
+    if (!raw.includes('"human"')) continue;
+    let d: unknown;
+    try { d = JSON.parse(raw.toString("utf8")); } catch { continue; }
+    if (!isDict(d) || d.isSidechain) continue;
+    const att = isDict(d.attachment) ? d.attachment as Payload : null;
+    let t = "";
+    if (d.type === "attachment" && att?.type === "queued_command" && isDict(att.origin) && (att.origin as Payload).kind === "human") t = said(att.prompt);
+    else if (d.type === "user" && isDict(d.origin) && (d.origin as Payload).kind === "human" && (d.promptSource === "typed" || d.promptSource === "queued")
+      && !d.isMeta && !d.isCompactSummary && d.toolUseResult === undefined) t = said(isDict(d.message) ? (d.message as Payload).content : "");
+    //   A paste ends at the closing tag with its own id: a pasted text can hold such tags itself. Without one it runs to the end /
+    //   貼った文は、同じ id の閉じの札まで（貼った文の中にも札が在りうる）。無ければ終わりまで
+    t = t.replace(/<pasted_content\b([^>]*)>[\s\S]*?(?:<\/pasted_content(?=[^>]*=)\1>|$)/gu, " ");
+    const f = oneLine(t), i = f.indexOf(want);
+    if (f === want || ([...want].length >= 4 && i >= 0)) return { text: t.length <= 2000 ? t.trim() : f.slice(Math.max(0, i - 900), i + want.length + 900), at: pyStr(d.timestamp) };
+  }
+  return null;
+}
+
+/** The transcript of a session: this one's own, or another's on this machine / 会話の記録の道。この会話の物か、この機械の別の会話の物 */
+function transcriptOf(tp: string, sid: string): string | null {
+  const parts = tp.split(/[\\/]/), si = parts.lastIndexOf("subagents");
+  const proj = si >= 2 ? parts.slice(0, si - 1).join("/") : dirname(tp);
+  if (!sid) return si >= 2 ? `${parts.slice(0, si).join("/")}.jsonl` : tp;
+  const root = dirname(proj);
+  for (const pr of readdirSync(root)) { const f = join(root, pr, `${sid}.jsonl`); if (existsSync(f)) return f; }
+  return null;
+}
+
+/** Count each merge of a command that passes and keep the words that allowed it. The PR, the repo and the HEAD are the merge step's own: a
+ *  command can land another PR beside it. Returns the note for the agent, or "". **Never stops**: whatever fails in here is a row /
+ *  通る命令の合流を 1 つずつ数え、許した言葉を残す。PR・repo・HEAD は、その合流の段の物（同じ命令が別の PR を着地させることがある）。返すのは
+ *  エージェントへの一言か ""。**止めない**: 中で何が落ちても行になるだけ */
+function approval(d: Payload, cmd: string, cwd: unknown, sha: string): string {
+  let notes = "", all: Merge[] = [], looks = 0;
+  try { all = merges(cmd); } catch (e) { record(d, "note", "approval_unread", { x_error: cut(e instanceof Error ? e.message : String(e), 120) }); }
+  for (const { named, sel, repo: flag } of all) {
+    const pr = /^(?:https?:\/\/\S+\/pull\/)?#?(\d+)\/?$/u.exec(sel)?.[1] ?? "";
+    let row: Record<string, unknown> = { x_pr: pr };
+    try {
+      if (!named) { record(d, "note", "approval_missing", row); continue; }
+      const same = all.length === 1 && prSelector(cmd) === sel && prRepo(cmd) === flag;
+      //   At most one more look at GitHub, and a short one: a hook has 30 seconds in all / GitHub を見に行くのは、あと 1 回、短く（hook は全部で 30 秒）
+      const head = (same ? sha : looks++ ? "" : prHead(cwd, cmd, sel, flag, 5)) ?? "", repo = splitRepo(flag || originRepo(cwd).join("/"))[1];
+      row = { sha: head.slice(0, 12), x_pr: pr };
+      const m = /^([0-9a-f]{8}-[0-9a-f-]{27}):([\s\S]*)$/u.exec(named), tp = falsy(d.transcript_path) ? "" : pyStr(d.transcript_path);
+      const file = tp ? transcriptOf(tp, m ? m[1] : "") : null;
+      if (!file) { record(d, "note", "approval_unread", row); continue; }
+      const line = typedLine(file, m ? m[2] : named);
+      if (!line) { record(d, "note", "approval_not_found", row); continue; }
+      const session = m ? m[1] : falsy(d.session_id) ? "" : pyStr(d.session_id);
+      const kept = join(approvalDir(), `${repo.replace(/[^\w.-]+/gu, "-") || "repo"}-${pr || head.slice(0, 12) || "pr"}.jsonl`);
+      mkdirSync(approvalDir(), { recursive: true, mode: 0o700 });
+      //   One row for each try, so that a later one does not erase the first / 打つたびに 1 行。後の行が前の証を消さない
+      appendFileSync(kept, JSON.stringify({ repo, pr, head, approved_at: line.at, session, named: m ? m[2] : named, line: line.text,
+        seen_at: new Date().toISOString() }) + "\n", { mode: 0o600 });
+      record(d, "note", "approval_found", { ...row, x_approved_at: line.at, x_other_session: !!m });
+      notes += text("pr-guard.approval_found", { at: line.at, session, head: head.slice(0, 12), file: kept });
+    } catch (e) {
+      record(d, "note", "approval_unread", { ...row, x_error: cut(e instanceof Error ? e.message : String(e), 120) });
+    }
+  }
+  return notes;
+}
+
 // ---- the gate / 門 ----
 
 function main(d: Payload): void {
@@ -793,8 +944,10 @@ function gate(d: Payload, event: unknown): void {
   if (ALLOW.test(bare(cmd))) {
     const [nr] = reviewed(contentKey(cwd as string), sha);
     const nrf = nr && Array.isArray(nr.findings) ? nr.findings : [];
+    const said = merges(cmd).length === 0 ? "" : approval(d, cmd, cwd, prHead(cwd, cmd) ?? sha);
     record(d, "pass", "allow_noreview", { sha: sha.slice(0, 12), x_repair_ids: cut(nrf.filter((x) => isDict(x) && x.kind === "repair")
       .map((x) => pyStr(pyGet(x, "id"))).join(","), 120) });
+    if (said) emit({ note: { event: "PreToolUse", text: said } });
     return;
   }
   //   **Only inside quotes**: not an escape, the words got into the body. Not passed; counted / 引用の中にだけ在る。通さない。数える
@@ -887,6 +1040,7 @@ function gate(d: Payload, event: unknown): void {
       deny(text("pr-guard.author_record", { gate: g, rec: cut(hitKey || "", 12), by: byOf(r) }));
       return;
     }
+    const said = approval(d, cmd, cwd, sha);
     record(d, "pass", "reviewed", { sha: sha.slice(0, 12), x_author: author,
       x_round: rget("x_round"), x_advice: rget("x_advice"), x_round_error: rget("x_round_error"),
       x_findings: cut([...kinds.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, n]) => `${k}:${n}`).join(","), 80),
@@ -909,8 +1063,8 @@ function gate(d: Payload, event: unknown): void {
     if (same === "same") {
       //   **Passed, but shown on the spot** (2026-08-30, after a reviewer's point): not stopped, visible now, counted later /
       //   **通すが、その場で見せる。** 止めない・その場で見える・判定の記録に残る
-      emit({ plain: text("pr-guard.same_session_review", { hit: cut(hitKey || "", 12), by: byOf(r) }) });
-    }
+      emit({ plain: text("pr-guard.same_session_review", { hit: cut(hitKey || "", 12), by: byOf(r) }) + said });
+    } else if (said) emit({ note: { event: "PreToolUse", text: said } });
     return;
   }
 
@@ -919,9 +1073,10 @@ function gate(d: Payload, event: unknown): void {
   const top = pyStrip(git(cwd, "rev-parse", "--show-toplevel") || "");
   if (!reviewRequired(top)) {
     //   **Not required here: told, not stopped** (2026-12-02) / **ここでは求めていない: 止めずに知らせる**
+    const said = approval(d, cmd, cwd, sha);
     record(d, "note", "unreviewed_not_required", { sha: sha.slice(0, 12), key: (key || "").slice(0, 12), dir: reviewDir(),
       x_dir: top ? cut(top.slice(top.lastIndexOf("/") + 1), 40) : "", x_gate: g });
-    emit({ plain: text("pr-guard.unreviewed_note", { gate: g, sha12: sha.slice(0, 12), review_dir: reviewDir() }) });
+    emit({ plain: text("pr-guard.unreviewed_note", { gate: g, sha12: sha.slice(0, 12), review_dir: reviewDir() }) + said });
     return;
   }
   record(d, "deny", "unreviewed", { sha: sha.slice(0, 12), key: (key || "").slice(0, 12), dir: reviewDir(),
