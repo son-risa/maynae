@@ -11345,5 +11345,167 @@
   "why": "2 つ目の後ろを見ないと、「LAUNCH、NO_LAUNCH にする理由は無い」を起こさないと読む",
   "by": "maynae",
   "promise": "PRM-476"
+ },
+ {
+  "key": "7cc0b6c6b6d7902e",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "if (!falsy(pyGet(ti, \"name\"))) {\n    record(d, \"deny\", \"name\"",
+  "replace": "if (false) {\n    record(d, \"deny\", \"name\"",
+  "expect_red": [
+   "TST-2134",
+   "TST-2135",
+   "TST-2136",
+   "TST-2137",
+   "TST-2138",
+   "TST-2139",
+   "TST-2140",
+   "TST-2141",
+   "TST-2142",
+   "TST-2143",
+   "TST-2144",
+   "TST-2145",
+   "TST-2146",
+   "TST-2147"
+  ],
+  "why": "name の有無を見ないと、名前を渡した体の起動が通り、後から話しかけられる体になる",
+  "by": "maynae",
+  "promise": "PRM-66"
+ },
+ {
+  "key": "f90115e49a40bb01",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "if (!pyExists(path)) {",
+  "replace": "if (!pyExists(path)) { return;",
+  "expect_red": [
+   "TST-2148",
+   "TST-2096",
+   "TST-2094",
+   "TST-2149",
+   "TST-2095",
+   "TST-2150",
+   "TST-2151",
+   "TST-2152",
+   "TST-2153",
+   "TST-2154",
+   "TST-2155"
+  ],
+  "why": "門番の記録が無い起動を通すと、答えの決まった問いにも査読の体が起きる",
+  "by": "maynae",
+  "promise": "PRM-67"
+ },
+ {
+  "key": "1b4bbb14d911b7c9",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "if (pyLen(launched) >= limit) {",
+  "replace": "if (pyLen(launched) > limit) {",
+  "expect_red": [
+   "TST-2156"
+  ],
+  "why": "打ち切りを 1 つゆるめると、3 体目の査読が起きる",
+  "by": "maynae",
+  "promise": "PRM-69"
+ },
+ {
+  "key": "804da7932830ca1a",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "if (ok.length < 2) {",
+  "replace": "if (ok.length < 1) {",
+  "expect_red": [
+   "TST-2157",
+   "TST-2158",
+   "TST-2093",
+   "TST-2101",
+   "TST-2159",
+   "TST-2160",
+   "TST-2161"
+  ],
+  "why": "門番の LAUNCH 1 回で起動できると、揺れた判定がそのまま通る",
+  "by": "maynae",
+  "promise": "PRM-70"
+ },
+ {
+  "key": "bc9e5e6b6d73eeea",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "return !falsy(t) && (now() - pyNum(t)) <= C.GATE_TTL; });",
+  "replace": "return !falsy(t); });",
+  "expect_red": [
+   "TST-2124",
+   "TST-2161",
+   "TST-2162"
+  ],
+  "why": "判定の期限を見ないと、資料が変わった後も古い LAUNCH で起動できる",
+  "by": "maynae",
+  "promise": "PRM-71"
+ },
+ {
+  "key": "61c4c3c8a7119e23",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "if (badF.length) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2163"
+  ],
+  "why": "材料の由来を見ないと、別の問いの材料で査読させられる",
+  "by": "maynae",
+  "promise": "PRM-72"
+ },
+ {
+  "key": "643b08863dd73f1c",
+  "file": "packages/core/hooks/rc-guard.mts",
+  "find": "if (hit.length && MASKED.test(cmd)) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2164"
+  ],
+  "why": "在らない旗の失敗を既定値で覆う命令を通すと、「測れない」が「0」に化ける。規則は darwin だけで働くので、この的は Mac で当てる（Linux では赤にならない）",
+  "by": "maynae",
+  "promise": "PRM-97"
+ },
+ {
+  "key": "2d04c35c828d1dd4",
+  "file": "packages/core/hooks/body-guard.mts",
+  "find": "if (bare(at) === BLIND || bare(at) === DRAFTER) {",
+  "replace": "if (bare(at) === DRAFTER) {",
+  "expect_red": [
+   "TST-1023",
+   "TST-2165",
+   "TST-2166",
+   "TST-2167",
+   "TST-2168"
+  ],
+  "why": "目隠しの読み手に道具を許すと、答えの在る file を開ける",
+  "by": "maynae",
+  "promise": "PRM-100"
+ },
+ {
+  "key": "b142fbf2ab26a61c",
+  "file": "packages/core/hooks/body-guard.mts",
+  "find": "const v = touchesTranscript(cand);",
+  "replace": "const v = null;",
+  "expect_red": [
+   "TST-2169",
+   "TST-2170",
+   "TST-2171",
+   "TST-2172",
+   "TST-2173",
+   "TST-2174",
+   "TST-2175"
+  ],
+  "why": "会話の記録への道を見ないと、体が答えの書かれた記録を読める",
+  "by": "maynae",
+  "promise": "PRM-101"
+ },
+ {
+  "key": "a08bbea50cd63cff",
+  "file": "packages/core/hooks/span-policies.mts",
+  "find": "それでも(?=いい|よい|OK|大丈夫)|",
+  "replace": "",
+  "expect_red": [
+   "TST-2032",
+   "TST-2025"
+  ],
+  "why": "「それでもいいです」を承認と読まないと、許しをもらった仕事が止まっても見張りが開かない",
+  "by": "maynae",
+  "promise": "PRM-461"
  }
 ]

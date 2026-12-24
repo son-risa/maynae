@@ -161,3 +161,12 @@ test("rc-guard: **名指しの観測の旗: 日付までは名指しの門だけ
   const [outO] = go(`${SOON}:secret-guard`);
   assert.ok(outO.includes("deny"), `名指しでない rc-guard が止めなかった: ${outO.slice(0, 120)}`);
 });
+
+//   A flag that this machine's process finder does not have, covered by a default (2026-08-24): the count was always 0 / この機械の道具に無い旗を既定値で覆う形
+const PG = "pg" + "rep", DN = "2>" + "/dev/" + "null";
+test("rc-guard: **在らない旗を既定値で覆ったら止める**（「測れない」が「0」に化ける。旗の在る機械では止めない）", () => {
+  const lacks = process.platform === "darwin";
+  if (lacks) assert.notEqual(spawnSync(PG, ["-c", "launchd"]).status, 0, "旗が在るなら、この検査は何も主張していない");
+  assert.equal(denied(`n=$(${PG} -cf '[O]rb' ${DN} || echo 0)`), lacks);
+  assert.ok(!denied(`${PG} -f '[O]rb' | wc -l`));
+});

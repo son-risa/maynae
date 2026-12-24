@@ -2690,5 +2690,173 @@
  "TST-2133": {
   "name": "peer-guard: 条2: **前の NO_LAUNCH で止めるときは、その判定の付記を出す**",
   "runner": "node"
+ },
+ "TST-2134": {
+  "name": "peer-guard: **ログを配布物の外に書いている**",
+  "runner": "node"
+ },
+ "TST-2135": {
+  "name": "peer-guard: blind-reader: 名前空間つき + name → 弾く",
+  "runner": "node"
+ },
+ "TST-2136": {
+  "name": "peer-guard: blind-reader: 素の名前 + name → 弾く",
+  "runner": "node"
+ },
+ "TST-2137": {
+  "name": "peer-guard: clusterer: 名前空間つき + name → 弾く",
+  "runner": "node"
+ },
+ "TST-2138": {
+  "name": "peer-guard: clusterer: 素の名前 + name → 弾く",
+  "runner": "node"
+ },
+ "TST-2139": {
+  "name": "peer-guard: drafter: 名前空間つき + name → 弾く",
+  "runner": "node"
+ },
+ "TST-2140": {
+  "name": "peer-guard: drafter: 素の名前 + name → 弾く",
+  "runner": "node"
+ },
+ "TST-2141": {
+  "name": "peer-guard: gatekeeper: 名前空間つき + name → 弾く",
+  "runner": "node"
+ },
+ "TST-2142": {
+  "name": "peer-guard: gatekeeper: 素の名前 + name → 弾く",
+  "runner": "node"
+ },
+ "TST-2143": {
+  "name": "peer-guard: replicator: 名前空間つき + name → 弾く",
+  "runner": "node"
+ },
+ "TST-2144": {
+  "name": "peer-guard: replicator: 素の名前 + name → 弾く",
+  "runner": "node"
+ },
+ "TST-2145": {
+  "name": "peer-guard: 外から起こすと、標準入力の荷物を読み、名前を渡した体の起動を標準出力で止め、判定の記録に条1 の行を残す（口）",
+  "runner": "node"
+ },
+ "TST-2146": {
+  "name": "peer-guard: 条1: **別の名前空間でも、体の名前が一致すれば守備範囲**（`other-ns:peer`）",
+  "runner": "node"
+ },
+ "TST-2147": {
+  "name": "peer-guard: 案C: **守備範囲の中の体は、いままでどおり条1 で止まる**",
+  "runner": "node"
+ },
+ "TST-2148": {
+  "name": "peer-guard: 条2: **user 側の VERDICT は拾わない**（審査される側が書ける）",
+  "runner": "node"
+ },
+ "TST-2149": {
+  "name": "peer-guard: 条2: **判定の行が無ければ弾く**（散文を解析しない）",
+  "runner": "node"
+ },
+ "TST-2150": {
+  "name": "peer-guard: 条2: **課題文を1文字でも直すと、また弾く**",
+  "runner": "node"
+ },
+ "TST-2151": {
+  "name": "peer-guard: 条2: **費用を宣言していない体は課す**（fail closed）",
+  "runner": "node"
+ },
+ "TST-2152": {
+  "name": "peer-guard: 条2: **門番の記録が無いことを理由に**弾いている",
+  "runner": "node"
+ },
+ "TST-2153": {
+  "name": "peer-guard: 条2: **門番を通す前は弾く**",
+  "runner": "node"
+ },
+ "TST-2154": {
+  "name": "peer-guard: 条2: **非同期でも、判定がまだ無ければ弾く**（走行中）",
+  "runner": "node"
+ },
+ "TST-2155": {
+  "name": "peer-guard: 条2: peer は費用で課される",
+  "runner": "node"
+ },
+ "TST-2156": {
+  "name": "peer-guard: 条4: **3体目は弾く**（体数は常に2）",
+  "runner": "node"
+ },
+ "TST-2157": {
+  "name": "peer-guard: 条2: **SubagentStop が5回鳴っても、判定は1回ぶん**（門番1回で条5 を満たさせない）",
+  "runner": "node"
+ },
+ "TST-2158": {
+  "name": "peer-guard: 条2: **体の記録が読めなくても、控えた判定で拾える**（出どころが2本）",
+  "runner": "node"
+ },
+ "TST-2159": {
+  "name": "peer-guard: 条2: **非同期の判定を拾い直す**（弾く理由が条2 から条5 に移る）",
+  "runner": "node"
+ },
+ "TST-2160": {
+  "name": "peer-guard: 条5: **門番1回では起動できない**（判定が 2/5 で誤って通った実測）",
+  "runner": "node"
+ },
+ "TST-2161": {
+  "name": "peer-guard: 条6: **古い判定は、二度目の数に入れない**（新しいのは1回だけ）",
+  "runner": "node"
+ },
+ "TST-2162": {
+  "name": "peer-guard: 条6: **古い判定は使わせない**（資料の変化を見ていないため）",
+  "runner": "node"
+ },
+ "TST-2163": {
+  "name": "peer-guard: 条7: **別の問いの材料は弾く**（由来が合わない）",
+  "runner": "node"
+ },
+ "TST-2164": {
+  "name": "rc-guard: **在らない旗を既定値で覆ったら止める**（「測れない」が「0」に化ける。旗の在る機械では止めない）",
+  "runner": "node"
+ },
+ "TST-2165": {
+  "name": "body-guard: **名前空間は MAYNAE_AGENT_NS で替わる**（既定は maynae）",
+  "runner": "node"
+ },
+ "TST-2166": {
+  "name": "body-guard: **目隠しの読み手は、道具を1つも使えない**",
+  "runner": "node"
+ },
+ "TST-2167": {
+  "name": "body-guard: 口から起こしても、目隠しの読み手を目隠しの文で止める（標準入力・標準出力の口）",
+  "runner": "node"
+ },
+ "TST-2168": {
+  "name": "body-guard: 目隠しの読み手は、何を使おうとしても止める",
+  "runner": "node"
+ },
+ "TST-2169": {
+  "name": "body-guard: **Bash 越しでも止める**（expanduser は先頭しか展開しない。試験で踏んだ）",
+  "runner": "node"
+ },
+ "TST-2170": {
+  "name": "body-guard: **`~` のままの入力も止める**（展開の枝）",
+  "runner": "node"
+ },
+ "TST-2171": {
+  "name": "body-guard: **history.jsonl も止める**（projects だけではない）",
+  "runner": "node"
+ },
+ "TST-2172": {
+  "name": "body-guard: **teams も止める**（projects だけではない）",
+  "runner": "node"
+ },
+ "TST-2173": {
+  "name": "body-guard: **会話履歴は読ませない**（~ の形）",
+  "runner": "node"
+ },
+ "TST-2174": {
+  "name": "body-guard: **会話履歴は読ませない**（絶対パス）",
+  "runner": "node"
+ },
+ "TST-2175": {
+  "name": "body-guard: **家全体を除く glob で探しても止め、止める文でリポジトリと `~/handoff` を名指せと教える**",
+  "runner": "node"
  }
 }
