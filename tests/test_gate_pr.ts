@@ -1332,6 +1332,15 @@ test("pr-guard: **合流の番号は、その段の語から読む**。転送の
     if (tail.startsWith("-R")) assert.equal(kept!.repo, "o/r2");
   }
 });
+test("pr-guard: **丸括弧や `$( )` の中・空の本文・転送の後でも、PR の番号はその合流の段の語だけから読む**", async () => {
+  const { merges } = await import(GATE) as { merges: (cmd: string) => { named: string; sel: string }[] };
+  const go = (cmd: string): unknown[] => merges(cmd).map((m) => [m.named, m.sel]);
+  for (const cmd of [`(${MG} --squash; sleep 5)`, `(cd x && ${MG} --squash && gh pr view 7)`, `x=$(${MG} --squash; echo 7)`, `(${MG} --squash || echo 7)`,
+    `(${MG} --squash); sleep 7`, `(${MG} --squash & sleep 5)`, `(${MG}\nsleep 5)`]) assert.deepEqual(go(cmd), [["", ""]], cmd);
+  for (const cmd of [`${MG} --body "" 5`, `${MG} -b '' 5 --squash`, `(${MG} -b ";" 5; sleep 3)`, `${MG} --subject "a; b" 5`, `${MG} 5 > out; sort 5>o`, `${MG} 5 2> err`, `${MG} "5"`])
+    assert.deepEqual(go(cmd), [["", "5"]], cmd);
+  assert.deepEqual(go(`(MAYNAE_APPROVAL='a; b' ${MG} 5; MAYNAE_APPROVAL='c' ${MG} 6)`), [["a; b", "5"], ["c", "6"]]);
+});
 test("pr-guard: **長い記録も後ろから読み、長い行は当たった所の前後を残す**。打ち直しても前の行は消えない", () => {
   const pad = JSON.stringify({ type: "assistant", message: { content: "あ".repeat(1 << 20) } }) + "\n";       // 3 MB a line, 8 MB a read / 1 行 3 MB、1 回に読むのは 8 MB
   const after = `{"x":"${"x".repeat((1 << 23) - 5000 - 9)}"}\n`;       // the read starts 5000 bytes before this, inside the owner's line / 読みの境は、許しの行の途中に来る

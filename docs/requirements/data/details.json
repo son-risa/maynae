@@ -703,8 +703,8 @@
     "P-HOSTTOOLS",
     "P-OOR-HUMAN"
    ],
-   "en": "When a `gh pr merge` passes pr-guard with `MAYNAE_APPROVAL='<words of the owner>'` in front, the gate looks for the words only in the lines a person typed in the transcript (not in what the person pasted), and keeps the line, its time, the session, the PR and its HEAD in a file on this machine. The note it gives for the PR holds the time, the session and the HEAD, never the words. A merge with no words, with words that are not found, or whose transcript cannot be read is only counted in the decision log; this rule never stops a merge.",
-   "ja": "`MAYNAE_APPROVAL='<オーナーの言葉>'` を前に付けた `gh pr merge` が pr-guard を通るとき、門は、その言葉を会話の記録の、人が打った行（貼った文は除く）からだけ探し、その行・時刻・会話・PR・HEAD を手元の file に残す。PR に載せるために知らせる 1 行には、時刻・会話・HEAD だけを入れ、言葉は入れない。言葉を指していない・見つからない・会話の記録が読めない合流は、判定の記録に数えるだけで、この規則で合流を止めることはない。"
+   "en": "When a `gh pr merge` passes pr-guard with `MAYNAE_APPROVAL='<words of the owner>'` in front, the gate looks for the words only in the lines a person typed in the transcript (not in what the person pasted), and keeps the line, its time, the session, the PR and its HEAD in a file on this machine. The note it gives for the PR holds the time, the session and the HEAD, never the words. A merge with no words, with words that are not found, or whose transcript cannot be read is only counted in the decision log; this rule never stops a merge. The PR number is read from the words of that merge step alone: a word of the next command, a mark in quotes, an empty body or the digit of a redirect is never taken for it. With several merges in one command each gets its own row, and the HEAD of the second and later ones may be empty.",
+   "ja": "`MAYNAE_APPROVAL='<オーナーの言葉>'` を前に付けた `gh pr merge` が pr-guard を通るとき、門は、その言葉を会話の記録の、人が打った行（貼った文は除く）からだけ探し、その行・時刻・会話・PR・HEAD を手元の file に残す。PR に載せるために知らせる 1 行には、時刻・会話・HEAD だけを入れ、言葉は入れない。言葉を指していない・見つからない・会話の記録が読めない合流は、判定の記録に数えるだけで、この規則で合流を止めることはない。 PR の番号は、その合流の段の語だけから読み、後ろの命令の語・引用の中の記号・空の本文・転送の数を番号と取り違えない。1 つの命令に合流が並べば段ごとに 1 行を残し、2 つ目より後の HEAD は空のことがある。"
   },
   {
    "id": "RD-51",
