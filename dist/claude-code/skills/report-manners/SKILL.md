@@ -4,8 +4,9 @@ description: >-
   Steps for returning the results or the current state of work to a person.
   In particular, decides how to answer "how is it going?" or "how many minutes left?" while work is in progress,
   and a request for the same thing that is already being done; checks against the 13 NG items before replying.
-  Use before writing a report, before going into a wait, and before sending a notice to another conversation.
-egress: none   # nothing leaves; reads only the report being returned and this skill
+  Use before writing a report, before going into a wait, before sending a notice to another conversation,
+  and when looking at how another conversation is doing.
+egress: none   # nothing goes to an outside service; reads the report being returned, this skill, and, for another conversation, the end of its record, GitHub and git; a message goes only to that conversation
 purpose: return a report in a form where the reader grasps "what is happening now" from the first line
 goals:
   - for an in-progress question, return in the first line one of three states (in progress / had stopped / no work) and, if in progress, what is being waited on now
@@ -53,6 +54,15 @@ In progress or had stopped: then a table of done / now / next (minutes left per 
 - If there is no work (nothing running, or everything is done), the first line is "No work is in progress." Then the result and the next step, briefly; no table is needed.
 - "Waiting" is a kind of "in progress": when you are waiting, on something you started or on the person's answer, the first line still begins with "In progress." and names what you are waiting on ("In progress. Now waiting for your answer to the question at the end.").
 - If you need the person's permission or decision, put that question after the table, alone in the last paragraph, so it is the last thing they read.
+
+### Looking at how another conversation is doing
+Go down this list only as far as you need. If the only question is whether something was merged, step 2 alone is enough.
+1. **The end of its newest record** (`~/.claude/projects/<dir>/*.jsonl`): only the text of its last few messages, not the tool output. Read it only; do not copy its lines into a reply or a file. It tells you which pull request and branch to check, without stopping the other side. It is the other side's own account.
+2. **GitHub** (that pull request and its checks): what was merged and what CI said.
+3. **The local git log** of its worktree: commits that have no pull request yet.
+4. **A message**: slow, and it costs tokens on both sides. Only for what cannot be seen from outside, such as plans or the time left.
+
+Say that something was committed, passed CI or was merged only after 2 or 3 has confirmed it. Write plans and the time left as what the other side said.
 
 ## 3. Check before replying (13 NG items)
 If one applies, fix it as shown on the right before replying.
