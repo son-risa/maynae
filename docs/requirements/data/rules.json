@@ -630,8 +630,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/pr-guard.mts:832",
-   "why": "pr-guard.mts:832 の前後の note approval_missing・approval_not_found・approval_found・approval_unread を見た",
+   "at": "packages/core/hooks/pr-guard.mts:858",
+   "why": "pr-guard.mts:858 の前後の note approval_missing・approval_not_found・approval_found・approval_unread を見た",
    "doubt": null
   },
   {

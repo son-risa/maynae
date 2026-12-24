@@ -11762,15 +11762,99 @@
   "promise": "PRM-489"
  },
  {
-  "key": "96e332027b0d6288",
+  "key": "39f0307f0a82bf26",
   "file": "packages/core/hooks/pr-guard.mts",
-  "find": "&& cmd.includes(w + next)) continue;",
-  "replace": "&& false) continue;",
+  "find": ".replace(/(^|[\\s;|&()`])\\d(?=[<>])/gu, \"$1\")",
+  "replace": "",
   "expect_red": [
    "TST-2190"
   ],
   "why": "2>&1 の 2 を PR の番号と読み、別の PR の証が残る",
   "by": "maynae",
   "promise": "PRM-489"
+ },
+ {
+  "key": "bd69644c07f8169f",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "segments(hid, { newline: true, nested: true })",
+  "replace": "segments(hid, { newline: true })",
+  "expect_red": [
+   "TST-2191"
+  ],
+  "why": "丸括弧の中の番号なしの合流で、後ろの命令の語を PR の番号と読む（I1）",
+  "by": "maynae",
+  "promise": "PRM-491"
+ },
+ {
+  "key": "4fb93f2634ef35ae",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "{ out.push(cur); cur = []; } else cur.push(w); }",
+  "replace": "cur.push(w); }",
+  "expect_red": [
+   "TST-2191"
+  ],
+  "why": "`(合流); sleep 7` の 7 を PR の番号と読む",
+  "by": "maynae",
+  "promise": "PRM-491"
+ },
+ {
+  "key": "812b0c3da47274c3",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "seg.slice(0, at), rest = seg.slice(at + 3);",
+  "replace": "seg.slice(0, at), rest = seg.slice(at + 3).filter(Boolean);",
+  "expect_red": [
+   "TST-2191"
+  ],
+  "why": "空の本文の後の PR の番号を、本文の値と読んで落とす（I2）",
+  "by": "maynae",
+  "promise": "PRM-491"
+ },
+ {
+  "key": "723a127b16ce07ac",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": ": hide(q))",
+  "replace": ": q)",
+  "expect_red": [
+   "TST-2191"
+  ],
+  "why": "引用の中の `;` で段を割り、番号を落とす",
+  "by": "maynae",
+  "promise": "PRM-491"
+ },
+ {
+  "key": "338888973750fc47",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "(?<=^|[\\s;|&()`])#[^\\n]*|",
+  "replace": "",
+  "expect_red": [
+   "TST-2191"
+  ],
+  "why": "註の中の `'` で引用が始まったと読み、後ろの合流を落とす",
+  "by": "maynae",
+  "promise": "PRM-491"
+ },
+ {
+  "key": "a2a8e5a98333bc71",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "\\\\[^]|\\$'(",
+  "replace": "\\$'(",
+  "expect_red": [
+   "TST-2191"
+  ],
+  "why": "`\\\\'` で引用が始まったと読み、後ろの合流を落とす",
+  "by": "maynae",
+  "promise": "PRM-491"
+ },
+ {
+  "key": "9913890d52afc026",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "shown(w.slice(APPROVAL.length)).trim()",
+  "replace": "w.slice(APPROVAL.length).trim()",
+  "expect_red": [
+   "TST-2191"
+  ],
+  "why": "引用の中の記号を戻さず、指した言葉が会話の記録に見つからない",
+  "by": "maynae",
+  "promise": "PRM-491"
  }
 ]

@@ -723,20 +723,46 @@ const oneLine = (s        )         => s.normalize("NFKC").replace(/\s+/gu, " ")
  *  命令の中の合流の段 1 つ。前で指した言葉（無ければ ""）と、その段の PR の語と repo */
 
 
-/** The PR word and the repo of a step, from its words after `gh pr merge`. A redirect and its target are neither: in `--squash 2>&1` the 2 is no PR /
- *  `gh pr merge` の後の語から、その段の PR の語と repo を読む。転送とその先は入れない（`--squash 2>&1` の 2 は PR でない） */
-function landed(rest          , cmd        )                                {
+/** The words of each step, split inside "(…)" and "$(…)" too. **What is quoted stays a word**: a mark in quotes (`-b "a; b"`) is no separator, an
+ *  empty quote (`-b ""`) is still a word, and the digit of a redirect (`2> err`) is no word (`5 > out` keeps the 5). Null when not readable /
+ *  段ごとの語。「(…)」「$(…)」の中も割る。**引用の中の物は語のまま**: 引用の中の記号（`-b "a; b"`）は区切りでなく、空の引用（`-b ""`）も 1 語で、
+ *  転送の数字（`2> err`）は語でない（`5 > out` の 5 は残る）。読めなければ null */
+const MARKS = "();<>|&`'\"";
+//   Read from the start: a comment, `\x`, `$'…'`, '…' and "…". An apostrophe in a comment or `\'` opens no quote /
+//   頭から順に読む: 註・`\x`・`$'…'`・'…'・"…"。註の中の `'` と `\'` は、引用を開かない
+const TOKENS = /(?<=^|[\s;|&()`])#[^\n]*|\\[^]|\$'(?:\\[^]|[^'\\])*'|'[^']*'|"(?:\\[^]|[^"\\])*"/gu;
+const hide = (s        )         => s.replace(/[();<>|&`]/gu, (c) => String.fromCharCode(0xE100 + MARKS.indexOf(c)));
+const bareMark = (s        )         => s.replace(/\\([();<>|&`'"])/gu, (_, c        ) => String.fromCharCode(0xE100 + MARKS.indexOf(c)));
+function stepWords(cmd        )                    {
+  //   Marks in quotes become private-use characters while the steps are split, then come back / 引用の中の記号は、割る間だけ私用の字に替えて後で戻す
+  const hid = maskHeredoc(cmd).replace(TOKENS, (q) => q[0] === "#" ? "" : q[0] === "\\" ? bareMark(q) : q[0] === "$" ? hide(bareMark(q.slice(1))) : hide(q))
+    .replace(/(^|[\s;|&()`])\d(?=[<>])/gu, "$1").replace(/\)(?=[<>])/gu, ") ");
+  const segs = segments(hid, { newline: true, nested: true });
+  if (segs === null) return null;
+  const out             = [];
+  for (const seg of segs) {
+    let cur           = [];
+    //   `(a); b`: the reader leaves `);` as a word / 共通の読み手は `(a); b` の `);` を語として残す
+    for (const w of seg) { if (/^[();|&`]+$/u.test(w)) { out.push(cur); cur = []; } else cur.push(w); }
+    out.push(cur);
+  }
+  return out;
+}
+const shown = (w        )         => w.replace(/[\uE100-\uE109]/gu, (c) => MARKS[c.charCodeAt(0) - 0xE100]);
+
+/** The PR word and the repo of a step, from its words after `gh pr merge`. A redirect and its target are neither /
+ *  `gh pr merge` の後の語から、その段の PR の語と repo を読む。転送とその先は入れない */
+function landed(rest          )                                {
   let sel = "", repo = "";
   for (let i = 0; i < rest.length; i++) {
     const w = rest[i], next = rest[i + 1] ?? "";
     if (/^[<>&|]+$/u.test(w)) { i++; continue; }
-    if (/^\d$/u.test(w) && /^[<>]/u.test(next) && cmd.includes(w + next)) continue;
     if (w === "-R" || w === "--repo") { repo = next; i++; }
     else if (VAL_FLAGS_LAND.has(w)) i++;
     else if (/^(?:--repo=|-R)/u.test(w)) repo = w.replace(/^(?:--repo=|-R=?)/u, "");
     else if (!w.startsWith("-")) sel ||= w;
   }
-  return { sel, repo };
+  return { sel: shown(sel), repo: shown(repo) };
 }
 
 /** Every `gh pr merge` step the gate can read, in order. Words shown by a reader (`echo gh pr merge`), `--help` and `--disable-auto` merge
@@ -744,16 +770,16 @@ function landed(rest          , cmd        )                                {
  *  門が読める `gh pr merge` の段を順に。読み手の材料（`echo gh pr merge`）・`--help`・`--disable-auto` は合流しない。`bash -c` の中や、`pr` の前に旗の
  *  在る合流は、ここでは読めない */
 export function merges(cmd        )          {
-  const segs = segments(maskHeredoc(cmd), { newline: true });
+  const segs = stepWords(cmd);
   if (segs === null) return MERGE_LOOSE.test(cmd) ? [{ named: "", sel: "", repo: "" }] : [];
   const out          = [];
   for (const seg of segs) {
     const at = findWords(seg, ["gh", "pr", "merge"]);
     if (at < 0 || !runsAt(seg, at)) continue;
-    const before = seg.slice(0, at), rest = seg.slice(at + 3).map((w) => w.replace(/\)+$/u, "")).filter(Boolean);
+    const before = seg.slice(0, at), rest = seg.slice(at + 3);
     if (before.some((w) => /^(?:echo|printf)$/u.test(w)) || blankFlagValues(rest, 0).some((w) => /^(?:-h|--help|--disable-auto)$/u.test(w))) continue;
     const w = before.filter((t) => t.startsWith(APPROVAL)).pop();
-    out.push({ named: w === undefined ? "" : w.slice(APPROVAL.length).trim(), ...landed(rest, cmd) });
+    out.push({ named: w === undefined ? "" : shown(w.slice(APPROVAL.length)).trim(), ...landed(rest) });
   }
   return out;
 }
