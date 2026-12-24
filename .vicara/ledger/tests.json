@@ -12,35 +12,27 @@
   "runner": "node"
  },
  "TST-713": {
-  "name": "bell-guard: **長い中身を、置き場を示さずに送ったら止める",
+  "name": "bell-guard: **長い中身を、置き場を示さずに送ったら止める**",
   "runner": "node"
  },
  "TST-714": {
-  "name": "bell-guard: **便の尾が在れば、長くても通す",
+  "name": "bell-guard: **便の尾が在れば、長くても通す**（尾は便を読まないと書けない）",
   "runner": "node"
  },
  "TST-715": {
-  "name": "bell-guard: **字数は符号位置で数える",
+  "name": "bell-guard: **字数は符号位置で数える**: 絵文字 500 字は 800 字未満として通す",
   "runner": "node"
  },
  "TST-716": {
-  "name": "bell-guard: **tool_input が object でなければ、落ちて閉じる",
+  "name": "bell-guard: **tool_input が object でなければ、落ちて閉じる**",
   "runner": "node"
  },
  "TST-717": {
-  "name": "bell-guard: **UTF-8 として読めない便しか無ければ、便が無いとして通す",
-  "runner": "node"
- },
- "TST-725": {
-  "name": "**progress-guard: 進み具合を聞かれたターンの返事に、「進めています。いまは」で始まる 1 行目か残り分数の表が無ければ、見本 1 行と表の見出しを添えて 1 回止める**",
+  "name": "bell-guard: **UTF-8 として読めない便しか無ければ、便が無いとして通す**",
   "runner": "node"
  },
  "TST-726": {
   "name": "**progress-guard: 形どおりの返事・進み具合を聞いていないターン・同じターンの 2 回目では止めない**（2 回目は記録だけ。ターンの印が無い・確かめが落ちた回も止めない）",
-  "runner": "node"
- },
- "TST-727": {
-  "name": "**progress-guard: 仕事が全部終わった返事（1 行目が完了の形か、表の残りがどれも 0 分・済み）は止めない**（「約 20 分です。」だけの返事は止める）",
   "runner": "node"
  },
  "TST-728": {
@@ -60,15 +52,15 @@
   "runner": "node"
  },
  "TST-746": {
-  "name": "rc-guard: **パイプの後ろで `$?` を読んだら止める**",
+  "name": "rc-guard: **パイプの後ろで `$?` を読んだら止める**（rc=0 は tail の値だった）",
   "runner": "node"
  },
  "TST-747": {
-  "name": "rc-guard: **パイプの最後が測りたい道具そのものなら通す**",
+  "name": "rc-guard: **パイプの最後が測りたい道具そのものなら通す**（最後が grep・道の付いた tail・頭に NAME=値 の付いた head・包みの語（command・env・timeout・nice）や括弧の先の切る道具・GNU 版なら、これまでどおり止める）",
   "runner": "node"
  },
  "TST-748": {
-  "name": "rc-guard: **書き出すだけの heredoc の本文の字では止めない**",
+  "name": "rc-guard: **書き出すだけの heredoc の本文の字では止めない**（本文が実行される heredoc（`| bash`・`bash <<EOF`）・heredoc の後ろの本物のパイプは、これまでどおり止める）",
   "runner": "node"
  },
  "TST-791": {
@@ -100,23 +92,23 @@
   "runner": "node"
  },
  "TST-799": {
-  "name": "hearsay-guard: **worktree（`.git` がファイル）でも",
+  "name": "hearsay-guard: **worktree（`.git` がファイル）でも、リポジトリを見つけて数える**",
   "runner": "node"
  },
  "TST-800": {
-  "name": "hearsay-guard: **形5: 合格を分母なしで断定したら止める",
+  "name": "hearsay-guard: **形5: 合格を分母なしで断定したら止める**（rc=3 を「全 PASS」と書いた実例）",
   "runner": "node"
  },
  "TST-801": {
-  "name": "hearsay-guard: **形5: 訂正・引用は通す",
+  "name": "hearsay-guard: **形5: 訂正・引用は通す**（自分の誤りを書き直せなくなる）",
   "runner": "node"
  },
  "TST-802": {
-  "name": "hearsay-guard: **形5: 鉤括弧の中は引用として通す",
+  "name": "hearsay-guard: **形5: 鉤括弧の中は引用として通す**（入れた当日に自分で踏んだ偽陽性）",
   "runner": "node"
  },
  "TST-803": {
-  "name": "branch-guard: **マージ済みの枝に押そうとしたら止める",
+  "name": "branch-guard: **マージ済みの枝に押そうとしたら止める**（3回踏んだ）",
   "runner": "node"
  },
  "TST-806": {
@@ -124,11 +116,11 @@
   "runner": "node"
  },
  "TST-807": {
-  "name": "branch-guard: **選択肢の後ろの `2>&1` も語と読まない",
+  "name": "branch-guard: **選択肢の後ろの `2>&1` も語と読まない**",
   "runner": "node"
  },
  "TST-808": {
-  "name": "branch-guard: **`2>&1` を遠隔、`|` を枝と読まない",
+  "name": "branch-guard: **`2>&1` を遠隔、`|` を枝と読まない**（素通りの原因だった）",
   "runner": "node"
  },
  "TST-809": {
@@ -144,19 +136,19 @@
   "runner": "node"
  },
  "TST-817": {
-  "name": "hearsay-guard: **毎回の決まり文句（在否も見ていません）では、網羅の主張は門を通らない",
+  "name": "hearsay-guard: **毎回の決まり文句（在否も見ていません）では、網羅の主張は門を通らない**",
   "runner": "node"
  },
  "TST-818": {
-  "name": "hearsay-guard: **英字の無い「/」（分数）を添えても、網羅の主張は門を通らない",
+  "name": "hearsay-guard: **英字の無い「/」（分数）を添えても、網羅の主張は門を通らない**",
   "runner": "node"
  },
  "TST-819": {
-  "name": "hearsay-guard: **英字の無い「/」（日本語と英字が混ざる塊）を添えても、網羅の主張は門を通らない",
+  "name": "hearsay-guard: **英字の無い「/」（日本語と英字が混ざる塊）を添えても、網羅の主張は門を通らない**",
   "runner": "node"
  },
  "TST-845": {
-  "name": "hearsay-guard: **英字の比べ（v1/v2・A/B・N/A・CI/手元）を添えても",
+  "name": "hearsay-guard: **英字の比べ（v1/v2・A/B・N/A・CI/手元）を添えても、網羅の主張は門を通らない**",
   "runner": "node"
  },
  "TST-846": {
@@ -164,11 +156,11 @@
   "runner": "node"
  },
  "TST-848": {
-  "name": "hearsay-guard: **範囲の言い切りの門は英語も判じる: 英語の例文は通し、範囲を書かない英語の言い切りは止める",
+  "name": "hearsay-guard: **範囲の言い切りの門は英語も判じる: 英語の例文は通し、範囲を書かない英語の言い切りは止める**（止めた文は英語）",
   "runner": "node"
  },
  "TST-849": {
-  "name": "hearsay-guard: **範囲の門は、日本語の返事の中の英語の語を数えず、英語の文は「. 」で区切る",
+  "name": "hearsay-guard: **範囲の門は、日本語の返事の中の英語の語を数えず、英語の文は「. 」で区切る**",
   "runner": "node"
  },
  "TST-854": {
@@ -176,11 +168,11 @@
   "runner": "node"
  },
  "TST-855": {
-  "name": "hearsay-guard: hearsay（段 2）: **出力が切る上限より短ければ切ったと読まない**",
+  "name": "hearsay-guard: hearsay（段 2）: **出力が切る上限より短ければ切ったと読まない**（止めるなら、探した範囲の書き漏れとして止める）",
   "runner": "node"
  },
  "TST-856": {
-  "name": "hearsay-guard: hearsay（段 2）: **文末で人の話だと示していれば、伝聞で止めない**",
+  "name": "hearsay-guard: hearsay（段 2）: **文末で人の話だと示していれば、伝聞で止めない**（自分の言い切りではない）",
   "runner": "node"
  },
  "TST-857": {
@@ -392,7 +384,7 @@
   "runner": "node"
  },
  "TST-940": {
-  "name": "**token-advice: 入力に cwd が無く走る場所が消えていても、Stop で止めない**",
+  "name": "**token-advice: 入力に cwd が無く走る場所が消えていても、Stop で止めない**（走る場所は使う所でだけ読み、落ちても何も出さない）",
   "runner": "node"
  },
  "TST-944": {
@@ -408,15 +400,15 @@
   "runner": "node"
  },
  "TST-948": {
-  "name": "push-guard: **`gh pr list` に `--repo` を渡す",
+  "name": "push-guard: **`gh pr list` に `--repo` を渡す**（渡さないと**フォークでは上流**を見る）",
   "runner": "node"
  },
  "TST-952": {
-  "name": "push-guard: **同じ命令で新しい枝を作ってから押す形は、作った枝で判じる**",
+  "name": "push-guard: **同じ命令で新しい枝を作ってから押す形は、作った枝で判じる**（押した後に作る形・heredoc の本文の字だけの形・作った後に既存の枝へ切り替える形・cd する形は、これまでどおり止める）",
   "runner": "node"
  },
  "TST-955": {
-  "name": "push-guard: **溜めた commit があっても、開いた PR が下書きだけなら止めず、下書きでない PR が開いていれば止める",
+  "name": "push-guard: **溜めた commit があっても、開いた PR が下書きだけなら止めず、下書きでない PR が開いていれば止める**（下書きは合流のボタンが押せない）",
   "runner": "node"
  },
  "TST-967": {
@@ -468,11 +460,11 @@
   "runner": "node"
  },
  "TST-1038": {
-  "name": "peer-guard: **条9: 切って渡したら止める",
+  "name": "peer-guard: **条9: 切って渡したら止める**（19件中10件を切って渡した実測）",
   "runner": "node"
  },
  "TST-1039": {
-  "name": "peer-guard: **条9: 改行を入れ直しただけなら通す",
+  "name": "peer-guard: **条9: 改行を入れ直しただけなら通す**（空白を落として照合する）",
   "runner": "node"
  },
  "TST-1040": {
@@ -480,7 +472,7 @@
   "runner": "node"
  },
  "TST-1061": {
-  "name": "peer-guard: 条8: **判定の記録は後ろから読み、時刻が読めないまま安全柵の上限に届いたら",
+  "name": "peer-guard: 条8: **判定の記録は後ろから読み、時刻が読めないまま安全柵の上限に届いたら「判じられない」と残して止めない**（頭から全部読むと時間切れで門が素通りしていた）",
   "runner": "node"
  },
  "TST-1062": {
@@ -488,27 +480,27 @@
   "runner": "node"
  },
  "TST-1063": {
-  "name": "peer-guard: 条8: **上限より大きい判定の記録でも、決めた時間より古い行に届けば 0 回と決め",
+  "name": "peer-guard: 条8: **上限より大きい判定の記録でも、決めた時間より古い行に届けば 0 回と決め、裏づけの無い申告のターンを止める**（区切りは時刻。バイト数ではない）",
   "runner": "node"
  },
  "TST-1064": {
-  "name": "peer-guard: **条11: 前の巡の記録の助言が「続けてよい」でなければ、門番の起動を止める。続けてよい・FOLLOWS 無しは通す",
+  "name": "peer-guard: **条11: 前の巡の記録の助言が「続けてよい」でなければ、門番の起動を止める。続けてよい・FOLLOWS 無しは通す**",
   "runner": "node"
  },
  "TST-1066": {
-  "name": "peer-guard: **条11: 記録の欄に誤りがある・記録が無い・記録の commit が作業の木に無いときは、助言を出さずに止める",
+  "name": "peer-guard: **条11: 記録の欄に誤りがある・記録が無い・記録の commit が作業の木に無いときは、助言を出さずに止める**（道具の rc は読まない）",
   "runner": "node"
  },
  "TST-1068": {
-  "name": "peer-guard: **条11: 巡を数える道具が落ちたら、助言と読まずに「道具が動かなかった」で止める",
+  "name": "peer-guard: **条11: 巡を数える道具が落ちたら、助言と読まずに「道具が動かなかった」で止める**",
   "runner": "node"
  },
  "TST-1069": {
-  "name": "peer-guard: **条11: 芯（packages/core）の無い置き場では止めずに通し、判定の記録に round_core_missing を書く",
+  "name": "peer-guard: **条11: 芯（packages/core）の無い置き場では止めずに通し、判定の記録に round_core_missing を書く**",
   "runner": "node"
  },
  "TST-1075": {
-  "name": "peer-guard: **条11: 巡を数える道具が助言の JSON を出しても rc が 0 でなければ、助言と読まずに止める",
+  "name": "peer-guard: **条11: 巡を数える道具が助言の JSON を出しても rc が 0 でなければ、助言と読まずに止める**",
   "runner": "node"
  },
  "TST-1077": {
@@ -540,27 +532,27 @@
   "runner": "node"
  },
  "TST-1258": {
-  "name": "peer-guard: 条8: **古い時刻の行が 1 行紛れただけでは 0 回と決めない**",
+  "name": "peer-guard: 条8: **古い時刻の行が 1 行紛れただけでは 0 回と決めない**（古い行が続いたら決める。道具を呼んだ体を誤って止めない）",
   "runner": "node"
  },
  "TST-1318": {
-  "name": "payload-guard: **P18: 結論と向け先が両方在れば弾く",
+  "name": "payload-guard: **P18: 結論と向け先が両方在れば弾く**（3回踏んだ失念）",
   "runner": "node"
  },
  "TST-1319": {
-  "name": "payload-guard: P19: **実在しない材料を渡そうとしたら止める",
+  "name": "payload-guard: P19: **実在しない材料を渡そうとしたら止める**",
   "runner": "node"
  },
  "TST-1320": {
-  "name": "payload-guard[clusterer]: **体の名前も渡さない",
+  "name": "payload-guard[clusterer]: **体の名前も渡さない**（agents/*.md から導出）",
   "runner": "node"
  },
  "TST-1321": {
-  "name": "payload-guard[gatekeeper]: **門番に望ましい判定を渡さない",
+  "name": "payload-guard[gatekeeper]: **門番に望ましい判定を渡さない**（4回やった。4回目は門番自身が指摘）",
   "runner": "node"
  },
  "TST-1322": {
-  "name": "payload-guard[gatekeeper]: **片方しか出てこないなら弾く",
+  "name": "payload-guard[gatekeeper]: **片方しか出てこないなら弾く**（望ましい判定を伝えている）",
   "runner": "node"
  },
  "TST-1332": {
@@ -628,11 +620,11 @@
   "runner": "node"
  },
  "TST-1424": {
-  "name": "secret-guard: **`.env` の名にソースの拡張子を付けても止める**",
+  "name": "secret-guard: **`.env` の名にソースの拡張子を付けても止める**（credential の語だけを外す）",
   "runner": "node"
  },
  "TST-1427": {
-  "name": "secret-guard: **grep の `--exclude=` の glob に名前があるだけでは止めない**",
+  "name": "secret-guard: **grep の `--exclude=` の glob に名前があるだけでは止めない**（読ませない指定）",
   "runner": "node"
  },
  "TST-1428": {
@@ -640,7 +632,7 @@
   "runner": "node"
  },
  "TST-1430": {
-  "name": "secret-guard: **rg の含める glob は止める**",
+  "name": "secret-guard: **rg の含める glob は止める**（秘密の file を読む）",
   "runner": "node"
  },
  "TST-1433": {
@@ -1460,131 +1452,131 @@
   "runner": "node"
  },
  "TST-914": {
-  "name": "review-recorder: **審査を起こす経路が、どれも判定の記録に載る**",
+  "name": "review-recorder: **審査を起こす経路が、どれも判定の記録に載る**（2通り）",
   "runner": "node"
  },
  "TST-1041": {
-  "name": "pr-guard: **短旗が cwd の `origin` と同じなら通す",
+  "name": "pr-guard: **短旗が cwd の `origin` と同じなら通す**（こちらの sha で判定できる）",
   "runner": "node"
  },
  "TST-1042": {
-  "name": "pr-guard: **止めた場所の鍵が、`-R` の値と衝突しない",
+  "name": "pr-guard: **止めた場所の鍵が、`-R` の値と衝突しない**（`x_dir`）",
   "runner": "node"
  },
  "TST-1043": {
-  "name": "pr-guard: **PR を立てない命令は止めない**",
+  "name": "pr-guard: **PR を立てない命令は止めない**（偽陽性を出さない）",
   "runner": "node"
  },
  "TST-1044": {
-  "name": "pr-guard: **短旗を2回渡したら止める",
+  "name": "pr-guard: **短旗を2回渡したら止める**（`gh` は後勝ち。最初だけ見ない）",
   "runner": "node"
  },
  "TST-1045": {
-  "name": "pr-guard: **散文の中の `-R` を旗と読まない",
+  "name": "pr-guard: **散文の中の `-R` を旗と読まない**（助詞で止めない）",
   "runner": "node"
  },
  "TST-1046": {
-  "name": "pr-guard: **日本語の本文が `-R` で始まっても旗と読まない",
+  "name": "pr-guard: **日本語の本文が `-R` で始まっても旗と読まない**（空白は代理指標。**この家の本文は日本語**）",
   "runner": "node"
  },
  "TST-1047": {
-  "name": "pr-guard: **値の位置に在る `-R` を旗と読まない",
+  "name": "pr-guard: **値の位置に在る `-R` を旗と読まない**（`--title` を値に取っていた）",
   "runner": "node"
  },
  "TST-1048": {
-  "name": "pr-guard: **未知の旗の後ろの `-R` も旗と読む",
+  "name": "pr-guard: **未知の旗の後ろの `-R` も旗と読む**（未知の既定は**止める側**）",
   "runner": "node"
  },
  "TST-1049": {
-  "name": "pr-guard: **`pr \\<改行>create` と割った命令も止める",
+  "name": "pr-guard: **`pr \\<改行>create` と割った命令も止める**（素通り④）",
   "runner": "node"
  },
  "TST-1050": {
-  "name": "pr-guard: **木の外から `-R 他所` で立てる形も止める",
+  "name": "pr-guard: **木の外から `-R 他所` で立てる形も止める**（素通り⑥。落ちたのではなく判定）",
   "runner": "node"
  },
  "TST-1051": {
-  "name": "pr-guard: **`bash -c '…'` の中の命令も止める",
+  "name": "pr-guard: **`bash -c '…'` の中の命令も止める**（素通り⑦）",
   "runner": "node"
  },
  "TST-1052": {
-  "name": "pr-guard: **`bash -c` の中身が読めなければ、伏せずに生の綴りで当てて止める",
+  "name": "pr-guard: **`bash -c` の中身が読めなければ、伏せずに生の綴りで当てて止める**",
   "runner": "node"
  },
  "TST-1054": {
-  "name": "pr-guard: **`notes` に足した2人目の数を判定の記録に写す",
+  "name": "pr-guard: **`notes` に足した2人目の数を判定の記録に写す**（`x_notes`）",
   "runner": "node"
  },
  "TST-1056": {
-  "name": "pr-guard: **記録が無ければ ready は止める",
+  "name": "pr-guard: **記録が無ければ ready は止める**（着地の門。落ちたのではなく判定）",
   "runner": "node"
  },
  "TST-1057": {
-  "name": "pr-guard: **記録が無くても `--draft` は通す",
+  "name": "pr-guard: **記録が無くても `--draft` は通す**（下書きは着地ではない）",
   "runner": "node"
  },
  "TST-1058": {
-  "name": "pr-guard: **部分レビューの記録を `x_partial=True`",
+  "name": "pr-guard: **部分レビューの記録を `x_partial=True` で判定の記録に出す**（範囲を語順に頼らず、欄で持つ。`by` の40字切りが範囲を消した）",
   "runner": "node"
  },
  "TST-1059": {
-  "name": "pr-guard: **top が部分でも、note に全体レビューが在れば `x_partial_all`",
+  "name": "pr-guard: **top が部分でも、note に全体レビューが在れば `x_partial_all` に 0**（1=部分/0=全体。「全体が1人でも居るか」を読む信号）",
   "runner": "node"
  },
  "TST-1060": {
-  "name": "pr-guard: **`--draft=false` は下書きでない",
+  "name": "pr-guard: **`--draft=false` は下書きでない**（記録が要る。gh の ParseBool と同じ綴り）",
   "runner": "node"
  },
  "TST-718": {
-  "name": "返事の言語の門: **英語ばかりの返事は止め",
+  "name": "返事の言語の門: **英語ばかりの返事は止め、日本語の返事は通す**",
   "runner": "node"
  },
  "TST-719": {
-  "name": "返事の言語の門: **コードの塊は数えない**",
+  "name": "返事の言語の門: **コードの塊は数えない**（日本語の返事に英語のコードを貼っただけで止めない）",
   "runner": "node"
  },
  "TST-720": {
-  "name": "返事の言語の門: **`allow LANG` と書けば通す**",
+  "name": "返事の言語の門: **`allow LANG` と書けば通す**（利用者が英語を頼んだとき）",
   "runner": "node"
  },
  "TST-721": {
-  "name": "返事の言語の門: **`MAYNAE_REPLY_LANG=ja` が無ければ働かず",
+  "name": "返事の言語の門: **`MAYNAE_REPLY_LANG=ja` が無ければ働かず、短い返事は見ない**（配る物に言語を決め打ちしない）",
   "runner": "node"
  },
  "TST-722": {
-  "name": "返事の言語の門: **そのターンの合間の文が英語なら",
+  "name": "返事の言語の門: **そのターンの合間の文が英語なら、最後の返事が日本語でも止める**（利用者の最後の発言より前の文は数えない）",
   "runner": "node"
  },
  "TST-723": {
-  "name": "返事の言語の門: **区切りは前の Stop の位置**",
+  "name": "返事の言語の門: **区切りは前の Stop の位置**（利用者の発言が来ない便のセッションで、古い英語で止め続けない。査読の指摘）",
   "runner": "node"
  },
  "TST-724": {
-  "name": "返事の言語の門: **短い英語の文はターンでまとめて数え",
+  "name": "返事の言語の門: **短い英語の文はターンでまとめて数え、数えるだけの形（OBSERVE）は止めない**",
   "runner": "node"
  },
  "TST-1070": {
-  "name": "**pr-guard: 今の木の査読の記録に kind: repair が残っていれば着地させない。allow REPAIR（引用の外）で通す",
+  "name": "**pr-guard: 今の木の査読の記録に kind: repair が残っていれば着地させない。allow REPAIR（引用の外）で通す**",
   "runner": "node"
  },
  "TST-1071": {
-  "name": "**pr-guard: repair の無い新しい形の記録は通し、判定の記録に巡・助言・種類ごとの数を写す",
+  "name": "**pr-guard: repair の無い新しい形の記録は通し、判定の記録に巡・助言・種類ごとの数を写す**",
   "runner": "node"
  },
  "TST-1072": {
-  "name": "**pr-guard: 巡を数える道具が落ちても着地は止めず、判定の記録に落ちた印を残す",
+  "name": "**pr-guard: 巡を数える道具が落ちても着地は止めず、判定の記録に落ちた印を残す**（空と 0 を分ける）",
   "runner": "node"
  },
  "TST-1073": {
-  "name": "**pr-guard: allow NOREVIEW で repair の残る記録を通っても、repair の id を判定の記録に残す",
+  "name": "**pr-guard: allow NOREVIEW で repair の残る記録を通っても、repair の id を判定の記録に残す**",
   "runner": "node"
  },
  "TST-1074": {
-  "name": "**pr-guard: findings が list でない記録は止めずに通し、判定の記録に malformed の印を写す",
+  "name": "**pr-guard: findings が list でない記録は止めずに通し、判定の記録に malformed の印を写す**",
   "runner": "node"
  },
  "TST-1076": {
-  "name": "**pr-guard: findings の欄が無い古い形の記録は止めずに通し、判定の記録の x_findings を空にする",
+  "name": "**pr-guard: findings の欄が無い古い形の記録は止めずに通し、判定の記録の x_findings を空にする**",
   "runner": "node"
  },
  "TST-1084": {
@@ -1600,11 +1592,11 @@
   "runner": "node"
  },
  "TST-766": {
-  "name": "返事の言語の門: **道具の説明が英語なら、道具の前に止めずに知らせる**",
+  "name": "返事の言語の門: **道具の説明が英語なら、道具の前に止めずに知らせる**（日本語・短い・無い説明と、門が切れているときは何も出さない）",
   "runner": "node"
  },
  "TST-767": {
-  "name": "返事の言語の門: **道具の後、前に見た後の合間の文が英語なら知らせ、見た所は 2 度知らせない",
+  "name": "返事の言語の門: **道具の後、前に見た後の合間の文が英語なら知らせ、見た所は 2 度知らせない。ターンの終わりはこれまでどおり止める**",
   "runner": "node"
  },
  "TST-768": {
@@ -1612,11 +1604,11 @@
   "runner": "node"
  },
  "TST-773": {
-  "name": "返事の言語の門: **道具の後の知らせは、子の体の道具では読まず",
+  "name": "返事の言語の門: **道具の後の知らせは、子の体の道具では読まず、前の Stop より前を読まず、`allow LANG` で消え、短い文は次と合わせて読む**",
   "runner": "node"
  },
  "TST-774": {
-  "name": "返事の言語の門: **判定の記録の頭は鍵や token を伏せ",
+  "name": "返事の言語の門: **判定の記録の頭は鍵や token を伏せ、まとめて数えた短い文の束にも頭を残す**",
   "runner": "node"
  },
  "TST-776": {
@@ -1668,11 +1660,11 @@
   "runner": "node"
  },
  "TST-1812": {
-  "name": "secret-guard: **`credential-form` のような語では止めない",
+  "name": "secret-guard: **`credential-form` のような語では止めない**（偽陽性を出さない）",
   "runner": "node"
  },
  "TST-1813": {
-  "name": "secret-guard: **`*.sample` の雛形も通す**",
+  "name": "secret-guard: **`*.sample` の雛形も通す**（`secrets.json` は止める側に入る）",
   "runner": "node"
  },
  "TST-1814": {
@@ -1684,35 +1676,35 @@
   "runner": "node"
  },
  "TST-1816": {
-  "name": "secret-guard: **当たりは先頭160字の外に在る**",
+  "name": "secret-guard: **当たりは先頭160字の外に在る**（前の形なら測れない）",
   "runner": "node"
  },
  "TST-1817": {
-  "name": "secret-guard: **居場所の3値が別々に出る**",
+  "name": "secret-guard: **居場所の3値が別々に出る**（1つに寄っていたら死んでいる）",
   "runner": "node"
  },
  "TST-1818": {
-  "name": "**cut-note: 単純な `head` は、数えてから切り",
+  "name": "**cut-note: 単純な `head` は、数えてから切り、全体の行数と見ていない範囲を添える**（他の入力の欄は残す）",
   "runner": "node"
  },
  "TST-1819": {
-  "name": "**cut-note: 形の怪しい命令",
+  "name": "**cut-note: 形の怪しい命令（後ろに続く・ヒアドキュメント・区切り）は書き換えない**（包みが判定を変えない形に限る）",
   "runner": "node"
  },
  "TST-1820": {
-  "name": "**cut-note: 止まらない左（yes）でも",
+  "name": "**cut-note: 止まらない左（yes）でも、溜める量の上限で止まり、止めたことを添える**（包むと SIGPIPE が効かない）",
   "runner": "node"
  },
  "TST-1821": {
-  "name": "**cut-note: 注記は切っている段だけを名指し",
+  "name": "**cut-note: 注記は切っている段だけを名指し、ヒアドキュメントの本体と引用の中は命令と読まない**",
   "runner": "node"
  },
  "TST-1822": {
-  "name": "**cut-note (b): Grep・Glob の結果に",
+  "name": "**cut-note (b): Grep・Glob の結果に、探した範囲と見ていない数を添える**（Grep は .gitignore で除かれた file を探さない、Glob は含む）",
   "runner": "node"
  },
  "TST-1823": {
-  "name": "**cut-note (b): grep -r は ugrep への置き換えが",
+  "name": "**cut-note (b): grep -r は ugrep への置き換えが写しに在るときだけ断言し、rg は既定の除外を添える**（-uuu なら添えない）",
   "runner": "node"
  },
  "TST-1824": {
@@ -1732,7 +1724,7 @@
   "runner": "node"
  },
  "TST-1828": {
-  "name": "secret-guard: **命令置換の中の読み出しは",
+  "name": "secret-guard: **命令置換の中の読み出しは、命令文全体に当てて止める**",
   "runner": "node"
  },
  "TST-1829": {
@@ -1744,15 +1736,15 @@
   "runner": "node"
  },
  "TST-1831": {
-  "name": "secret-guard: **`cut` は区切りを指さない形も止める**",
+  "name": "secret-guard: **`cut` は区切りを指さない形も止める**（既定の区切りはタブで、`KEY=VALUE` の行が丸ごと出る）",
   "runner": "node"
  },
  "TST-1832": {
-  "name": "secret-guard: **変数への代入を通した名前は",
+  "name": "secret-guard: **変数への代入を通した名前は、命令文全体に当てて止める**",
   "runner": "node"
  },
  "TST-1833": {
-  "name": "secret-guard: **命令文全体に当てるときも、書き出すだけの heredoc の本文は見ない**",
+  "name": "secret-guard: **命令文全体に当てるときも、書き出すだけの heredoc の本文は見ない**（長い文を書く命令の誤検知を戻さない）",
   "runner": "node"
  },
  "TST-1834": {
@@ -1808,19 +1800,19 @@
   "runner": "node"
  },
  "TST-1847": {
-  "name": "**cut-note: 1 本だけの命令の head -n N は、出力が N 行に届いていれば言い切り",
+  "name": "**cut-note: 1 本だけの命令の head -n N は、出力が N 行に届いていれば言い切り、届いていなければ弱める**（消さない: 末尾の空行は数えられない。ほかも「切られている可能性があります」）",
   "runner": "node"
  },
  "TST-1848": {
-  "name": "**cut-note: 書き換えなかった切り方には注記を添え",
+  "name": "**cut-note: 書き換えなかった切り方には注記を添え、書き換えた命令には二重に添えない**",
   "runner": "node"
  },
  "TST-1849": {
-  "name": "peer-guard: **条13: 門番の起動の課題文に鍵",
+  "name": "peer-guard: **条13: 門番の起動の課題文に鍵（sha・#PR・file の名前）があれば、便と査読の記録を探し、当たった行を TASK の外に足す**（課題文の元の文と他の欄は変えない）",
   "runner": "node"
  },
  "TST-1850": {
-  "name": "peer-guard: **条13: 記録を探す道具が null や rc 1 の {} を返しても",
+  "name": "peer-guard: **条13: 記録を探す道具が null や rc 1 の {} を返しても、門は落ちずに課題文を書き換えず、判定の記録に presearch_failed を書く**",
   "runner": "node"
  },
  "TST-1851": {
@@ -1832,7 +1824,7 @@
   "runner": "node"
  },
  "TST-1853": {
-  "name": "secret-guard: **改行で区切った 2 行目の grep も止める**（1 行目の頭が echo でも",
+  "name": "secret-guard: **改行で区切った 2 行目の grep も止める**（1 行目の頭が echo でも。secret-03 の newline_hole）",
   "runner": "node"
  },
  "TST-1854": {
@@ -1844,11 +1836,11 @@
   "runner": "node"
  },
  "TST-1856": {
-  "name": "secret-guard: **`cut -d= -f1` に `--complement` を足した形は止める**",
+  "name": "secret-guard: **`cut -d= -f1` に `--complement` を足した形は止める**（GNU の cut では値の側が出る）",
   "runner": "node"
  },
  "TST-1857": {
-  "name": "secret-guard: **鍵の名前だけを出す `cut -s -d= -f1` のプロセス置換で比べる形は通す**",
+  "name": "secret-guard: **鍵の名前だけを出す `cut -s -d= -f1` のプロセス置換で比べる形は通す**（secret-05 の diff_procsub に `-s` を足した形）",
   "runner": "node"
  },
  "TST-1858": {
@@ -1860,7 +1852,7 @@
   "runner": "node"
  },
  "TST-1860": {
-  "name": "secret-guard: **`-s` の無い `cut -d= -f1` は止める**",
+  "name": "secret-guard: **`-s` の無い `cut -d= -f1` は止める**（「=」の無い行が丸ごと出る）",
   "runner": "node"
  },
  "TST-1861": {
@@ -1916,7 +1908,7 @@
   "runner": "node"
  },
  "TST-1874": {
-  "name": "pr-guard: **記録が既に在れば、処方は止まる",
+  "name": "pr-guard: **記録が既に在れば、処方は止まる**（読んでから足す）",
   "runner": "node"
  },
  "TST-1875": {
@@ -1924,11 +1916,11 @@
   "runner": "node"
  },
  "TST-1876": {
-  "name": "hearsay-guard: **例文の断りを外すと門は止め、止める文は表（gate_messages.json）から来ている",
+  "name": "hearsay-guard: **例文の断りを外すと門は止め、止める文は表（gate_messages.json）から来ている**",
   "runner": "node"
  },
  "TST-1877": {
-  "name": "hearsay-guard: **門の文の言語: MAYNAE_LANG → LANG → 英語の順で決め、英語なら表の en の文を出す",
+  "name": "hearsay-guard: **門の文の言語: MAYNAE_LANG → LANG → 英語の順で決め、英語なら表の en の文を出す**",
   "runner": "node"
  },
  "TST-1878": {
@@ -1936,19 +1928,19 @@
   "runner": "node"
  },
  "TST-1879": {
-  "name": "branch-guard: **宣言の名前**: 門は maynae.json だけの木も自分の repo と見て",
+  "name": "branch-guard: **宣言の名前**: 門は maynae.json だけの木も自分の repo と見て、宣言の無い木の main の commit は止めない",
   "runner": "node"
  },
  "TST-1880": {
-  "name": "hearsay-guard: 形4: **.ts の試験を 3 本のうち 1 本だけ走らせて「緑」と書いたら止める**",
+  "name": "hearsay-guard: 形4: **.ts の試験を 3 本のうち 1 本だけ走らせて「緑」と書いたら止める**（.ts・.mts も全体に数える）",
   "runner": "node"
  },
  "TST-1881": {
-  "name": "hearsay-guard: **断って通した段も、台帳に残る",
+  "name": "hearsay-guard: **断って通した段も、台帳に残る**（分母）",
   "runner": "node"
  },
  "TST-1882": {
-  "name": "hearsay-guard: **最終文が無い段も、台帳に残る",
+  "name": "hearsay-guard: **最終文が無い段も、台帳に残る**（分母）",
   "runner": "node"
  },
  "TST-1883": {
@@ -1964,15 +1956,15 @@
   "runner": "node"
  },
  "TST-1886": {
-  "name": "**plain-note: 利用者自身の発言が人に渡す文の相談なら",
+  "name": "**plain-note: 利用者自身の発言が人に渡す文の相談なら、読み手と使い道を確かめ、文面を印の囲みに入れるよう促す**（相談でなければ促さない。頭の名前は MAYNAE_BRAND）",
   "runner": "node"
  },
  "TST-1887": {
-  "name": "**plain-note: 返事の後に",
+  "name": "**plain-note: 返事の後に芯で確かめ、当たりを findings.jsonl に記録する**（止めない。当たりが無ければ記録しない）",
   "runner": "node"
  },
  "TST-1888": {
-  "name": "**plain-note: 人に渡す文書の file を書いた後に",
+  "name": "**plain-note: 人に渡す文書の file を書いた後に、書いた中身を確かめて記録する**（Write は中身、Edit は新しい文。文書でない file は見ない）",
   "runner": "node"
  },
  "TST-1889": {
@@ -1996,7 +1988,7 @@
   "runner": "node"
  },
  "TST-1894": {
-  "name": "secret-guard: **jq の最初の引数は式で、file と読まない**",
+  "name": "secret-guard: **jq の最初の引数は式で、file と読まない**（設定の説明の `.env[]` を読む式。測り直しで空振り）",
   "runner": "node"
  },
  "TST-1895": {
@@ -2008,19 +2000,19 @@
   "runner": "node"
  },
  "TST-1897": {
-  "name": "peer-guard: **条11: 道具が利用者の `allow ROUND` を返せば",
+  "name": "peer-guard: **条11: 道具が利用者の `allow ROUND` を返せば、助言の止めを通し、理由を判定の記録に残す**（門は道具に会話の記録を渡す）",
   "runner": "node"
  },
  "TST-1898": {
-  "name": "peer-guard: **条11: 道具が利用者の `ROUND off` を返せば",
+  "name": "peer-guard: **条11: 道具が利用者の `ROUND off` を返せば、助言の止めを飛ばし、判定の記録に残す**",
   "runner": "node"
  },
  "TST-1899": {
-  "name": "peer-guard: **条11: 利用者の語があっても、助言でない止め",
+  "name": "peer-guard: **条11: 利用者の語があっても、助言でない止め（記録が無いなど）が混ざれば通さない**",
   "runner": "node"
  },
  "TST-1900": {
-  "name": "peer-guard: **条11: `ROUND off` は、止めた巡のすべてが持つときだけ",
+  "name": "peer-guard: **条11: `ROUND off` は、止めた巡のすべてが持つときだけ飛ばす**（1 つでも持たない巡があれば止める）",
   "runner": "node"
  },
  "TST-1901": {
@@ -2124,183 +2116,183 @@
   "runner": "node"
  },
  "TST-1990": {
-  "name": "**span-policies 再生: fail-silent-left-listed（fail）の行が期待どおり**",
+  "name": "span-policies 再生: fail-silent-left-listed（fail）の行が期待どおり",
   "runner": "node"
  },
  "TST-1991": {
-  "name": "**span-policies 再生: fail-ask-recommend-mid（fail）の行が期待どおり**",
+  "name": "span-policies 再生: fail-ask-recommend-mid（fail）の行が期待どおり",
   "runner": "node"
  },
  "TST-1992": {
-  "name": "**span-policies 再生: fail-silent-left-overnight（fail）の行が期待どおり**",
+  "name": "span-policies 再生: fail-silent-left-overnight（fail）の行が期待どおり",
   "runner": "node"
  },
  "TST-1993": {
-  "name": "**span-policies 再生: fail-silent-goes-on（fail）の行が期待どおり**",
+  "name": "span-policies 再生: fail-silent-goes-on（fail）の行が期待どおり",
   "runner": "node"
  },
  "TST-1994": {
-  "name": "**span-policies 再生: synthetic-ask-rewritten（synthetic）の行が期待どおり**",
+  "name": "span-policies 再生: synthetic-ask-rewritten（synthetic）の行が期待どおり",
   "runner": "node"
  },
  "TST-1995": {
-  "name": "**span-policies 再生: neg-s32-progress-after-question（control S3-2）の行が期待どおり**",
+  "name": "span-policies 再生: neg-s32-progress-after-question（control S3-2）の行が期待どおり",
   "runner": "node"
  },
  "TST-1996": {
-  "name": "**span-policies 再生: neg-s33-permission-words（control S3-3）の行が期待どおり**",
+  "name": "span-policies 再生: neg-s33-permission-words（control S3-3）の行が期待どおり",
   "runner": "node"
  },
  "TST-1997": {
-  "name": "**span-policies 再生: neg-s33-cannot-undo（control S3-3）の行が期待どおり**",
+  "name": "span-policies 再生: neg-s33-cannot-undo（control S3-3）の行が期待どおり",
   "runner": "node"
  },
  "TST-1998": {
-  "name": "**span-policies 再生: neg-s33-money（control S3-3）の行が期待どおり**",
+  "name": "span-policies 再生: neg-s33-money（control S3-3）の行が期待どおり",
   "runner": "node"
  },
  "TST-1999": {
-  "name": "**span-policies 再生: fix-declared-and-ran（fix）の行が期待どおり**",
+  "name": "span-policies 再生: fix-declared-and-ran（fix）の行が期待どおり",
   "runner": "node"
  },
  "TST-2000": {
-  "name": "**span-policies 再生: fix-work-left-but-running（fix）の行が期待どおり**",
+  "name": "span-policies 再生: fix-work-left-but-running（fix）の行が期待どおり",
   "runner": "node"
  },
  "TST-2001": {
-  "name": "**span-policies 再生: 確かめた不合格の場面は 4 つとも族の確定（S3-1・S3-2）、陰性対照は 4 つとも確定 0**",
+  "name": "span-policies 再生: 確かめた不合格の場面は 4 つとも族の確定（S3-1・S3-2）、陰性対照は 4 つとも確定 0",
   "runner": "node"
  },
  "TST-2002": {
-  "name": "**span-policies: 外す問い（許しの語・戻せない・お金）は問いの行と形の行だけで読む**",
+  "name": "span-policies: 外す問い（許しの語・戻せない・お金）は問いの行と形の行だけで読む",
   "runner": "node"
  },
  "TST-2003": {
-  "name": "**span-policies: 黙る型は、走っている物か cron が 1 つでもあれば止まりにしない**",
+  "name": "span-policies: 黙る型は、走っている物か cron が 1 つでもあれば止まりにしない",
   "runner": "node"
  },
  "TST-2004": {
-  "name": "**span-policies: 承認だけの一言（S3-2）と、黙る型の再開だけの一言**",
+  "name": "span-policies: 承認だけの一言（S3-2）と、黙る型の再開だけの一言",
   "runner": "node"
  },
  "TST-2005": {
-  "name": "**span-policies: 同じターンの 2 回目の Stop も最後の返事として判じる。止まりでなければ 1 回目の印を取り下げ、止まりなら数えない・ほかの行事は記録だけ・落ちても止めない**",
+  "name": "span-policies: 同じターンの 2 回目の Stop も最後の返事として判じる。止まりでなければ 1 回目の印を取り下げ、止まりなら数えない・ほかの行事は記録だけ・落ちても止めない",
   "runner": "node"
  },
  "TST-2006": {
-  "name": "**帳面: 時計を差し替えられ、開いた区間と期限切れを時計の時刻で返す**",
+  "name": "帳面: 時計を差し替えられ、開いた区間と期限切れを時計の時刻で返す",
   "runner": "node"
  },
  "TST-2007": {
-  "name": "**span-policies 再生: fail-tool-ask-recommended-overnight（fail）の行が期待どおり**",
+  "name": "span-policies 再生: fail-tool-ask-recommended-overnight（fail）の行が期待どおり",
   "runner": "node"
  },
  "TST-2008": {
-  "name": "**span-policies 再生: fail-tool-ask-queued-notices（fail）の行が期待どおり**",
+  "name": "span-policies 再生: fail-tool-ask-queued-notices（fail）の行が期待どおり",
   "runner": "node"
  },
  "TST-2009": {
-  "name": "**span-policies 再生: fail-silent-waits-idle-teammate（fail）の行が期待どおり**",
+  "name": "span-policies 再生: fail-silent-waits-idle-teammate（fail）の行が期待どおり",
   "runner": "node"
  },
  "TST-2010": {
-  "name": "**span-policies 再生: fail-silent-said-next-step（fail）の行が期待どおり**",
+  "name": "span-policies 再生: fail-silent-said-next-step（fail）の行が期待どおり",
   "runner": "node"
  },
  "TST-2011": {
-  "name": "**span-policies 再生: shape-ask-rewritten-after-notice（shape）の行が期待どおり**",
+  "name": "span-policies 再生: shape-ask-rewritten-after-notice（shape）の行が期待どおり",
   "runner": "node"
  },
  "TST-2012": {
-  "name": "**span-policies 再生: neg-production-and-person-fact（control S3-3）の行が期待どおり**",
+  "name": "span-policies 再生: neg-production-and-person-fact（control S3-3）の行が期待どおり",
   "runner": "node"
  },
  "TST-2013": {
-  "name": "**span-policies 再生: neg-publish-push（control S3-3）の行が期待どおり**",
+  "name": "span-policies 再生: neg-publish-push（control S3-3）の行が期待どおり",
   "runner": "node"
  },
  "TST-2014": {
-  "name": "**span-policies 再生: neg-round-permission-word（control S3-3）の行が期待どおり**",
+  "name": "span-policies 再生: neg-round-permission-word（control S3-3）の行が期待どおり",
   "runner": "node"
  },
  "TST-2015": {
-  "name": "**span-policies 再生: fix-waits-teammate-running（fix）の行が期待どおり**",
+  "name": "span-policies 再生: fix-waits-teammate-running（fix）の行が期待どおり",
   "runner": "node"
  },
  "TST-2016": {
-  "name": "**span-policies 再生: 別の機械で確かめた本物 4 つは族の確定、陰性 3 つは確定 0（査読の追記 2・3）**",
+  "name": "span-policies 再生: 別の機械で確かめた本物 4 つは族の確定、陰性 3 つは確定 0（査読の追記 2・3）",
   "runner": "node"
  },
  "TST-2017": {
-  "name": "**span-policies: AskUserQuestion の問いは、おすすめの選択肢と外す問い（本番・公開・人しか知らない事実・許しの語）を読む**",
+  "name": "span-policies: AskUserQuestion の問いは、おすすめの選択肢と外す問い（本番・公開・人しか知らない事実・許しの語）を読む",
   "runner": "node"
  },
  "TST-2018": {
-  "name": "**span-policies: AskUserQuestion の答えは answers の欄からも、結果の文からも読む**",
+  "name": "span-policies: AskUserQuestion の答えは answers の欄からも、結果の文からも読む",
   "runner": "node"
  },
  "TST-2019": {
-  "name": "**span-policies: 黙る型に「終わりを待つ」を足した。待つ相手が走っていれば止まりにしない**",
+  "name": "span-policies: 黙る型に「終わりを待つ」を足した。待つ相手が走っていれば止まりにしない",
   "runner": "node"
  },
  "TST-2020": {
-  "name": "**記録の読み口: 知らせは積まれた時刻で数え、仲間の idle_notification はその名前の裏の Agent を終わらせる**",
+  "name": "記録の読み口: 知らせは積まれた時刻で数え、仲間の idle_notification はその名前の裏の Agent を終わらせる",
   "runner": "node"
  },
  "TST-2021": {
-  "name": "**見張り: 期限を過ぎた区間の会話を 1 回だけ起こし、帳面と判定の記録に残す（守り 2・3）**",
+  "name": "見張り: 期限を過ぎた区間の会話を 1 回だけ起こし、帳面と判定の記録に残す（守り 2・3）",
   "runner": "node"
  },
  "TST-2022": {
-  "name": "**見張り: 動いている会話は起こさず印も置かない（守り 1）、週の上限の知らせの間は数えるだけ（守り 4）**",
+  "name": "見張り: 動いている会話は起こさず印も置かない（守り 1）、週の上限の知らせの間は数えるだけ（守り 4）",
   "runner": "node"
  },
  "TST-2023": {
-  "name": "**span-policies: 区間を閉じた行に、待つ間に積まれた知らせの数と、見張りが起こしたかを書く**",
+  "name": "span-policies: 区間を閉じた行に、待つ間に積まれた知らせの数と、見張りが起こしたかを書く",
   "runner": "node"
  },
  "TST-2024": {
-  "name": "**span-policies: 見張りが起こした文（日本語・英語）は、印の鍵で人の一言でないと読む**",
+  "name": "span-policies: 見張りが起こした文（日本語・英語）は、印の鍵で人の一言でないと読む",
   "runner": "node"
  },
  "TST-2025": {
-  "name": "**span-policies: 案の名・条件・順の指示は承認だけでない。push・合流・削除の問いは外す。残りが無いと書いた返事は開かない**",
+  "name": "span-policies: 案の名・条件・順の指示は承認だけでない。push・合流・削除の問いは外す。残りが無いと書いた返事は開かない",
   "runner": "node"
  },
  "TST-2026": {
-  "name": "**見張り: 守り 1 の過程は ps の命令の行の頭で探す（lsof の名前は版の番号）。会話の id が命令の行にあれば動いている**",
+  "name": "見張り: 守り 1 の過程は ps の命令の行の頭で探す（lsof の名前は版の番号）。会話の id が命令の行にあれば動いている",
   "runner": "node"
  },
  "TST-2027": {
-  "name": "**span-policies 再生: word-number-choice（word S3-2）の行が期待どおり**",
+  "name": "span-policies 再生: word-number-choice（word S3-2）の行が期待どおり",
   "runner": "node"
  },
  "TST-2028": {
-  "name": "**span-policies 再生: word-also-add（word S3-2）の行が期待どおり**",
+  "name": "span-policies 再生: word-also-add（word S3-2）の行が期待どおり",
   "runner": "node"
  },
  "TST-2029": {
-  "name": "**span-policies 再生: word-split（word S3-2）の行が期待どおり**",
+  "name": "span-policies 再生: word-split（word S3-2）の行が期待どおり",
   "runner": "node"
  },
  "TST-2030": {
-  "name": "**span-policies 再生: word-tomorrow（word S3-2）の行が期待どおり**",
+  "name": "span-policies 再生: word-tomorrow（word S3-2）の行が期待どおり",
   "runner": "node"
  },
  "TST-2031": {
-  "name": "**span-policies 再生: word-recommended-plan（word S3-2）の行が期待どおり**",
+  "name": "span-policies 再生: word-recommended-plan（word S3-2）の行が期待どおり",
   "runner": "node"
  },
  "TST-2032": {
-  "name": "**span-policies 再生: word-even-so（word S3-2）の行が期待どおり**",
+  "name": "span-policies 再生: word-even-so（word S3-2）の行が期待どおり",
   "runner": "node"
  },
  "TST-2033": {
-  "name": "**span-policies: 区間を開く語は、どれも打ち消しと一緒に読む（は・が・も の後の打ち消し、英語は前の not・no）**",
+  "name": "span-policies: 区間を開く語は、どれも打ち消しと一緒に読む（は・が・も の後の打ち消し、英語は前の not・no）",
   "runner": "node"
  },
  "TST-2034": {
-  "name": "**見張り: 端末を開いたまま止まった会話は起こさず「開いたまま止まっている」の印だけ置き、門が次の行事で 1 回知らせる（2026-12-16 の方針）**",
+  "name": "見張り: 端末を開いたまま止まった会話は起こさず「開いたまま止まっている」の印だけ置き、門が次の行事で 1 回知らせる（2026-12-16 の方針）",
   "runner": "node"
  },
  "TST-2035": {
