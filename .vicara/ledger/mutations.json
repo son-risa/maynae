@@ -11509,100 +11509,38 @@
   "promise": "PRM-461"
  },
  {
-  "key": "f14a6ae53d7d9866",
-  "file": "docs/requirements/check-follow.mts",
-  "find": "g === \"shared\" || r.gate === g",
-  "replace": "true",
+  "key": "7d7c51de5cd33ab3",
+  "file": ".vicara/follow.json",
+  "find": "\"mode\": \"fail\"",
+  "replace": "\"mode\": \"list\"",
   "expect_red": [
-   "TST-2178"
+   "TST-2176"
   ],
-  "why": "ほかの門の要件を直しただけで通ると、直し忘れた門の要件が漏れる",
+  "why": "並べるだけになると、変え忘れた PR が緑で通る",
   "by": "maynae",
   "promise": "PRM-477"
  },
  {
-  "key": "ff413b7cb735f30a",
-  "file": "docs/requirements/check-follow.mts",
-  "find": " && changed.includes(`docs/gates/${gate}_ja.md`)",
-  "replace": "",
+  "key": "4baf69ad81956ae9",
+  "file": ".vicara/follow.json",
+  "find": "(?:packages/core/hooks/|adapters/[a-z-]+/hooks/)",
+  "replace": "(?:packages/core/hooks/)",
   "expect_red": [
-   "TST-2179"
+   "TST-2176"
   ],
-  "why": "英語の頁だけ直して日本語の頁を忘れた PR が通る",
+  "why": "#81 のように受け口や配線だけを直した PR を見ない",
   "by": "maynae",
   "promise": "PRM-477"
  },
  {
-  "key": "c21f8b7fc75e38a6",
-  "file": "docs/requirements/check-follow.mts",
-  "find": "(\\S.{9,})$",
-  "replace": "(\\S.*)$",
-  "expect_red": [
-   "TST-2181"
-  ],
-  "why": "「same」の 1 語でも理由として通り、逃げ道が検査を空にする",
-  "by": "maynae",
-  "promise": "PRM-477"
- },
- {
-  "key": "f1f4f23b58c6056a",
-  "file": "docs/requirements/check-follow.mts",
-  "find": "    return 2;\n",
-  "replace": "    return 0;\n",
-  "expect_red": [
-   "TST-2182"
-  ],
-  "why": "浅い clone で比べられないときに、見ないまま緑になる",
-  "by": "maynae",
-  "promise": "PRM-477"
- },
- {
-  "key": "30d117ec5cba566c",
-  "file": "docs/requirements/check-follow.mts",
-  "find": "promise: !same(p0, p1),",
-  "replace": "promise: true,",
-  "expect_red": [
-   "TST-2176",
-   "TST-2180",
-   "TST-2181"
-  ],
-  "why": "約束を足し忘れた PR が通る",
-  "by": "maynae",
-  "promise": "PRM-477"
- },
- {
-  "key": "312313f8ca392cfb",
-  "file": "docs/requirements/check-follow.mts",
-  "find": "SHARED.test(f) ? \"shared\" : null",
-  "replace": "null",
-  "expect_red": [
-   "TST-2180"
-  ],
-  "why": "#81 のように共有の部品だけを直した PR を見ない",
-  "by": "maynae",
-  "promise": "PRM-477"
- },
- {
-  "key": "0249ebb98ba8a225",
+  "key": "6d006068c6b72923",
   "file": ".github/workflows/test.yml",
   "find": "if: github.event_name == 'pull_request'",
   "replace": "if: false",
   "expect_red": [
-   "TST-2183"
+   "TST-2177"
   ],
   "why": "検査が在っても CI で走らなければ、忘れに気づけない",
-  "by": "maynae",
-  "promise": "PRM-477"
- },
- {
-  "key": "15744fecc19cd1d3",
-  "file": "docs/requirements/check-follow.mts",
-  "find": "[ \\t]*:[ \\t]*(\\S.{9,})$",
-  "replace": "\\s*:\\s*(\\S.{9,})$",
-  "expect_red": [
-   "TST-2181"
-  ],
-  "why": "理由の無い行が、次の行（commit 文の末尾の署名）を理由として通す（査読の指摘、2026-12-24）",
   "by": "maynae",
   "promise": "PRM-477"
  }

@@ -23,7 +23,7 @@ Other lists: `settings.json` (every setting and file the gates read), `external.
 - every premise id, rule id and gate named anywhere in the tables or gate pages exists;
 - every file under `packages/`, `adapters/` and `tests/` that the tables cite exists.
 
-`check-follow.mts` runs in CI on every pull request. When a gate's code changed, the same pull request must also change a promise in `.vicara/ledger/`, that gate's rule or requirement detail, and both of its pages; a shared part (`hooks/lib/`, the entry point, the wiring) needs the same three, for any gate. It checks that they changed, not that they say the right thing: that is the reviewer's to read. It does not look at `gate_messages.json`, so a change to the wording alone passes.
+`drift.ts --pr` of req-tools runs in CI on every pull request, with the settings in `.vicara/follow.json`. When a gate's code changed, the same pull request must also change a promise in `.vicara/ledger/`, that gate's rule or requirement detail, and both of its pages; a shared part (`hooks/lib/`, the entry point, the wiring) needs the same three, for any gate. It checks that they changed, not that they say the right thing: that is the reviewer's to read. It does not look at `gate_messages.json`, so a change to the wording alone passes.
 
 Change a gate in this order: the requirement, the promise, a test that turns red, the code, the pages. If the behaviour stays the same, say so in a commit message, with a reason of 10 characters or more:
 

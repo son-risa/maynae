@@ -2860,35 +2860,11 @@
   "runner": "node"
  },
  "TST-2176": {
-  "name": "check-follow: **門のコードだけが変わった枝は、約束・要件・頁の 3 つとも名指す**",
+  "name": "follow.json: **赤で止める形で、門・共有の部品・受け口・配線のどの file も、約束・要件・英日の頁の 3 つを求める**",
   "runner": "node"
  },
  "TST-2177": {
-  "name": "check-follow: **約束・その門の要件・英日の頁がそろって変われば通す**（要件は判定の行でも要件詳細でもよい）",
-  "runner": "node"
- },
- "TST-2178": {
-  "name": "check-follow: **ほかの門の要件が変わっても、その門の要件が変わったとは数えない**",
-  "runner": "node"
- },
- "TST-2179": {
-  "name": "check-follow: **頁は英日の両方が変わって初めて数える**",
-  "runner": "node"
- },
- "TST-2180": {
-  "name": "check-follow: **共有の部品と受け口は、どの門の物でもよいが 3 つとも要る**。門でない file だけの枝は見ない",
-  "runner": "node"
- },
- "TST-2181": {
-  "name": "check-follow: **動きが変わらない理由を commit 文に書いた種類だけを外す**（理由の無い行・短い理由・別の門の行は数えない）",
-  "runner": "node"
- },
- "TST-2182": {
-  "name": "check-follow: **入口は、そろえば rc 0・抜ければ rc 1・比べる先が無ければ rc 2**（見られないことを通ったと読まない）",
-  "runner": "node"
- },
- "TST-2183": {
-  "name": "check-follow: **CI が PR のたびに、履歴を全部取ってから走らせる**（浅い clone では比べる先が無い）",
+  "name": "CI: **PR のたびに、履歴を全部取ってから、版を決めた req-tools の drift.ts --pr を走らせる**（浅い clone では比べる先が無い）",
   "runner": "node"
  }
 }
