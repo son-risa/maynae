@@ -2914,5 +2914,69 @@
  "TST-2191": {
   "name": "pr-guard: **丸括弧や `$( )` の中・空の本文・転送の後でも、PR の番号はその合流の段の語だけから読む**",
   "runner": "node"
+ },
+ "TST-2192": {
+  "name": "peer-guard: 条8: **裏づけの無い申告があったターンを止める**",
+  "runner": "node"
+ },
+ "TST-2193": {
+  "name": "push-guard: **溜めた commit と、下書きでない開いた PR が重なったら止める**（下書きだけなら止めない。2026-10-14、持ち主の決め）",
+  "runner": "node"
+ },
+ "TST-2194": {
+  "name": "hearsay-guard: **scope_unstated は既定では止めずに知らせる**",
+  "runner": "node"
+ },
+ "TST-2195": {
+  "name": "discard-guard: **未コミットが在るとき、`git reset --hard` を止める**",
+  "runner": "node"
+ },
+ "TST-2196": {
+  "name": "secret-guard: **credential の名の dir の中のソースは止めない**",
+  "runner": "node"
+ },
+ "TST-2197": {
+  "name": "secret-guard: **旗の束 `-rne` の後でも、2 つ目の語（秘密の file）は読む file として止める**",
+  "runner": "node"
+ },
+ "TST-2198": {
+  "name": "secret-guard: **プログラムの名の一部（`get_credential`）では止めない**（読めずに全文を見る形でも）",
+  "runner": "node"
+ },
+ "TST-2199": {
+  "name": "secret-guard: **語の後ろに URL の問い `?<名>=` が続けば、URL と読んで止めない**",
+  "runner": "node"
+ },
+ "TST-2200": {
+  "name": "secret-guard: **問いの語に `|` があれば例外にしない**（`find -E -regex`）",
+  "runner": "node"
+ },
+ "TST-2201": {
+  "name": "secret-guard: **`cat ./.en*` は殻が秘密の file に広げるので止める**",
+  "runner": "node"
+ },
+ "TST-2202": {
+  "name": "review-recorder: **数えるものと数えないものが分かれる**（門番・探索・散文の言及は数えない）",
+  "runner": "node"
+ },
+ "TST-2203": {
+  "name": "branch-guard: **本流の上で commit しようとしたら止める**（`allow MAIN` で抜ける）",
+  "runner": "node"
+ },
+ "TST-2204": {
+  "name": "hearsay-guard: hearsay: **伝聞を実行なしで断定したら止める**",
+  "runner": "node"
+ },
+ "TST-2205": {
+  "name": "push-guard: **印が無ければ押させない**",
+  "runner": "node"
+ },
+ "TST-2206": {
+  "name": "peer-guard: 条10: **始めに無かったものが走っていたら止める**",
+  "runner": "node"
+ },
+ "TST-2207": {
+  "name": "CI: **台帳の全体を、走った試験の名と照らす**（台帳に無い試験の数には上限が在り、増えれば赤）",
+  "runner": "node"
  }
 }
