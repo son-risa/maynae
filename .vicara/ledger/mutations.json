@@ -11988,5 +11988,78 @@
   "why": "試験の一覧が途中で落ちても、全部と読む",
   "by": "maynae",
   "promise": "PRM-496"
+ },
+ {
+  "key": "074d6ce50dae6fec",
+  "file": "packages/slot/slot.ts",
+  "find": "age + SLACK_S",
+  "replace": "age + Infinity",
+  "expect_red": [
+   "TST-2208",
+   "TST-2209"
+  ],
+  "why": "始まりを見ない。強制終了や再起動で残った札の番号が使い回されると、枠を握り続ける",
+  "by": "maynae",
+  "promise": "PRM-497"
+ },
+ {
+  "key": "f5e25e4f53d4860b",
+  "file": "packages/slot/slot.ts",
+  "find": "age === null || ",
+  "replace": "age !== null && ",
+  "expect_red": [
+   "TST-2208"
+  ],
+  "why": "始まりが読めない札を片づけ、走っている走行の枠を奪う",
+  "by": "maynae",
+  "promise": "PRM-497"
+ },
+ {
+  "key": "b60741b188fcb4c3",
+  "file": "packages/slot/slot.ts",
+  "find": "if (t.host === hostname() && heldBy(t)) return",
+  "replace": "if (t.host === hostname() && alive(t.pid)) return",
+  "expect_red": [
+   "TST-2209"
+  ],
+  "why": "使い回された番号の先祖の札を信じて、枠の外で走る",
+  "by": "maynae",
+  "promise": "PRM-497"
+ },
+ {
+  "key": "444506f251347dec",
+  "file": "packages/slot/slot.ts",
+  "find": "if (!alive(t.pid)) return false;",
+  "replace": "",
+  "expect_red": [
+   "TST-2210"
+  ],
+  "why": "過程の消えた札を持ち主ありと数え、枠を握り続ける",
+  "by": "maynae",
+  "promise": "PRM-497"
+ },
+ {
+  "key": "64e5e59782f0552c",
+  "file": "packages/slot/slot.ts",
+  "find": "(now - t.made)",
+  "replace": "(Date.now() - t.made)",
+  "expect_red": [
+   "TST-2211"
+  ],
+  "why": "ps の後の時刻で比べ、答えが遅れたときに生きた走行の札を消す",
+  "by": "maynae",
+  "promise": "PRM-497"
+ },
+ {
+  "key": "8f67ca0c8b7626f8",
+  "file": "packages/slot/slot.ts",
+  "find": "const SLACK_S = 120;",
+  "replace": "const SLACK_S = 5;",
+  "expect_red": [
+   "TST-2208"
+  ],
+  "why": "時計が少し進んだだけで、生きた走行の札を消す",
+  "by": "maynae",
+  "promise": "PRM-497"
  }
 ]

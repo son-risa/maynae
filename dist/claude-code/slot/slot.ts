@@ -10,10 +10,12 @@
 // were made (oldest first). A ticket may start when the weights of the tickets ahead of it plus its own fit in `max`, and the
 // machine still has `min_free_gb` of memory to give. Every waiting run computes the same order from the same folder, so no lock
 // is needed. A ticket whose process is gone is not counted and is removed by whoever sees it first, so a run that was killed
-// does not hold its room for ever.
+// does not hold its room for ever. A process that started after the ticket was made is not its owner: the owner died (killed, or the
+// machine restarted) and the system gave its number to something else, so that ticket is removed too.
 // 走行ごとに札を 1 枚、枠の置き場に置き、命令が終わるまで持つ。札は作った順（古い順）に通す。前の札の重さの合計に自分の重さを足して
 // `max` に収まり、機械の空きの記憶が `min_free_gb` 以上あれば始めてよい。待っている走行はみな同じ置き場から同じ順を数えるので、錠は要らない。
 // 過程が消えた札は数えず、最初に見た者が片づける（殺された走行が枠を握り続けない）。
+// 札を作った後に始まった過程は、持ち主ではない。持ち主は（強制終了や機械の再起動で）もう無く、番号が別の過程に渡っている。その札も片づける。
 //
 // ## Settings / 決まり
 //
@@ -62,8 +64,33 @@ export function alive(pid: number): boolean {
   try { process.kill(pid, 0); return true; } catch (e) { return (e as NodeJS.ErrnoException).code === "EPERM"; }
 }
 
-/** Read every ticket, oldest first; tickets of this host whose process is gone are removed and not returned /
- *  札を古い順に読む。この機械の札で過程が消えた物は消して、返さない */
+/** Seconds since the process started (`ps -o etime=`, [[dd-]hh:]mm:ss on macOS and Linux), or null when it cannot be read /
+ *  過程が始まってからの秒。読めなければ null */
+export function ageSec(pid: number): number | null {
+  const out = spawnSync("ps", ["-o", "etime=", "-p", String(pid)], { encoding: "utf-8", timeout: 5000 }).stdout || "";
+  const m = /^\s*(?:(?:(\d+)-)?(\d+):)?(\d+):(\d+)\s*$/u.exec(out);
+  return m ? Number(m[1] || 0) * 86400 + Number(m[2] || 0) * 3600 + Number(m[3]) * 60 + Number(m[4]) : null;
+}
+
+/** How much younger than its ticket a process may look and still be its owner, in seconds. On Linux `ps` counts from boot, so a clock set
+ *  forward makes a live run look younger. A number reused within this time is missed /
+ *  過程が札より何秒若く見えても、まだ持ち主と読むか。Linux の ps は起動からの秒で数えるので、時計が進むと生きた走行が若く見える。
+ *  この秒の内に使い回された番号は見逃す */
+const SLACK_S = 120;
+
+/** Is the ticket still held by the run that made it? Not when its process is gone, nor when the process with that number is younger
+ *  than the ticket: the number was reused. An age that cannot be read counts as held /
+ *  札を作った走行が、まだ持っているか。過程が消えた札と、その番号の過程が札より若い札（番号の使い回し）は持っていない。
+ *  始まりが読めなければ、持っていると数える */
+export function heldBy(t: Ticket, ageOf: (pid: number) => number | null = ageSec): boolean {
+  if (!alive(t.pid)) return false;
+  const now = Date.now();   // before ps: a slow answer must not make a live run look young / ps の前に読む。遅い答えで生きた走行を若く見ない
+  const age = ageOf(t.pid);
+  return age === null || !(age + SLACK_S < (now - t.made) / 1000);
+}
+
+/** Read every ticket, oldest first; tickets of this host that nobody holds any more are removed and not returned /
+ *  札を古い順に読む。この機械の札で、もう持ち主の居ない物は消して、返さない */
 export function tickets(dir: string): Ticket[] {
   let names: string[] = [];
   try { names = readdirSync(dir).filter((n) => n.endsWith(".json")); } catch { return []; }
@@ -72,7 +99,7 @@ export function tickets(dir: string): Ticket[] {
     const file = join(dir, n);
     let t: Ticket;
     try { t = { ...JSON.parse(readFileSync(file, "utf-8")), file } as Ticket; } catch { continue; }   // half-written: skip this round / 書きかけ: この回は飛ばす
-    if (t.host === hostname() && !alive(t.pid)) { try { rmSync(file, { force: true }); } catch { /* gone already / もう無い */ } continue; }
+    if (t.host === hostname() && !heldBy(t)) { try { rmSync(file, { force: true }); } catch { /* gone already / もう無い */ } continue; }
     out.push(t);
   }
   return out.sort((a, b) => a.made - b.made || basename(a.file).localeCompare(basename(b.file)));
@@ -119,7 +146,7 @@ export async function acquire(name: string, weight = 1,
   if (held) {
     try {
       const t = JSON.parse(readFileSync(held, "utf-8")) as Ticket;
-      if (t.host === hostname() && alive(t.pid)) return { release: () => { /* the ancestor's / 先祖の札 */ }, file: null };
+      if (t.host === hostname() && heldBy(t)) return { release: () => { /* the ancestor's / 先祖の札 */ }, file: null };
     } catch { /* gone: take our own / 無い: 自分で取る */ }
   }
   const dir = slotDir();

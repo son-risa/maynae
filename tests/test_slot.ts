@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { hostname, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { limits, mayStart, tickets, type Ticket } from "../packages/slot/slot.ts";
+import { ageSec, heldBy, limits, mayStart, tickets, type Ticket } from "../packages/slot/slot.ts";
 
 delete process.env.NODE_TEST_CONTEXT;
 // A run under a live ticket (e.g. vicara's local CI) passes MAYNAE_SLOT_HELD; the children here must take their own tickets /
@@ -97,11 +97,54 @@ test("slot: **過程の消えた札は数えず片づける**（殺された走�
     //   A pid far above any real one on this machine / この機械の本物より遥かに大きい pid
     const dead = { pid: 2 ** 30, host: hostname(), name: "dead", weight: 1, made: 1, cwd: "/" };
     writeFileSync(join(d, "slots", "1-dead.json"), JSON.stringify(dead));
+    assert.equal(heldBy({ ...dead, file: "" }), false);   // first: a run that waits on it would never end / 先に見る。待つ走行は終わらない
     const t0 = Date.now();
     assert.equal(await hold(d, "a", 50), 0);
     assert.ok(Date.now() - t0 < 5000);
     assert.deepEqual(readdirSync(join(d, "slots")), []);
   } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+//   PID 1 always runs and started long after these tickets say / PID 1 はいつも居て、札の言う時刻よりずっと後に始まっている
+const REUSED = { pid: 1, host: hostname(), name: "reused", weight: 1, made: Date.now() - 10 * 365 * 86400_000, cwd: "/" };
+
+test("slot: **札より後に始まった過程は持ち主と数えない**（番号の使い回し。強制終了や再起動で残った札が、枠を握り続けない）", async () => {
+  const d = home(null);
+  try {
+    const f = join(d, "slots", "1-1.json");
+    writeFileSync(f, JSON.stringify({ ...REUSED, made: Date.now() }));
+    assert.equal(tickets(join(d, "slots")).length, 1, "札より前から居る過程の札は残す");
+    writeFileSync(f, JSON.stringify(REUSED));
+    assert.deepEqual(tickets(join(d, "slots")), []);
+    assert.deepEqual(readdirSync(join(d, "slots")), [], "片づける");
+    const t: Ticket = { ...REUSED, file: f };
+    assert.equal(heldBy(t, () => null), true, "始まりが読めなければ、持っていると数える");
+    assert.equal(heldBy({ ...t, made: Date.now() - 600_000 }, () => 490), true, "2 分までのずれは使い回しと読まない（Linux で時計が進んだ）");
+    assert.equal(heldBy({ ...t, made: Date.now() - 600_000 }, () => 470), false);
+    const age = ageSec(process.pid);
+    assert.ok(age !== null && Math.abs(age - process.uptime()) < 5, `自分の始まりが読める: ${age}`);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test("slot: **ps の答えが遅れても、生きた走行の札は消さない**（時刻は ps の前に読む）", () => {
+  const real = Date.now;
+  const t: Ticket = { ...REUSED, file: "", made: real() - 60_000 };
+  try {
+    //   The answer (60 s) comes back ten minutes later (a stalled machine, or sleep) / 答え（60 秒）が 10 分遅れて届く（詰まった機械・スリープ）
+    assert.equal(heldBy(t, () => { Date.now = () => real() + 600_000; return 60; }), true);
+  } finally { Date.now = real; }
+});
+
+test("slot: **先祖の札の番号が使い回しなら、自分の札を取る**（枠の外で走らない）", async () => {
+  const d = home(null);
+  try {
+    const held = join(d, "old.json");
+    writeFileSync(held, JSON.stringify(REUSED));
+    process.env.MAYNAE_SLOT_HELD = held;
+    const a = hold(d, "a", 300);
+    await Promise.race([tickets_(d, 1), a.then(() => { throw new Error("札を取らずに走った"); })]);
+    assert.equal(await a, 0);
+  } finally { delete process.env.MAYNAE_SLOT_HELD; rmSync(d, { recursive: true, force: true }); }
 });
 
 test("slot: **終わりの rc は命令のもの**、終われば札は残らない", async () => {
