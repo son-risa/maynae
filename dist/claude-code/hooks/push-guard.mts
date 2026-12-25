@@ -122,11 +122,110 @@ const NA = "(?![\\p{L}\\p{N}_])";        // Python's \b after a word character /
 //   **Only `git push`.** Not only at the line start: after a separator too (`\n` included). Kept from Python, not used there either /
 //   **`git push` だけを見る。** 行頭でなく、区切りの後も見る（`\n` を含める）。Python から写した。Python でも使っていない
 export const PUSH = new RegExp(`(?:^|[\\n;&|]${S}*)git${S}+(?:-C${S}+${NS}+${S}+)?push${NA}`, "u");
-//   **When it cannot be read, any place counts** (2026-09-04, the same reason as pr-guard.PR_LOOSE): an open quote stops shlex /
-//   **読めないときの落とし先は、区切りを問わない。**（2026-09-04。pr-guard.PR_LOOSE と同じ理由）引用が閉じていないと shlex が読めない
+//   **When it cannot be read, any place counts** (2026-09-04, the same reason as pr-guard.PR_LOOSE): an open quote stops shlex; the spelling is then
+//   matched anywhere, not only at the head of a step. flaggedPushes below reads more; both count (see pushTargets) /
+//   **読めないときの落とし先は、区切りを問わない。**（2026-09-04。pr-guard.PR_LOOSE と同じ理由）引用が閉じていないと shlex が読めない。
+//   綴りは段の頭に限らず当てる。下の flaggedPushes はもっと読む。どちらも数える（pushTargets）
 export const PUSH_LOOSE = new RegExp(`${NB}git${S}+(?:-C${S}+${NS}+${S}+)?push${NA}`, "u");
-export const CD = new RegExp(`(?:^|[\\n;&|]${S}*)cd${S}+([^${PY_WS};&|]+)`, "gu");
 export const GIT_C_PUSH = new RegExp(`${NB}git${S}+-C${S}+([^${PY_WS};&|]+)${S}+push${NA}`, "gu");
+export const CD = new RegExp(`(?:^|[\\n;&|]${S}*)cd${S}+([^${PY_WS};&|]+)`, "gu");
+//   **Any of git's own flags may stand before `push`** (2026-12-25): `(cd . && git -c k=v push origin main)` was read as no push, because the
+//   spelling knew `-C` only. Read word by word, not by one pattern: a value may hold quotes, `\ `, `$(…)` and backquotes. Only flags and
+//   their values may stand there, so `git --no-pager log push` is not a push. Not read: a flag that is itself in quotes (`"-c"`), git in a
+//   variable (`$GIT -c k=v push`), and a `$(…)` longer than SUB_MAX /
+//   **`push` の前には git 自身のどの旗も立てる**（2026-12-25）: 綴りが `-C` しか知らず、`(cd . && git -c k=v push origin main)` を push でないと
+//   読んでいた。1 つの型でなく語ごとに読む。値には引用・`\ `・`$(…)`・逆引用符が入れる。間に置けるのは旗とその値だけなので、
+//   `git --no-pager log push` は push でない。読まない物: 旗そのものを引用した形（`"-c"`）、変数の git（`$GIT -c k=v push`）、SUB_MAX より長い `$(…)`
+const TAKES_VALUE = new Set(["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--attr-source"]);
+const SUB_MAX = 1000;
+const GIT_WORD = new RegExp(`${NB}git(?=[ \\t\\\\])`, "gu");
+const FLAG_AT = /--?[A-Za-z][A-Za-z-]*/uy;
+const PUSH_AT = new RegExp(`push${NA}`, "uy");
+/** The end of a quote opened at i (after the closing mark), or -1. A `$(…)` inside double quotes has quotes of its own
+ *  (`"$(dirname "$X")"`); outside every `$(` (inner false) a `$(` that does not close is plain text /
+ *  i で開いた引用の終わり（閉じる字の後）。閉じなければ -1。二重引用の中の `$(…)` は自分の引用を持つ（`"$(dirname "$X")"`）。
+ *  どの `$(` の中でもないとき（inner が偽）、閉じない `$(` はただの字と読む。over が偽なら `$(…)` を越えず、次の同じ字で閉じる */
+function quoteEnd(c: string, i: number, to: number, inner = false, over = true): number {
+  const q = c[i];
+  for (let k = i + 1; k < to; k++) {
+    if (c[k] === q) return k + 1;
+    if (q === "'") continue;
+    if (c[k] === "\\") k++;
+    else if (over && q === "\"" && c[k] === "$" && c[k + 1] === "(") {
+      const e = subEnd(c, k, Math.min(to, k + SUB_MAX));
+      if (e > 0) k = e - 1;
+      else if (inner) return -1;
+    }
+  }
+  return -1;
+}
+/** The end of a `$(…)` opened at i, or -1 / i で開いた `$(…)` の終わり。閉じなければ -1 */
+function subEnd(c: string, i: number, to: number): number {
+  let deep = 0;
+  for (let k = i + 1; k < to; k++) {
+    if (c[k] === "\\") k++;
+    else if (c[k] === "(") deep++;
+    else if (c[k] === ")") { if (!--deep) return k + 1; }
+    else if (c[k] === "'" || c[k] === "\"" || c[k] === "`") { k = quoteEnd(c, k, to, true) - 1; if (k < 0) return -1; }
+  }
+  return -1;
+}
+/** The end of the shell word at i, or -1 when a quote or a `$(` in it stays open / i から始まる語の終わり。中の引用や `$(` が閉じなければ -1 */
+function wordEnd(c: string, i: number, open: Set<string>): number {
+  let k = i;
+  while (k < c.length && !/[\s;&|()<>]/u.test(c[k])) {
+    const x = c[k];
+    if (x === "\\") { if (c[k + 1] === "\n") break; k += 2; }
+    else if (x === "'" || x === "\"" || x === "`") {
+      if (open.has(x)) return -1;
+      const e = quoteEnd(c, k, c.length);
+      if (e < 0) { open.add(x); return -1; }   // none closes after here either: looked for once / この後も閉じないので、探すのは 1 回
+      k = e;
+    } else if (x === "$" && c[k + 1] === "(") { k = subEnd(c, k, Math.min(c.length, k + SUB_MAX)); if (k < 0) return -1; }
+    else k++;
+  }
+  return Math.min(k, c.length);
+}
+/** From the end of a `git` word: past git's own flags to `push`. Null when another word comes first. `dead` keeps the places already known
+ *  not to reach a push, so a long run of `-c git` is read once /
+ *  `git` の語の終わりから、git 自身の旗を越えて `push` まで。先に別の語が来れば null。`dead` は push に届かないと分かった所で、`-c git` の長い並びも 1 回で読む */
+function pushAfter(c: string, from: number, dead: Set<number>, open: Set<string>): { end: number; dirs: [number, number][] } | null {
+  const gap = (i: number): number => { for (;;) { if (c[i] === " " || c[i] === "\t") i++; else if (c[i] === "\\" && c[i + 1] === "\n") i += 2; else return i; } };
+  const seen: number[] = [];
+  const dirs: [number, number][] = [];
+  const no = (): null => { for (const x of seen) dead.add(x); return null; };
+  for (let at = from; ;) {
+    if (dead.has(at)) return no();
+    seen.push(at);
+    const i = gap(at);
+    if (i === at) return no();
+    PUSH_AT.lastIndex = i;
+    if (PUSH_AT.test(c)) return { end: PUSH_AT.lastIndex, dirs };
+    FLAG_AT.lastIndex = i;
+    const f = FLAG_AT.exec(c)?.[0];
+    if (!f) return no();
+    at = i + f.length;
+    const v = c[at] === "=" ? at + 1 : TAKES_VALUE.has(f) ? gap(at) : at;
+    if (v === at) continue;
+    const e = wordEnd(c, v, open);
+    if (e < 0) return no();
+    if (f === "-C") dirs.push([v, e]);
+    at = e;
+  }
+}
+/** Every `git [flags] push` spelled in the command, with the places of its `-C` values / 命令に綴られた `git [旗] push` を全部。`-C` の値の所も */
+function flaggedPushes(c: string, heads: RegExp = GIT_WORD): { dirs: [number, number][] }[] {
+  const out: { dirs: [number, number][] }[] = [];
+  const dead = new Set<number>();
+  const open = new Set<string>();
+  let end = 0;
+  for (const m of c.matchAll(heads)) {
+    if (m.index! < end) continue;
+    const r = pushAfter(c, m.index! + m[0].length, dead, open);
+    if (r) { out.push({ dirs: r.dirs }); end = r.end; }
+  }
+  return out;
+}
 //   Making a branch and pushing in one command: judged by the made branch (2026-10-01) / 同じ命令で枝を作って押す形は、作った枝で判じる
 export const NEW_BRANCH = new RegExp(`${NB}git${S}+(?:checkout${S}+-[bB]|switch${S}+-[cC])${S}+([A-Za-z0-9._/-]+)`, "gu");
 //   A switch to an existing branch, cd, pushd or git -C between them: the made branch is not the one pushed / 間に切り替え・cd・pushd・git -C
@@ -926,7 +1025,9 @@ const EVAL = /(?:^|\s)eval\s/u;
  *  **データでしかない所を伏せた命令**（2026-12-16）: maskDataBodies の heredoc の本文と、引用符の中の文字列。ただし `bash -c`・`sh -c`・`eval` に
  *  渡る文字列と、`$(` か逆引用符を含む二重引用（走る）は伏せない。閉じない引用は、そこから先を伏せない。push の綴りを数えて当てるときだけ使い、
  *  段の読みは前と同じ命令を読む */
-export function maskInert(cmd: string): string {
+//   over: the end of a quote is found past the quotes of a `$(…)` inside it (`"$(dirname "$X")"`). The reading before 2026-12-25 does not /
+//   over: 引用の終わりを、中の `$(…)` の引用を越えて探す（`"$(dirname "$X")"`）。2026-12-25 より前の読みは越えない
+export function maskInert(cmd: string, over = false): string {
   const s = maskDataBodies(cmd);
   //   A body that is read is code (`python3 - <<EOF` with `os.system("git push")`): its quotes are not masked /
   //   読む本文はコード（`os.system("git push")` を含む `python3 - <<EOF`）。その中の引用は伏せない
@@ -940,10 +1041,8 @@ export function maskInert(cmd: string): string {
     if (c === "\\") { out += s.slice(i, i + 2); i++; continue; }
     if (c === "\n" || c === ";" || c === "&" || c === "|" || c === "(") { out += c; step = out.length; continue; }
     if (c !== "'" && c !== '"') { out += c; continue; }
-    let j = i + 1;
-    if (c === "'") j = s.indexOf("'", j);
-    else for (; j < s.length && s[j] !== '"'; j++) if (s[j] === "\\") j++;
-    if (j < 0 || j >= s.length) return out + s.slice(i);   // left open / 閉じていない
+    const j = quoteEnd(s, i, s.length, false, over) - 1;
+    if (j < 0) return out + s.slice(i);   // left open / 閉じていない
     const inner = s.slice(i + 1, j);
     const prefix = out.slice(step);
     //   `\$(` and `` \` `` inside double quotes are plain text, nothing runs (2026-12-21) / 二重引用の中の `\$(`・`` \` `` はただの字で、何も走らない
@@ -1201,13 +1300,25 @@ function main(d: Payload): void {
  *  命令を読み直さずに同じ押しを判じられるように外へ出す（2026-12-04: 押す前に持ち越しの試験を見る製品の門） */
 //   trunk (2026-12-20): the trunk branches the command writes for real (not `--dry-run`): pushed, deleted, or `--all` (written as "--all").
 //   Only there when not empty / trunk: 命令が本当に書く本線の枝（`--dry-run` でない）。押す・消す・`--all`（"--all" と書く）。空なら欄ごと無い
-export function pushTargets(cmd: unknown, cwd0: unknown): { targets: [string, string | null][] | null; deleting?: string[]; trunk?: string[] } {
+//   **Read twice, and a trunk that either reads counts** (2026-12-25, owner). One reader in place of the older patterns missed forms they stopped
+//   (reviews 2 and 3 of the change), so the older reading stays as it was and the reader of git's own flags is added on top of it. The dirs and
+//   branches are the older reading's; the newer one's are used when the older one reads no push /
+//   **2 通りに読み、どちらかが本線と読めば数える**（2026-12-25、オーナー）。前の型を 1 つの読み手に替えたら、前は止めていた形を見逃した（査読 2・3 巡目）。
+//   前の読みはそのまま残し、git 自身の旗を読む読み手をその上に足す。dir と枝は前の読みの物で、前の読みが push を読まないときだけ新しい読みの物
+type Pushed = { targets: [string, string | null][] | null; deleting?: string[]; trunk?: string[] };
+export function pushTargets(cmd: unknown, cwd0: unknown): Pushed {
+  const a = readPushes(cmd, cwd0, false), b = readPushes(cmd, cwd0, true);
+  const trunk = [...new Set([...a.trunk ?? [], ...b.trunk ?? []])];
+  return { ...(a.targets || a.deleting ? a : b), ...(trunk.length ? { trunk } : {}) };
+}
+function readPushes(cmd: unknown, cwd0: unknown, flags: boolean): Pushed {
+  const spelled = (s: string): boolean => flags ? flaggedPushes(s).length > 0 : PUSH_LOOSE.test(s) || new RegExp(GIT_C_PUSH.source, "u").test(s);
   //   **Unwrapped before matching** (2026-09-04; the same reason as pr-guard) / ほどいてから当てる
   //   The steps skip every heredoc body by themselves; the spelling is counted and matched with the data masked (2026-12-16) /
   //   段は heredoc の本文をどれも自分で飛ばす。綴りはデータを伏せて数え、当てる（2026-12-16）
   let hit = commandHit(cmd, ["git", "push"]);
   const c = cmd as string;
-  const inert = maskInert(c);
+  const inert = maskInert(c, flags);
   let cwd: unknown = cwd0;
   let steps = hit === null || typeof cwd !== "string" ? null : pushSteps(c, cwd);
   if (steps !== null && steps.length < [...inert.matchAll(PUSH_ANY)].length) steps = null;
@@ -1216,7 +1327,7 @@ export function pushTargets(cmd: unknown, cwd0: unknown): { targets: [string, st
   //   語が並ばないので commandHit では当たらない。段で読む。綴りで当てるのは命令が読めないときだけ（heredoc の本文の語は push でない、2026-11-21）
   //   2026-12-16: both read the masked command; a push spelled but not read (`timeout 9 bash -c 'git push'`, `bash <<EOF`) is a push /
   //   2026-12-16: どちらも伏せた命令を読む。綴りは在るのに読めない push（`timeout 9 bash -c 'git push'`・`bash <<EOF`）は push
-  if (hit === null || steps === null) hit = !!hit || PUSH_LOOSE.test(inert) || new RegExp(GIT_C_PUSH.source, "u").test(inert);
+  if (hit === null || steps === null) hit = !!hit || spelled(inert);
   else hit = hit || steps.length > 0;
   if (!hit) return { targets: null };
   //   A push that does not run is not judged (2026-12-21); when every push read is one, or none is read and none is spelled outside the
@@ -1225,7 +1336,7 @@ export function pushTargets(cmd: unknown, cwd0: unknown): { targets: [string, st
   //   （file に書く heredoc の本文に `git push` の字があった）
   if (steps !== null) {
     const runs = steps.filter((s) => s.run !== false);
-    if (!runs.length && (steps.length || !PUSH_LOOSE.test(inert) && !new RegExp(GIT_C_PUSH.source, "u").test(inert))) return { targets: null };
+    if (!runs.length && (steps.length || !spelled(inert))) return { targets: null };
     steps = runs;
   }
   if (steps !== null && steps.length) {
@@ -1242,17 +1353,22 @@ export function pushTargets(cmd: unknown, cwd0: unknown): { targets: [string, st
   //   `cd X && git push`: X first; a relative path from the session's cwd (2026-10-20) / X を優先。相対の道はセッションの cwd から
   //   A cd or -C to a dir that is not there leaves the dir unknown (lost) / 無い dir への cd・-C は、dir を分からなくする（lost）
   let lost = false;
+  const into = (base: unknown, x: string): string | null => {
+    const p0 = pyExpanduser(x.replace(/^['"]+|['"]+$/gu, ""));
+    const p = p0.startsWith("/") ? p0 : pyJoin(base, p0);
+    return pyIsdir(p) ? p : null;
+  };
   for (const m of c.matchAll(CD)) {
-    const p0 = pyExpanduser(m[1].replace(/^['"]+|['"]+$/gu, ""));
-    const p = p0.startsWith("/") ? p0 : pyJoin(cwd, p0);
-    if (pyIsdir(p)) cwd = p;
+    const p = into(cwd, m[1]);
+    if (p !== null) cwd = p;
     else lost = true;
   }
+  const base = cwd;
   //   **`git -C X push` pushes X's repo** (2026-10-20) / X の repo を押す
-  for (const m of c.matchAll(GIT_C_PUSH)) {
-    const p0 = pyExpanduser(m[1].replace(/^['"]+|['"]+$/gu, ""));
-    const p = p0.startsWith("/") ? p0 : pyJoin(cwd, p0);
-    if (pyIsdir(p)) cwd = p;
+  if (flags) for (const x of flaggedPushes(c)) for (const [a, b] of x.dirs) cwd = into(cwd, c.slice(a, b)) ?? cwd;
+  else for (const m of c.matchAll(GIT_C_PUSH)) {
+    const p = into(cwd, m[1]);
+    if (p !== null) cwd = p;
     else lost = true;
   }
   const br = currentBranch(cwd, c);   // a str here: git() failed on anything else / git() が型を確かめた
@@ -1264,17 +1380,23 @@ export function pushTargets(cmd: unknown, cwd0: unknown): { targets: [string, st
   //   2026-12-21（査読 B7・B8）: 今いる枝を数えるのは、push が段の頭に立ち（区切り・引用符・`(`・逆引用符・値・`timeout 9` などの走らせ役の後）、dir が
   //   分かるときだけ。字として語を持つだけの本文（試験の file の行の `"git push"`）や、無い dir への cd は、今いる枝の push でない。push の後に名指した
   //   本線は今までどおり数える
-  const atHead = HEAD_PUSH.test(inert);
+  //   With git's own flags read, each such push is judged by its own `-C`; a `-C` not resolved leaves out only its own push /
+  //   git 自身の旗も読むときは、push ごとに自分の `-C` で見る。`-C` が解けない push だけを外す
+  const dirs = lost || !flags ? [] : flaggedPushes(inert, HEAD_GIT).map((x) => x.dirs.reduce<unknown>((d, [a, b]) => d === null ? null : into(d, c.slice(a, b)), base));
+  const heads = !flags ? (HEAD_PUSH.test(inert) && !lost ? [br] : []) : [...new Set(dirs)].filter((d) => d !== null).map((d) => currentBranch(d, c));
   const loose = [...inert.matchAll(TRUNK_LOOSE)].map((m) => m[1]);
-  const trunk = [...new Set([...(br !== null && TRUNK.has(br) && atHead && !lost ? [br] : []), ...loose])];
+  const trunk = [...new Set([...heads.filter((b): b is string => b !== null && TRUNK.has(b)), ...loose])];
   return { targets: [[cwd as string, br]], ...(trunk.length ? { trunk } : {}) };
 }
 
 //   **The trunk** (2026-12-20): main and master, the same names as the Stop check's on_trunk / **本線**: main と master（Stop の on_trunk と同じ名）
 export const TRUNK = new Set(["main", "master"]);
-//   A push at the head of a step: after the start, a separator, a quote, `(`, `$(` or a backquote, values, runners and their flags /
-//   段の頭の push: 始め・区切り・引用符・`(`・`$(`・逆引用符の後、値・走らせ役とその旗の後
-const HEAD_PUSH = new RegExp(String.raw`(?:^|[;&|\n(\x60'"])[ \t]*(?:(?:[A-Za-z_][A-Za-z0-9_]*=\S*|env|timeout|gtimeout|nice|nohup|command|exec|sudo|time|xargs|-\S+|\d\S*)[ \t]+)*(?:\S*/)?(?:git|\$\{?[A-Za-z_][A-Za-z0-9_]*\}?)(?:[ \t]+-(?:C|c)[ \t]+\S+|[ \t]+--?[A-Za-z][A-Za-z-]*(?:=\S*)?)*[ \t]+push${NA}`, "u");
+//   A git at the head of a step: after the start, a separator, a quote, `(`, `$(` or a backquote, values, runners and their flags. HEAD_PUSH is
+//   the older reading of the push after it; HEAD_GIT hands it to flaggedPushes /
+//   段の頭の git: 始め・区切り・引用符・`(`・`$(`・逆引用符の後、値・走らせ役とその旗の後。その先の push を、HEAD_PUSH は前の読みで、HEAD_GIT は flaggedPushes で読む
+const HEAD = String.raw`(?:^|[;&|\n(\x60'"])[ \t]*(?:(?:[A-Za-z_][A-Za-z0-9_]*=\S*|env|timeout|gtimeout|nice|nohup|command|exec|sudo|time|xargs|-\S+|\d\S*)[ \t]+)*(?:\S*/)?(?:git|\$\{?[A-Za-z_][A-Za-z0-9_]*\}?)`;
+const HEAD_PUSH = new RegExp(HEAD + String.raw`(?:[ \t]+-(?:C|c)[ \t]+\S+|[ \t]+--?[A-Za-z][A-Za-z-]*(?:=\S*)?)*[ \t]+push${NA}`, "u");
+const HEAD_GIT = new RegExp(HEAD + String.raw`(?=[ \t\\])`, "gu");
 //   A trunk written after the push word in its step: `origin main`, `HEAD:main`, `+main`, `refs/heads/main` / 段の push の語の後に書いた本線
 const TRUNK_LOOSE = new RegExp(`${NB}push${NA}[^;&|\\n]*?(?:${S}|:|\\+|(?:refs/)?heads/)(main|master)(?![\\p{L}\\p{N}_./-])`, "gu");
 
