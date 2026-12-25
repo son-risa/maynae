@@ -7632,7 +7632,7 @@
   "promise": "PRM-113"
  },
  {
-  "key": "b7beb008ed9fa300",
+  "key": "79c4009fb25e814b",
   "file": "packages/core/hooks/push-guard.mts",
   "find": "for (const m of c.matchAll(GIT_C_PUSH)) {",
   "replace": "for (const m of [] as RegExpMatchArray[]) {",
@@ -9510,22 +9510,22 @@
   "promise": "PRM-275"
  },
  {
-  "key": "e4c4e4446488a191",
+  "key": "18d3c34b829eb34c",
   "file": "packages/core/hooks/push-guard.mts",
-  "find": "hit = !!hit || PUSH_LOOSE.test(inert) || new RegExp",
-  "replace": "hit = !!hit || new RegExp",
+  "find": "hit = !!hit || spelled(inert);",
+  "replace": "hit = !!hit;",
   "expect_red": [
    "TST-2049"
   ],
-  "why": "綴りは在るのに段で読めない push を `git -C` の形だけで拾うと、殻に渡す本文や `timeout 9 bash -c 'git push'` を通してしまう（12-16 より前からの穴）",
+  "why": "綴りは在るのに段で読めない push を拾わないと、殻に渡す本文や `timeout 9 bash -c 'git push'` を通してしまう（12-16 より前からの穴）",
   "by": "maynae",
   "promise": "PRM-275"
  },
  {
-  "key": "7023b9eaa98f0b3a",
+  "key": "f01d1bc47a007f7c",
   "file": "packages/core/hooks/push-guard.mts",
-  "find": "    if (j < 0 || j >= s.length) return out + s.slice(i);",
-  "replace": "    if (j < 0 || j >= s.length) return out + s.slice(i).replace(/[^\\n]/gu, \" \");",
+  "find": "    if (j < 0) return out + s.slice(i);",
+  "replace": "    if (j < 0) return out + s.slice(i).replace(/[^\\n]/gu, \" \");",
   "expect_red": [
    "TST-2050"
   ],
@@ -10525,10 +10525,10 @@
   "promise": "PRM-468"
  },
  {
-  "key": "b4f8faf8754e95a0",
+  "key": "9f1d4da00f39e80a",
   "file": "packages/core/hooks/push-guard.mts",
-  "find": "TRUNK.has(br) && atHead && !lost ?",
-  "replace": "TRUNK.has(br) && !lost ?",
+  "find": "flaggedPushes(inert, HEAD_GIT).map(",
+  "replace": "flaggedPushes(inert).map(",
   "expect_red": [
    "TST-2074"
   ],
@@ -12946,5 +12946,113 @@
   "why": "結果の行を飲み込んだ file があっても、走行が緑と読まれる",
   "by": "maynae",
   "promise": "PRM-554"
+ },
+ {
+  "key": "4f6d6ee6cbff2a5e",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "const f = FLAG_AT.exec(c)?.[0];",
+  "replace": "const f = undefined as string | undefined;",
+  "expect_red": [
+   "TST-3069"
+  ],
+  "why": "旗を挟んだ綴りを見ないと、括弧の中の cd の後の `git -c k=v push origin main` が push でないと読まれ、本線へ届く",
+  "by": "maynae",
+  "promise": "PRM-555"
+ },
+ {
+  "key": "fd16b74e6cb624ba",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "TAKES_VALUE.has(f) ? gap(at) : at;",
+  "replace": "at;",
+  "expect_red": [
+   "TST-3069"
+  ],
+  "why": "値を別の語で取る旗を知らないと、値の語で読みが切れて push を見逃す",
+  "by": "maynae",
+  "promise": "PRM-555"
+ },
+ {
+  "key": "a901738dc28b9e3a",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "if (f === \"-C\") dirs.push([v, e]);",
+  "replace": "",
+  "expect_red": [
+   "TST-3069"
+  ],
+  "why": "ほかの旗と並ぶ `-C` を読まないと、別の dir の枝で判じる",
+  "by": "maynae",
+  "promise": "PRM-555"
+ },
+ {
+  "key": "d4a82628e7a28bef",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": ": [...new Set(dirs)].filter((d) => d !== null).map((d) => currentBranch(d, c));",
+  "replace": ": [];",
+  "expect_red": [
+   "TST-3069"
+  ],
+  "why": "枝を名指さない push を今いる枝と結ばないと、本線に居るときの push が通る",
+  "by": "maynae",
+  "promise": "PRM-555"
+ },
+ {
+  "key": "15e2c9cda4658922",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "else if (x === \"$\" && c[k + 1] === \"(\") { k = subEnd(c, k, Math.min(c.length, k + SUB_MAX)); if (k < 0) return -1; }",
+  "replace": "",
+  "expect_red": [
+   "TST-3069"
+  ],
+  "why": "値の `$(…)` を 1 つの語と読まないと、中の空白で切れて push を見逃す",
+  "by": "maynae",
+  "promise": "PRM-555"
+ },
+ {
+  "key": "cfcdfadfaf6211d1",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "if (e > 0) k = e - 1;",
+  "replace": "if (e > 0) k = k;",
+  "expect_red": [
+   "TST-3069"
+  ],
+  "why": "`\"$(…)\"` の中の引用を外の引用の終わりと取り違えると、その後の push を見逃す",
+  "by": "maynae",
+  "promise": "PRM-555"
+ },
+ {
+  "key": "36f243ec1e8c1add",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "d === null ? null : into(d, c.slice(a, b)), base)",
+  "replace": "d === null ? null : into(d, c.slice(a, b)), cwd)",
+  "expect_red": [
+   "TST-3069"
+  ],
+  "why": "今いる枝をほかの push の `-C` の先で見ると、並ぶ `git push` が本線へ通る",
+  "by": "maynae",
+  "promise": "PRM-555"
+ },
+ {
+  "key": "2b2c7d8ab0dcb998",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "const a = readPushes(cmd, cwd0, false), b",
+  "replace": "const a: Pushed = { targets: null }, b",
+  "expect_red": [
+   "TST-3069"
+  ],
+  "why": "前の読みを外して新しい読みだけにすると、前は止めていた形（`git --no-pager -C $PWD push`、`then` の後の `-C`）が本線へ通る",
+  "by": "maynae",
+  "promise": "PRM-555"
+ },
+ {
+  "key": "bb20c83fdf4896f9",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "HEAD_PUSH.test(inert) && !lost ? [br] : []",
+  "replace": "!lost ? [br] : []",
+  "expect_red": [
+   "TST-2074"
+  ],
+  "why": "前の読みで push が段の頭に立つかを見ないと、本文の字の push を今いる枝の押しとして止める（査読 B7、止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-468"
  }
 ]

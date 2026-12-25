@@ -20,7 +20,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..", "dist", "claude-code");
@@ -885,6 +885,44 @@ writeFileSync(join(trMain, "a.txt"), "a");
 git("-C", trMain, "add", "-A");
 git("-C", trMain, "commit", "-q", "-m", "init");
 const gone = join(wk, "no-such-dir");
+test("push-guard: **段で読めない命令でも、git の旗を挟んだ push は push と読む**（`-c`・`--no-pager`・`--git-dir`。旗でない語を挟んだ物は読まない）", () => {
+  //   Until 2026-12-25 only `-C` was known here, so each of these reached main / 2026-12-25 までは `-C` しか知らず、どれも本線へ届いた
+  for (const fl of ["-c k=v", "--no-pager", "-c user.name='A B' --no-pager", "--git-dir .git", "--git-dir=.git --work-tree=.", "-p -c k=v"]) {
+    assert.deepEqual(trunkOf(`(cd . && git ${fl} ${P} origin main)`), ["main"], fl);
+  }
+  //   Values as a shell reads them: a continued line, `$(…)`, backquotes, an escaped blank, quotes inside `"$(…)"`, and a flag that takes its value as a word /
+  //   値は shell と同じに読む: 継いだ行・`$(…)`・逆引用符・逃がした空白・`"$(…)"` の中の引用・値を別の語で取る旗
+  const vals = ["-c k=v \\\n", "\\\n -c k=v", "--git-dir=$(git rev-parse --git-dir)", "-C $(git rev-parse --show-toplevel)", "-c k=a\\ b", "--attr-source HEAD", "-c k=`echo a b`", '-c k="$(echo "a )b")"'];
+  for (const fl of vals) assert.deepEqual(trunkOf(`(cd . && git ${fl} ${P} origin main)`), ["main"], fl);
+  for (const x of [`(cd . && git --no-pager log ${P} main)`, `(cd . && git -c k=v log --grep ${P} main)`, `(cd . && git -c k="$(echo "a )b")" log ${P} main)`]) assert.equal(ptT(x, trk).targets, null, x);
+  //   The dir of a `-C` among other flags is the one pushed from / ほかの旗と並ぶ `-C` の dir から押す
+  assert.deepEqual(ptT(`(cd / && git -c k=v -C ${trk} ${P} origin feat)`, "/").targets?.map((t) => t[0]), [trk]);
+  assert.deepEqual(ptT(`(cd / && git -C ${dirname(trk)} -C ${basename(trk)} ${P} origin feat)`, "/").targets?.map((t) => t[0]), [trk]);
+  //   No branch named: the one checked out is pushed, whatever flags stand before / 枝を名指さなければ今いる枝。前にどの旗が在っても同じ
+  for (const fl of ["-c user.name='A B'", "--work-tree .", "--git-dir .git", "-c k=v \\\n"]) assert.deepEqual(ptT(`(cd . && git ${fl} ${P})`, trMain).trunk, ["main"], fl);
+  //   What the reading before 2026-12-25 stopped is still stopped / 2026-12-25 より前の読みで止まった形は、今も止まる
+  for (const x of [`bash -c "git -C \\$(pwd) ${P} origin main"`, `timeout 9 bash -c "git -C \\"\\$(pwd)\\" ${P} origin main"`, `python3 - <<'E'\nos.system(f"git -C {repo()} ${P} origin main")\nE`]) {
+    assert.deepEqual(trunkOf(x), ["main"], x);
+  }
+  const M = trMain;
+  for (const [x, at] of [[`(cd . && git --no-pager -C $PWD ${P})`, M], [`(cd . && git -c a.b=c -C "$(pwd)" ${P})`, M], [`(cd . && git ${P} && if true; then git -C ${M} ${P}; fi)`, trk],
+    [`(cd . && for r in a; do git -C ${M} ${P}; done; git ${P})`, trk], [`timeout 9 bash -c 'git -C '"$(pwd) ${P} origin main" && echo 'all done'`, M]]) {
+    assert.deepEqual(ptT(x, at).trunk, ["main"], x);
+  }
+  assert.deepEqual(ptT(`git commit -m "$(cat <<'EOF'\nit's a\nEOF\n)" && echo 'a) git ${P} b' && git ${P} --all origin`, trk).trunk, ["--all"]);
+  //   Each push by its own -C: one into another repo does not hide the one beside it / push ごとに自分の -C で見る。別の repo への -C は、並ぶ push を隠さない
+  assert.deepEqual(ptT(`(cd . && git -C ${trk} ${P} origin feat; git --work-tree . ${P})`, trMain).trunk, ["main"]);
+  for (const d of ['-C "$(git rev-parse --show-toplevel)"', "-c k=v -C $W", `-c k=v -C ${trk}`]) {
+    assert.deepEqual(ptT(`(cd . && git ${d} ${P} origin HEAD:feat; git ${P})`, trMain).trunk, ["main"], d);
+  }
+  for (const d of ["-C $W", '-C "$W"']) assert.equal(ptT(`(cd . && git ${d} ${P} origin feat)`, trMain).trunk, undefined, d);
+  //   An odd ' in a commit text does not pair with a later quote and hide the push / commit の文の奇数の ' が、後ろの引用と組になって push を隠さない
+  assert.deepEqual(trunkOf(`(cd . && git commit --allow-empty -m "$(cat <<'EOF'\nit's fine\nEOF\n)"; echo 'a)' "b"; git ${P} origin main; echo "c")`), ["main"]);
+  //   A long command that never closes stays quick (the hook has 10 seconds) / 閉じない長い命令でも、読みは延びない（受け口は 10 秒）
+  const t0 = performance.now();
+  for (const x of ["-c git ", "git -c $(", 'git -c "$(', "git -c `"]) ptT("(cd . && git " + x.repeat(4000) + ")", trk);
+  assert.ok(performance.now() - t0 < 5000, String(performance.now() - t0));
+});
 test("push-guard: **`$(…)` と逆引用符は 1 語に戻し、中は別の命令として読む**（査読 B1）", () => {
   assert.deepEqual(trunkOf(`git ${P} --mirror \`git remote\``), ["--all"]);
   assert.ok(trunkOf(`git ${P} origin :main $(true)`)?.includes("main"));

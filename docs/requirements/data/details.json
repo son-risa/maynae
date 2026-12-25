@@ -632,8 +632,8 @@
     "P-OOR-SHELLTEXT",
     "P-OOR-SCRIPTFILE"
    ],
-   "en": "When fewer pushes can be read step by step than `git … push` is spelled in the command (outside git's own heredoc bodies; bodies fed to a shell or ssh are kept), or when a `cd` or `pushd` appears inside parentheses, push-guard judges with the older reading: the working folder plus the spelled `cd` and `git -C`, and the branch checked out there.",
-   "ja": "命令の中の `git … push` の字（git の heredoc の本文は除く。shell や ssh に渡す heredoc の本文は除かない）より段で読めた push が少ないとき、または括弧の中に `cd`・`pushd` があるとき、push-guard は前の読み方（作業 folder と、字で書かれた `cd`・`git -C`、そこで今いる枝）で判じる。"
+   "en": "When fewer pushes can be read step by step than `git … push` is spelled in the command (outside git's own heredoc bodies; bodies fed to a shell or ssh are kept), or when a `cd` or `pushd` appears inside parentheses, push-guard judges with the older reading: the working folder plus the spelled `cd` and `git -C`, and the branch checked out there. In that reading, git's own flags may stand between `git` and `push` (`-c k=v`, `--no-pager`, `--git-dir X`), with values that hold quotes, `$(…)` or escaped blanks; any other word there means it is not a push. A flag that is itself in quotes, git kept in a variable and a `$(…)` longer than 1,000 characters are not read there; a push whose `-C` holds a variable or `$(…)` is judged by the trunk it names only; a push that names no branch counts for the branch checked out only at the head of a step. This is added to the reading before 2026-12-25: a push to the trunk that either one reads is stopped.",
+   "ja": "命令の中の `git … push` の字（git の heredoc の本文は除く。shell や ssh に渡す heredoc の本文は除かない）より段で読めた push が少ないとき、または括弧の中に `cd`・`pushd` があるとき、push-guard は前の読み方（作業 folder と、字で書かれた `cd`・`git -C`、そこで今いる枝）で判じる。その読み方では、`git` と `push` の間に git 自身の旗（`-c k=v`・`--no-pager`・`--git-dir X`）が挟まっていてもよい（値に引用・`$(…)`・逃がした空白が在ってもよい）。ほかの語が挟まれば push ではない。旗そのものを引用した形、変数に入れた git、1,000 字を越える `$(…)` は、この読み方では読まない。`-C` の値に変数か `$(…)` が在る push は、名指した本線だけで判じる。枝を名指さない push を今いる枝で数えるのは、段の頭に立つときだけ。この読み方は 2026-12-25 より前の読み方に足す物で、どちらかが本線への push と読めば止める。"
   },
   {
    "id": "RD-47",

@@ -4455,5 +4455,23 @@
    "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
   },
   "check": "走った試験の一覧: **結果の行が試験の数より少ない file があれば、走行を緑と読ませない**（標準出力を拾う試験が、ほかの試験の行を飲み込んだ形）"
+ },
+ "PRM-555": {
+  "text": "push-guard は、段で読めない命令の中でも、`git` と `push` の間に git 自身の旗とその値だけが挟まった形を push と読み、並んだ `-C` の dir から押す物として判じる。枝を名指さない push は、段の頭に立つときだけ今いる枝を押す物と読む（`-C` の値が変数や `$(…)` で dir が解けない push は、名指した本線だけを数える）。値の中の引用・`$(…)`・逆引用符・逃がした空白と、継いだ行も読む。旗でない語が挟まった形は push と読まない。旗そのものを引用した形、変数に入れた git、1,000 字を越える `$(…)` は読まない。この読みは 2026-12-25 より前の読みに足す物で、どちらかが本線への push と読めば止める",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "push-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "7250af5",
+   "date": "2026-12-25",
+   "subject": "a push with git's own flags after a cd in parentheses was read as no push (found while fixing the targets that no test noticed)"
+  },
+  "check": "push-guard: **段で読めない命令でも、git の旗を挟んだ push は push と読む**（`-c`・`--no-pager`・`--git-dir`。旗でない語を挟んだ物は読まない）"
  }
 }
