@@ -1227,7 +1227,8 @@ test("pr-guard: **段の命令として走る gh の合流だけを admin で止
 });
 test("pr-guard: **gh の命令でない段の語・merge でない子の命令は admin で止めない**（査読 B3）", () => {
   for (const cmd of [`grep -n -e gh -e pr -e ${MW} -e --admin docs/x.md`, `git log --grep gh --grep pr --grep ${MW} --admin`,
-    `gh pr list --label ${MW} --admin`, `grep -c "gh pr ${MW} --admin" a.txt`]) {
+    `gh pr list --label ${MW} --admin`, `grep -c "gh pr ${MW} --admin" a.txt`,
+    `gh search code -- pr ${MW} --admin`, `git log --grep gh pr ${MW} --admin`]) {
     assert.notEqual(adminCase(cmd)[0], "deny/admin_merge", cmd);
   }
 });

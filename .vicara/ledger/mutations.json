@@ -235,7 +235,7 @@
   "expect_red": [
    "TST-1466"
   ],
-  "why": "push 以外まで見ると、**あらゆる Bash で判定が走る**（偽陽性と待ち時間）　**2026-09-04 に的を張り直した。**手前の門を `_base.command_hit` に寄せたので、**同じコミットで的が当たらなくなった。今日7度目である。**　**2026-09-04 に `expect_red` を正の検査へ直した。**`_hit=False` にすると**すべて「push ではない」で通る**ので、負の検査「push でなければ通す」は緑のまま。**赤くなるのは「押したら止める」の側**。変異試験が捕まえた。",
+  "why": "語の読み手が push を見つけないと、段が読めず 2 語も並ばない形（cd の後の引用した語・行を継いだ形・$GIT）が見逃される（2026-12-25 に場面を足した。それまでは綴りの読みが代わりに拾い、緑のままだった）",
   "by": "skill",
   "promise": "PRM-77"
  },
@@ -10208,14 +10208,15 @@
   "promise": "PRM-468"
  },
  {
-  "key": "5750940913e01ecb",
+  "key": "49374bf1dc587601",
   "file": "packages/core/hooks/push-guard.mts",
-  "find": "    for (const x of s.deletes) if (TRUNK.has(x)) out.add(x);\n",
-  "replace": "",
+  "find": "    for (const x of s.trunkMore ?? []) out.add(x);\n    for (const x of s.deletes) if (TRUNK.has(x)) out.add(x);\n",
+  "replace": "    for (const x of s.trunkMore ?? []) if (!s.deletes.includes(x)) out.add(x);\n",
   "expect_red": [
-   "TST-2062"
+   "TST-2062",
+   "TST-2070"
   ],
-  "why": "消す形を数えないと、本線を遠隔から消す push（:main・--delete master）が通る",
+  "why": "消す形を数えないと、本線を遠隔から消す push（:main・--delete master）が通る。消す本線は 2 つの並びの両方に入るので、両方から外して壊す（1 行だけ外しても結果が同じだった、2026-12-25）",
   "by": "maynae",
   "promise": "PRM-468"
  },
