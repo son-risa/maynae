@@ -81,3 +81,24 @@ test("約束の台帳: **requirements.json は約束カードが指す番号（s
   assert.deepEqual(Object.keys(req).sort(), used, "requirements.json の番号とカードが指す番号が食い違う");
   assert.deepEqual(empty, [], "欄の欠けた番号");
 });
+
+//   A test nobody tied says nothing about what breaks when it goes red. Every test the ledger names is tied to a promise in force
+//   (bindings.json, or the promise's own `check`); a test that states no promise is in unbound.json with its reason, never in both.
+//   Whether every test that ran is named at all is drift.ts's part (the cap in .vicara/drift.json, 0) /
+//   結んでいない試験は、赤になっても何が破れたかを言わない。台帳に載る試験はどれも、有効な約束に結ぶ（bindings.json か、約束の check）。
+//   約束を言わない試験は、理由を付けて unbound.json に置き、両方には置かない。走った試験が台帳に載っているかは drift.ts が見る
+//   （.vicara/drift.json の上限、0）
+test("約束の台帳: **台帳に載る試験はどれも、有効な約束に結ばれている**（約束を言わない試験は、理由を付けて unbound.json に置く。上限は 0）", () => {
+  const ledger = join(ROOT, ".vicara", "ledger");
+  const load = (f: string): any => JSON.parse(readFileSync(join(ledger, f), "utf-8"));
+  const promises = load("promises.json"), tests = load("tests.json"), bindings = load("bindings.json"), apart = load("unbound.json").tests;
+  const live = Object.keys(promises).filter((k) => promises[k].state === "active");
+  const tied = new Set<string>(live.flatMap((k) => bindings[k] ?? []));
+  const checks = new Set<string>(live.map((k) => promises[k].check));
+  assert.ok(tied.size > 0 && Object.keys(tests).length > 0, "結びか試験が 1 つも読めない");
+  assert.deepEqual(Object.keys(tests).filter((t) => !tied.has(t) && !checks.has(tests[t].name)).map((t) => `${t} ${tests[t].name}`), [], "どの有効な約束にも結ばれていない試験");
+  assert.deepEqual([...tied].filter((t) => !tests[t]), [], "tests.json に無い試験への結び");
+  assert.deepEqual(Object.keys(bindings).filter((k) => !live.includes(k)), [], "有効でない約束の結び");
+  assert.deepEqual(Object.entries(apart).filter(([, why]) => String(why).trim().length < 10).map(([n]) => n), [], "理由の無い試験");
+  assert.equal(JSON.parse(readFileSync(join(ROOT, ".vicara/drift.json"), "utf-8")).unboundMax.tests, 0);
+});

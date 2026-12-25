@@ -3486,5 +3486,974 @@
    "subject": "終わった走行の番号をほかの過程が使い回し、vicara の点検が止まった日に、枠の札にも同じ読み方を見つけた回"
   },
   "check": "slot: **札より後に始まった過程は持ち主と数えない**（番号の使い回し。強制終了や再起動で残った札が、枠を握り続けない）"
+ },
+ "PRM-498": {
+  "text": "体の定義は、file と同じ名を持ち、門番は VERDICT の行を出し、設計のレンズを主張に混ぜない契約を書く",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "body",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "体: **5 体が在り、name: の行が file の名前と同じ**"
+ },
+ "PRM-499": {
+  "text": "配布物（dist）は組み立て直した物と 1 字も違わず、型を剥がさない node でも読み込めて、同じ名前を出す",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "build",
+  "spec": [
+   "D-28"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "build: **出力の手直し・組み立て忘れ・余分な file を --check が捕まえ、組み立て直すと通る**"
+ },
+ "PRM-500": {
+  "text": "説明の頁の表は、英日の頁と出どころが全部在り、出どころが後から変わった頁を挙げる",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "docs",
+  "spec": [
+   "D-23"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "the table check goes red on a missing ja page, an unlisted page and a missing source; a whole table passes / 欠けた頁・載っていない頁・在らない道は赤、揃えば緑"
+ },
+ "PRM-501": {
+  "text": "時間内に答えない門は、判定なしの timedOut として通し、遅れて出た判定を次の呼び出しに混ぜない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "gate",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "evaluate: **時間内に答えない門は、判定なしの timedOut で通す**。置き場の記録に 1 行。後から出た判定は次の呼び出しに混ざらない"
+ },
+ "PRM-502": {
+  "text": "人の言葉は 1 つの読み口（humanWords）だけから読み、ハーネスが読み口を渡せばそれを使い、要約・ほかの会話・前のターンの語は数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "gate",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "evaluate: **人の言葉を渡せる**（humanWords）。渡した言葉に許しの語があれば secret が通り、無ければ止める。呼んだ後は既定の読み方に戻る"
+ },
+ "PRM-503": {
+  "text": "設定の口（MAYNAE_* の名・置き場・既定の file）で指した先を使い、環境変数が既定の file に勝ち、道に見える名は捨てる",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "gate",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "plain-note: 芯は既定で hooks/ から 3 つ上の packages/core を探し、MAYNAE_PLAIN_CORE で差し替える（相対は plugin の置き場から）"
+ },
+ "PRM-504": {
+  "text": "bell-guard は、便の置き場が無ければ止めず、読めない便が混じっても落ちず、便の器が無ければ命令の行を出さない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "bell-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "bell-guard: **便の器の設定が無い・指す file が無いなら、命令の行を出さずに止める**（ほかの文は同じ）"
+ },
+ "PRM-505": {
+  "text": "門の受け口は、門が値で返した判定を Claude Code の JSON 1 行に直して渡し、外から起こしても中で呼んだときと同じ判定になる",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "gate",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "振り分け役: registry の .mts の門を node で起こし、止めた理由を返す"
+ },
+ "PRM-506": {
+  "text": "門は、通した回・逃げ道で通した回・止めた回を、時刻・呼んだ体・対象・渡された name も含めて判定の記録に理由ごとに分けて残し、宣言に無い語や予約の欄で行を崩さない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "gate",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "peer-guard: **Stop で通したときも、判定の記録に残る**（分母）"
+ },
+ "PRM-507": {
+  "text": "配線の表（registry）に載る門は本体の file が在り、必要な行事に載り、受け口を通して終了コード 0 で終わる",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "gate",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "peer-guard: **registry が 5 つの行事に peer-guard を載せている**（SubagentStop が落ちると、門番の判定の出どころが 1 本に戻る）"
+ },
+ "PRM-508": {
+  "text": "体の名前空間と、綴り違いとして数える体の名は設定で替わり、既定は maynae。外の体と main は縛らない。peer-guard は、外の体の起動を、name が付いたときだけ数える",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "body",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "review-recorder: **綴り違いの名は MAYNAE_REVIEW_UNNAMED_AGENTS で替わる**（既定は peer と maynae:peer）"
+ },
+ "PRM-509": {
+  "text": "branch-guard は、git の後の push だけを、つなぎ・改行・-C・パイプの中から読み、語の途中の字は読まない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "branch-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "branch-guard: 改行の後の push も見る（単純な形）"
+ },
+ "PRM-510": {
+  "text": "repo の名は、ホストを残し、URL でも短い形でも同じ形にそろえる。読み方の定義は 1 か所に在る",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "push-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "push-guard: `splitRepo`: **ホストを落とさない**（別ホストの同名を同じにしない）"
+ },
+ "PRM-511": {
+  "text": "compact-note は、圧縮の後に読む便が UTF-8 で読めないとき、置き換えの字で読まずに落ちる",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "compact-note",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "**compact-note: 圧縮の後の便が UTF-8 でなければ、置き換えの字で読まずに落ちる**"
+ },
+ "PRM-512": {
+  "text": "hearsay-guard は、そのターンに走らせた命令・探索・外部の問い合わせを種類ごとに控え、ターンごと・体ごとに分けて判じる。外部の問い合わせは回数を記録するだけで、それだけでは止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "hearsay-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "hearsay-guard: hearsay: **親の帳面には入らない**（同じ session/transcript でも混ざらない）"
+ },
+ "PRM-513": {
+  "text": "hearsay-guard の止める文が勧める例文は、そのまま書けば hearsay-guard を通る",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "hearsay-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "hearsay-guard: **門の文が勧める例文は、門を通る**（truncated_claim）"
+ },
+ "PRM-514": {
+  "text": "門は、見る範囲の外の入力（ほかの行事・ほかの道具・本文の無い入力）を通し、判定の記録に skip と理由を残す",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "gate",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "branch-guard: an input outside what it watches passes, and the ledger says skip/not_applicable"
+ },
+ "PRM-515": {
+  "text": "語の file は根までで最も近い物を読み、門の語に足す。壊れている・在るはずの物が無いときは止め、足した語で主張を見逃さない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "intent-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "repo-words: the nearest words file's list, up to the root; none adds nothing; a broken file or list throws / 根までで最も近い語の file の一覧。無ければ何も足さない。壊れていれば投げる"
+ },
+ "PRM-516": {
+  "text": "payload-guard の結論の規則は、課題文にこちらの結論と注意の向け先が両方在るときだけ弾き、片方だけの課題文とどちらも無い課題文は弾かない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "payload-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "payload-guard: **P18: 見立てだけでは弾かない**（偽陽性を避ける）"
+ },
+ "PRM-517": {
+  "text": "起動を縛る門は、落ちたときと、体の定義が読めないまま name 付きで起動しようとしたときは止める側に倒し、道具の後の行事では通す",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "gate",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "peer-guard: **agents/ が読めなければ弾く（fail closed）**"
+ },
+ "PRM-518": {
+  "text": "peer-guard は、門番が終わったとき（SubagentStop）、待っている門番がちょうど 1 つのときだけ判定を控え、ほかの体や複数の保留では結び付けない。この行事では止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "peer-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "peer-guard: **保留が2つなら結び付けない**（どの体が終わったかは荷物に無い）"
+ },
+ "PRM-519": {
+  "text": "peer-guard は、門番の判定の軸が無くても割れていても起動を止めず、直近の 2 件の軸が割れたときは判定の記録に残す",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "peer-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "peer-guard: 条5: 軸の照合は**直近2件**を見る（先頭2件なら割れたと記録してしまう）"
+ },
+ "PRM-520": {
+  "text": "peer-guard は、課題文に CAUSE: ci があり、前の巡が指摘 0 で閉じていて、その commit か後の commit の CI の失敗を gh が示すときだけ、次の巡の起動を通す",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "peer-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "peer-guard: **条11: `CAUSE: ci` が無ければ閉じた巡は今までどおり止め、閉じていない巡（stop_stocktake）は `CAUSE: ci` があっても止める**"
+ },
+ "PRM-521": {
+  "text": "peer-guard は、門番の判定の行を、強調・見出し・箇条・コードの書き方が揺れても読み、散文は判定と読まない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "peer-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "peer-guard: 判定の行: **強調記法**（実測で取り逃がした形）"
+ },
+ "PRM-522": {
+  "text": "peer-guard は、返事に allow VM と書いてあれば、起こした実行系が残っていても終わりを止めず、判定の記録に残す",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "peer-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "peer-guard: 条10: **`allow VM` と書けば通る**（判定の記録に残る）"
+ },
+ "PRM-523": {
+  "text": "pr-guard は、PR を開く・着地させる命令を、つなぎ・改行・前置き・置換・副殻・eval・絶対の道・読めない語の中でも見つけて止める",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "pr-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "pr-guard: **`eval` の中の命令も止める**（素通り⑦）"
+ },
+ "PRM-524": {
+  "text": "pr-guard の逃げ道（allow NOREVIEW）は、引用の外に書いたときだけ効く",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "pr-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "pr-guard: **`--body` の中の綴りは逃げ道に数えない**"
+ },
+ "PRM-525": {
+  "text": "pr-guard は、いまの木の中身か sha の記録だけを読み、壊れた記録・別の sha の記録は無いのと同じに扱う",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "pr-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "pr-guard: **壊れた記録は「無い」と同じ**（壊すことを逃げ道にしない）"
+ },
+ "PRM-526": {
+  "text": "pr-guard は、cd と -R・--repo が指す repo を読み、origin と同じなら記録で判じ、違う repo・違うホストは git の木の外でも止める。-R の無い命令は、git の木の外なら管轄外にする",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "pr-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "pr-guard: **ホストが違えば止める**（`gh` は `[HOST/]OWNER/REPO` を受ける）"
+ },
+ "PRM-527": {
+  "text": "pr-guard は、引用・heredoc の本文・commit の文の中に綴りが在るだけでは止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "pr-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "pr-guard: 綴りが在るだけでは止めない —— **コミットの伝言**"
+ },
+ "PRM-528": {
+  "text": "pr-guard は、下書きの PR と下書きに戻す操作を記録なしで通し、偽を渡した draft の旗は下書きと読まない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "pr-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "pr-guard: **`--draft=false` は下書きでない**（記録が要る。gh の ParseBool と同じ綴り）"
+ },
+ "PRM-529": {
+  "text": "pr-guard が止める文は、そのまま打てる記録の書き方を 1 つ示し、前の人の記録を消さずに足せる",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "pr-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "pr-guard: **記録が既に在れば、処方は止まる**（読んでから足す）"
+ },
+ "PRM-530": {
+  "text": "pr-guard は、会話の記録の道が渡されず書き手を判じられないときは、同じ会話が書いた記録でも数えて見せるだけで止めず、部分の査読も数えて見せるだけで止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "pr-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "pr-guard: **same のときは、その場で見える**（緑のまま隠れない）"
+ },
+ "PRM-531": {
+  "text": "pr-guard が査読を求めるかは、設定 file と摘みで決まり、求めない repo では止めずに知らせる",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "pr-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "pr-guard: **設定 file の \"review\": {\"required\": true} なら、記録の無い着地を止める**（摘みの \"0\" は file より先）"
+ },
+ "PRM-532": {
+  "text": "pr-guard は、査読の記録の鍵が本人以外の会話の道具の出力に出ているときだけ、その記録で着地させる",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "pr-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "pr-guard: **本人が書いた記録（どの会話の記録の道具の出力にも鍵が無い）では着地させない**（2026-12-15）"
+ },
+ "PRM-533": {
+  "text": "門の状態は、名簿に挙げた所を除いて state() の口だけを通し、ハーネスが置き場を渡せば file を書かない。出力は emit だけ、道具の名前は TOOLS だけに在る",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "gate",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "(v4) the gates keep their state only through state(): stateDir( outside lib/gate.mts only where listed / 状態は state() を通してだけ持つ"
+ },
+ "PRM-534": {
+  "text": "push-guard は、main が進んだ後の pull_request の走行の走り直しを止め、閉じて開き直す手順を示す",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "push-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "push-guard: **pull_request の走行を、main が進んだ後に走り直そうとしたら止め、閉じて開き直す手順を示す**。main が動いていない・push の走行・gh が答えないときは通す"
+ },
+ "PRM-535": {
+  "text": "push-guard は、包み・副殻・殻に流す heredoc の中の本物の push を止め、file に書くだけの heredoc（cat・tee）の本文に在る綴りは push と数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "push-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "push-guard: **本物の push は止まったまま**: 前に命令が付いた bash -c"
+ },
+ "PRM-536": {
+  "text": "secret-guard は、値が出ない形（公開鍵・雛形・名前や数だけ・探す語や文の中の名）を止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "secret-guard: **`*.template` の雛形も通す**（中身が在っても秘密ではない）"
+ },
+ "PRM-537": {
+  "text": "secret-guard は、cut では -s を付けた「区切りが = の 1 つ目の欄だけ」の形だけを通し、-s の無い形・値や行が出うる旗・展開・glob は止める",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "secret-guard: **`--complement` が前に在っても止める**"
+ },
+ "PRM-538": {
+  "text": "secret-guard は、命令を改行・括弧・置換・継ぎ・heredoc で段に割り、段ごとに判じ、引用の中の改行や記号では割らない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "secret-guard: **括弧の中の `;` の後ろの grep も止める**"
+ },
+ "PRM-539": {
+  "text": "secret-guard は、dir ごと探す命令を、その下に秘密の file が在って探す範囲に入り、秘密を探す語のときに止め、外した範囲・名前だけの形・ふつうの語では止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "secret-guard: **`.env` の仲間を含む dir でも、秘密を探さない語なら止めない**（0.29.1: 0.29.0 はここで止め、デモの気をつけた探しが止まった）"
+ },
+ "PRM-540": {
+  "text": "secret-guard は、python に渡す引用した heredoc は、秘密の名が註の行か literal 1 つの print の行にしか無いもの（print の行を許すのは、ほかの行が註・空行・そういう print だけのとき）を通し、ほかの行に名がある形・ほかの言語・出力が殻や別の命令に渡る形は止める",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "secret-guard: **ほかに処理が在る本文では、print の literal の行に名前を書いても止める**"
+ },
+ "PRM-541": {
+  "text": "secret-guard が残す証拠は、当たりを中心に切り、全長・切った印・当たりの居場所を持つ",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "secret-guard",
+  "spec": [
+   "D-09"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "secret-guard: **証拠は当たりを含む**（先頭からではなく当たりを中心に取る）"
+ },
+ "PRM-542": {
+  "text": "stall-watch は、仕事の行を done・wait で開け閉めし、裏の作業を始まりと終わりの知らせで数え、形の悪い行・再送・拒まれた命令を数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "stall-watch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "stall-watch 口: 拒まれた裏の Bash は始まっていない・AI の本文の task-id は終わりではない（査読 2026-12-02）"
+ },
+ "PRM-543": {
+  "text": "stall-watch の段 0 は、止める側と判じても止めず、何も刷らずに、判定の記録に would_stop の行を 1 つ残す",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "stall-watch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "stall-watch: **段 0 は止めない**。止める側でも何も刷らず、判定の記録に would_stop の行を 1 つ書く"
+ },
+ "PRM-544": {
+  "text": "token-advice は、起動時の確かめが落ちても何も出さず、落ちたことを判定の記録に残す",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "token-advice",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "**token-advice: 起動時の確かめが落ちても何も出さず、落ちたことを判定の記録に残す**"
+ },
+ "PRM-545": {
+  "text": "文書の点検器は、長い文・媒体ごとの形・日本語の無い行を数え、使い方の誤りは rc 2 で返す",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "plain",
+  "spec": [
+   "D-23"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "long sentences: count each sentence and table cell; English splits at '. '; paths, URLs and hashes do not count"
+ },
+ "PRM-546": {
+  "text": "仕組みの表・判定の表・前提・要件詳細は、配線と互いに食い違わず、引いた file がすべて在る。約束の台帳の要件の本文は、カードが指す番号をちょうど持つ",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "requirements",
+  "spec": [
+   "D-28"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "仕組みの表: **mechanisms.json は配線から作った物と同じ**（手で直していない）"
+ },
+ "PRM-547": {
+  "text": "重い走行の枠は、上限と重さと空きの記憶で同時の本数を決め、終わりの rc を変えず、入れ子で待ち合わない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "slot",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "slot: **max 2 なら 2 本が重なって走り、3 本目は待つ**"
+ },
+ "PRM-548": {
+  "text": "cut-note が書き換えた命令は、先頭の行と数の行を同じ rc で返し、上限で止まる。書き換えない形には注記だけを添える",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "cut-note",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "(f) `grep -rn x . | head -5` is rewritten; it shows the first 5 lines and a count line, same rc / 書き換えた命令は先頭 5 行と添え書き"
+ },
+ "PRM-549": {
+  "text": "記録の書き出しは、秘密・塩を出さず、同じ値を同じ仮名にし、決めた欄だけを書き、名簿は門の宣言と合う。--day は指定の 1 日分だけを書き、機械ごとの決まりは落とすか仮名にするだけで、ほかの鍵があれば何も書かずに止まる",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "records",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "(i) no made-up secret and not the salt reaches the output or stdout / 作り物の秘密も塩も、出力にも表示にも出ない"
+ },
+ "PRM-550": {
+  "text": "走る試験はどれも台帳に載り、有効な約束に結ばれているか、理由を付けて unbound.json に置いてある。台帳に載っていない試験の数の上限は 0",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "requirements",
+  "spec": [
+   "D-28"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "約束の台帳: **台帳に載る試験はどれも、有効な約束に結ばれている**（約束を言わない試験は、理由を付けて unbound.json に置く。上限は 0）"
+ },
+ "PRM-551": {
+  "text": "evaluate は、門の判定を値で返して標準出力にも状態の folder にも書かず、終われば受け口と置き場を元に戻す",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "gate",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "evaluate: **門の判定を値で返し、標準出力にも状態の folder にも書かない**。判定の記録は渡した置き場に入る"
+ },
+ "PRM-552": {
+  "text": "evaluate を同時に呼んでも 1 つずつ走り、判定が混ざらない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "gate",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "evaluate: **同時に呼んでも判定が混ざらない**（1 つずつ走る）"
+ },
+ "PRM-553": {
+  "text": "evaluate は、門の名前でない字を呼び手への例外にし、hooks/ の外を指させない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "gate",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "evaluate: 門の名前でない文字列は呼び手への例外（hooks/ の外を指させない）"
+ },
+ "PRM-554": {
+  "text": "走った試験の一覧は、結果の行が試験の数より少ない file があれば緑と読ませない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "requirements",
+  "spec": [
+   "D-28"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "bb7c4b4",
+   "date": "2026-12-25",
+   "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
+  },
+  "check": "走った試験の一覧: **結果の行が試験の数より少ない file があれば、走行を緑と読ませない**（標準出力を拾う試験が、ほかの試験の行を飲み込んだ形）"
  }
 }

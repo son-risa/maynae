@@ -12061,5 +12061,889 @@
   "why": "時計が少し進んだだけで、生きた走行の札を消す",
   "by": "maynae",
   "promise": "PRM-497"
+ },
+ {
+  "key": "d6235a9d6556463f",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "record(d, \"pass\", \"allow_secret\",",
+  "replace": "record(d, \"pass\", \"ok\",",
+  "expect_red": [
+   "TST-2695"
+  ],
+  "why": "許しの語で通した回が ok の理由に混ざり、逃げ道を使ったことが判定の記録に分けて残らない。",
+  "by": "maynae",
+  "promise": "PRM-506"
+ },
+ {
+  "key": "1410ae1169868a82",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "record(d, \"skip\", \"no_target\", { tool });",
+  "replace": "record(d, \"pass\", \"ok\", { tool });",
+  "expect_red": [
+   "TST-2965"
+  ],
+  "why": "見る対象の無い入力が skip・no_target でなく pass・ok と記録される。",
+  "by": "maynae",
+  "promise": "PRM-514"
+ },
+ {
+  "key": "318cbc825337a519",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "(example|sample|template|d${I}st)",
+  "replace": "(example|sample|d${I}st)",
+  "expect_red": [
+   "TST-2689"
+  ],
+  "why": "*.template の雛形が秘密の file として止められる。",
+  "by": "maynae",
+  "promise": "PRM-536"
+ },
+ {
+  "key": "6c754a2273e85c01",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "segments(cmd, { newline: true, nested: true })",
+  "replace": "segments(cmd, { newline: true, nested: false })",
+  "expect_red": [
+   "TST-1862",
+   "TST-2724",
+   "TST-2729",
+   "TST-2731",
+   "TST-2732"
+  ],
+  "why": "括弧の中の段を割らず、括弧の中の grep が echo などの段に紛れる。",
+  "by": "maynae",
+  "promise": "PRM-538"
+ },
+ {
+  "key": "e17c3723aebb953a",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "&& !args.some((a) => a.startsWith(\"-\") && a !== \"-d=\" && a !== \"-f1\" && a !== \"-s\")",
+  "replace": "",
+  "expect_red": [
+   "TST-1856",
+   "TST-2719"
+  ],
+  "why": "cut にほかの旗（--complement）を足して値の側を出す形が通る。",
+  "by": "maynae",
+  "promise": "PRM-537"
+ },
+ {
+  "key": "492c8c864c93aea1",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "(onlyPrint && PRINT_LITERAL.test(ln))",
+  "replace": "PRINT_LITERAL.test(ln)",
+  "expect_red": [
+   "TST-1843",
+   "TST-2959",
+   "TST-2960"
+  ],
+  "why": "ほかの処理がある python の本文でも print の literal の行を伏せて通す。",
+  "by": "maynae",
+  "promise": "PRM-540"
+ },
+ {
+  "key": "e4c125b073babf44",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "if (!pats.some((x) => SECRET_WORD.test(x))) continue;",
+  "replace": "",
+  "expect_red": [
+   "TST-1871",
+   "TST-2912"
+  ],
+  "why": "秘密を探さない語の dir 全体の探しまで止める。",
+  "by": "maynae",
+  "promise": "PRM-539"
+ },
+ {
+  "key": "aaf44da1de8d7b47",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "const a = Math.max(0, i - 80), b = Math.min(n, i + cpLen(w) + 80);",
+  "replace": "const a = 0, b = Math.min(n, 160);",
+  "expect_red": [
+   "TST-2967"
+  ],
+  "why": "証拠が当たりを中心にせず先頭から切られ、遠くの当たりが入らない。",
+  "by": "maynae",
+  "promise": "PRM-541"
+ },
+ {
+  "key": "f86d860375fb9389",
+  "file": "packages/core/hooks/branch-guard.mts",
+  "find": "[\\\\n;&|]${S}*)git${S}+(-C${S}+${NS}+${S}+)?push",
+  "replace": "[;&|]${S}*)git${S}+(-C${S}+${NS}+${S}+)?push",
+  "expect_red": [
+   "TST-806",
+   "TST-875",
+   "TST-2260"
+  ],
+  "why": "改行で区切った後の git push が push と読まれず、マージ済みの枝へ押せる。",
+  "by": "maynae",
+  "promise": "PRM-509"
+ },
+ {
+  "key": "01ec4285ea73963d",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "const got = commandHit(inner, words, depth + 1);",
+  "replace": "const got = false as boolean | null;",
+  "expect_red": [
+   "TST-1051",
+   "TST-1052",
+   "TST-2518",
+   "TST-2519"
+  ],
+  "why": "bash -c や eval に包んだ PR の命令を中まで読まず、見つけられない。",
+  "by": "maynae",
+  "promise": "PRM-523"
+ },
+ {
+  "key": "52a631e082e064a7",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "if (hit === null) hit = PR_LOOSE.test(cmd);",
+  "replace": "if (hit !== true) hit = PR_LOOSE.test(cmd);",
+  "expect_red": [
+   "TST-2486",
+   "TST-2487",
+   "TST-2489",
+   "TST-2490",
+   "TST-2512",
+   "TST-2552",
+   "TST-2581",
+   "TST-2582",
+   "TST-2583",
+   "TST-2584"
+  ],
+  "why": "引用や heredoc の本文に綴りが在るだけの命令まで、緩い綴りの照合で止める。",
+  "by": "maynae",
+  "promise": "PRM-527"
+ },
+ {
+  "key": "d828fa53fe601097",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "if (ALLOW.test(bare(cmd))) {",
+  "replace": "if (ALLOW.test(cmd)) {",
+  "expect_red": [
+   "TST-2492",
+   "TST-2493"
+  ],
+  "why": "引用の中に書いた allow NOREVIEW でも逃げ道が効く。",
+  "by": "maynae",
+  "promise": "PRM-524"
+ },
+ {
+  "key": "642e1935dd02bf74",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "try { r = pyJsonParse(UTF8.decode(readFileSync(p))); } catch { continue; }",
+  "replace": "try { r = pyJsonParse(UTF8.decode(readFileSync(p))); } catch { return [{ by: \"?\" }, k]; }",
+  "expect_red": [
+   "TST-2483"
+  ],
+  "why": "壊れた記録 file が査読の記録として数えられ、着地できる。",
+  "by": "maynae",
+  "promise": "PRM-525"
+ },
+ {
+  "key": "f97ab50a1a863e26",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "return !(og[1] && h === og[0] && n === og[1]);",
+  "replace": "return !(og[1] && n === og[1]);",
+  "expect_red": [
+   "TST-2502"
+  ],
+  "why": "別のホストの同名の repo を origin と同じと読んで通す。",
+  "by": "maynae",
+  "promise": "PRM-526"
+ },
+ {
+  "key": "26772f4d953dbb56",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "return GH_TRUE.has(t.slice(f.length + 1));",
+  "replace": "return true;",
+  "expect_red": [
+   "TST-1060",
+   "TST-2557",
+   "TST-2558",
+   "TST-2559",
+   "TST-2560",
+   "TST-2561",
+   "TST-2562"
+  ],
+  "why": "偽を渡した draft の旗が下書きと読まれ、記録なしで通る。",
+  "by": "maynae",
+  "promise": "PRM-528"
+ },
+ {
+  "key": "beb6a63a47d9bc43",
+  "file": "packages/core/data/gate_messages.json",
+  "find": "sys.exit('**読んでから",
+  "replace": "print('**読んでから",
+  "expect_red": [
+   "TST-1054",
+   "TST-1874",
+   "TST-1875",
+   "TST-2588",
+   "TST-2590",
+   "TST-2592"
+  ],
+  "why": "止める文が示す記録の書き方が、先の記録を読ませずに進む。",
+  "by": "maynae",
+  "promise": "PRM-529"
+ },
+ {
+  "key": "394b41356d509f6a",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "if (same === \"same\") {",
+  "replace": "if (same === \"other\") {",
+  "expect_red": [
+   "TST-2178",
+   "TST-2183",
+   "TST-2184",
+   "TST-2600",
+   "TST-2601",
+   "TST-2602"
+  ],
+  "why": "同じ会話が書いた記録で着地するとき、そのことを見せない。",
+  "by": "maynae",
+  "promise": "PRM-530"
+ },
+ {
+  "key": "4cbfd2873273c76b",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "if (typeof v === \"boolean\") return v;",
+  "replace": "if (v === false) return v;",
+  "expect_red": [
+   "TST-2611"
+  ],
+  "why": "設定 file の required: true が効かず、記録の無い着地を止めない。",
+  "by": "maynae",
+  "promise": "PRM-531"
+ },
+ {
+  "key": "2a738a0067d62b2e",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "  return \"author\";\n",
+  "replace": "  return \"subagent\";\n",
+  "expect_red": [
+   "TST-2613",
+   "TST-2615",
+   "TST-2616",
+   "TST-2617"
+  ],
+  "why": "会話の道具の出力に鍵が無い本人の記録でも着地できる。",
+  "by": "maynae",
+  "promise": "PRM-532"
+ },
+ {
+  "key": "99145e0bb50d2031",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "return seg.length >= 2 ? [host, seg",
+  "replace": "return seg.length >= 2 ? [\"\", seg",
+  "expect_red": [
+   "TST-979",
+   "TST-1464",
+   "TST-1467",
+   "TST-2628",
+   "TST-2629",
+   "TST-2630"
+  ],
+  "why": "repo の名からホストが落ち、別ホストの同名が同じになる。",
+  "by": "maynae",
+  "promise": "PRM-510"
+ },
+ {
+  "key": "d7beb98b45f83e57",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "if (f.moved === 0) {",
+  "replace": "if (f.moved >= 0) {",
+  "expect_red": [
+   "TST-2642"
+  ],
+  "why": "main が進んだ後の走り直しを止めない。",
+  "by": "maynae",
+  "promise": "PRM-534"
+ },
+ {
+  "key": "92e0d3f87e166415",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "const keep = SHELL_C.test(prefix) || EVAL.test(prefix)",
+  "replace": "const keep = EVAL.test(prefix)",
+  "expect_red": [
+   "TST-1466",
+   "TST-2046"
+  ],
+  "why": "bash -c に渡す文字列を引用のデータとして伏せ、中の本物の push を見落とす。",
+  "by": "maynae",
+  "promise": "PRM-535"
+ },
+ {
+  "key": "41e9232eecb68ef3",
+  "file": "packages/core/hooks/cut-note.mts",
+  "find": "; else ${note}; fi; rm -f \"$T\"",
+  "replace": "; fi; rm -f \"$T\"",
+  "expect_red": [
+   "TST-3036"
+  ],
+  "why": "書き換えた命令から数の行が消え、切ったことと全体の行数が分からなくなる",
+  "by": "maynae",
+  "promise": "PRM-548"
+ },
+ {
+  "key": "400de463fdf89f1b",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "if (pend.length !== 1) {",
+  "replace": "if (pend.length > 2) {",
+  "expect_red": [
+   "TST-2411"
+  ],
+  "why": "門番が2つ待っていても、終わった体を推測して判定を控える",
+  "by": "maynae",
+  "promise": "PRM-518"
+ },
+ {
+  "key": "0306592a1fa6c182",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "[${PY_WS}>*#\\\\-\\`|]*VERD",
+  "replace": "[${PY_WS}>#\\\\-\\`|]*VERD",
+  "expect_red": [
+   "TST-2422",
+   "TST-2462",
+   "TST-2463"
+  ],
+  "why": "強調記法の判定の行が読めなくなる",
+  "by": "maynae",
+  "promise": "PRM-521"
+ },
+ {
+  "key": "baefd8766a2c3c0d",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "if (agent) key += \"|\" + agent;",
+  "replace": "",
+  "expect_red": [
+   "TST-2335",
+   "TST-2336",
+   "TST-2337",
+   "TST-2338"
+  ],
+  "why": "体の帳面が親の帳面と混ざる",
+  "by": "maynae",
+  "promise": "PRM-512"
+ },
+ {
+  "key": "00251cf95624a913",
+  "file": "adapters/claude-code/hooks/registry.json",
+  "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"溜める\"\n    }\n  ],\n  \"UserPromptSubmit\"",
+  "replace": "\"script\": \"intent-guard.mts\",\n      \"role\": \"溜める\"\n    }\n  ],\n  \"UserPromptSubmit\"",
+  "expect_red": [
+   "TST-2467"
+  ],
+  "why": "SubagentStop に peer-guard が載らず、門番の判定が控えられない",
+  "by": "maynae",
+  "promise": "PRM-507"
+ },
+ {
+  "key": "5d12e4e1d152f64e",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "(env.MAYNAE_AGENT_NS || \"maynae\") + \":\";",
+  "replace": "\"maynae:\";",
+  "expect_red": [
+   "TST-2471"
+  ],
+  "why": "MAYNAE_AGENT_NS を設定しても名前空間が maynae のままになる",
+  "by": "maynae",
+  "promise": "PRM-508"
+ },
+ {
+  "key": "3883cf7b9a31ebbd",
+  "file": "packages/send/mask_log.ts",
+  "find": "out.set(name, value === null ? null : pseudonym(salt, value));",
+  "replace": "out.set(name, value);",
+  "expect_red": [
+   "TST-3042",
+   "TST-3043",
+   "TST-3044",
+   "TST-3045"
+  ],
+  "why": "識別子が仮名にならず生のまま外へ出る",
+  "by": "maynae",
+  "promise": "PRM-549"
+ },
+ {
+  "key": "dd776faf9a203c05",
+  "file": "packages/manners/bin/plain-lint.mjs",
+  "find": "if (noJapanese > 0) console.log(",
+  "replace": "if (noJapanese < 0) console.log(",
+  "expect_red": [
+   "TST-3051"
+  ],
+  "why": "日本語の無い行の数が刷られず、英語の文書がきれいに見える",
+  "by": "maynae",
+  "promise": "PRM-545"
+ },
+ {
+  "key": "c40d0870c630f0bb",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "if (!PLAIN_TO_CONTEXT.has(event)) return lines;",
+  "replace": "return lines;",
+  "expect_red": [
+   "TST-3053",
+   "TST-3054"
+  ],
+  "why": "道具の前後の素の文が Claude Code の JSON に変換されず出る",
+  "by": "maynae",
+  "promise": "PRM-505"
+ },
+ {
+  "key": "3f70d7fa2e5df1e9",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "rec(d, decision, rule, { subagent_type: st, name, ...extra });",
+  "replace": "if (d.hook_event_name !== \"Stop\") rec(d, decision, rule, { subagent_type: st, name, ...extra });",
+  "expect_red": [
+   "TST-1040",
+   "TST-1903",
+   "TST-2206",
+   "TST-2443",
+   "TST-2469"
+  ],
+  "why": "Stop で通した判定も止めた判定も記録に残らない",
+  "by": "maynae",
+  "promise": "PRM-506"
+ },
+ {
+  "key": "4157ff17160c5e52",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "if (names === null) {\n    if (!falsy(pyGet(ti, \"name\"))) {",
+  "replace": "if (names === null) {\n    if (falsy(pyGet(ti, \"name\"))) {",
+  "expect_red": [
+   "TST-2400"
+  ],
+  "why": "体の定義が読めないとき、name 付きの起動を通してしまう",
+  "by": "maynae",
+  "promise": "PRM-517"
+ },
+ {
+  "key": "e06ee7d0fce15117",
+  "file": "packages/core/hooks/npm-age-guard.mts",
+  "find": "humanWords(d));",
+  "replace": "lastUserText(String(d.transcript_path ?? \"\")));",
+  "expect_red": [
+   "TST-3057"
+  ],
+  "why": "門が humanWords を通さず記録を直接読む",
+  "by": "maynae",
+  "promise": "PRM-502"
+ },
+ {
+  "key": "b59aa6be7c120b42",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "const RUNNERS = [\"Bash\", \"BashOutput\"];",
+  "replace": "const RUNNERS = [\"Bash\", \"BashOutput\"];\nexport const notebookDir = () => stateDir();",
+  "expect_red": [
+   "TST-3058"
+  ],
+  "why": "門が state() を通さず置き場の道を自分で扱う",
+  "by": "maynae",
+  "promise": "PRM-533"
+ },
+ {
+  "key": "396cf4c65fa460f2",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": " && env[k] === undefined) env[k] = x;",
+  "replace": ") env[k] = x;",
+  "expect_red": [
+   "TST-3029"
+  ],
+  "why": "既定の file の値が環境変数より勝ってしまう",
+  "by": "maynae",
+  "promise": "PRM-503"
+ },
+ {
+  "key": "288ff545ba1bf7c8",
+  "file": "packages/core/hooks/bell-guard.mts",
+  "find": "deny(tool === null\n",
+  "replace": "deny(tool === \"\"\n",
+  "expect_red": [
+   "TST-2229"
+  ],
+  "why": "便の器が無くても命令の行を出す。",
+  "by": "maynae",
+  "promise": "PRM-504"
+ },
+ {
+  "key": "a41bf6443cfe8d9d",
+  "file": "packages/core/hooks/cut-note.mts",
+  "find": "rm -f \"$T\"; (exit $S)`;",
+  "replace": "rm -f \"$T\"; (exit 1)`;",
+  "expect_red": [
+   "TST-1820",
+   "TST-3036",
+   "TST-3038"
+  ],
+  "why": "書き換えた命令が、切る命令の rc でなく常に 1 を返す",
+  "by": "maynae",
+  "promise": "PRM-548"
+ },
+ {
+  "key": "d39aa26afa34f0a7",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "return String(h.permissionDecisionReason || \"(理由なし)\");",
+  "replace": "return \"(理由なし)\";",
+  "expect_red": [
+   "TST-2368"
+  ],
+  "why": "受け口を通すと、門が返した止めの理由が消える。",
+  "by": "maynae",
+  "promise": "PRM-505"
+ },
+ {
+  "key": "f630d5bae51f8e62",
+  "file": "packages/core/hooks/branch-guard.mts",
+  "find": "if (d.hook_event_name !== \"PreToolUse\") { record(d, \"skip\", \"not_applicable\"); return; }",
+  "replace": "if (d.hook_event_name !== \"PreToolUse\") { return; }",
+  "expect_red": [
+   "TST-2983"
+  ],
+  "why": "見る範囲の外で通したことが判定の記録に残らない。",
+  "by": "maynae",
+  "promise": "PRM-514"
+ },
+ {
+  "key": "d1d36e1208d09cf7",
+  "file": "packages/core/hooks/lib/evaluate.mts",
+  "find": "const oldWords = ports.humanWords ? useHumanWords(ports.humanWords) : null;",
+  "replace": "const oldWords = null;",
+  "expect_red": [
+   "TST-2226"
+  ],
+  "why": "ハーネスが渡した人の言葉の読み口が使われない。",
+  "by": "maynae",
+  "promise": "PRM-502"
+ },
+ {
+  "key": "0e3d27057ad5771d",
+  "file": "packages/core/hooks/lib/evaluate.mts",
+  "find": "resolve({ verdicts: [], crashed: false, timedOut: true });",
+  "replace": "resolve({ verdicts: [], crashed: false, timedOut: false });",
+  "expect_red": [
+   "TST-2225"
+  ],
+  "why": "時間切れが timedOut として返らない。",
+  "by": "maynae",
+  "promise": "PRM-501"
+ },
+ {
+  "key": "24db5955c1875498",
+  "file": "packages/core/hooks/plain-note.mts",
+  "find": "env.MAYNAE_PLAIN_CORE || join(\"..\", \"..\", CORE_REL)",
+  "replace": "join(\"..\", \"..\", CORE_REL)",
+  "expect_red": [
+   "TST-944",
+   "TST-945",
+   "TST-1886",
+   "TST-1887",
+   "TST-1888",
+   "TST-2473"
+  ],
+  "why": "MAYNAE_PLAIN_CORE で指した先が使われない。",
+  "by": "maynae",
+  "promise": "PRM-503"
+ },
+ {
+  "key": "3b9771a5e0a84c24",
+  "file": "packages/core/hooks/review-recorder.mts",
+  "find": "(process.env.MAYNAE_REVIEW_UNNAMED_AGENTS || \"peer,maynae:peer\")",
+  "replace": "\"peer,maynae:peer\"",
+  "expect_red": [
+   "TST-2680"
+  ],
+  "why": "綴り違いとして数える体の名が設定で替わらない。",
+  "by": "maynae",
+  "promise": "PRM-508"
+ },
+ {
+  "key": "4fd58b1e92444155",
+  "file": "packages/bodies/agents/peer.md",
+  "find": "---\nname: peer\n",
+  "replace": "---\nname: reviewer\n",
+  "expect_red": [
+   "TST-2212",
+   "TST-3009"
+  ],
+  "why": "体の name: の行が file の名前と違う。",
+  "by": "maynae",
+  "promise": "PRM-498"
+ },
+ {
+  "key": "ddd840e571eabb5b",
+  "file": "adapters/claude-code/build.mjs",
+  "find": "  if (check) {\n    if (differ.length) {",
+  "replace": "  if (check) {\n    if (differ.length < 0) {",
+  "expect_red": [
+   "TST-2220"
+  ],
+  "why": "--check が出力の違いを捕まえない。",
+  "by": "maynae",
+  "promise": "PRM-499"
+ },
+ {
+  "key": "80fcb7f1587f43de",
+  "file": "site/doc-drift.mjs",
+  "find": "else for (const s of src) if (!existsSync(join(root, s))) probs.push(`missing source: ${p}: ${s}`);",
+  "replace": "",
+  "expect_red": [
+   "TST-2222"
+  ],
+  "why": "無い出どころを挙げない。",
+  "by": "maynae",
+  "promise": "PRM-500"
+ },
+ {
+  "key": "958073b8669e18e3",
+  "file": "adapters/claude-code/hooks/registry.json",
+  "find": "\"script\": \"cut-note.mts\",\n      \"role\": \"書き換える\"",
+  "replace": "\"script\": \"cut-note.mts\",\n      \"role\": \"判定\"",
+  "expect_red": [
+   "TST-3009"
+  ],
+  "why": "配線を替えても仕組みの表が古いまま。",
+  "by": "maynae",
+  "promise": "PRM-546"
+ },
+ {
+  "key": "61f317c30a97365c",
+  "file": "packages/core/hooks/lib/repo-words.mts",
+  "find": "try { j = JSON.parse(readFileSync(p, \"utf-8\")); } catch (e) { throw new WordsUnreadable(`${p}: ${(e as Error).message}`); }",
+  "replace": "try { j = JSON.parse(readFileSync(p, \"utf-8\")); } catch { return []; }",
+  "expect_red": [
+   "TST-3002",
+   "TST-3005"
+  ],
+  "why": "壊れた語の file を語なしと読んで止めない。",
+  "by": "maynae",
+  "promise": "PRM-515"
+ },
+ {
+  "key": "39be56774623c2f0",
+  "file": "packages/slot/slot.ts",
+  "find": "if (used > 0 && used + mine.weight > lim.max) return false;",
+  "replace": "if (used > 0 && used + mine.weight > lim.max + 1) return false;",
+  "expect_red": [
+   "TST-3015",
+   "TST-3016",
+   "TST-3017"
+  ],
+  "why": "上限を超える本数が同時に走る。",
+  "by": "maynae",
+  "promise": "PRM-547"
+ },
+ {
+  "key": "d02da602b7f68819",
+  "file": "packages/manners/bin/plain-lint.mjs",
+  "find": "if (proseLen(s) > MAX_SENTENCE) add(i, \"long_sentence\", cut(s.trim()));",
+  "replace": "",
+  "expect_red": [
+   "TST-2998"
+  ],
+  "why": "日本語の長い文を数えない。",
+  "by": "maynae",
+  "promise": "PRM-545"
+ },
+ {
+  "key": "0d0ced4f7b93aa2e",
+  "file": "packages/core/hooks/stall-watch.mts",
+  "find": "if ((b as { is_error?: unknown }).is_error === true) continue;   // refused: never started / 拒まれた。始まっていない\n",
+  "replace": "\n",
+  "expect_red": [
+   "TST-2977"
+  ],
+  "why": "拒まれた命令を裏の作業として数える。",
+  "by": "maynae",
+  "promise": "PRM-542"
+ },
+ {
+  "key": "d8eb793c1e6dd9a0",
+  "file": "packages/core/hooks/secret-guard.mts",
+  "find": "args.some((a) => a === \"-e\" || a === \"-f\" || a.startsWith(\"--regexp\"))",
+  "replace": "args.some((a) => a === \"-e\" || /^-[a-z]*f$/u.test(a) || a.startsWith(\"--regexp\"))",
+  "expect_red": [
+   "TST-2746"
+  ],
+  "why": "ag の `-if` を「探す語を file で渡す旗」と読み、探す語に書いた秘密の file の名を読む file と取り違えて止める",
+  "by": "maynae",
+  "promise": "PRM-267"
+ },
+ {
+  "key": "ac49f552f3ab94a1",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "return new TextDecoder(\"utf-8\", { fatal: true }).decode(raw);",
+  "replace": "return new TextDecoder(\"utf-8\").decode(raw);",
+  "expect_red": [
+   "TST-2274"
+  ],
+  "why": "UTF-8 でない字の便を置き換えの字で読み、壊れた便をそのまま読み直させる",
+  "by": "maynae",
+  "promise": "PRM-511"
+ },
+ {
+  "key": "ff2b695ba8ab75b5",
+  "file": "packages/core/hooks/stall-watch.mts",
+  "find": "record(d, \"note\", v.rule, {",
+  "replace": "if (v.stop) process.stdout.write(\"{}\");\n  record(d, \"note\", v.rule, {",
+  "expect_red": [
+   "TST-2979"
+  ],
+  "why": "止める側と判じたときに標準出力へ答えを刷り、段 0 のまま Claude Code に判定を渡す",
+  "by": "maynae",
+  "promise": "PRM-543"
+ },
+ {
+  "key": "62b29c7a3a6b127d",
+  "file": "packages/core/hooks/token-advice.mts",
+  "find": "record(d, \"crash\", \"setting_failed\", {",
+  "replace": "record(d, \"skip\", \"not_start\", {",
+  "expect_red": [
+   "TST-2982"
+  ],
+  "why": "起動時の確かめが落ちた回が、見る対象の無い回と同じに記録され、落ちたことが分からない",
+  "by": "maynae",
+  "promise": "PRM-544"
+ },
+ {
+  "key": "2eaa10d86a50882a",
+  "file": "packages/core/data/gate_messages.json",
+  "find": "\"example\": \"最初の 30 行だけ見ました。それより後ろは見ていません。\"",
+  "replace": "\"example\": \"切った先も含めて、全部を確かめました。\"",
+  "expect_red": [
+   "TST-2326"
+  ],
+  "why": "止める文が勧める例文を、同じ門が止める言い方に替える",
+  "by": "maynae",
+  "promise": "PRM-513"
+ },
+ {
+  "key": "49ee5203d2b1033f",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "const axes = ok.slice(-2)",
+  "replace": "const axes = ok.slice(0, 2)",
+  "expect_red": [
+   "TST-2460"
+  ],
+  "why": "軸の割れを、直近の 2 件でなく古い 2 件で見て、割れていないのに割れたと残す",
+  "by": "maynae",
+  "promise": "PRM-519"
+ },
+ {
+  "key": "fb7ddd835e821883",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": " && badR.every((x) => pyEq(pyGet(x[4], \"advice\"), \"closed\"))",
+  "replace": "",
+  "expect_red": [
+   "TST-2456"
+  ],
+  "why": "`CAUSE: ci` と書けば、指摘 0 で閉じていない巡（stop_stocktake）も通る",
+  "by": "maynae",
+  "promise": "PRM-520"
+ },
+ {
+  "key": "5265be07875a27e2",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "if (ALLOW_VM.test(reText(falsy(lm) ? \"\" : lm))) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-2469"
+  ],
+  "why": "allow VM と書いても、起こした実行系を残したままだと止める",
+  "by": "maynae",
+  "promise": "PRM-522"
+ },
+ {
+  "key": "0e2a73d50befa5b4",
+  "file": ".vicara/drift.json",
+  "find": "\"unboundMax\": { \"tests\": 0 }",
+  "replace": "\"unboundMax\": { \"tests\": 5 }",
+  "expect_red": [
+   "TST-3060"
+  ],
+  "why": "約束に結んでいない試験を 5 本まで黙って通す",
+  "by": "maynae",
+  "promise": "PRM-550"
+ },
+ {
+  "key": "5f7580fb21ba4050",
+  "file": "packages/core/hooks/payload-guard.mts",
+  "find": "return a && b ? [a[0], b[0]] : null;",
+  "replace": "return a || b ? [(a ?? b)![0], (b ?? a)![0]] : null;",
+  "expect_red": [
+   "TST-2390",
+   "TST-2391"
+  ],
+  "why": "結論と向け先のどちらか片方だけの課題文も弾く",
+  "by": "maynae",
+  "promise": "PRM-516"
+ },
+ {
+  "key": "1c40429a3635978c",
+  "file": "packages/core/hooks/lib/evaluate.mts",
+  "find": "verdicts.push(v);",
+  "replace": "process.stdout.write(JSON.stringify(v));",
+  "expect_red": [
+   "TST-2225",
+   "TST-2226",
+   "TST-3061",
+   "TST-3063",
+   "TST-3064",
+   "TST-3067"
+  ],
+  "why": "門の判定が値で返らず、標準出力へ出る",
+  "by": "maynae",
+  "promise": "PRM-551"
+ },
+ {
+  "key": "7e3e3b9976e004a9",
+  "file": "packages/core/hooks/lib/evaluate.mts",
+  "find": "    useOutput(oldSink);\n",
+  "replace": "",
+  "expect_red": [
+   "TST-3064",
+   "TST-3065"
+  ],
+  "why": "呼んだ後も受け口が差し替わったまま残る",
+  "by": "maynae",
+  "promise": "PRM-551"
+ },
+ {
+  "key": "27d3ce1182a58868",
+  "file": "packages/core/hooks/lib/evaluate.mts",
+  "find": "const job = queue.then(",
+  "replace": "const job = Promise.resolve().then(",
+  "expect_red": [
+   "TST-3064",
+   "TST-3065"
+  ],
+  "why": "同時に来た呼び出しが並んで走り、判定が混ざる",
+  "by": "maynae",
+  "promise": "PRM-552"
+ },
+ {
+  "key": "020ffb6de618f7d5",
+  "file": "packages/core/hooks/lib/evaluate.mts",
+  "find": "if (!NAME.test(gate))",
+  "replace": "if (gate === \"\")",
+  "expect_red": [
+   "TST-3066"
+  ],
+  "why": "門の名前でない字で hooks/ の外を指せる",
+  "by": "maynae",
+  "promise": "PRM-553"
+ },
+ {
+  "key": "8b99c831a491330e",
+  "file": ".vicara/node-tap.sh",
+  "find": " || [ \"$n\" != \"$t\" ]",
+  "replace": "",
+  "expect_red": [
+   "TST-3068"
+  ],
+  "why": "結果の行を飲み込んだ file があっても、走行が緑と読まれる",
+  "by": "maynae",
+  "promise": "PRM-554"
  }
 ]

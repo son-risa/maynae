@@ -23,7 +23,7 @@ maynae はふつうのプログラムではありません。Claude Code がフ�
 - 表と門の頁が名指す前提・判定・門の id が、すべて在ること。
 - 表が引く `packages/`・`adapters/`・`tests/` の下の file が、すべて在ること。
 
-req-tools の `drift.ts` は、台帳の全体も CI で照らします（設定は `.vicara/drift.json`）。台帳と約束が名を挙げる試験は、ちょうどその名で走っていなければなりません。的の字は、その file にちょうど 1 回在る決まりです。台帳に無い試験の数は、`unboundMax` の上限を超えられません。試験を足すときは `.vicara/ledger/tests.json` に名を書き、的で約束に結びます。数が減ったら上限も下げます。約束を言い表さない試験は、理由を付けて `.vicara/ledger/unbound.json` に書きます。
+req-tools の `drift.ts` は、台帳の全体も CI で照らします（設定は `.vicara/drift.json`）。台帳と約束が名を挙げる試験は、ちょうどその名で走っていなければなりません。的の字は、その file にちょうど 1 回在る決まりです。台帳に無い試験の数は、`unboundMax` の上限を超えられません。上限は 0 なので、台帳に無い試験を足すと CI が赤になります。試験を足すときは `.vicara/ledger/tests.json` に名を書き、約束に結びます。結び方は、的を付けるか、狙う的が無ければ `.vicara/ledger/bindings.json` のその約束に番号を足すかです。結ぶ前に試験を読み、約束の中身を壊せばその試験が赤になりうることを確かめます。約束を言い表さない試験は、理由を付けて `.vicara/ledger/unbound.json` に書きます。台帳に載る試験がどれも有効な約束に結ばれていることは、`tests/test_requirements_data.ts` が見ます。
 
 req-tools の `drift.ts --pr` が、`.vicara/follow.json` の設定を読んで、PR のたびに CI で走ります。門のコードが変わったら、同じ PR で `.vicara/ledger/` の約束・その門の判定の行か要件詳細・英日の頁も変わっていなければ赤です。共有の部品（`hooks/lib/`・受け口・配線）は、どの門の物でもよいので同じ 3 つを求めます。見るのは変わったかどうかだけで、書いた中身が正しいかは査読が読みます。`gate_messages.json` は見ないので、文だけの直しは通ります。
 

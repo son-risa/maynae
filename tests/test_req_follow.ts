@@ -1,7 +1,9 @@
 // CI names a gate's code that changed alone; the check is req-tools' drift.ts --pr / 門のコードだけが変わった PR を CI が名指す。検査は req-tools の drift.ts --pr
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, globSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -60,4 +62,25 @@ test("CI: **台帳の全体を、走った試験の名と照らす**（台帳に
   const line = new RegExp(c.runners.node.line, "u");
   assert.deepEqual(["ok 1 - a # b", "ok 2 - a # TODO later", "ok 3 - a # SKIP", "not ok 4 - a"].map((l) => line.exec(l)?.[1]), ["a # b", "a", undefined, undefined]);
   assert.match(c.runners.node.list.join(" "), /set -o pipefail;/u);
+});
+
+test("走った試験の一覧: **結果の行が試験の数より少ない file があれば、走行を緑と読ませない**（標準出力を拾う試験が、ほかの試験の行を飲み込んだ形）", () => {
+  const d = mkdtempSync(join(tmpdir(), "node-tap-"));
+  try {
+    for (const x of [".vicara", "adapters/claude-code", "tests"]) mkdirSync(join(d, x), { recursive: true });
+    writeFileSync(join(d, "adapters/claude-code/build.mjs"), "");
+    const run = (body: string): { status: number | null; out: string } => {
+      writeFileSync(join(d, "tests/t.ts"), body);
+      const r = spawnSync("bash", [join(ROOT, ".vicara/node-tap.sh")], { cwd: d, encoding: "utf-8" });
+      return { status: r.status, out: r.stdout };
+    };
+    const whole = run('import { test } from "node:test";\ntest("a", () => {});\ntest("b", () => {});\n');
+    assert.equal(whole.status, 0);
+    assert.match(whole.out, /^# tests 2$/mu);
+    //   One result line is printed by hand as the swallowed form: the count says 2, one line is there / 数は 2、行は 1 の形
+    const cut = run('console.log("ok 1 - a\\n# tests 2\\n# fail 0");\n');
+    assert.equal(cut.status, 1);
+    assert.match(cut.out, /^# died: t\.ts$/mu);
+    assert.doesNotMatch(cut.out, /^# (?:tests|fail) /mu);
+  } finally { rmSync(d, { recursive: true, force: true }); }
 });

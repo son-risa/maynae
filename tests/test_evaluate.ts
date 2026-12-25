@@ -49,11 +49,17 @@ class Mem implements Store {
 const piped = { hook_event_name: "PreToolUse", tool_name: "Bash", session_id: "T-ev", tool_input: { command: 'python3 x.py | tail -4; echo "rc=$?"' } };
 const plain = { hook_event_name: "PreToolUse", tool_name: "Bash", session_id: "T-ev", tool_input: { command: "python3 x.py; echo $?" } };
 
-/** Run fn with stdout caught / 標準出力を拾って fn を走らせる */
+/** Run fn with what the plugin writes to stdout caught. The test runner prints the earlier results in the same process while fn waits; those go
+ *  through, or their "ok" and "not ok" lines would be lost /
+ *  門の側が標準出力に書く物を拾って fn を走らせる。fn が待つ間に、試験の走らせ役が同じ過程で前の結果を刷る。それは通す（拾うと「ok」「not ok」の行が消える） */
 async function quiet<T>(fn: () => Promise<T>): Promise<[T, string]> {
   let out = "";
   const write = process.stdout.write;
-  process.stdout.write = ((s: string | Uint8Array) => { out += String(s); return true; }) as typeof process.stdout.write;
+  process.stdout.write = ((s: string | Uint8Array, ...rest: never[]) => {
+    if (!(new Error().stack ?? "").includes("/hooks/")) return write.call(process.stdout, s, ...rest);
+    out += String(s);
+    return true;
+  }) as typeof process.stdout.write;
   try { return [await fn(), out]; } finally { process.stdout.write = write; }
 }
 
@@ -137,8 +143,6 @@ test("evaluate: **時間内に答えない門は、判定なしの timedOut で�
   //   The next call waits for the slow gate to finish, then gets only its own verdicts / 次の呼び出しは遅い門が終わるのを待ち、自分の判定だけを受け取る
   const [r2, out2] = await quiet(() => evaluate("rc-guard", plain, { state: new Mem() }));
   assert.deepEqual([r2.verdicts, r2.timedOut], [[], false]);
-  //   While this test waits, the test runner itself prints the earlier results to stdout, so only the gates' JSON is looked for /
-  //   この試験が待つ間に試験の走らせ役が前の結果を標準出力に刷るので、門の JSON だけを探す
   assert.doesNotMatch(out + out2, /permissionDecision|"decision"|late/u);
 });
 
