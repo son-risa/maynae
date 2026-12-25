@@ -3144,16 +3144,29 @@
   "promise": "PRM-274"
  },
  {
-  "key": "7250a2e19398dbe9",
+  "key": "18395d08cf9397a5",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "flat = flat.slice(0, a) + (CUR_FORM.test(inner) ? \"HEAD\" : `\\${__S${n}}`) + flat.slice(b);",
+  "replace": "flat = flat.slice(0, a) + (CUR_FORM.test(inner) ? \"a-branch\" : `\\${__S${n}}`) + flat.slice(b);",
+  "expect_red": [
+   "TST-1465"
+  ],
+  "why": "push の段の `$(git branch --show-current)` や逆引用符の形を、今いる枝でなくほかの枝の名と読むと、合流済みの枝の上で通す（2026-11-21、安全の向きの査読）。2026-12-26 に変異を作り直した",
+  "by": "skill",
+  "promise": "PRM-274"
+ },
+ {
+  "key": "6550270edbfc9442",
   "file": "packages/core/hooks/push-guard.mts",
   "find": "flat = flat.slice(0, a) + (CUR_FORM.test(inner) ? \"HEAD\" : `\\${__S${n}}`) + flat.slice(b);",
   "replace": "flat = flat.slice(0, a) + \"HEAD\" + flat.slice(b);",
   "expect_red": [
-   "TST-1465"
+   "TST-2070",
+   "TST-2073"
   ],
-  "why": "push の段の `$(…)` や逆引用符の中の語を枝と読むと、合流済みの枝の上で通す（2026-11-21、安全の向きの査読）",
+  "why": "`$(…)` や逆引用符の値が分からないとき `HEAD` に戻すと、今いる枝への push と読み、本線かもしれない宛先を止めない（2026-12-21、査読 B1）。2026-12-26 に PRM-274 から移した: この変異では PRM-274 の試験は赤にならない",
   "by": "skill",
-  "promise": "PRM-274"
+  "promise": "PRM-468"
  },
  {
   "key": "34e8ccb9b469c275",
