@@ -7,6 +7,8 @@
 # to the human reporter, and its tests reach the outer tap only as "# ✔ name" comments, which the runner does not read.
 # Each file's own "# tests" and "# fail" lines are dropped; one pair with the totals is printed at the end only when every
 # file printed its pair. A file that died partway leaves no pair, so the runner reads the whole run as died, not as green.
+# A file whose result lines are not as many as its "# tests" (a test that catches stdout can swallow them) is read as died too:
+# a test whose name never reaches the tap can neither be tied to a promise nor be seen red.
 #
 # dist/claude-code を packages/ から組み立て直し、試験の file を全部走らせて、結果を 1 本の tap で出す。
 # 試験は dist/claude-code を読むので、packages/core への変更は組み立てた後でないと届かない。
@@ -15,6 +17,8 @@
 # その試験は「# ✔ 名前」の注釈の行としてしか外の tap に出ず、走らせ役は読まない。
 # file ごとの「# tests」「# fail」の行は外し、全部の file がその組を出したときだけ、最後に合計の組を 1 つ出す。
 # 途中で死んだ file は組を出さないので、走らせ役は走行全体を died と読む（緑と読まない）。
+# 結果の行の数が「# tests」と違う file（標準出力を拾う試験は、その行を飲み込みうる）も died と読む。名前が tap に出ない試験は、
+# 約束に結べず、赤も見えない。
 #
 # The short script (2026-12-12, declared as `slice` in .vicara/ledger/runners.json): `--plan NAME --base BASE --out PLAN` writes the test
 # files that hold NAME (read from BASE, a whole run's output, by .vicara/node-slice.mts) and `--from PLAN` runs only those files. Each file's
@@ -34,7 +38,8 @@ tests=0 fail=0 whole=1
 for f in "$out"/*.tap; do
   t=$(sed -n 's/^# tests \([0-9][0-9]*\)$/\1/p' "$f" | tail -1)
   x=$(sed -n 's/^# fail \([0-9][0-9]*\)$/\1/p' "$f" | tail -1)
-  if [ -z "$t" ] || [ -z "$x" ]; then whole=0; echo "# died: $(basename "$f" .tap)"; else tests=$((tests + t)); fail=$((fail + x)); fi
+  n=$(grep -c -E '^(not )?ok [0-9]' "$f")
+  if [ -z "$t" ] || [ -z "$x" ] || [ "$n" != "$t" ]; then whole=0; echo "# died: $(basename "$f" .tap)"; else tests=$((tests + t)); fail=$((fail + x)); fi
   echo "# file: tests/$(basename "$f" .tap)"
   grep -v -E '^# (tests|suites|pass|fail|cancelled|skipped|todo|duration_ms) ' "$f"
 done

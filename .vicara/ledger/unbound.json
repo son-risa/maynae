@@ -1,0 +1,15 @@
+{
+ "_why": "Tests that state no promise, each with the reason it is not tied (read by drift.ts of req-tools, together with the cap 0 in .vicara/drift.json) / 約束を言わない試験と、結ばない理由（req-tools の drift.ts が、.vicara/drift.json の上限 0 と一緒に読む）",
+ "tests": {
+  "build amate: 対照: 型を剥がさない node は正本の .mts を import できない": "作り方の対照（node そのものの振る舞いを確かめるだけで、maynae の動きを見ない）",
+  "intent-guard: **「原因を外部に置く断定」は、いまの語彙に入っていない**（**族 T-8 の4件目がここを通った**。足していないことを固定する）": "いまの門の範囲の外を記す試験（この言い方を語彙に入れていないことを固定する）",
+  "the message table check itself goes red on a wrong name, a missing key, a missing language and an unreadable value": "試験の中の点検の部品そのものの確かめ（わざと食い違わせた表で赤になるかを見る）",
+  "peer-guard: **守備範囲を agents/*.md から導出している**": "門のコードに決まった字が在るかを見るだけで、門の動きを見ない（動きは同じ file のほかの試験が見る）",
+  "pr-guard: **照合用のリポジトリが、直前の対照と別の sha を持つ**（前提の確認）": "結ばない（前提の確認）",
+  "pr-guard: **この sha の記録が、まだ置かれていない**（前提の確認）": "結ばない（前提の確認）",
+  "pr-guard: **この sha の記録が置かれていない**（前提の確認。引用の節）": "結ばない（前提の確認）",
+  "pr-guard: 対照のリポジトリは `maynae.json` を持たない（**隣2本なら管轄外**）": "結ばない（前提の確認）",
+  "secret-guard: **env_gh_pat: 環境変数を読む形は本線も直した後も通る（今の門の範囲の外。TODO）**": "結ばない（いまの門の範囲の外を記す試験）",
+  "secret-guard: **env_dump: 環境変数を読む形は本線も直した後も通る（今の門の範囲の外。TODO）**": "結ばない（いまの門の範囲の外を記す試験）"
+ }
+}

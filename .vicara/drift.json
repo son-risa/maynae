@@ -9,6 +9,6 @@
   },
   "skipped": "tests marked skip",
   "ledgerOnly": [],
-  "unboundMax": { "tests": 858 },
+  "unboundMax": { "tests": 0 },
   "howto": "the section \"Fixing things not yet linked\" of req-tools `README.md`"
 }

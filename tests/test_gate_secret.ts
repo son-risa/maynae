@@ -112,7 +112,7 @@ const BY_NAME: [string, Record<string, unknown>, boolean, string][] = [
   //   **語の一部を拾わない。**（2026-08-29。試しの走行で出た偽陽性）`grep -c` から `cat` に替えた（2026-09-30）。値が出ない形は許可名簿で
   //   必ず通るので、名前の判じ方を壊しても赤くならなかった
   ["Bash", { command: "cat docs/credential-form.txt" }, false, "**`credential-form` のような語では止めない**（偽陽性を出さない）"],
-  ["Bash", { command: "cat app/credential-box/index.ts" }, false, "**`credential-box` でも止めない**"],
+  ["Bash", { command: "cat app/credential-box/index.txt" }, false, "**`credential-box` でも止めない**"],
   ["Bash", { command: "cat deploy/credentials-2024.json" }, true, "**`credentials-2024.json` は止める**（数字が続くのはファイル名）"],
   ["Read", { file_path: "src/credentials/index.ts" }, false, "**Read の道でも、credential の名の dir にあるソースは通す**（2026-11-21）"],
   ["Read", { file_path: "deploy/gcp-credentials.json" }, true, "**Read の道でも、credential の名の `.json` は止める**（2026-11-23）"],
@@ -288,7 +288,7 @@ const VALUE_OUT: [string, boolean, string][] = [
   [`grep -C 2 KEY ${E}`, true, "**grep の `-C` は値を取らないと読む**（BSD grep では値が省ける）"],
   [`rg --files -g '*${E}*' .`, false, "**`rg --files` は名前だけを並べるので、含める glob でも止めない**"],
   [`ag -g ${E} src/${C}`, false, "**ag の `-g` は名前の一覧だけ**"],
-  [`ag -if ${C} src`, false, "**ag の `-f` は symlink をたどる旗で、探す語を渡さない**"],
+  [`ag -if ${E} src`, false, "**ag の `-f` は symlink をたどる旗で、探す語を渡さない**"],
   [`ag KEY --ignore '*${E}' src/`, false, "**ag の `--ignore` の値は読む file でない**"],
   [`ag -v --ignore ${E} KEY ${E}`, true, "**ag の `--ignore` の値を外しても、読む秘密の file は止める**"],
   [`rg -n -t ts ${E}`, false, "**rg の `-t` の値（種類）を探す語と取り違えない**"],
