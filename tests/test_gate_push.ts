@@ -325,6 +325,10 @@ test("push-guard: **段で読めない push や括弧の中の cd がある命�
     `python3 - <<'EOF'\nimport os; os.system("git -C ${PGR} push")\nEOF`]
     .map((x) => ok(pgAt(x, PGD)));
   assert.ok(unread.every((x) => !x), JSON.stringify(unread));
+  //   Only the word reader sees these: the steps cannot be read past the cd, and the two words do not stand side by side /
+  //   語の読み手だけが拾う形: cd の後は段が読めず、2 語が字の上で並ばない
+  const spelled = ['(cd . && git "push")', "(cd . && git \\\npush)", "(cd . && $GIT push)"].map((x) => ok(pg(x, "done-branch")));
+  assert.ok(spelled.every((x) => !x), JSON.stringify(spelled));
 });
 test("push-guard: **待たない字面の取り消しや待ちでは、走っている CI の枝へ押させない**（後ろで走らせる・timeout で切る・for の回数の繰り返し・走らない・註・関数の中・completed を見ない繰り返し）", () => {
   //   Words that do not wait (2026-11-21, the safety review): in the background, cut by timeout, a counted loop, not run, a comment,
@@ -886,6 +890,8 @@ test("push-guard: **`$(…)` と逆引用符は 1 語に戻し、中は別の命
   assert.ok(trunkOf(`git ${P} origin :main $(true)`)?.includes("main"));
   assert.ok(trunkOf(`git ${P} origin HEAD:$(echo main)`)?.length);
   assert.deepEqual(trunkOf(`echo $(git ${P} origin main)`), ["main"]);
+  //   No trunk name is spelled here, so the spelling cannot stand in for reading inside $( ) / 本線の名が字に無いので、綴りでは代われない
+  assert.deepEqual(trunkOf(`OUT=$(git ${P} --mirror origin 2>&1)`), ["--all"]);
   //   A command run inside (`bash -c "…"`) gets back what `$(…)` held, and reads it (2026-12-21: the replay crashed here) /
   //   中で走る命令（`bash -c "…"`）には `$(…)` の中身を戻して読む（2026-12-21: 流し直しがここで落ちた）
   assert.ok(trunkOf(`bash -c "git ${P} origin $(echo main)"`)?.length);
