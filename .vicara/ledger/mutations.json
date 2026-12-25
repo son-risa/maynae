@@ -2304,6 +2304,18 @@
   "promise": "PRM-80"
  },
  {
+  "key": "4e6ba1d7bc7fec30",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "  if (live > 0) {\n    record(d, \"deny\", \"ci_running\"",
+  "replace": "  if (false) {\n    record(d, \"deny\", \"ci_running\"",
+  "expect_red": [
+   "TST-979"
+  ],
+  "why": "走っている CI の数の判定を外すと、**CI が走っている枝へ何度でも押せる**",
+  "by": "ledger-2026-12-26",
+  "promise": "PRM-80"
+ },
+ {
   "key": "46323b5739fdbffb",
   "file": "packages/core/hooks/peer-guard.mts",
   "find": "(?i:observat${I}ons?)",
