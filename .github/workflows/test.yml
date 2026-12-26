@@ -38,7 +38,7 @@ jobs:
           git -C "$RUNNER_TEMP/req-tools" fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY_OWNER}/req-tools" "$REQ_TOOLS"
           git -C "$RUNNER_TEMP/req-tools" checkout -q FETCH_HEAD
         env:
-          REQ_TOOLS: b9986a74e40e7fcf4d461732b263d431308d7b41
+          REQ_TOOLS: 23b10fcde9bcec91990b25d5ccf76941cbe91160
       # The ledger fits what really runs: each target's text is in its file once, each test named in the ledger ran under that name, and the
       # number of tests the ledger does not name stays at or below the cap in .vicara/drift.json (lower the cap when it goes down) /
       # 台帳が、本当に走った物と合っている: 的の字が file にちょうど 1 回在る・台帳の試験がその名で走った・台帳に無い試験の数が
