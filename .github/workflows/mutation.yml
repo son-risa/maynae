@@ -86,8 +86,10 @@ jobs:
       - name: Put the shards together
         run: |
           rc=0
+          #   the run without the owner's name: the name may not be in a file of this repo, and this one is kept in the ledger's folder /
+          #   持ち主の名を含めない: 名はこの repo の file に書けず、この結果は台帳の folder に置く
           node vicara/packages/core/bin/mutation-results.ts merge --repo repo --out "$PWD/mutation_results.json" --tool "$VICARA" --os linux \
-            --run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" shards/result-*.json > merged.txt 2>&1 || rc=$?
+            --run "actions/runs/$GITHUB_RUN_ID" shards/result-*.json > merged.txt 2>&1 || rc=$?
           tee -a "$GITHUB_STEP_SUMMARY" < merged.txt
           exit "$rc"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
