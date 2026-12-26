@@ -4469,5 +4469,39 @@
    "subject": "a push with git's own flags after a cd in parentheses was read as no push (found while fixing the targets that no test noticed)"
   },
   "check": "push-guard: **段で読めない命令でも、git の旗を挟んだ push は push と読む**（`-c`・`--no-pager`・`--git-dir`。旗でない語を挟んだ物は読まない）"
+ },
+ "PRM-556": {
+  "text": "既定の状態の置き場は、印を丸ごと入れ替える。別の process が書いている間に読んだ門に見えるのは、古い中身か新しい中身で、空や途中の中身は見えない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "progress-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "cd20a9f",
+   "date": "2026-12-26",
+   "subject": "progress-guard read a progress-judge mark while it was being rewritten, found it empty, and judged by the words (found from a red CI run of vicara)"
+  },
+  "check": "**state store: a mark is replaced whole; a reader that opened it before the write still reads the old text to the end / 印は丸ごと入れ替わる。書く前に開いた読み手は、古い中身を最後まで読める**"
+ },
+ "PRM-557": {
+  "text": "既定の状態の置き場は、印を書けなかったとき例外にし、書きかけの file を残さない。書いている途中で止められた process の書きかけは、鍵の一覧（list）に出さない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "progress-guard",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "cd20a9f",
+   "date": "2026-12-26",
+   "subject": "progress-guard read a progress-judge mark while it was being rewritten, found it empty, and judged by the words (found from a red CI run of vicara)"
+  },
+  "check": "**state store: a write that fails throws and leaves no unfinished file; list() does not name one left by a killed process / 書けなければ例外で、書きかけを残さない。止められた process の書きかけは list() に出ない**"
  }
 }

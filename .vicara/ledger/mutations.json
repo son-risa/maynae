@@ -13079,5 +13079,41 @@
   "why": "前の読みで push が段の頭に立つかを見ないと、本文の字の push を今いる枝の押しとして止める（査読 B7、止めすぎ）",
   "by": "maynae",
   "promise": "PRM-468"
+ },
+ {
+  "key": "20fddc80c38f0ca5",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "      renameSync(tmp, join(dir, key));",
+  "replace": "      writeFileSync(join(dir, key), text); rmSync(tmp, { force: true });",
+  "expect_red": [
+   "TST-3070"
+  ],
+  "why": "印をその場で書き直し、書いている間に読んだ門に空を見せる",
+  "by": "maynae",
+  "promise": "PRM-556"
+ },
+ {
+  "key": "a94e0b0bb60b8d76",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "      rmSync(tmp, { force: true });\n      throw e;",
+  "replace": "      throw e;",
+  "expect_red": [
+   "TST-3071"
+  ],
+  "why": "書けなかったときに、書きかけの file を残す",
+  "by": "maynae",
+  "promise": "PRM-557"
+ },
+ {
+  "key": "374a508d3c89db72",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": ".filter((n) => !n.startsWith(UNFINISHED))",
+  "replace": "",
+  "expect_red": [
+   "TST-3071"
+  ],
+  "why": "止められた process の書きかけを、鍵の一覧に出す",
+  "by": "maynae",
+  "promise": "PRM-557"
  }
 ]
