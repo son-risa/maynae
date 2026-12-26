@@ -148,9 +148,11 @@ One fix to one problem goes in one pull request, in this order:
 
 1. Requirement: change the row or the requirement detail that says what the system should do. If the behaviour stays as it was, there is nothing to change here; go to the last paragraph.
 2. Promise: change the ledger's promise that points to it, or add one. Do not rewrite a promise so that it fits code already written.
-3. Test: write or change the test that guards the promise, run it before touching the code, and see it fail for the reason you expect. Add a way to break it (a target) and tie the target to the promise.
+3. Test: write or change the test that guards the promise, run it before touching the code, and see it fail for the reason you expect.
 4. Code: fix it until the test passes.
-5. Documents: change the page in every language it is kept in, and rebuild the generated tables.
+5. Target: once the code passes, add or fix a way to break it (a target) and tie the target to the promise. Not earlier: a target names text that must be in the file exactly once, and new code has no such text until it is written.
+6. Mutation test: break the code with the target and see the test fail, at the assertion that checks the promise (as in step 4 of section 5). If it stays green, first check that the target really breaks what the promise says. If it does, fix the test. If it changes no behaviour, or breaks something another promise covers, fix the target and write why. Do not swap the target only to get a red.
+7. Documents: change the page in every language it is kept in, which can go alongside steps 3 to 6. Rebuild the generated tables after step 6.
 
 In the system's CI, `drift.ts --pr` of req-tools names the code that changed without its promise, requirement or page. The settings are in the system's `.vicara/follow.json`; req-tools' README, section "Looking at a pull request", describes the fields. Start with `"mode": "list"`, count how often it is wrong on past pull requests, and only then decide whether to use `"fail"`.
 
