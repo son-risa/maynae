@@ -4,7 +4,7 @@ description: >-
   Steps for turning an existing system into requirements, requirement details (rules that a test can turn red) and documents:
   what to decide first, the order of the inventory, the seven lists, non-functional requirements, requirement details, the ledger, documents, CI and weekly upkeep.
   The rules on what to write live in req-tools (rules/rules.md, rules/nonfunctional.md, placement.md); this skill holds only the order and the stumbles met so far.
-  Use before starting requirements work on a system, before handing a stage of it to another agent, before adding a system's ledger or CI, and before changing the behaviour of a system that already has them.
+  Use before starting requirements work on a system, before handing a stage of it to another agent, before adding a system's ledger or CI, before changing the behaviour of a system that already has them, and before taking in code from an upstream.
 egress: none   # nothing leaves; reads only the system's code, the req-tools rules and this skill
 purpose: bring a system to requirements, requirement details and documents in an order where each stage can be checked against the one before
 goals:
@@ -157,6 +157,17 @@ One fix to one problem goes in one pull request, in this order:
 In the system's CI, `drift.ts --pr` of req-tools names the code that changed without its promise, requirement or page. The settings are in the system's `.vicara/follow.json`; req-tools' README, section "Looking at a pull request", describes the fields. Start with `"mode": "list"`, count how often it is wrong on past pull requests, and only then decide whether to use `"fail"`.
 
 When the behaviour stays as it was (a rename, a comment, a faster way to the same result), write the reason in the commit message on one line: `No-Change: <name>: <reason>`. Do not use it to put the update off. The check does not read whether the new text is right; the reviewer does.
+
+### Tests that arrive from an upstream
+
+If the system takes in code from an upstream project, that project's tests arrive with it. Use them as material for requirements and as an index. Do not tie them all to promises.
+
+1. Index: read the behaviour each upstream test file checks and put it in the seven lists. In the ledger's folder, keep one line per file with the requirements it belongs to and its kind. This line is not a tie.
+2. Kind: ask whether the test goes through an entry that a person or another system uses (an HTTP route, a CLI, the assembled program, a drawn screen). If it does, it is A. A test that calls an inner part directly is a unit test, even with a real database: B with a real database, C with a stand-in server or a child process, D for the rest.
+3. Choose the test from the promise, not a promise for each test. When a promise needs a test, pick an A from the index and tie it. Only when there is no A, tie a B and write the reason in the promise (for example, the database itself keeps one organisation's rows from another). Do not tie C or D. With neither A nor B, write the test yourself (section 5, step 1).
+4. An A that is left over: find its requirement in the index. If no promise states the behaviour the test checks, add one in the words of the requirement and tie the test to it. The test is green from the start, so also write a way to break it and see the red (section 5, steps 2 to 4).
+5. A promise that already has a test gets one more only when a way of breaking the code stayed green and you have measured that the A turns it red.
+6. Leave the rest untied. At each take-in, run them all and read the list of tests that are new, disappeared or changed. For the new and changed ones, redo steps 1 and 2 first, since the kind may have changed, then step 4 for those that are A. If a tied test disappeared or no longer checks its promise, choose again by step 3. Section 9 does not ask for a tie or a reason for each of them.
 
 ## When handing a stage to another agent
 
