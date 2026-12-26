@@ -6426,5 +6426,13 @@
  "TST-3069": {
   "name": "push-guard: **段で読めない命令でも、git の旗を挟んだ push は push と読む**（`-c`・`--no-pager`・`--git-dir`。旗でない語を挟んだ物は読まない）",
   "runner": "node"
+ },
+ "TST-3070": {
+  "name": "**state store: a mark is replaced whole; a reader that opened it before the write still reads the old text to the end / 印は丸ごと入れ替わる。書く前に開いた読み手は、古い中身を最後まで読める**",
+  "runner": "node"
+ },
+ "TST-3071": {
+  "name": "**state store: a write that fails throws and leaves no unfinished file; list() does not name one left by a killed process / 書けなければ例外で、書きかけを残さない。止められた process の書きかけは list() に出ない**",
+  "runner": "node"
  }
 }

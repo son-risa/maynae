@@ -1785,6 +1785,14 @@
    ],
    "en": "A product may write its own answer to \"did the user ask how the work is going?\" for the turn (the progress-judge mark). progress-guard uses it instead of the word mark, but only together with a word mark of the same prompt. It waits for a pending mark up to 8 seconds, however late the mark's `until` is, and then uses the mark's `fallback`. When the gate read a word mark to decide, the row of the decision log says which one decided (`judge_by`) and what the word mark said (`word_asked`).",
    "ja": "製品は、そのターンに進み具合を聞かれたかの答えを自分で書ける（progress-judge の印）。progress-guard は語の印の代わりにそれを使うが、同じ発言の語の印と組のときだけである。決めている途中の印は、印の `until` がどれだけ先でも 8 秒まで待ち、その後は印の `fallback` で決める。語の印を読んで決めたときは、判定の記録の行に、どちらで決めたか（`judge_by`）と語の印の答え（`word_asked`）が残る。"
+  },
+  {
+   "id": "RD-126",
+   "from": [
+    "gate:progress-guard"
+   ],
+   "en": "The default state store replaces a mark whole: it writes a file beside it and renames it over the mark. A gate that reads while another process writes sees the old text or the new, never an empty or half-written file. If the write fails, it throws and leaves no unfinished file, and the list of keys does not name one that a killed process left.",
+   "ja": "既定の状態の置き場は、印を丸ごと入れ替える。隣の file に書いてから、名前を替えて印に重ねる。別の process が書いている間に読んだ門に見えるのは古い中身か新しい中身で、空や書きかけは見えない。書けなければ例外にして書きかけを残さず、止められた process が残した書きかけは鍵の一覧に出さない。"
   }
  ]
 }

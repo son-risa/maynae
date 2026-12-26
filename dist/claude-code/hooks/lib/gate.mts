@@ -6,8 +6,8 @@
 //
 //   Placed in hooks/lib/, outside the list of gates (hooks/*.mts).
 //   門の一覧（hooks/*.mts）の外の hooks/lib/ に置く。
-import { appendFileSync, closeSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { createHash } from "node:crypto";
+import { appendFileSync, closeSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createHash, randomUUID } from "node:crypto";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -192,7 +192,7 @@ export type StateStore = {
   /** The text kept under folder/key, or null when there is none. Bytes that are not UTF-8 throw (a gate that read them strictly
    *  treated them as a crash) / folder/key の中身。無ければ null。UTF-8 でない字は例外（厳しく読んでいた門は落ちたとして扱った） */
   read(folder: string, key: string): string | null;
-  /** Replace it whole / 丸ごと書く */
+  /** Replace it whole: a reader sees the old text or the new, never a part or nothing / 丸ごと入れ替える。読み手に見えるのは古い中身か新しい中身で、途中や空は見えない */
   write(folder: string, key: string, text: string): void;
   /** Remove it; nothing to remove is not an error / 消す。無くても誤りにしない */
   remove(folder: string, key: string): void;
@@ -209,6 +209,9 @@ export type StateStore = {
   log(row: Record<string, unknown>): void;
 };
 
+/** The head of a file name still being written; no key starts with "." / 書きかけの file の名前の頭。鍵は「.」で始まらない */
+const UNFINISHED = ".tmp-";
+
 /** The default store: files under stateDir(), the decision log at logPath() / 既定の置き場: stateDir() の下の file、判定の記録は logPath() */
 export const fileState: StateStore = {
   read(folder, key) {
@@ -217,8 +220,18 @@ export const fileState: StateStore = {
     return new TextDecoder("utf-8", { fatal: true }).decode(raw);
   },
   write(folder, key, text) {
-    mkdirSync(join(stateDir(), folder), { recursive: true });
-    writeFileSync(join(stateDir(), folder, key), text);
+    const dir = join(stateDir(), folder);
+    mkdirSync(dir, { recursive: true });
+    //   Written beside it, then renamed over it: written in place, the file is empty for a moment, and a gate that reads it then takes the
+    //   mark for missing (2026-12-26) / 隣に書いてから名前を替えて入れ替える。その場で書くと一瞬空になり、そのとき読んだ門が「印なし」と取る
+    const tmp = join(dir, UNFINISHED + randomUUID());
+    try {
+      writeFileSync(tmp, text);
+      renameSync(tmp, join(dir, key));
+    } catch (e) {
+      rmSync(tmp, { force: true });
+      throw e;
+    }
   },
   remove(folder, key) {
     rmSync(join(stateDir(), folder, key), { force: true });
@@ -242,7 +255,7 @@ export const fileState: StateStore = {
     return true;
   },
   list(folder) {
-    try { return readdirSync(join(stateDir(), folder)).sort(); } catch { return []; }
+    try { return readdirSync(join(stateDir(), folder)).filter((n) => !n.startsWith(UNFINISHED)).sort(); } catch { return []; }
   },
   log(row) {
     const p = logPath();
