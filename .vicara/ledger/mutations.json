@@ -13117,10 +13117,10 @@
   "promise": "PRM-557"
  },
  {
-  "key": "94f092f8de47d907",
+  "key": "36bcb783129e246a",
   "file": "packages/core/hooks/discard-guard.mts",
-  "find": "[\"--untracked-files=no\", \"--\", ...scope.flatMap((s) => handed(cwd, s))]",
-  "replace": "[\"--untracked-files=no\", \"--\", \":(literal)no-such-file\"]",
+  "find": "[KNOWN, \"--\", ...words.flatMap((s) => handed(cwd, s))]",
+  "replace": "[KNOWN, \"--\", \":(literal)no-such-file\"]",
   "expect_red": [
    "TST-3072"
   ],
@@ -13153,10 +13153,10 @@
   "promise": "PRM-558"
  },
  {
-  "key": "2549d8480f39d95f",
+  "key": "679f0067b72ecde3",
   "file": "packages/core/hooks/discard-guard.mts",
-  "find": "[\"--untracked-files=no\", ",
-  "replace": "[",
+  "find": "ask = (words: string[]) => count(cwd, null, [KNOWN, ",
+  "replace": "ask = (words: string[]) => count(cwd, null, [",
   "expect_red": [
    "TST-3073"
   ],
@@ -13943,5 +13943,173 @@
   "why": "合否を逆にする `equivalent` の一言を足しただけの的を選ばず、誤った宣言が一度も当てられずに入る",
   "by": "maynae",
   "promise": "PRM-571"
+ },
+ {
+  "key": "f9c8bd252c28b10a",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "const each = eachWord(scope, ask);",
+  "replace": "const each: never[] = [];",
+  "expect_red": [
+   "TST-3107"
+  ],
+  "why": "git が 1 語を断っただけで全部を「分からない」と読み、名で分かっている変更を捨てる命令を通す",
+  "by": "maynae",
+  "promise": "PRM-573"
+ },
+ {
+  "key": "09e6ae404b03a5d6",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "return all.length || (thrown && removed) ? all : null;",
+  "replace": "return thrown && removed ? all : null;",
+  "expect_red": [
+   "TST-3107"
+  ],
+  "why": "並んだ片方の命令が読めないだけで、もう片方が捨てる変更を通す",
+  "by": "maynae",
+  "promise": "PRM-573"
+ },
+ {
+  "key": "3a7c1d628583d7c7",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "const wipes = tree ? () =>",
+  "replace": "const wipes = false ? () =>",
+  "expect_red": [
+   "TST-3108"
+  ],
+  "why": "枝を指した checkout が、追跡していない file を上書きするのに通す",
+  "by": "maynae",
+  "promise": "PRM-574"
+ },
+ {
+  "key": "cfd7a77d381eeb6d",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "loose.filter((x) => !same(x))",
+  "replace": "loose.filter(() => true)",
+  "expect_red": [
+   "TST-3108"
+  ],
+  "why": "中身が同じで何も失わないのに止める（止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-574"
+ },
+ {
+  "key": "a63ab5018146a37d",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "left.at(-1) ?? (has(\"S\", \"--staged\")",
+  "replace": "undefined ?? (has(\"S\", \"--staged\")",
+  "expect_red": [
+   "TST-3108"
+  ],
+  "why": "`git restore -s <commit>` の commit を読み落とす",
+  "by": "maynae",
+  "promise": "PRM-574"
+ },
+ {
+  "key": "24b25d2ca75ec95e",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "for (const c of elsewhere(cmd, cwd, true))",
+  "replace": "for (const c of elsewhere(cmd, cwd).slice(0, 0))",
+  "expect_red": [
+   "TST-3108"
+  ],
+  "why": "会話の folder で走る上書きを見ない",
+  "by": "maynae",
+  "promise": "PRM-574"
+ },
+ {
+  "key": "1e773a6911a03334",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "[a-rt-zA-Z]*)s(.*)$/su",
+  "replace": "(?!))s(.*)$/su",
+  "expect_red": [
+   "TST-3108"
+  ],
+  "why": "`-Ws o` のようにまとめて書いた commit を読み落とす",
+  "by": "maynae",
+  "promise": "PRM-574"
+ },
+ {
+  "key": "5637866487c3dc1d",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "ask([s, ...not]) ?? ask([s])",
+  "replace": "ask([s])",
+  "expect_red": [
+   "TST-3107"
+  ],
+  "why": "除いた file で止める（止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-573"
+ },
+ {
+  "key": "7dfbcc578b5b48f6",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "if (t === undefined) loose.push",
+  "replace": "if (true) loose.push",
+  "expect_red": [
+   "TST-3109"
+  ],
+  "why": "大文字と小文字だけが違う、変更の無い追跡中の file で止める（止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-575"
+ },
+ {
+  "key": "b6942f9b58eab5bb",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "if (st) here.set(p,",
+  "replace": "if (st && i === parts.length) here.set(p,",
+  "expect_red": [
+   "TST-3109"
+  ],
+  "why": "commit では folder の所に在る file が消えるのを見落とす",
+  "by": "maynae",
+  "promise": "PRM-575"
+ },
+ {
+  "key": "d659957c27412d08",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "if (!st.isSymbolicLink()) return",
+  "replace": "if (true) return",
+  "expect_red": [
+   "TST-3109"
+  ],
+  "why": "同じ先を指すリンクで止める（止めすぎ）",
+  "by": "maynae",
+  "promise": "PRM-575"
+ },
+ {
+  "key": "5d328df0ca8032f0",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "name === \"-\" ? \"@{-1}\" : name",
+  "replace": "name",
+  "expect_red": [
+   "TST-3108"
+  ],
+  "why": "`git checkout - -- <道>` の commit を読めず通す",
+  "by": "maynae",
+  "promise": "PRM-574"
+ },
+ {
+  "key": "fd962742cceee884",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "two ? git(place, \"merge-base\", two[1] || \"HEAD\", two[2] || \"HEAD\")",
+  "replace": "two ? null",
+  "expect_red": [
+   "TST-3108"
+  ],
+  "why": "`A...B` で指した commit を読めず通す",
+  "by": "maynae",
+  "promise": "PRM-574"
+ },
+ {
+  "key": "07653480445a55bf",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "if (typeof cwd === \"string\") for (const c of elsewhere(cmd, cwd, true))",
+  "replace": "if (typeof cwd === \"string\" && scope) for (const c of elsewhere(cmd, cwd, true))",
+  "expect_red": [
+   "TST-3108"
+  ],
+  "why": "木の全体に効く操作が並ぶと、無視される file の上書きを見ない",
+  "by": "maynae",
+  "promise": "PRM-574"
  }
 ]

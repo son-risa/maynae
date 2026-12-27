@@ -17,7 +17,7 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -163,6 +163,43 @@ test("discard-guard: **失う中身が無い `git rm -f` は通す**（先に消
 });
 test("discard-guard: **木の全体に効く操作が並ぶとき、もう 1 つの操作の道で範囲を狭めない**", () => {
   for (const c of ["git rm -f clean.txt && git clean -fd", "git checkout -- clean.txt && git reset --hard"]) assert.ok(denied(c), c);
+});
+//   A word outside the repository made git refuse the whole question, and the gate read the refusal as "cannot tell" and passed (2026-12-28) /
+//   repo の外の語が 1 つ在ると git は問い全体を断り、門はそれを「分からない」と読んで通した（2026-12-28）
+test("discard-guard: **git が受け取らない道が並んでも、読める道の変更は止める**（注釈の語・並んだ別の命令の、木の外の型）", () => {
+  for (const c of ["git checkout -- sub/dirty.txt # see /tmp/*.log", "git checkout -- sub/dirty.txt # undo /x/y?", "git rm -f sub/dirty.txt # see /tmp/*.log",
+    "git restore sub/dirty.txt && git rm -f /private/tmp/zz*.none", "git restore /private/tmp/zz*.none; git rm -f sub/dirty.txt"]) assert.ok(dg(c).includes("sub/dirty.txt"), c);
+  for (const c of ["git checkout -- clean.txt # see /tmp/*.log", "git restore clean.txt && git rm -f /private/tmp/zz*.none", "git checkout -- /tmp/*.log",
+    "git restore 'sub/*.txt' ':!sub/dirty.txt' # see /tmp/*.log"]) assert.ok(!denied(c), c);
+});
+test("discard-guard: **commit を指した `checkout`・`restore` が上書きする、追跡していない file も止める**（`[` の在る名・型・まだ追跡の無い folder の中・無視される file。その commit に無い名と、中身が同じ物は通す）", () => {
+  const r = join(wk, "over"), g = (...a: string[]) => spawnSync("git", ["-C", r, "-c", "user.name=t", "-c", "user.email=t@example.invalid", ...a], { encoding: "utf-8" });
+  mkdirSync(join(r, "src"), { recursive: true });
+  g("init", "-q", "-b", "a"); writeFileSync(join(r, "src", "k.ts"), "1"); g("add", "-A"); g("commit", "-q", "-m", "1");
+  g("checkout", "-q", "-b", "o"); mkdirSync(join(r, "app"));
+  for (const n of ["src/[new].ts", "src/plain.ts", "app/z.ts", "k.dat", "same.ts"]) writeFileSync(join(r, n), "theirs");
+  g("add", "-A"); g("commit", "-q", "-m", "2"); g("checkout", "-q", "a"); mkdirSync(join(r, "app"));
+  for (const n of ["src/[new].ts", "src/plain.ts", "app/z.ts", "k.dat", "src/only-here.ts"]) writeFileSync(join(r, n), "mine");
+  writeFileSync(join(r, "same.ts"), "theirs"); writeFileSync(join(r, ".git", "info", "exclude"), "*.dat\n");
+  for (const [c, n] of [["git checkout o -- k.dat", "k.dat"], ["git checkout o -- k*.dat", "k.dat"], ["git restore -Ws o -- src/pl*.ts", "src/plain.ts"], ["git restore -SWso -- src/pl*.ts", "src/plain.ts"],
+    ["git restore --sourc=o -- src/pl*.ts", "src/plain.ts"], ["git checkout o -- src/pl*.ts # see /tmp/*.log", "src/plain.ts"],
+    ["git checkout - -- k.dat", "k.dat"], ["git checkout - k.dat", "k.dat"], ["git checkout o...o -- k.dat", "k.dat"], ["git restore --source=o...o k.dat", "k.dat"],
+    ["git clean -fd && git checkout o -- k.dat", "k.dat"]]) assert.ok(dg(c, r).includes(n), c);
+  for (const [c, n] of [["git checkout o -- src/[new].ts", "src/[new].ts"], ["git checkout o src/[new].ts", "src/[new].ts"], ["git restore --source=o 'src/[new].ts'", "src/[new].ts"],
+    ["git restore -s o -- src/pl*.ts", "src/plain.ts"], ["git checkout o -- app/z.ts", "app/z.ts"], ["git checkout o -- ap*", "app/z.ts"], ["cd src && git checkout o -- pl*.ts", "src/plain.ts"]]) assert.ok(dg(c, r).includes(n), c);
+  for (const c of ["git checkout o -- src/only*.ts", "git checkout o -- sam*.ts", "git checkout a -- src/*.ts", "git checkout -- src/*.ts", "git restore src/[new].ts"]) assert.ok(!denied(c, r), c);
+});
+test("discard-guard: **commit を指した上書きは、その名の場所に実際に在る物で判じる**（folder の所に在る file・大文字と小文字だけが違う名・同じ先を指すリンク。変更の無い追跡中の file では止めない）", () => {
+  const r = join(wk, "way"), g = (...a: string[]) => spawnSync("git", ["-C", r, "-c", "user.name=t", "-c", "user.email=t@example.invalid", ...a], { encoding: "utf-8" });
+  mkdirSync(r); g("init", "-q", "-b", "a"); writeFileSync(join(r, "app"), "1"); writeFileSync(join(r, "low.txt"), "1"); g("add", "-A"); g("commit", "-q", "-m", "1");
+  g("checkout", "-q", "-b", "o"); g("rm", "-q", "app", "low.txt"); mkdirSync(join(r, "app")); mkdirSync(join(r, "bin"));
+  for (const n of ["app/z.ts", "bin/z.ts", "Low.txt"]) writeFileSync(join(r, n), "theirs");
+  symlinkSync("low.txt", join(r, "lnk")); g("add", "-A"); g("commit", "-q", "-m", "2"); g("checkout", "-q", "a"); assert.ok(!denied("git checkout o -- .", r), "変更の無い木");
+  symlinkSync("low.txt", join(r, "lnk"));
+  for (const c of ["git checkout o -- app", "git restore --source=o ap*", "git checkout o -- Low.txt", "git checkout o -- ln*"]) assert.ok(!denied(c, r), c);
+  writeFileSync(join(r, "app"), "changed"); assert.ok(dg("git checkout o -- app/z.ts", r).includes("app"), "変更の在る、追跡中の file が folder に替わる");
+  writeFileSync(join(r, "bin"), "mine"); assert.ok(dg("git checkout o -- bi*", r).includes("bin"), "追跡外の file が folder に替わる");
+  rmSync(join(r, "lnk")); symlinkSync("app", join(r, "lnk")); assert.ok(dg("git checkout o -- ln*", r).includes("lnk"), "先の違うリンク");
 });
 //   The command runs in another folder than the session's: the pattern is read where git runs (2026-12-27: `git -C <repo> checkout -- *.log` lost
 //   the changes and this gate looked at the session's folder) / 会話と別の folder で走る命令: 型は git が走る所で読む（2026-12-27: 会話の folder だけを見て、
