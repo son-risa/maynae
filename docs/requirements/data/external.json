@@ -115,8 +115,8 @@
    "fail": {
     "look": "通",
     "what": {
-     "ja": "git が読めないとき、捨てる命令の門は通す（discard-guard.mts:356）。",
-     "en": "When git cannot be read, the discard gate passes (discard-guard.mts:356)."
+     "ja": "git が読めないとき、捨てる命令の門は通す（discard-guard.mts:516）。",
+     "en": "When git cannot be read, the discard gate passes (discard-guard.mts:516)."
     }
    },
    "exits": [
@@ -126,7 +126,7 @@
     },
     {
      "entry": "git -C <dir> …",
-     "at": "packages/core/hooks/discard-guard.mts:113"
+     "at": "packages/core/hooks/discard-guard.mts:119"
     }
    ],
    "outside": [],
@@ -410,7 +410,7 @@
    "system_name": "git（手元の repo）",
    "object": "枝・HEAD・未コミットの変更",
    "verb": "取得",
-   "tool": "packages/core/hooks/discard-guard.mts:113",
+   "tool": "packages/core/hooks/discard-guard.mts:119",
    "gate": "捨てる命令・commit・push のとき",
    "external_gate": "なし",
    "destination": "入らない",

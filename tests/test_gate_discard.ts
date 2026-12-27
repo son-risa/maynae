@@ -164,6 +164,57 @@ test("discard-guard: **失う中身が無い `git rm -f` は通す**（先に消
 test("discard-guard: **木の全体に効く操作が並ぶとき、もう 1 つの操作の道で範囲を狭めない**", () => {
   for (const c of ["git rm -f clean.txt && git clean -fd", "git checkout -- clean.txt && git reset --hard"]) assert.ok(denied(c), c);
 });
+//   The command runs in another folder than the session's: the pattern is read where git runs (2026-12-27: `git -C <repo> checkout -- *.log` lost
+//   the changes and this gate looked at the session's folder) / 会話と別の folder で走る命令: 型は git が走る所で読む（2026-12-27: 会話の folder だけを見て、
+//   `git -C <repo> checkout -- *.log` の変更を失う形を通した）
+const AWAY = join(wk, "away");
+mkdirSync(AWAY, { recursive: true });
+test("discard-guard: **別の folder で走る git の型も、そこで当てて止める**（`cd`・`git -C`・`( )`・命令の中で決めた名）", () => {
+  for (const c of [`git -C ${REPO} checkout -- *irty.txt`, `cd ${REPO} && git restore *irty.txt`, `cd ${REPO}/sub; git rm -f *irty.txt`, `R=${REPO}; cd "$R" && git restore s*/dirty.txt`,
+    `R=${wk}; git -C $R/r restore -- '*.txt'`, `(cd ${REPO} && git rm -f *irty.txt)`, `cd ${REPO} && git checkout -q main; git checkout -- *irty.txt`, `if true; then cd ${REPO}; git restore *irty.txt; fi`, `cd ${wk}; cd r && git restore *irty.txt`]) {
+    const out = dg(c, AWAY);
+    assert.ok(out.includes("deny") && out.includes("dirty.txt"), c);
+  }
+  assert.ok(denied("cd sub && git restore ../s*/dirty.txt"), "会話の木の中で移った所");
+});
+const ODD = join(wk, "s p");
+spawnSync("git", ["clone", "-q", REPO, ODD]);
+writeFileSync(join(ODD, "sub/dirty.txt"), "changed\n");
+mkdirSync(join(AWAY, "in"), { recursive: true });
+writeFileSync(join(AWAY, "in", "clean.txt"), "x");
+test("discard-guard: **`git -C` の型は、殻の居る所で開いてから git に渡る**（開かなければ git が下の階層まで当てる）", () => {
+  assert.ok(denied(`git -C ${REPO} checkout -- *.txt`, AWAY), "殻の所に無い型は、根に変更の無い file が在っても下まで届く");
+  assert.ok(!denied(`git -C ${REPO} checkout -- *.txt`, join(AWAY, "in")), "殻の所で開いた名だけが渡る");
+});
+test("discard-guard: **空白の在る folder・`export` した名・git の全体の指定も読む**", () => {
+  for (const c of [`cd "${ODD}/sub" && git restore *irty.txt`, `git -C '${ODD}' checkout -- '*irty.txt'`, `R="${ODD}"; cd "$R/sub" && git restore *irty.txt`, `cd ${ODD.replace(" ", "\\ ")} && git restore '*irty.txt'`,
+    `export R=${REPO}; cd $R/sub && git restore *irty.txt`, `cd ${REPO} && git -c a.b=c restore '*irty.txt'`, `git -c x.y=z -C ${wk} -C r restore '*irty.txt'`, `git --no-pager -C ${REPO} restore '*irty.txt'`,
+    `pushd ${REPO} && pushd ${AWAY} && popd && git restore '*irty.txt'`, `cd ${REPO} && git rm -qf '*irty.txt' 2>&1 | tail -1`,
+    `cd ${REPO} && git status --short | grep "log$"; git restore '*irty.txt'`, `cd ${REPO} && sed -n "3,$" x; timeout 5 git restore '*irty.txt'`]) assert.ok(denied(c, AWAY), c);
+});
+test("discard-guard: **別の folder で、失わない形は型が在っても通す**（`clean` と追跡中の変更・`--staged`・注釈・本文）", () => {
+  for (const c of [`cd "${ODD}" && git clean -fd '*.txt'`, `cd "${ODD}" && git clean -fd -e 'keep*'`, `cd "${ODD}" && git restore --staged '*irty.txt'`, `cd "${ODD}" && git checkout -- sub/dirty.txt # why?`,
+    `cd "${ODD}" && git log -F - <<'X'\ngit restore '*irty.txt'\nX`, `cd "${ODD}" && git clean -nf '*'`,
+    `cd "${ODD}" && grep "a$" x; echo "\ngit restore '*irty.txt'\n"`]) assert.ok(!denied(c, AWAY), c);
+  writeFileSync(join(ODD, "new.tmp"), "x");
+  assert.ok(denied(`cd "${ODD}" && git clean -f '*.tmp'`, AWAY), "追跡していない file は clean で失う");
+  assert.ok(!denied(`cd "${ODD}" && git clean -f '*.tmp' -e 'new*'`, AWAY), "除いた物は残る");
+  spawnSync("git", ["-C", ODD, "add", "sub/dirty.txt"]);
+  assert.ok(!denied(`cd "${ODD}" && git restore '*irty.txt'`, AWAY), "add した中身は index から戻る");
+  assert.ok(denied(`cd "${ODD}" && git checkout HEAD -- '*irty.txt'`, AWAY), "commit から戻すと失う");
+});
+test("discard-guard: **別の folder で、型が変更に触れない形・読めない folder・逃げ道は通す**", () => {
+  for (const c of [`git -C ${REPO} checkout -- *.none`, `cd ${REPO} && git restore *.txt`, `(cd ${REPO} && ls); git restore *irty.txt`, `cd ${REPO} && git checkout -b new`, `cd ${REPO} && git log -- *irty.txt`,
+    `cd "$(pwd)/x" && git restore *irty.txt`, `cd ${REPO}/not-there && git restore *irty.txt`, `cd ${REPO} && git restore *irty.txt # allow DISCARD`]) assert.ok(!denied(c, AWAY), c);
+});
+test("discard-guard: **別の folder で型の無い破棄は止めず、失う変更を行 elsewhere に残す**", () => {
+  for (const c of [`git -C ${REPO} reset --hard`, `cd ${REPO} && git checkout -- sub/dirty.txt`]) {
+    assert.ok(!denied(c, AWAY), c);
+    const row = readFileSync(LOG, "utf-8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((r) => r.rule === "elsewhere").at(-1);
+    assert.ok(row?.decision === "note" && row.files.includes("sub/dirty.txt") && row.place.endsWith("/r"), c);
+    writeFileSync(LOG, readFileSync(LOG, "utf-8").split("\n").filter((l) => !l.includes('"elsewhere"')).join("\n"));
+  }
+});
 //   **The denominator**: reads the rows the checks above left, so run alone it is red /
 //   **分母。** 上の検査が残した行を読むので、この検査だけを選んで走らせると赤になる
 test("discard-guard: **逃げ道で通したことが、判定の記録に残る**（分母）", () => {
