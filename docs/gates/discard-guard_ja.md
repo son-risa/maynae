@@ -11,9 +11,9 @@ git の命令の中には、commit していない作業を、確かめもせず
 | PreToolUse | Bash | 判定 |
 
 ## 止める・知らせる条件
-- 次の 3 つの形を探します: `git reset --hard`、`git checkout <道>`・`git checkout -- <道>`・`git restore <道>`、`git clean -f`。`git -C <folder>` の形も読みます。
+- 次の 4 つの形を探します: `git reset --hard`、`git checkout <道>`・`git checkout -- <道>`・`git restore <道>`、`git rm -f <道>`（file が残る `--cached` は除く）、`git clean -f`。`git -C <folder>` の形も読みます。
 - 命令が走る前に、`git status --porcelain` で変更を数えます（変えた file と、追跡していない file）。捨てるものがあれば止め、名前を全部並べます（規則 `uncommitted`）。何も失わないなら通します（規則 `nothing`）。
-- 道を指定した `checkout`・`restore` は、その道だけを見ます。枝を切り替える・作る命令（`git checkout <枝>`・`-b`・`--orphan`・`--detach`）は捨てる命令とは見ません。
+- 道を指定した `checkout`・`restore`・`rm -f` は、その道だけを見ます。`*`・`?`・`[` の型は、殻と git が読むとおりに読みます。打った所から階層ごとに file に開くならその file、そこに合う物が無いか引用してあれば、git 自身が当てる物（下の階層も含む）です。型と `rm -f` では、追跡している file だけを数えます（追跡していない file に git は触れないため）。もう無い file や、合流で片方が消し、その後だれも直していない file への `rm -f` は、失う物が無いので通します。同じ命令に `git reset --hard` か `git clean -f` が在れば、木の全体を数えます。枝を切り替える・作る命令（`git checkout <枝>`・`-b`・`--orphan`・`--detach`）は捨てる命令とは見ません。
 - git が読めないときは通します（規則 `unknown`）。
 - `git stash`（後で取り戻せる）、`rm`、殻の展開（`$(…)`・変数）で組み立てた命令は止めません。
 

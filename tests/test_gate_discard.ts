@@ -53,7 +53,7 @@ const git = (...a: string[]) => spawnSync("git", ["-C", REPO, ...a], { encoding:
 git("init", "-q");
 git("config", "user.email", "x@y");
 git("config", "user.name", "x");
-for (const n of ["clean.txt", join("sub", "dirty.txt")]) writeFileSync(join(REPO, n), "v1");
+for (const n of ["clean.txt", join("sub", "ok.md"), join("sub", "dirty.txt")]) writeFileSync(join(REPO, n), "v1");
 git("add", "-A");
 git("commit", "-q", "-m", "init");
 writeFileSync(join(REPO, "sub", "dirty.txt"), "v2");
@@ -109,6 +109,60 @@ test("discard-guard: **`git stash` は止めない**（退避であって破棄�
 });
 test("discard-guard: **`allow DISCARD` を書けば通る**（逃げ道が在る）", () => {
   assert.ok(!denied("git reset --hard  # allow DISCARD"));
+});
+//   A pattern that matches no file where the command runs reaches git as it is, and git matches it in the folders below too. In these cases
+//   only sub/dirty.txt is changed / 打った所に合う file が無い型は字のまま git に届き、git は下の階層まで当てる。変更が在るのは sub/dirty.txt だけ
+test("discard-guard: **git に届く `*` の型は、git 自身に当てさせて止める**（下の階層の変更も）", () => {
+  for (const c of ["git checkout -- *irty.txt", "git checkout -- 'sub/*.txt'", "git checkout -- '*.txt'", "git restore s*/dirty.txt", "git restore -- sub/d?rty.txt", "git checkout -- sub/[d]irty.txt"]) {
+    const out = dg(c);
+    assert.ok(out.includes("deny") && out.includes("sub/dirty.txt"), c);
+  }
+});
+test("discard-guard: **殻がここの file に開く型・何にも合わない型は、変更が無ければ通す**", () => {
+  //   *.txt opens to clean.txt here, so sub/dirty.txt is not touched; feature-x is not tracked, so a pattern does not touch it /
+  //   ここでは *.txt は clean.txt に開くので sub/dirty.txt には触れない。feature-x は追跡していないので、型は触れない
+  for (const c of ["git checkout -- *.txt", "git checkout -- *.none", "git checkout -- 'feature-*'", "git checkout -- feature-*", "git restore f*"]) assert.ok(!denied(c), c);
+  //   Opened folder by folder: */*.txt here is only one folder deep, [!x]* is clean.txt, and a path left out does not widen the rest /
+  //   階層ごとに開く: ここの s*/*.md は sub/ok.md だけ、[!x]* は clean.txt だけ。除く道は、ほかの道の範囲を広げない
+  for (const c of ["git checkout -- s*/*.md", "git checkout -- [!x]*.txt", "git checkout -- clean.txt ':!*.md'"]) assert.ok(!denied(c), c);
+});
+test("discard-guard: **空白や日本語の名の file・zsh の `**/` が開く根の file の変更も、型で見落とさない**", () => {
+  const r = join(wk, "names");
+  mkdirSync(join(r, "deep"), { recursive: true });
+  const g = (...a: string[]) => spawnSync("git", ["-C", r, ...a], { encoding: "utf-8" });
+  g("init", "-q");
+  for (const n of ["sp ace.txt", "日本.md", "root.log", join("deep", "a.log")]) writeFileSync(join(r, n), "v1");
+  g("add", "-A"); g("-c", "user.name=x", "-c", "user.email=x@y", "commit", "-q", "-m", "init");
+  for (const n of ["sp ace.txt", "日本.md", "root.log"]) writeFileSync(join(r, n), "v2");
+  for (const [c, n] of [["git checkout -- *.txt", "sp ace.txt"], ["git checkout -- 日*", "日本.md"], ["git checkout -- 日本.md", "日本.md"], ["git checkout -- **/*.log", "root.log"]]) {
+    const out = dg(c, r);
+    assert.ok(out.includes("deny") && out.includes(n), c);
+  }
+});
+test("discard-guard: **変更の在る file への `git rm -f` を止める**（変更の無い file・`--cached`・`-f` なしは通す）", () => {
+  for (const c of ["git rm -f sub/dirty.txt", "git rm -rf sub", "git rm --force -- '*.txt'", "git rm -f *irty.txt"]) assert.ok(denied(c), c);
+  for (const c of ["git rm -f clean.txt", "git rm -f feature-x", "git rm --cached -f sub/dirty.txt", "git rm sub/dirty.txt", "git rm -f sub/dirty.txt # allow DISCARD"]) assert.ok(!denied(c), c);
+});
+test("discard-guard: **失う中身が無い `git rm -f` は通す**（先に消した file・片方が消した衝突の file）。衝突の file を手で直していれば止める", () => {
+  const r = join(wk, "gone");
+  mkdirSync(r, { recursive: true });
+  const g = (...a: string[]) => spawnSync("git", ["-C", r, "-c", "user.name=x", "-c", "user.email=x@y", ...a], { encoding: "utf-8" });
+  g("init", "-q", "-b", "a");
+  for (const n of ["x.txt", "y.txt"]) writeFileSync(join(r, n), "v1");
+  g("add", "-A"); g("commit", "-q", "-m", "1");
+  g("checkout", "-q", "-b", "b"); writeFileSync(join(r, "x.txt"), "v2"); g("commit", "-q", "-a", "-m", "2");
+  g("checkout", "-q", "a"); g("rm", "-q", "x.txt"); g("commit", "-q", "-m", "3"); g("merge", "-q", "b");
+  assert.match(g("status", "--porcelain").stdout, /^DU x\.txt/mu);
+  assert.ok(!denied("git rm -f x.txt", r), "衝突のまま");
+  writeFileSync(join(r, "x.txt"), "by hand");
+  assert.ok(denied("git rm -f x.txt", r), "手で直した後");
+  rmSync(join(r, "y.txt"));
+  for (const c of ["git rm -f y.txt", "git rm -f y*"]) assert.ok(!denied(c, r), c);
+  writeFileSync(join(r, "z.txt"), "only in the index"); g("add", "z.txt"); rmSync(join(r, "z.txt"));
+  assert.ok(denied("git rm -f z.txt", r), "index にだけ在る中身");
+});
+test("discard-guard: **木の全体に効く操作が並ぶとき、もう 1 つの操作の道で範囲を狭めない**", () => {
+  for (const c of ["git rm -f clean.txt && git clean -fd", "git checkout -- clean.txt && git reset --hard"]) assert.ok(denied(c), c);
 });
 //   **The denominator**: reads the rows the checks above left, so run alone it is red /
 //   **分母。** 上の検査が残した行を読むので、この検査だけを選んで走らせると赤になる

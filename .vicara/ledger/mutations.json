@@ -13115,5 +13115,173 @@
   "why": "止められた process の書きかけを、鍵の一覧に出す",
   "by": "maynae",
   "promise": "PRM-557"
+ },
+ {
+  "key": "94f092f8de47d907",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "[\"--untracked-files=no\", \"--\", ...scope.flatMap((s) => handed(cwd, s))]",
+  "replace": "[\"--untracked-files=no\", \"--\", \":(literal)no-such-file\"]",
+  "expect_red": [
+   "TST-3072"
+  ],
+  "why": "型を git に当てさせないと、下の階層の変更を見落とす（2026-12-27 の抜けの形）",
+  "by": "maynae",
+  "promise": "PRM-558"
+ },
+ {
+  "key": "739ec82214358b79",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "if (q) return [q[2]];",
+  "replace": "if (false) return [word];",
+  "expect_red": [
+   "TST-3072"
+  ],
+  "why": "引用した型を引用符ごと名と読み、見落とす",
+  "by": "maynae",
+  "promise": "PRM-558"
+ },
+ {
+  "key": "0a07c7d99e61b317",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "return got.length ? got : [word];",
+  "replace": "return [word];",
+  "expect_red": [
+   "TST-3073"
+  ],
+  "why": "殻がここの file に開く型まで git に当てさせ、触れない file で止める",
+  "by": "maynae",
+  "promise": "PRM-558"
+ },
+ {
+  "key": "2549d8480f39d95f",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "[\"--untracked-files=no\", ",
+  "replace": "[",
+  "expect_red": [
+   "TST-3073"
+  ],
+  "why": "型が触れない、追跡していない file で止める",
+  "by": "maynae",
+  "promise": "PRM-558"
+ },
+ {
+  "key": "6312dbdd67bc1f22",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "if (RM_F.test(cmd)) {",
+  "replace": "if (false) {",
+  "expect_red": [
+   "TST-3074"
+  ],
+  "why": "`git rm -f` を見ない",
+  "by": "maynae",
+  "promise": "PRM-559"
+ },
+ {
+  "key": "9e4d0e5d69037e8b",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "(?![^\\\\n;&|]*--cached${NW})",
+  "replace": "",
+  "expect_red": [
+   "TST-3074"
+  ],
+  "why": "file が残る `--cached` で止める",
+  "by": "maynae",
+  "promise": "PRM-559"
+ },
+ {
+  "key": "7becd3ab3cd92021",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "if (kinds.includes(\"git reset --hard\") || kinds.includes(\"git clean -f\")) { scope = null; gone = []; }",
+  "replace": "",
+  "expect_red": [
+   "TST-3075"
+  ],
+  "why": "並んだ操作の道で、木の全体の変更を見落とす",
+  "by": "maynae",
+  "promise": "PRM-560"
+ },
+ {
+  "key": "c1defd120b0cff05",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "\"--porcelain\", \"-z\", ...only",
+  "replace": "\"--porcelain\", ...only",
+  "expect_red": [
+   "TST-3076"
+  ],
+  "why": "名を `-z` で読まないと、空白や日本語の名が引用符つきで来て、変更を見落とす",
+  "by": "maynae",
+  "promise": "PRM-558"
+ },
+ {
+  "key": "6b4b882ed994a8b6",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "if (word.includes(\"**/\")) return [word, ...handed(cwd, word.replaceAll(\"**/\", \"\"))];",
+  "replace": "",
+  "expect_red": [
+   "TST-3076"
+  ],
+  "why": "zsh の `**/` が 0 階層にも当たるのを見ず、根の file の変更を見落とす",
+  "by": "maynae",
+  "promise": "PRM-558"
+ },
+ {
+  "key": "916bca63a526304d",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "const re = partOf(name);",
+  "replace": "const re = name.includes(\"[\") ? null : partOf(name);",
+  "expect_red": [
+   "TST-3073"
+  ],
+  "why": "`[` の型を開かず git に広く当てさせ、触れない file で止める",
+  "by": "maynae",
+  "promise": "PRM-558"
+ },
+ {
+  "key": "3ed996e0338895f4",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "dirty(cwd, gone, true)",
+  "replace": "dirty(cwd, gone)",
+  "expect_red": [
+   "TST-3074"
+  ],
+  "why": "`git rm -f` が触れない、追跡していない file で止める",
+  "by": "maynae",
+  "promise": "PRM-559"
+ },
+ {
+  "key": "469e6b8afe7ca941",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "if (st === \" D\" || st === \"D \") return true;",
+  "replace": "",
+  "expect_red": [
+   "TST-3077"
+  ],
+  "why": "もう無い file への `git rm -f` で止める",
+  "by": "maynae",
+  "promise": "PRM-559"
+ },
+ {
+  "key": "ba7e2c9645a36adc",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "l.split(\" \")[1] === now)",
+  "replace": "true)",
+  "expect_red": [
+   "TST-3077"
+  ],
+  "why": "衝突の file を手で直した中身を見落とす",
+  "by": "maynae",
+  "promise": "PRM-559"
+ },
+ {
+  "key": "9c025b68f048a169",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "if (!/^(?:DU|UD|DD)$/u.test(st)) return false;",
+  "replace": "if (true) return false;",
+  "expect_red": [
+   "TST-3077"
+  ],
+  "why": "片方が消した衝突を片づける `git rm -f` で止める",
+  "by": "maynae",
+  "promise": "PRM-559"
  }
 ]

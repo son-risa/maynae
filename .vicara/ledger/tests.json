@@ -6434,5 +6434,29 @@
  "TST-3071": {
   "name": "**state store: a write that fails throws and leaves no unfinished file; list() does not name one left by a killed process / 書けなければ例外で、書きかけを残さない。止められた process の書きかけは list() に出ない**",
   "runner": "node"
+ },
+ "TST-3072": {
+  "name": "discard-guard: **git に届く `*` の型は、git 自身に当てさせて止める**（下の階層の変更も）",
+  "runner": "node"
+ },
+ "TST-3073": {
+  "name": "discard-guard: **殻がここの file に開く型・何にも合わない型は、変更が無ければ通す**",
+  "runner": "node"
+ },
+ "TST-3074": {
+  "name": "discard-guard: **変更の在る file への `git rm -f` を止める**（変更の無い file・`--cached`・`-f` なしは通す）",
+  "runner": "node"
+ },
+ "TST-3075": {
+  "name": "discard-guard: **木の全体に効く操作が並ぶとき、もう 1 つの操作の道で範囲を狭めない**",
+  "runner": "node"
+ },
+ "TST-3076": {
+  "name": "discard-guard: **空白や日本語の名の file・zsh の `**/` が開く根の file の変更も、型で見落とさない**",
+  "runner": "node"
+ },
+ "TST-3077": {
+  "name": "discard-guard: **失う中身が無い `git rm -f` は通す**（先に消した file・片方が消した衝突の file）。衝突の file を手で直していれば止める",
+  "runner": "node"
  }
 }
