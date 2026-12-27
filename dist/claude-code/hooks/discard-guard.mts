@@ -49,7 +49,8 @@
 //
 // 発見者: こちら —— 2 回とも自分で消した（2026-08-22 reset --hard ／ 2026-08-23 checkout --）
 import { execFileSync } from "node:child_process";
-import { existsSync, lstatSync, readdirSync, readlinkSync, statSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, lstatSync, readdirSync, readlinkSync, statSync, type Stats } from "node:fs";
 import { deny, falsy, isEntry, PY_WS, recorder, run, text, UTF8, type Payload } from "./lib/gate.mts";
 
 const HOOK = "discard-guard";
@@ -269,11 +270,28 @@ export function dirty(cwd: string, scope: string[] | null, removes = false): [st
   const plain = scope.filter((s) => !GLOB.test(s) && !EXCLUDE.test(QUOTED.exec(s)?.[2] ?? s)).map((s) => QUOTED.exec(s)?.[2] ?? s);
   //   git reads its own patterns and what they leave out; it does not touch a file that it does not track /
   //   型も、除く道も、git 自身に読ませる。追跡していない file に、git は触れない
-  const some = plain.length === scope.length && !removes ? [] : count(cwd, null, ["--untracked-files=no", "--", ...scope.flatMap((s) => handed(cwd, s))]);
+  const some = plain.length === scope.length && !removes ? [] : tracked(cwd, scope);
   const rest = plain.length && !removes ? count(cwd, plain) : [];
   if (some === null || rest === null) return null;
   if (removes) return some.filter(([, n, st]) => !gitHas(cwd, n, st));
   return plain.length === scope.length ? [...some, ...rest] : [...some, ...rest.filter(([k]) => k === "追跡外")];
+}
+/** The tracked changes that the words match. git refuses all of them when one is outside the repository (a word of a comment, another path of
+ *  the line: 2026-12-28, `git checkout -- a.log # see /tmp/*.log` passed), so then each is asked alone; null only when none can be read /
+ *  語が当たる、追跡している file の変更。repo の外の語が 1 つ在ると git は全部を断る（注釈の語や、並んだ別の道。2026-12-28:
+ *  `git checkout -- a.log # see /tmp/*.log` を通した）ので、そのときは 1 語ずつ聞く。1 つも読めないときだけ null */
+function tracked(cwd: string, scope: string[]): [string, string, string][] | null {
+  const ask = (words: string[]) => count(cwd, null, [KNOWN, "--", ...words.flatMap((s) => handed(cwd, s))]);
+  const got = ask(scope);
+  if (got !== null) return got;
+  const each = eachWord(scope, ask);
+  return each.length ? [...new Map(each.flat().map((x) => [x[1], x])).values()] : null;
+}
+/** Each word asked alone, with what the command leaves out; what git still refuses is dropped /
+ *  1 語ずつ、除く道を添えて聞く。それでも git が断る語は落とす */
+function eachWord<T>(words: string[], ask: (ws: string[]) => T | null): T[] {
+  const not = words.filter((s) => EXCLUDE.test(QUOTED.exec(s)?.[2] ?? s));
+  return words.filter((s) => !not.includes(s)).map((s) => ask([s, ...not]) ?? ask([s])).filter((x) => x !== null);
 }
 /** Is there nothing for `git rm -f` to lose: the file is gone already, or, in a conflict where one side deleted it, it is still the other
  *  side's committed version / `git rm -f` で失う物が無いか: file がもう無い。片方が消した衝突では、もう片方の commit 済みの中身のまま */
@@ -341,7 +359,8 @@ function read(cmd: string, cwd: unknown): Read {
 /** The changes they would lose where they run; null when git cannot be read / それが走る場所で失われる変更。git が読めなければ null */
 function lost(cwd: string, { scope, gone }: Read): [string, string, string?][] | null {
   const thrown = scope || !gone.length ? dirty(cwd, scope) : [], removed = gone.length ? dirty(cwd, gone, true) : [];
-  return thrown && removed && [...thrown, ...removed.filter(([, n]) => !thrown.some(([, m]) => m === n))];
+  const all = [...new Map([...thrown ?? [], ...removed ?? []].map((x) => [x[1], x])).values()];
+  return all.length || (thrown && removed) ? all : null;   // what one of the two could not read does not hide the other / 片方が読めなくても、もう片方は見る
 }
 type Word = { v: string; glob: boolean };   // glob: a pattern the shell opens (not quoted) / 殻が開く型（引用なし）
 type Call = { place: string; shell: string | null; args: Word[] };
@@ -350,8 +369,8 @@ type Call = { place: string; shell: string | null; args: Word[] };
  *  A folder that the command does not tell (`$(…)`, a name set elsewhere) or that is not there yet is left out /
  *  命令のうち、会話の folder でただ走るのではない git（`cd <dir>`・`git -C <dir>`）。`shell` は殻の居る所（型を開く所）、`place` は git が読む所。
  *  引用・注釈・ヒアドキュメント・git の全体の指定は、殻と git が読むとおりに読む。命令から分からない folder（`$(…)`・よそで決めた名）と、
- *  まだ無い folder は入れない */
-function elsewhere(cmd: string, cwd: string): Call[] {
+ *  まだ無い folder は入れない。`own`: the calls in the session's folder instead / 会話の folder で走る物の方を返す */
+function elsewhere(cmd: string, cwd: string, own = false): Call[] {
   const from = pyRealpath(cwd), out: Call[] = [], back: (string | null)[] = [], pushed: (string | null)[] = [], docs: string[] = [];
   const names = new Map<string, string>([["HOME", process.env.HOME ?? "$"]]);
   let here: string | null = from, prev: string | null = null, ws: Word[] = [], w: Word | null = null, redir = "";
@@ -387,7 +406,7 @@ function elsewhere(cmd: string, cwd: string): Call[] {
         else if (a[i].v === "-c") i++;
         else if (/^--(?:git-dir|work-tree)/u.test(a[i].v)) return;
       }
-      if (at !== null && (at !== from || here !== from)) out.push({ place: at, shell: here, args: a.slice(i) });
+      if (at !== null && (at !== from || here !== from) !== own) out.push({ place: at, shell: here, args: a.slice(i) });
     }
   };
   //   `$name` as this command set it; anything else that the shell works out becomes `$`, which no folder is read from /
@@ -435,22 +454,80 @@ function elsewhere(cmd: string, cwd: string): Call[] {
   return out;
 }
 const KNOWN = "--untracked-files=no";   // only files that git tracks / 追跡している file だけ
-type Discard = { kind: string; paths: string[]; pattern: boolean; rows: () => [string, string, string?][] };
+/** The commit that a word names, or null: `-` is the branch before, `A...B` where the two part /
+ *  語が指す commit。無ければ null。`-` は 1 つ前の枝、`A...B` は 2 つの分かれ目 */
+function commitOf(place: string, name: string): string | null {
+  const two = /^(.*)\.\.\.(.*)$/su.exec(name);
+  const got = two ? git(place, "merge-base", two[1] || "HEAD", two[2] || "HEAD") : git(place, "rev-parse", "--verify", "-q", name === "-" ? "@{-1}" : name);
+  return got?.trim() || null;
+}
+/** The files that git does not track and a checkout from `tree` writes over: in the commit, not in the index, and here with other content. An
+ *  ignored file counts too, since git writes over it without a word (2026-12-28: a name with `[` in it was read as a pattern, and a pattern
+ *  counted tracked files only) / 追跡していない file のうち、`tree` からの checkout が上書きする物。その commit に在り、index に無く、手元に別の中身で
+ *  在る。無視される file も黙って上書きされるので数える（2026-12-28: `[` の在る名は型と読まれ、型は追跡している file だけを数えていた） */
+function over(place: string, tree: string, words: string[]): [string, string, string?][] {
+  const from = commitOf(place, tree);
+  //   git refuses the whole checkout when a path is outside the repository, so nothing is lost then / 道が repo の外なら git は checkout ごと断り、何も失わない
+  const got = from === null ? "" : git(place, "diff-index", "--cached", "--no-renames", "--no-abbrev", "--diff-filter=D", "-z", from, "--", ...words) ?? "";
+  if (!got) return [];
+  const top = (git(place, "rev-parse", "--show-toplevel") ?? "").replace(STRIP, "") || place;
+  const seen = new Map<string, Stats | null>();
+  const look = (n: string): Stats | null => {
+    if (!seen.has(n)) { let st: Stats | null = null; try { st = lstatSync(pyJoin(top, n)); } catch { /* not here / 無い */ } seen.set(n, st); }
+    return seen.get(n)!;
+  };
+  //   What stands in the way of each name: the file itself, or a file or a link where the commit has a folder /
+  //   それぞれの名の場所に在る物。その file か、commit では folder の所に在る file・リンク
+  const here = new Map<string, { st: Stats; sha: string }>();
+  for (const [, sha, n] of got.matchAll(/:\d+ \d+ (\w+) \w+ D\0([^\0]+)\0/gu)) {
+    const parts = n.split("/");
+    for (let i = 1; i <= parts.length; i++) {
+      const p = parts.slice(0, i).join("/"), st = look(p);
+      if (st?.isDirectory()) continue;
+      if (st) here.set(p, { st, sha: i === parts.length ? sha : "" });
+      break;
+    }
+  }
+  if (!here.size) return [];
+  //   A tracked file can stand there too: a name that differs in case only, or a file where the commit has a folder. Only its change is lost /
+  //   追跡している file が在ることもある（大文字と小文字だけが違う名、commit では folder の所の file）。失うのはその変更だけ
+  const known = new Map<string, string[]>();
+  for (const n of (git(top, "ls-files", "-z") ?? "").split("\0")) { const k = n.toLowerCase(); known.set(k, [...known.get(k) ?? [], n]); }
+  const loose: [string, { st: Stats; sha: string }][] = [], ours: string[] = [];
+  for (const [n, x] of here) {
+    const t = known.get(n.toLowerCase())?.find((k) => { const st = look(k); return st?.ino === x.st.ino && st.dev === x.st.dev; });
+    if (t === undefined) loose.push([n, x]); else ours.push(`:(literal)${t}`);
+  }
+  //   The same content is not lost. Past MANY it is not compared / 中身が同じなら失わない。MANY を越えたら比べない
+  const files = loose.filter(([, x]) => x.sha && x.st.isFile()).map(([n]) => n);
+  const now = files.length && files.length <= MANY ? (git(top, "hash-object", "--", ...files) ?? "").split("\n") : [];
+  const same = ([n, { st, sha }]: [string, { st: Stats; sha: string }]): boolean => {
+    if (!st.isSymbolicLink()) return now[files.indexOf(n)] === sha;
+    const to = readlinkSync(pyJoin(top, n), { encoding: "buffer" });
+    return createHash(sha.length === 64 ? "sha256" : "sha1").update(`blob ${to.length}\0`).update(to).digest("hex") === sha;
+  };
+  return [...loose.filter((x) => !same(x)).map(([n]): [string, string] => ["追跡外", n]), ...(ours.length ? count(top, null, [KNOWN, "--", ...ours]) ?? [] : [])];
+}
+type Discard = { kind: string; paths: string[]; pattern: boolean; rows: () => [string, string, string?][]; wipes?: () => [string, string, string?][] };
 /** What one git call elsewhere throws away, or null when it is not a discard / 別の folder の git 1 つが捨てる物。捨てる操作でなければ null */
 function discardOf({ place, shell, args }: Call): Discard | null {
   const verb = args[0]?.v, cut = args.findIndex((x) => x.v === "--"), opts: string[] = [], bare: Word[] = [], left: string[] = [];
-  const takes = verb === "clean" ? /^(?:-[a-zA-Z]*e|--exclude)$/u : /^(?:-s|--source)$/u;
+  const takes = /^(?:-[a-zA-Z]*e|--exclude)$/u;
   for (let i = 1; i < (cut < 0 ? args.length : cut); i++) {
     const v = args[i].v;
     if (!v.startsWith("-") || v === "-") { bare.push(args[i]); continue; }
+    //   `-Ws o`, `-SWso`, `--sourc=o`: short options written together, a long one cut short / まとめて書いた短い指定と、縮めた長い指定
+    const from = verb === "restore" ? /^-([a-rt-zA-Z]*)s(.*)$/su.exec(v) ?? /^--so(?:u|ur|urc|urce)?()(?:=(.*))?$/su.exec(v) : null;
+    if (from) { if (from[1]) opts.push(`-${from[1]}`); left.push(from[2] || (args[++i]?.v ?? "")); continue; }
     opts.push(v);
-    if (takes.test(v)) left.push(args[++i]?.v ?? ""); else if (v.startsWith("--exclude=")) left.push(v.slice(10));
+    if (verb === "clean" && takes.test(v)) left.push(args[++i]?.v ?? ""); else if (v.startsWith("--exclude=")) left.push(v.slice(10));
   }
   const has = (short: string, long: string): boolean => opts.some((o) => o.split("=")[0] === long || (short !== "" && /^-[a-zA-Z]/u.test(o) && o.includes(short)));
   let given = [...(verb === "checkout" && cut >= 0 ? [] : bare), ...(cut < 0 ? [] : args.slice(cut + 1))];
+  const words = (): string[] => given.flatMap((g) => g.glob && shell !== null ? handed(shell, g.v) : [g.v]);
   const all = (kind: string, rows: (ws: string[]) => [string, string, string?][]): Discard =>
-    ({ kind, paths: given.map((g) => g.v), pattern: given.some((g) => GLOB.test(g.v)), rows: () => rows(given.flatMap((g) => g.glob && shell !== null ? handed(shell, g.v) : [g.v])) });
-  const tracked = (ws: string[]): [string, string, string][] => count(place, null, [KNOWN, "--", ...ws]) ?? [];
+    ({ kind, paths: given.map((g) => g.v), pattern: given.some((g) => GLOB.test(g.v)), rows: () => rows(words()) });
+  const known = (ws: string[]): [string, string, string][] => count(place, null, [KNOWN, "--", ...ws]) ?? [];
   if (verb === "reset" && has("", "--hard")) { given = []; return all("git reset --hard", () => count(place, null, [KNOWN]) ?? []); }
   if (verb === "clean" && has("f", "--force") && !has("n", "--dry-run") && !has("X", "")) return all("git clean -f", (ws) => {
     //   Only what git does not track goes; without -d and without a path, a whole folder of such files stays /
@@ -458,18 +535,19 @@ function discardOf({ place, shell, args }: Call): Discard | null {
     const got = git(place, "ls-files", "-z", "--others", "--exclude-standard", ...(ws.length ? [] : ["--directory"]), ...left.map((e) => `--exclude=${e}`), "--", ...ws) ?? "";
     return got.split("\0").filter((n) => n && (ws.length || has("d", "") || !n.endsWith("/"))).map((n) => ["追跡外", n]);
   });
-  if (verb === "rm" && given.length && has("f", "--force") && !has("n", "--dry-run") && !has("", "--cached")) return all("git rm -f", (ws) => tracked(ws).filter(([, n, st]) => !gitHas(place, n, st)));
+  if (verb === "rm" && given.length && has("f", "--force") && !has("n", "--dry-run") && !has("", "--cached")) return all("git rm -f", (ws) => known(ws).filter(([, n, st]) => !gitHas(place, n, st)));
   if (verb === "restore" && has("S", "--staged") && !has("W", "--worktree")) return null;   // the file itself is left / file そのものは残る
   if (verb === "checkout" && opts.some((o) => /^(?:-[bB]|--orphan|--detach)$/u.test(o))) return null;
   if ((verb !== "restore" && verb !== "checkout") || !given.length) return null;
-  let tree = verb === "restore" ? has("s", "--source") || has("S", "--staged") : cut >= 0 && bare.length > 0;
-  if (verb === "checkout" && cut < 0 && !GLOB.test(given[0].v) && git(place, "rev-parse", "--verify", "-q", given[0].v) !== null) {
-    given = given.slice(1); tree = true;
+  let tree = verb === "restore" ? left.at(-1) ?? (has("S", "--staged") ? "HEAD" : "") : cut >= 0 ? bare[0]?.v ?? "" : "";
+  if (verb === "checkout" && cut < 0 && !GLOB.test(given[0].v) && commitOf(place, given[0].v) !== null) {
+    tree = given[0].v; given = given.slice(1);
     if (!given.length) return null;   // a branch or commit / 枝・コミット
   }
   //   Without a commit the files come back from the index, so what is staged and not changed since is kept /
   //   commit を指さなければ index から戻るので、add した後に変えていない物は残る
-  return all("git checkout/restore <path>", (ws) => tracked(ws).filter(([, , st]) => tree || st[1] !== " "));
+  const wipes = tree ? () => over(place, tree, words()) : undefined;
+  return { ...all("git checkout/restore <path>", (ws) => [...new Map([...known(ws).filter(([, , st]) => tree || st[1] !== " "), ...(wipes?.() ?? [])].map((x) => [x[1], x])).values()]), wipes };
 }
 
 function main(d: Payload): void {
@@ -511,7 +589,11 @@ function main(d: Payload): void {
 
   //   A cwd that is not a string: git cannot be read, so it passes as unknown (Python's subprocess failed the same way) /
   //   文字列でない cwd は git が読めないので unknown で通す（Python の subprocess も同じく落ちて None）
-  const rows = typeof cwd !== "string" ? null : lost(cwd, { kinds, scope, gone });
+  let rows = typeof cwd !== "string" ? null : lost(cwd, { kinds, scope, gone });
+  if (typeof cwd === "string") for (const c of elsewhere(cmd, cwd, true)) {
+    const more = c.args[0]?.v === "checkout" || c.args[0]?.v === "restore" ? discardOf(c)?.wipes?.().filter(([, n]) => !rows?.some(([, m]) => m === n)) ?? [] : [];
+    if (more.length) rows = [...rows ?? [], ...more];
+  }
   if (gone.length) scope = [...(scope ?? []), ...gone];
   if (rows === null) { record(d, "pass", "unknown", { kinds }); return; }   // cannot judge: pass / 判定できない → 通す
   if (!rows.length) { record(d, "pass", "nothing", { kinds, scope }); return; }

@@ -6518,5 +6518,17 @@
  "TST-3106": {
   "name": "的の選び方: **Linux で当てない的は、中身の指紋と理由を名指した物だけで、どれも今の台帳に在る**",
   "runner": "node"
+ },
+ "TST-3107": {
+  "name": "discard-guard: **git が受け取らない道が並んでも、読める道の変更は止める**（注釈の語・並んだ別の命令の、木の外の型）",
+  "runner": "node"
+ },
+ "TST-3108": {
+  "name": "discard-guard: **commit を指した `checkout`・`restore` が上書きする、追跡していない file も止める**（`[` の在る名・型・まだ追跡の無い folder の中・無視される file。その commit に無い名と、中身が同じ物は通す）",
+  "runner": "node"
+ },
+ "TST-3109": {
+  "name": "discard-guard: **commit を指した上書きは、その名の場所に実際に在る物で判じる**（folder の所に在る file・大文字と小文字だけが違う名・同じ先を指すリンク。変更の無い追跡中の file では止めない）",
+  "runner": "node"
  }
 }

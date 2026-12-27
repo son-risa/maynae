@@ -4708,5 +4708,59 @@
    "subject": "a list that misses targets reads the same as a pull request that concerns none"
   },
   "check": "的の選び方: **分からない所が在れば 2 で終わり、一覧を書かない**（終わりまで走らない試験の file・在りかの無い比べる先・鍵の無い的）"
+ },
+ "PRM-573": {
+  "text": "discard-guard は、捨てる命令の道のうち git が受け取らない物（repo の外の道、注釈の中の語）が在っても、ほかの道を 1 つずつ数え、捨てられる変更が在れば止める。並んだ `git restore` と `git rm -f` の片方が読めないときも、もう片方で判じる",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "discard-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "20c30c8",
+   "date": "2026-12-28",
+   "subject": "git refuses every path when one is outside the repository, and the gate read that as \"cannot tell\" and passed (since #115; found while comparing reviewers)"
+  },
+  "check": "discard-guard: **git が受け取らない道が並んでも、読める道の変更は止める**（注釈の語・並んだ別の命令の、木の外の型）"
+ },
+ "PRM-574": {
+  "text": "discard-guard は、commit を指した `git checkout <commit> -- <道>`・`git restore --source=<commit>` が、追跡していない file を上書きするとき（その commit に同じ名が、別の中身で在るとき）に止める。名に `[` が在る file、型で当たる file、まだ追跡の無い folder の中の file、無視される file も数える。型で当てたときは、その commit に無い名の file（残る）と、中身が同じ file（失わない）を数えない。型を使わずに名指しした file は、`git status` にその名で出る追跡外の物なら、中身を比べずに数える（PRM-558 の「追跡していない file だけでは止めない」の、commit を指したときの例外）",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "discard-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "20c30c8",
+   "date": "2026-12-28",
+   "subject": "a file name with `[` in it is read as a pattern, and a pattern counted tracked files only, so a checkout from another commit wrote over an untracked file"
+  },
+  "check": "discard-guard: **commit を指した `checkout`・`restore` が上書きする、追跡していない file も止める**（`[` の在る名・型・まだ追跡の無い folder の中・無視される file。その commit に無い名と、中身が同じ物は通す）"
+ },
+ "PRM-575": {
+  "text": "discard-guard は、commit を指した上書きを、その名の場所に実際に在る file かリンクで判じる。commit では folder の所に在る file やリンクは、消えるので数える。追跡している file が在るとき（大文字と小文字だけが違う名を含む）は、変更が在るときだけ数える。型で当てたとき、同じ先を指すリンクは数えない。逆に、commit では file の所に folder が在る形は、中の追跡していない file が消えるのを見落とすことが在る（例: 型で当てたとき）",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "discard-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "20c30c8",
+   "date": "2026-12-28",
+   "subject": "found in review: a file where the commit has a folder made the gate crash, and a name that differs in case only stopped a clean tree"
+  },
+  "check": "discard-guard: **commit を指した上書きは、その名の場所に実際に在る物で判じる**（folder の所に在る file・大文字と小文字だけが違う名・同じ先を指すリンク。変更の無い追跡中の file では止めない）"
  }
 }
