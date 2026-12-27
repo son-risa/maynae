@@ -336,7 +336,7 @@
    },
    "when": {
     "ja": "git checkout -- ・git restore・git reset --hard・git clean -f などの捨てる命令で、捨てる範囲に未コミットの変更が在るとき。",
-    "en": "A discarding command (git checkout --, git restore, git reset --hard, git clean -f and so on) would throw away uncommitted changes in its scope."
+    "en": "A discarding command (git checkout --, git restore, git reset --hard, git rm -f, git clean -f and so on) would throw away uncommitted changes in its scope."
    },
    "decision": "止める",
    "opener": {
@@ -347,8 +347,8 @@
      "en": "The same command text (tool_input.command). Claude writes it itself"
     }
    },
-   "at": "packages/core/hooks/discard-guard.mts:273",
-   "why": "discard-guard.mts:265 で ALLOW を命令の文に当て、271 で変更が無ければ pass、273 で deny uncommitted を記録するのを読んだ",
+   "at": "packages/core/hooks/discard-guard.mts:359",
+   "why": "discard-guard.mts:348 で ALLOW を命令の文に当て、357 で変更が無ければ pass、359 で deny uncommitted を記録するのを読んだ",
    "doubt": {
     "ja": "README_ja.md:23 は allow DISCARD を人の一言のように書くが、コードは命令の文を読むので Claude が自分で書ける。git stash は止めない（取り戻せるため、discard-guard.mts:21）。",
     "en": "README_ja.md:23 describes allow DISCARD as a person's word, but the code reads the command text, so Claude can write it itself. git stash is not stopped (it can be undone, discard-guard.mts:21)."
@@ -375,8 +375,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/discard-guard.mts:270",
-   "why": "discard-guard.mts:270 の pass unknown を見た",
+   "at": "packages/core/hooks/discard-guard.mts:356",
+   "why": "discard-guard.mts:356 の pass unknown を見た",
    "doubt": {
     "ja": "判じられないときは通す（開いたまま）。",
     "en": "When it cannot judge, it passes (fails open)."
@@ -689,8 +689,8 @@
    "at": "packages/core/hooks/transcript-guard.mts:293",
    "why": "transcript-guard.mts:292 not_transcript が skip、293 が deny transcript_write。文に「通す語はありません」と在る",
    "doubt": {
-    "ja": "門の文（gate_messages.json の transcript-guard.transcript_write）は「門は利用者の一言（allow DISCARD など）を記録から読む」と書くが、allow DISCARD は記録でなく命令の文から読む（discard-guard.mts:265）。記録から読むのは allow NPM と allow ROUND。",
-    "en": "The gate's message says gates read the user's word (allow DISCARD and so on) from the transcript, but allow DISCARD is read from the command text (discard-guard.mts:265). Only allow NPM and allow ROUND are read from the transcript."
+    "ja": "門の文（gate_messages.json の transcript-guard.transcript_write）は「門は利用者の一言（allow DISCARD など）を記録から読む」と書くが、allow DISCARD は記録でなく命令の文から読む（discard-guard.mts:348）。記録から読むのは allow NPM と allow ROUND。",
+    "en": "The gate's message says gates read the user's word (allow DISCARD and so on) from the transcript, but allow DISCARD is read from the command text (discard-guard.mts:348). Only allow NPM and allow ROUND are read from the transcript."
    }
   },
   {

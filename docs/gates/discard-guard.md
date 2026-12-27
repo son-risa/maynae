@@ -11,9 +11,9 @@ Some git commands throw away work that is not committed, without asking and with
 | PreToolUse | Bash | decides |
 
 ## When it stops or tells
-- It looks for three forms: `git reset --hard`, `git checkout <path>` / `git checkout -- <path>` / `git restore <path>`, and `git clean -f`. `git -C <dir>` is read too.
+- It looks for four forms: `git reset --hard`, `git checkout <path>` / `git checkout -- <path>` / `git restore <path>`, `git rm -f <path>` (not with `--cached`, which keeps the file), and `git clean -f`. `git -C <dir>` is read too.
 - Before such a command runs, it counts the changes with `git status --porcelain` (changed files and untracked files). If there is something, it stops and lists every name (rule `uncommitted`). If nothing would be lost, it passes (rule `nothing`).
-- For `checkout` and `restore` with paths, it looks only at those paths. Switching or making a branch (`git checkout <branch>`, `-b`, `--orphan`, `--detach`) is not a discard.
+- For `checkout`, `restore` and `rm -f` with paths, it looks only at those paths. A pattern (`*`, `?`, `[`) is read as the shell and git read it: the files it opens to where the command runs, folder by folder, or, when it matches none there or is quoted, what git itself matches in the folders below too. Only tracked files count for a pattern and for `rm -f`, since git leaves the others alone. `rm -f` of a file that is already gone, or that one side of a merge deleted and nobody edited since, loses nothing and passes. When `git reset --hard` or `git clean -f` is in the same command, the whole tree is counted. Switching or making a branch (`git checkout <branch>`, `-b`, `--orphan`, `--detach`) is not a discard.
 - When git cannot be read, it passes (rule `unknown`).
 - It does not stop `git stash` (the work can be taken back), `rm`, or a command built by shell expansion (`$(…)`, variables).
 

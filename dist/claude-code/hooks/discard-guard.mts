@@ -44,7 +44,7 @@
 //
 // 発見者: こちら —— 2 回とも自分で消した（2026-08-22 reset --hard ／ 2026-08-23 checkout --）
 import { execFileSync } from "node:child_process";
-import { lstatSync, readlinkSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, readlinkSync } from "node:fs";
 import { deny, falsy, isEntry, PY_WS, recorder, run, text, UTF8, type Payload } from "./lib/gate.mts";
 
 const HOOK = "discard-guard";
@@ -80,9 +80,12 @@ const NW = "(?![\\p{L}\\p{N}_])";    // Python's \b after a word character / 字
 //   改行も区切りに数える（branch-guard が 2026-08-21 に踏んだ形。`^` は文字列の先頭であって行頭ではない）
 const SEP = `(?:^|[\\n;&|]${S}*)`;
 const GIT = `git${S}+(?:-C${S}+${NS}+${S}+)?`;
-//   The three forms that throw away. `git stash` is not one (it keeps the work) / 捨てる 3 形。`git stash` は入れない（退避であって破棄ではない）
+//   The four forms that throw away. `git stash` is not one (it keeps the work) / 捨てる 4 形。`git stash` は入れない（退避であって破棄ではない）
 const RESET_HARD = new RegExp(`${SEP}${GIT}reset${NW}[^\\n;&|]*--hard${NW}`, "u");
 const CHECKOUT_P = new RegExp(`${SEP}${GIT}(?:checkout|restore)${NW}`, "u");
+//   `git rm -f` deletes a changed file without asking (without -f git refuses it itself; --cached keeps the file) /
+//   `git rm -f` は変更の在る file を確認なしに消す（-f が無ければ git 自身が断る。--cached は file を残す）
+const RM_F = new RegExp(`${SEP}${GIT}rm${NW}(?![^\\n;&|]*--cached${NW})[^\\n;&|]*${S}(?:-[a-zA-Z]*f[a-zA-Z]*|--force)${NW}`, "u");
 const CLEAN_F = new RegExp(`${SEP}${GIT}clean${NW}[^\\n;&|]*-[a-zA-Z]*f`, "u");
 
 const ALLOW = new RegExp(`(?<![\\p{L}\\p{N}_])allow${S}+DISCARD${NW}`, "u");
@@ -128,6 +131,7 @@ export function pathsOf(cmd: string, verb: string, cwd: unknown): string[] | nul
       if (rest.some((o) => ["-b", "-B", "--orphan", "--detach"].includes(o))) return null;
       if (rest.includes("--")) return rest.slice(rest.indexOf("--") + 1).filter((y) => !y.startsWith("-"));
       const bare = rest.filter((y) => !y.startsWith("-"));
+      if (verb === "rm") return bare.length ? bare : null;
       if (verb === "restore") return bare.length ? bare : null;
       if (bare.length === 1 && git(cwd, "rev-parse", "--verify", "-q", bare[0]) !== null) return null;   // a branch or commit / 枝・コミット
       return bare.length ? bare : null;
@@ -203,22 +207,94 @@ export function pyRealpath(p: string): string {
   return pyNormpath(path.startsWith("/") ? path : pyJoin(process.cwd(), path));
 }
 
-/** Count what would be thrown away; every name, not cut. null when git cannot be read /
- *  捨てられるものを数える。名前を全部返す（切らない）。git が読めなければ null */
-export function dirty(cwd: string, scope: string[] | null): [string, string][] | null {
-  const out = git(cwd, "status", "--porcelain");
+const GLOB = /[*?[]/u;
+const QUOTED = /^(["'])(.*)\1$/u;
+const EXCLUDE = /^:(?:[!^]|\(exclude\))/u;
+const MANY = 2000;
+/** One part of a pattern as a regular expression: `*`, `?`, `[abc]`, `[!abc]` / 型の 1 つの部分を正規表現に */
+function partOf(p: string): RegExp | null {
+  let re = "";
+  for (let i = 0; i < p.length; i++) {
+    const c = p[i];
+    if (c === "*") { if (p[i - 1] !== "*") re += ".*"; continue; }
+    if (c === "?") { re += "."; continue; }
+    const m = c === "[" ? /^\[([!^]?)(\]?[^\]]*)\]/u.exec(p.slice(i)) : null;
+    if (m) { re += `[${m[1] ? "^" : ""}${m[2].replace(/[\\[\]^&~]/gu, "\\$&")}]`; i += m[0].length - 1; continue; }
+    re += c.replace(/[\\^$.*+?()[\]{}|/]/u, "\\$&");
+  }
+  try { return new RegExp(`^${re}$`, "su"); } catch { return null; }
+}
+/** The words a shell would hand to git for one path of the command. A pattern that matches nothing where the command runs is handed over as
+ *  it is (bash; zsh with no_nomatch), and then **git itself matches it, in every folder below** (2026-12-27: `git checkout -- *.log` with no
+ *  .log here threw away sub/a.log, and this gate looked for a file named `*.log`). The pattern is opened folder by folder, as a shell does. A
+ *  word with `**`, a backslash or too many files goes to git too, which matches the same files or more /
+ *  殻が git に渡す語。ここに合う file が無い型は字のまま渡り（bash。zsh では no_nomatch のとき）、**git 自身が下の階層まで当てる**（2026-12-27:
+ *  ここに .log が無い所の `git checkout -- *.log` が sub/a.log を捨て、この門は `*.log` という名の file を探していた）。型は殻と同じに、
+ *  階層ごとに開く。`**`・逆斜線の在る語と、開く file が多すぎる語は git にも渡す（git は同じ物か、それより広く当てる） */
+function handed(cwd: string, word: string): string[] {
+  const q = QUOTED.exec(word);
+  if (q) return [q[2]];   // quoted: the shell does not match it / 引用の中は殻が当てない
+  if (!GLOB.test(word) || word.startsWith(":") || word.includes("\\")) return [word];
+  //   zsh also reads **/ as no folder at all, git does not / zsh の **/ は 0 階層にも当たるが、git は当てない
+  if (word.includes("**/")) return [word, ...handed(cwd, word.replaceAll("**/", ""))];
+  let got = [""];
+  for (const part of word.split(/(?<=\/)/u)) {
+    const name = part.replace(/\/$/u, ""), tail = part.slice(name.length);
+    if (!GLOB.test(name)) { got = got.map((g) => g + part); continue; }
+    const re = partOf(name);
+    if (re === null) return [word];
+    got = got.flatMap((g) => {
+      try {
+        return readdirSync(pyJoin(cwd, g || "."), { withFileTypes: true })
+          .filter((e) => re.test(e.name) && (name.startsWith(".") || !e.name.startsWith(".")) && (!tail || e.isDirectory() || e.isSymbolicLink())).map((e) => g + e.name + tail);
+      } catch { return []; }
+    });
+    if (got.length > MANY) return [word];
+  }
+  if (word.split("/").some((p) => GLOB.test(p)) && !GLOB.test(word.slice(word.lastIndexOf("/") + 1))) got = got.filter((g) => existsSync(pyJoin(cwd, g)));
+  return got.length ? got : [word];
+}
+
+/** Count what would be thrown away; every name, not cut. null when git cannot be read. `removes`: the paths are those of `git rm`, which
+ *  leaves what git does not track /
+ *  捨てられるものを数える。名前を全部返す（切らない）。git が読めなければ null。`removes` は道が `git rm` の物のとき（追跡していない file は残る） */
+export function dirty(cwd: string, scope: string[] | null, removes = false): [string, string, string?][] | null {
+  if (!scope?.length) return count(cwd, null);
+  const plain = scope.filter((s) => !GLOB.test(s) && !EXCLUDE.test(QUOTED.exec(s)?.[2] ?? s)).map((s) => QUOTED.exec(s)?.[2] ?? s);
+  //   git reads its own patterns and what they leave out; it does not touch a file that it does not track /
+  //   型も、除く道も、git 自身に読ませる。追跡していない file に、git は触れない
+  const some = plain.length === scope.length && !removes ? [] : count(cwd, null, ["--untracked-files=no", "--", ...scope.flatMap((s) => handed(cwd, s))]);
+  const rest = plain.length && !removes ? count(cwd, plain) : [];
+  if (some === null || rest === null) return null;
+  if (removes) return some.filter(([, n, st]) => !gitHas(cwd, n, st));
+  return plain.length === scope.length ? [...some, ...rest] : [...some, ...rest.filter(([k]) => k === "追跡外")];
+}
+/** Is there nothing for `git rm -f` to lose: the file is gone already, or, in a conflict where one side deleted it, it is still the other
+ *  side's committed version / `git rm -f` で失う物が無いか: file がもう無い。片方が消した衝突では、もう片方の commit 済みの中身のまま */
+function gitHas(cwd: string, name: string, st: string): boolean {
+  if (st === " D" || st === "D ") return true;
+  if (!/^(?:DU|UD|DD)$/u.test(st)) return false;
+  const top = (git(cwd, "rev-parse", "--show-toplevel") ?? "").replace(STRIP, "") || cwd;
+  if (!existsSync(pyJoin(top, name))) return true;
+  const now = (git(top, "hash-object", "--", name) ?? "").trim(), sides = git(top, "ls-files", "-u", "--", `:(literal)${name}`) ?? "";
+  return now !== "" && sides.split("\n").some((l) => /^\d+ \S+ [23]\t/u.test(l) && l.split(" ")[1] === now);
+}
+function count(cwd: string, scope: string[] | null, only: string[] = []): [string, string, string][] | null {
+  //   -z: names as they are. Without it a name with a space or a letter outside ASCII comes in quotes and matches nothing /
+  //   -z は名をそのまま返す。無いと、空白や日本語の名が引用符つきで来て、どれとも合わない
+  const out = git(cwd, "status", "--porcelain", "-z", ...only);
   if (out === null) return null;   // cannot judge / 判定できない
-  let rows: [string, string][] = [];
-  for (const line of out.split("\n")) {
-    if (!line.replace(STRIP, "")) continue;
-    const cps = Array.from(line);
-    const st = cps.slice(0, 2).join("");
-    const name = cps.slice(3).join("");
+  let rows: [string, string, string][] = [];
+  const parts = out.split("\0");
+  for (let i = 0; i < parts.length; i++) {
+    const st = parts[i].slice(0, 2), name = parts[i].slice(3);
+    if (/[RC]/u.test(st)) i++;   // the old name of a rename follows / 改名は、次に前の名が来る
+    if (!name) continue;
     let kind: string;
     if (st === "??") kind = "追跡外";
     else if (/[MADR]/u.test(st)) kind = "変更";
     else continue;
-    rows.push([kind, name.replace(STRIP, "")]);
+    rows.push([kind, name, st]);
   }
   if (scope && scope.length) {
     //   Put both on the same base: porcelain names are from the repository's root, the command's paths from where it runs. Compared
@@ -248,14 +324,21 @@ function main(d: Payload): void {
   const cwd = falsy(d.cwd) ? process.cwd() : d.cwd;
 
   const kinds: string[] = [];
-  let scope: string[] | null = null;
+  let scope: string[] | null = null, gone: string[] = [];   // gone: the paths of git rm -f / git rm -f の道
   if (RESET_HARD.test(cmd)) kinds.push("git reset --hard");
   if (CHECKOUT_P.test(cmd)) {
     const a = pathsOf(cmd, "checkout", cwd);
     const p = a && a.length ? a : pathsOf(cmd, "restore", cwd);
     if (p && p.length) { kinds.push("git checkout/restore <path>"); scope = p; }
   }
+  if (RM_F.test(cmd)) {
+    const p = pathsOf(cmd, "rm", cwd);
+    if (p?.length) { kinds.push("git rm -f"); gone = p; }
+  }
   if (CLEAN_F.test(cmd)) kinds.push("git clean -f");
+  //   Beside one that takes the whole tree, the paths of another do not narrow what is counted /
+  //   木の全体に効く操作が並んでいたら、もう 1 つの操作の道で範囲を狭めない
+  if (kinds.includes("git reset --hard") || kinds.includes("git clean -f")) { scope = null; gone = []; }
   if (!kinds.length) {
     //   Passing is recorded too (2026-08-23): Bash ran 39 times in a trial run and this gate left no row /
     //   通した段も残す（2026-08-23）。ある試しの走行で Bash が 39 回走ったのに、この門は 1 行も残していなかった
@@ -266,7 +349,10 @@ function main(d: Payload): void {
 
   //   A cwd that is not a string: git cannot be read, so it passes as unknown (Python's subprocess failed the same way) /
   //   文字列でない cwd は git が読めないので unknown で通す（Python の subprocess も同じく落ちて None）
-  const rows = typeof cwd === "string" ? dirty(cwd, scope) : null;
+  const thrown = typeof cwd !== "string" ? null : scope || !gone.length ? dirty(cwd, scope) : [];
+  const removed = typeof cwd === "string" && gone.length ? dirty(cwd, gone, true) : [];
+  const rows = thrown && removed && [...thrown, ...removed.filter(([, n]) => !thrown.some(([, m]) => m === n))];
+  if (gone.length) scope = [...(scope ?? []), ...gone];
   if (rows === null) { record(d, "pass", "unknown", { kinds }); return; }   // cannot judge: pass / 判定できない → 通す
   if (!rows.length) { record(d, "pass", "nothing", { kinds, scope }); return; }
 

@@ -4503,5 +4503,59 @@
    "subject": "progress-guard read a progress-judge mark while it was being rewritten, found it empty, and judged by the words (found from a red CI run of vicara)"
   },
   "check": "**state store: a write that fails throws and leaves no unfinished file; list() does not name one left by a killed process / 書けなければ例外で、書きかけを残さない。止められた process の書きかけは list() に出ない**"
+ },
+ "PRM-558": {
+  "text": "discard-guard は、`git checkout`・`git restore`・`git rm -f` の道に在る `*`・`?`・`[` の型を、命令を打った folder の file に開くならその file で、開かなければ git 自身に当てさせて（下の階層も含む）、捨てられる変更が在れば止める。型が触れるのは追跡している file だけなので、追跡していない file だけでは止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "discard-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "2665227",
+   "date": "2026-12-27",
+   "subject": "a pattern that matches no file where the command runs reaches git, and git matches it in the folders below (found by the review of vicara's shell-env gate)"
+  },
+  "check": "discard-guard: **git に届く `*` の型は、git 自身に当てさせて止める**（下の階層の変更も）"
+ },
+ "PRM-559": {
+  "text": "discard-guard は、`git rm -f`・`--force` が、変更の在る file を消すときに止める。変更の無い file、`--cached`（file が残る）、`-f` の無い形（git 自身が断る）は通す",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "discard-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "2665227",
+   "date": "2026-12-27",
+   "subject": "a pattern that matches no file where the command runs reaches git, and git matches it in the folders below (found by the review of vicara's shell-env gate)"
+  },
+  "check": "discard-guard: **変更の在る file への `git rm -f` を止める**（変更の無い file・`--cached`・`-f` なしは通す）"
+ },
+ "PRM-560": {
+  "text": "discard-guard は、`git reset --hard` か `git clean -f` が命令に在れば、並んだほかの操作の道で範囲を狭めず、木の全体の変更で判じる",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "discard-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "2665227",
+   "date": "2026-12-27",
+   "subject": "beside a discard of the whole tree, the paths of another command narrowed what was counted (found while adding git rm -f)"
+  },
+  "check": "discard-guard: **木の全体に効く操作が並ぶとき、もう 1 つの操作の道で範囲を狭めない**"
  }
 }
