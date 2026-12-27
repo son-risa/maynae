@@ -29,6 +29,8 @@ Other lists: `settings.json` (every setting and file the gates read), `external.
 
 It also looks the other way round (`textNeedsCode`): when the text of a promise in force changed but none of the files its targets point at did, CI turns red. If only the wording was put better, say so in a commit message, with a reason of 10 characters or more: `No-Change: <promise number> code: <reason>`. A promise with no target is not looked at.
 
+CI also runs mutation tests on every pull request, on the targets that pull request concerns: those in a file it changed, those it added or rewrote, those whose test now has another name, and those whose test sits in a test file it changed. Targets it deleted are not looked at. `.vicara/node-slice.mts --pick` chooses them. If a test stays green while its code is broken, the required check `test` turns red. This is what finds a test whose body was taken out, marked `todo` or not: run alone, it still passes. When the targets cannot be told, the check is red too. A target for a rule that works on macOS only is left out when a hash of its content and the reason are written in that same file, and only then; once rewritten, it is applied again. All the targets are run by starting `mutation.yml` by hand.
+
 Change a gate in this order: the requirement, the promise, a test that turns red, the code, the pages. If the behaviour stays the same, say so in a commit message, with a reason of 10 characters or more:
 
 ```

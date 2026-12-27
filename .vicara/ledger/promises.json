@@ -4657,5 +4657,56 @@
    "subject": "the gate's message recommended ${PIPESTATUS[0]}, which is empty in zsh, so a command written as it said lost the exit code without a sign"
   },
   "check": "rc-guard: **zsh で `${PIPESTATUS[0]}` を読む命令は、正しい名を添えて止める**（bash で走るときと、別の殻に渡す字・単引用の中では止めない）"
+ },
+ "PRM-570": {
+  "text": "CI は PR のたびに、その PR が関わる的の変異試験を当てる。全件の試験か変異試験のどちらかが緑でなければ（落ちた・取り消された・飛ばされた）、main の保護が求める検査 `test` が赤になる。main への push では、全件の試験だけで決まる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "requirements",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "3916a5d",
+   "date": "2026-12-28",
+   "subject": "a pull request that only took the body out of a test passed CI: the code had not changed and the test stayed green"
+  },
+  "check": "CI: **関わる的の変異試験が落ちたか飛ばされた PR は、保護が求める検査 `test` が赤になる**（main への push では全件の試験だけで決まる）"
+ },
+ "PRM-571": {
+  "text": "PR が関わる的とは、直した file の的・足したか書き換えた的（鍵を残して中身だけを書き換えた物も）・名を付け替えた試験を狙う的・直した試験の file（直した場面の file を読む試験の file も）に在る試験を狙う的の 4 つ。skip・todo の印を付けた試験も、在る試験に数える。macOS だけで働く規則の的は、.vicara/node-slice.mts に中身の指紋と理由を書いた物だけ、Linux では当てない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "requirements",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "3916a5d",
+   "date": "2026-12-28",
+   "subject": "picking by the changed code alone finds no target for a pull request that only took the body out of a test"
+  },
+  "check": "的の選び方: **中身を抜いた試験を狙う的を選ぶ**（コードは変わらず、試験は緑のまま。名を走るときに組み立てる試験も、場面の file だけの直しも）"
+ },
+ "PRM-572": {
+  "text": "PR が関わる的を決められないとき（直した試験の file が終わりまで走らない・比べる先が無い・的に鍵が無いか、鍵に空白が在る）は、一覧を書かずに 2 で終わる",
+  "state": "active",
+  "kind": "own",
+  "source": "design",
+  "module": "requirements",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "3916a5d",
+   "date": "2026-12-28",
+   "subject": "a list that misses targets reads the same as a pull request that concerns none"
+  },
+  "check": "的の選び方: **分からない所が在れば 2 で終わり、一覧を書かない**（終わりまで走らない試験の file・在りかの無い比べる先・鍵の無い的）"
  }
 }
