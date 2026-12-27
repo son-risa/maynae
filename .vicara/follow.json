@@ -4,6 +4,7 @@
   "CI で req-tools の drift.ts --pr が読む。欄の説明は上の頁"
  ],
  "mode": "fail",
+ "textNeedsCode": true,
  "units": [
   {
    "code": "^packages/core/hooks/([a-z-]+)\\.mts$",
