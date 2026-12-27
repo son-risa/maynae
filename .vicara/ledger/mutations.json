@@ -13283,5 +13283,197 @@
   "why": "片方が消した衝突を片づける `git rm -f` で止める",
   "by": "maynae",
   "promise": "PRM-559"
+ },
+ {
+  "key": "4f88ec27613782b3",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "for (const c of elsewhere(cmd, cwd)) {",
+  "replace": "for (const c of [] as Call[]) {",
+  "expect_red": [
+   "TST-3078"
+  ],
+  "why": "別の folder で走る git を見ず、下の階層の変更を見落とす（2026-12-27 の抜けの形）",
+  "by": "maynae",
+  "promise": "PRM-561"
+ },
+ {
+  "key": "bc6ad78d080a5fbb",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "if (a[i].v === \"-C\") at = go(at, a[++i]?.v ?? \"\");",
+  "replace": "if (a[i].v === \"-C\") i++;",
+  "expect_red": [
+   "TST-3078"
+  ],
+  "why": "`git -C <dir>` の先を見落とす",
+  "by": "maynae",
+  "promise": "PRM-561"
+ },
+ {
+  "key": "e8585dd1cefe5754",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "here = to === \"-\" ? prev : go(here, to ?? \"~\");",
+  "replace": "",
+  "expect_red": [
+   "TST-3078"
+  ],
+  "why": "`cd <dir>` の先を見落とす",
+  "by": "maynae",
+  "promise": "PRM-561"
+ },
+ {
+  "key": "c428215ea4913e28",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "if (m) names.set(m[1], m[2]);",
+  "replace": "",
+  "expect_red": [
+   "TST-3078"
+  ],
+  "why": "命令の中で決めた名の folder を見落とす",
+  "by": "maynae",
+  "promise": "PRM-561"
+ },
+ {
+  "key": "9c833b267255456c",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "if (back.length) here = back.pop()!;",
+  "replace": "",
+  "expect_red": [
+   "TST-3079"
+  ],
+  "why": "`( )` の中の移動が外まで続くと読み、触れない folder で止める",
+  "by": "maynae",
+  "promise": "PRM-561"
+ },
+ {
+  "key": "e7729162b658bc4b",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "if (!ALLOW.test(cmd) && typeof cwd === \"string\") for",
+  "replace": "if (typeof cwd === \"string\") for",
+  "expect_red": [
+   "TST-3079"
+  ],
+  "why": "`allow DISCARD` を書いても、別の folder の分で止める",
+  "by": "maynae",
+  "promise": "PRM-561"
+ },
+ {
+  "key": "e73dcc57ca366e8c",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "pattern: given.some((g) => GLOB.test(g.v))",
+  "replace": "pattern: true",
+  "expect_red": [
+   "TST-3080"
+  ],
+  "why": "試しの写しをわざと戻す命令まで止める",
+  "by": "maynae",
+  "promise": "PRM-562"
+ },
+ {
+  "key": "e47823eb04b00002",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": ".filter((x) => !x.pattern).slice(0, 4)",
+  "replace": ".filter((x) => !x.pattern).slice(0, 0)",
+  "expect_red": [
+   "TST-3080"
+  ],
+  "why": "止めなかった破棄の数が残らず、広げるかを決められない",
+  "by": "maynae",
+  "promise": "PRM-562"
+ },
+ {
+  "key": "b1b2057498ba4398",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "g.glob && shell !== null ? handed(shell, g.v) : [g.v]",
+  "replace": "g.glob ? handed(place, g.v) : [g.v]",
+  "expect_red": [
+   "TST-3081"
+  ],
+  "why": "`git -C` の型を git の側の folder で開き、根に変更の無い file が在ると下の変更を見落とす",
+  "by": "maynae",
+  "promise": "PRM-561"
+ },
+ {
+  "key": "e76c010ad26dd4cb",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "else if (a[i].v === \"-c\") i++;",
+  "replace": "",
+  "expect_red": [
+   "TST-3082"
+  ],
+  "why": "`git -c 名=値` の後の操作を見落とす",
+  "by": "maynae",
+  "promise": "PRM-561"
+ },
+ {
+  "key": "e1dfeedbcd49077e",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "export|local|readonly|declare|typeset|",
+  "replace": "",
+  "expect_red": [
+   "TST-3082"
+  ],
+  "why": "`export` で決めた名の folder を見落とす",
+  "by": "maynae",
+  "promise": "PRM-561"
+ },
+ {
+  "key": "7843717e25e990fc",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "if (verb === \"restore\" && has(\"S\", \"--staged\") && !has(\"W\", \"--worktree\")) return null;",
+  "replace": "",
+  "expect_red": [
+   "TST-3083"
+  ],
+  "why": "add を取り消すだけの形で止める",
+  "by": "maynae",
+  "promise": "PRM-561"
+ },
+ {
+  "key": "b769ec781f86c732",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": ".filter(([, , st]) => tree || st[1] !== \" \")",
+  "replace": "",
+  "expect_red": [
+   "TST-3083"
+  ],
+  "why": "index から戻る、失わない変更で止める",
+  "by": "maynae",
+  "promise": "PRM-561"
+ },
+ {
+  "key": "073e2ad878839893",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "docs.push(w.v.replace(/^-/u, \"\"));",
+  "replace": "void 0;",
+  "expect_red": [
+   "TST-3083"
+  ],
+  "why": "ヒアドキュメントの本文を命令と読んで止める",
+  "by": "maynae",
+  "promise": "PRM-561"
+ },
+ {
+  "key": "bf3a8711b51120aa",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "\"--others\", \"--exclude-standard\"",
+  "replace": "\"--cached\"",
+  "expect_red": [
+   "TST-3083"
+  ],
+  "why": "clean が触れない、追跡中の file で止める",
+  "by": "maynae",
+  "promise": "PRM-561"
+ },
+ {
+  "key": "183beeab4627c76e",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "|[^\"'\\s;&|)]?)/su",
+  "replace": "|.?)/su",
+  "expect_red": [
+   "TST-3082"
+  ],
+  "why": "`\"log$\"` の閉じる引用を食い、後ろの命令を引用の中の字と読んで見落とす",
+  "by": "maynae",
+  "promise": "PRM-561"
  }
 ]

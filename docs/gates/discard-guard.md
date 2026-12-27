@@ -11,9 +11,10 @@ Some git commands throw away work that is not committed, without asking and with
 | PreToolUse | Bash | decides |
 
 ## When it stops or tells
-- It looks for four forms: `git reset --hard`, `git checkout <path>` / `git checkout -- <path>` / `git restore <path>`, `git rm -f <path>` (not with `--cached`, which keeps the file), and `git clean -f`. `git -C <dir>` is read too.
+- It looks for four forms: `git reset --hard`, `git checkout <path>` / `git checkout -- <path>` / `git restore <path>`, `git rm -f <path>` (not with `--cached`, which keeps the file), and `git clean -f`.
 - Before such a command runs, it counts the changes with `git status --porcelain` (changed files and untracked files). If there is something, it stops and lists every name (rule `uncommitted`). If nothing would be lost, it passes (rule `nothing`).
 - For `checkout`, `restore` and `rm -f` with paths, it looks only at those paths. A pattern (`*`, `?`, `[`) is read as the shell and git read it: the files it opens to where the command runs, folder by folder, or, when it matches none there or is quoted, what git itself matches in the folders below too. Only tracked files count for a pattern and for `rm -f`, since git leaves the others alone. `rm -f` of a file that is already gone, or that one side of a merge deleted and nobody edited since, loses nothing and passes. When `git reset --hard` or `git clean -f` is in the same command, the whole tree is counted. Switching or making a branch (`git checkout <branch>`, `-b`, `--orphan`, `--detach`) is not a discard.
+- A command that runs in another folder than the session's (`cd <dir> && git …`, `git -C <dir> …`) is counted there too. If it carries a pattern (`*`, `?`, `[`) and would lose changes there, it stops. Without a pattern it is not stopped for that folder; the changes it would lose are written as a row (rule `elsewhere`), because many such commands put a trial copy back on purpose. With `git -C`, a pattern opens where the shell stands, and git matches it in its own folder only when nothing opened, as the shell and git do. `git restore --staged` (the file stays), files that `git clean` does not touch, comments and the body of a here-document are not counted. The folder is read when it is written as it is, in quotes, or with a name set in the same command (`R=/path; cd "$R"`), `$HOME` or `$PWD`.
 - When git cannot be read, it passes (rule `unknown`).
 - It does not stop `git stash` (the work can be taken back), `rm`, or a command built by shell expansion (`$(…)`, variables).
 
@@ -46,8 +47,13 @@ None of its own.
 ## Where it cannot see
 - `rm` and other tools that delete files: only git is looked at.
 - A command built by shell expansion (`$(…)`, variables): it cannot be read and is passed.
+- A discard without a pattern in another folder is only noted, and at most four such calls of one command are looked at. A folder that the command takes from `$(…)` or from a name set elsewhere, `--git-dir` and `--work-tree` are not looked at.
+- In the session's own folder, a discard after git's other options (`git -c a=b restore …`, `git --no-pager restore …`).
+- Braces beside a pattern: `git restore sub/{a,b}*.log`. A loop over folders: `for d in a b; do cd $d && git restore '*.log'; done`.
+- A loop over a pattern, or a pipe: `for f in *.log; do git restore $f; done`, `git ls-files … | xargs git restore`.
+- A command inside quotes (`bash -c "…"`).
 - A discard run inside a script, or by a person by hand.
 - When git cannot be read, it passes (it does not stop on a guess).
 
 ## Where it records
-- The decision log `<state>/guard.jsonl`. Rules: `uncommitted` (stopped, with the count and the file names), `allow_discard`, `nothing`, `unknown` (passed), `not_destructive`, `not_bash` (not its business).
+- The decision log `<state>/guard.jsonl`. Rules: `uncommitted` (stopped, with the count and the file names), `allow_discard`, `nothing`, `unknown` (passed), `elsewhere` (a discard in another folder, not stopped, with the folder and the file names), `not_destructive`, `not_bash` (not its business).

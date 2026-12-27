@@ -4557,5 +4557,41 @@
    "subject": "beside a discard of the whole tree, the paths of another command narrowed what was counted (found while adding git rm -f)"
   },
   "check": "discard-guard: **木の全体に効く操作が並ぶとき、もう 1 つの操作の道で範囲を狭めない**"
+ },
+ "PRM-561": {
+  "text": "discard-guard は、`cd <dir>` の後か `git -C <dir>` で会話と別の folder を触る git の破棄に `*`・`?`・`[` の型が在れば、殻と git が読むとおりに型を当て（殻の居る所で開き、開かなければ git が読む folder の下まで）、その操作で失われる変更が在れば止める。folder は、素の字・引用した字か、同じ命令の中で決めた名・`$HOME`・`$PWD` で書いた、在る物だけを読む。命令から読めない folder は、会話の folder だけで判じる",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "discard-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "77afecc",
+   "date": "2026-12-27",
+   "subject": "a command that runs in another folder was counted in the session's folder, so what it threw away was not seen (found by the second review of vicara's shell-env gate)"
+  },
+  "check": "discard-guard: **別の folder で走る git の型も、そこで当てて止める**（`cd`・`git -C`・`( )`・命令の中で決めた名）"
+ },
+ "PRM-562": {
+  "text": "discard-guard は、会話と別の folder で走る、型の無い破棄（`git reset --hard`・道を名指した `git checkout` など）を、その folder を見た理由では止めず、捨てられる変更が在れば行 elsewhere に folder と file の名を残す",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "discard-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "77afecc",
+   "date": "2026-12-27",
+   "subject": "a command that runs in another folder was counted in the session's folder, so what it threw away was not seen (found by the second review of vicara's shell-env gate)"
+  },
+  "check": "discard-guard: **別の folder で型の無い破棄は止めず、失う変更を行 elsewhere に残す**"
  }
 }

@@ -787,7 +787,7 @@
       "ja": "Bash の門が読むのは、走る前の命令の文字だけ。変数（$X）・命令置換（$(…)）・alias・関数・走らせてから組み立てる引数は、殻が展開した後の形を門は知らない。",
       "en": "Bash gates read only the command text before it runs. They do not know what the shell makes of variables ($X), command substitution ($(...)), aliases, functions, or arguments built at run time.",
       "basis": [
-        "code: packages/core/hooks/discard-guard.mts:22 (passes what it cannot read)",
+        "code: packages/core/hooks/discard-guard.mts:25 (passes what it cannot read)",
         "code: packages/core/hooks/secret-guard.mts:707 (falls back to matching the whole command)",
         "code: packages/core/hooks/lib/npm-age-gate.mts:33",
         "code: packages/core/hooks/transcript-guard.mts:28 (a path held in a variable other than $HOME)"

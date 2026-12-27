@@ -6458,5 +6458,29 @@
  "TST-3077": {
   "name": "discard-guard: **失う中身が無い `git rm -f` は通す**（先に消した file・片方が消した衝突の file）。衝突の file を手で直していれば止める",
   "runner": "node"
+ },
+ "TST-3078": {
+  "name": "discard-guard: **別の folder で走る git の型も、そこで当てて止める**（`cd`・`git -C`・`( )`・命令の中で決めた名）",
+  "runner": "node"
+ },
+ "TST-3079": {
+  "name": "discard-guard: **別の folder で、型が変更に触れない形・読めない folder・逃げ道は通す**",
+  "runner": "node"
+ },
+ "TST-3080": {
+  "name": "discard-guard: **別の folder で型の無い破棄は止めず、失う変更を行 elsewhere に残す**",
+  "runner": "node"
+ },
+ "TST-3081": {
+  "name": "discard-guard: **`git -C` の型は、殻の居る所で開いてから git に渡る**（開かなければ git が下の階層まで当てる）",
+  "runner": "node"
+ },
+ "TST-3082": {
+  "name": "discard-guard: **空白の在る folder・`export` した名・git の全体の指定も読む**",
+  "runner": "node"
+ },
+ "TST-3083": {
+  "name": "discard-guard: **別の folder で、失わない形は型が在っても通す**（`clean` と追跡中の変更・`--staged`・注釈・本文）",
+  "runner": "node"
  }
 }
