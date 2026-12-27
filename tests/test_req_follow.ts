@@ -42,6 +42,10 @@ test("follow.json: **赤で止める形で、門・共有の部品・受け口�
   }
 });
 
+test("follow.json: **約束の文が変わったのに、的で結ばれた file が変わらない PR も赤にする**", () => {
+  assert.equal((JSON.parse(readFileSync(join(ROOT, ".vicara/follow.json"), "utf-8")) as { textNeedsCode?: unknown }).textNeedsCode, true);
+});
+
 test("CI: **PR のたびに、履歴を全部取ってから、版を決めた req-tools の drift.ts --pr を走らせる**（浅い clone では比べる先が無い）", () => {
   const yml = readFileSync(join(ROOT, ".github/workflows/test.yml"), "utf-8");
   assert.match(yml, /fetch-depth: 0\n/u);

@@ -6482,5 +6482,9 @@
  "TST-3083": {
   "name": "discard-guard: **別の folder で、失わない形は型が在っても通す**（`clean` と追跡中の変更・`--staged`・注釈・本文）",
   "runner": "node"
+ },
+ "TST-3089": {
+  "name": "follow.json: **約束の文が変わったのに、的で結ばれた file が変わらない PR も赤にする**",
+  "runner": "node"
  }
 }

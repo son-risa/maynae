@@ -4593,5 +4593,22 @@
    "subject": "a command that runs in another folder was counted in the session's folder, so what it threw away was not seen (found by the second review of vicara's shell-env gate)"
   },
   "check": "discard-guard: **別の folder で型の無い破棄は止めず、失う変更を行 elsewhere に残す**"
+ },
+ "PRM-565": {
+  "text": "有効な約束の文が変わったのに、的でその約束と結ばれた file が 1 つも変わっていない PR は、CI が、版を決めた req-tools の `drift.ts --pr` で赤にする（.vicara/follow.json の `textNeedsCode`。的の無い約束は見ない。数え方と、commit 文の `No-Change: <約束の番号> code:` での外し方は req-tools が決める）",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "requirements",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "48d09f8",
+   "date": "2026-12-27",
+   "subject": "a pull request that rewords a promise and leaves its code alone passed; the owner allowed the check to stop it"
+  },
+  "check": "follow.json: **約束の文が変わったのに、的で結ばれた file が変わらない PR も赤にする**"
  }
 }

@@ -27,6 +27,8 @@ Other lists: `settings.json` (every setting and file the gates read), `external.
 
 `drift.ts --pr` of req-tools runs in CI on every pull request, with the settings in `.vicara/follow.json`. When a gate's code changed, the same pull request must also change a promise in `.vicara/ledger/`, that gate's rule or requirement detail, and both of its pages; a shared part (`hooks/lib/`, the entry point, the wiring) needs the same three, for any gate. It checks that they changed, not that they say the right thing: that is the reviewer's to read. It does not look at `gate_messages.json`, so a change to the wording alone passes.
 
+It also looks the other way round (`textNeedsCode`): when the text of a promise in force changed but none of the files its targets point at did, CI turns red. If only the wording was put better, say so in a commit message, with a reason of 10 characters or more: `No-Change: <promise number> code: <reason>`. A promise with no target is not looked at.
+
 Change a gate in this order: the requirement, the promise, a test that turns red, the code, the pages. If the behaviour stays the same, say so in a commit message, with a reason of 10 characters or more:
 
 ```

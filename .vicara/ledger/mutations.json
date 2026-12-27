@@ -13475,5 +13475,17 @@
   "why": "`\"log$\"` の閉じる引用を食い、後ろの命令を引用の中の字と読んで見落とす",
   "by": "maynae",
   "promise": "PRM-561"
+ },
+ {
+  "key": "4a54ad35b0f0dfe2",
+  "file": ".vicara/follow.json",
+  "find": "\"textNeedsCode\": true",
+  "replace": "\"textNeedsCode\": false",
+  "expect_red": [
+   "TST-3089"
+  ],
+  "why": "約束の文だけを書き換えて、コードがそのままの PR が緑で通る",
+  "by": "maynae",
+  "promise": "PRM-565"
  }
 ]
