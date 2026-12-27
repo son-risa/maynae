@@ -95,7 +95,58 @@ test("**progress-guard: 進み具合を聞かれたターンの返事が、3 つ
   assert.deepEqual(miss, [], `止めなかった・見本が無い`);
   //   The mixed case names what is missing: the stopped first line / 混ざった場合は、欠けたものとして止まっていたと言う 1 行目を挙げる
   for (const k of ["mixed-says-going", "mixed-says-none", "mixed-status"] as const)
-    assert.ok(reason(bad[k][0].out).includes("「止まっていました。」で始まる 1 行目（表に止まっていた仕事があります）"), `${k}: ${reason(bad[k][0].out).slice(0, 160)}`);
+    assert.ok(reason(bad[k][0].out).includes("「止まっていました。」で始まる 1 行目（表に、止まっていた自分の仕事があります）"), `${k}: ${reason(bad[k][0].out).slice(0, 160)}`);
+});
+
+//   2026-12-27, the owner: one row that waits for a person, or another conversation's job, made the whole reply "had stopped" /
+//   2026-12-27、オーナーの指摘: 人の返事を待つ 1 行や、ほかの会話の仕事のために、返事全体が「止まっていました」になった
+test("progress-guard: **止まっていたと数えるのは、自分の仕事の行だけ**（人の返事を待つ行・伝聞の行・「止まりません」などの別の意味の字は数えない）", () => {
+  const say = "進めています。いまは CI を待っています（あと約 10 分）。" + TABLE + "| CI | 今 | 約 10 分 | 前回の実測 |\n";
+  const en = "In progress. Now waiting for CI (about 10 more minutes).\n\n| Work | State | Remaining | Basis |\n|---|---|---|---|\n| CI | now | about 10 min | last run |\n";
+  const passes = [
+    //   Waits for a person / 人の返事待ち
+    say + "| 門の直し | 伺い中で止まっている | 約 60 分 | 下の問い |", say + "| 門の直し | 止まっていた | お返事の後 | 門が命令を止めた |",
+    say + "| 配備 | **止まっていた（許し待ち）** | 約 5 分 | 下の問い |", say + "| 配備 | 止まっていた | 承認の後に約 5 分 | 画面で見た |",
+    en + "| Deploy | stopped, waiting for approval | about 5 min | the page |", en + "| Deploy | stopped | 5 min after your answer | the page |",
+    say + "| 門の直し | **止まっている。伺い中** | 返事から約 60 分 | 下の問い |", say + "| 判定の直し | 止まっていた | お返事しだい | 3 巡で止めた |",
+    say + "| 配備 | 止まっている | 山田さんが上の 1 行を打つ | 画面で見た |", say + "| 台帳 | 止まっている | 許しをいただいてから約 30 分 | 門が止めた |",
+    say + "| 配備 | 止まっている（オーナー待ち） | 約 5 分 | 画面で見た |", say + "| 配備 | 止まっている（オーナーの確認待ち） | 返事が来たら約 10 分 | 画面で見た |", say + "| 配備 | 止まっている（お返事待ちの間に、別の直しを進めています） | 約 5 分 | 画面で見た |",
+    //   The steps after the answer (review) / 返事の後の段取り（査読）
+    say + "| 配備 | 止まっている（オーナーの返事待ち） | 返事が来たらすぐ再開、約 10 分 | 画面で見た |", say + "| 配備 | 止まっている（返事待ち） | 返事の後、約 30 分。その後 CI 約 5 分 | 画面で見た |",
+    say + "| 配備 | 止まっている（承認待ち） | 承認をいただいた後、約 10 分 | 画面で見た |", en + "| Deploy | Stopped, waiting for your approval | about 5 min after approval, then CI | the page |",
+    en + "| Deploy | Stopped | about 5 min once you approve | the page |", say + "| 配備 | 止まっていた | ご指示しだい | 画面で見た |", say + "| 名札付け | 止まったまま | 決め直しを待つ | 記録 |",
+    say + "| 配備 | 止まっている | 約 1 分（山田さんが上の 1 行を打てば終わる） | 画面で見た |", say + "| 送り | 止まっていた | オーナーの 1 行の後、すぐ | 画面で見た |", en + "| Deploy | Stopped, waiting for you | about 5 min | the page |",
+    //   A negative beside the word / 打ち消しが並ぶ
+    say + "| 直し | 前は止まっていた。いまは止まらずに進行中 | 約 5 分 | 記録 |", en + "| Fix | stopped before, not stopped now | about 5 min | the log |",
+    //   Another conversation's job / ほかの会話の仕事
+    say + "| 取り込み（ほかの会話） | 止まっていた | 約 30 分 | 伝聞 |", en + "| Merge (another conversation) | stalled | about 30 min | hearsay |",
+    //   The word in another sense / 別の意味の字
+    say + "| 目的 3 | 段 B の飛ばしが止まりません。13 通りのうち 7 通りが止まります | 約 30 分 | 試した |", say + "| 検査 | まだ。了承の後に止まるようにする | 約 30 分 | 計画 |",
+    say + "| 仮想の機械 | 止まりました | 0 分 | 確かめた |", say + "| 見回り | 止まっているか見る。止まっていたら起こす | 約 5 分 | 予定 |", en + "| Review | never stopped | about 5 min | the log |",
+  ];
+  const stops = [
+    say + "| 査読 | 止まっていた | 約 15 分 | 枠が空いたのに気づかなかった |", say + "| 査読 | **止まっていた** | 約 15 分 | 返事待ちに気づかなかった |",
+    say + "| 査読 | 止まっていたので起こし直した | 約 15 分 | 記録 |", en + "| Review | Had stopped | about 15 min | the log |", en + "| Review | stalled | about 15 min | missed your answer |",
+    say + "| 査読 | 止まっていました（理由は PC の眠り） | 約 15 分 | 記録 |", en + "| Review | It had stopped | about 15 min | the log |",
+    //   A person or an answer is named, but nothing waits for them (review) / 人や返事の字は在るが、待っていない（査読）
+    say + "| 走行 | 止まっていた（オーナーの Mac が眠っていた） | 約 15 分 | 記録 |", say + "| 走行 | 止まっていた | 約 10 分（オーナーの PC で走る） | 記録 |",
+    say + "| 直し | 止まっていた（お返事に気づかなかった） | 約 15 分 | 記録 |", say + "| 直し | 止まっていた（返事の後、始めなかった） | 約 15 分 | 記録 |",
+    say + "| 直し | 止まっていた（返事待ちの間に落ちた） | 約 15 分 | 記録 |", en + "| Fix | Stopped after your reply | about 15 min | the log |",
+    //   Its own work comes first, or has restarted; or the wait was a mistake (review) / 自分の仕事が先に在る・もう再開した・待ちだと思い違いした（査読）
+    say + "| 走行 | 止まっていた（PC の眠り）。いま再開 | 約 10 分。その後は承認待ち | 記録 |", say + "| 走行 | 止まっていた（PC の眠り） | 約 10 分、終わったらオーナーが決める | 記録 |",
+    say + "| 走行 | 止まっていた（PC の眠り） | 約 10 分（許可をいただいたので進める） | 記録 |", en + "| Run | stopped (the Mac slept) | about 10 min, then waiting for your approval | the log |",
+    say + "| 走行 | 止まっていた | 約 10 分、そのあと承認待ち | 記録 |", say + "| 走行 | 止まっていた | 約 10 分 → 承認待ち | 記録 |", say + "| 走行 | 止まっていた | 約 10 分（後でオーナーの確認待ち） | 記録 |",
+    en + "| Run | stopped | about 10 min, after that waiting for your approval | the log |", say + "| 走行 | 止まっていた（返事待ちの間に Mac が眠った） | 約 10 分 | 記録 |",
+    say + "| 走行 | 止まっていて、さきほど再開した | 約 10 分 | 記録 |", say + "| 走行 | 止まっていた（承認待ちと勘違い） | 約 10 分 | 記録 |",
+    //   The present tense / 今の形
+    say + "| レンズの査読 | 止まっています | — | 伺うと書いたが、まだ伺っていない |", say + "| 作法の走行 | 04:54 から止まっている | 約 15 分 | 記録 |",
+    say + "| 名札付け | 止まったまま | 約 15 分 | 記録 |", say + "| 直し | 止まっていた | たくさんの試験で約 60 分 | 記録 |",
+    //   One of its own among rows that do not count / 数えない行に混ざった自分の仕事
+    say + "| 配備 | 止まっていた | お返事の後 | 下の問い |\n| 査読 | 止まっていた | 約 15 分 | 記録 |",
+  ];
+  const wrong = [...passes.map((m, i) => [m, "form_ok", `T-pgo${i}`]), ...stops.map((m, i) => [m, "off_form", `T-pgs${i}`])]
+    .filter(([m, want, id]) => turn("進捗は？", m, id)[1] !== want).map(([m]) => m.split("\n").pop());
+  assert.deepEqual(wrong, [], "判定が違う行");
 });
 
 test("**progress-guard: 形どおりの返事・進み具合を聞いていないターン・同じターンの 2 回目では止めない**（2 回目は記録だけ。ターンの印が無い・確かめが落ちた回も止めない）", () => {

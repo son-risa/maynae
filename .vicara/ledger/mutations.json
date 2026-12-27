@@ -1833,7 +1833,7 @@
   ],
   "why": "★ **1 行目を見ないと、「承知しました。」で始まる返事でも表さえ在れば通し、いまの状態（進行中・止まっていた・作業なし）を 1 行目で言わなくなる**（2026-10-20。2026-12-16 に 3 つの状態の形へ移した）",
   "by": "skill",
-  "promise": "PRM-185"
+  "promise": "PRM-566"
  },
  {
   "key": "937f44cb52a043b3",
@@ -1845,7 +1845,7 @@
   ],
   "why": "★ **表の中の「残り」と分を見ないと、残り分数の欄の無い表（仕事と状態だけ）でも通し、あと何分かを答えない**（2026-10-20。2026-12-16 に、作業なしの返事には表を求めない形へ移した）",
   "by": "skill",
-  "promise": "PRM-185"
+  "promise": "PRM-566"
  },
  {
   "key": "c4ca2e5f6aa5db51",
@@ -1893,7 +1893,7 @@
   ],
   "why": "★ **表の状態の欄を見ないと、止まっていた仕事があるのに「進めています」で始めた返事を通し、読み手は止まっていたことに気づかない**（2026-12-16、オーナーの決め: 1 つでも止まっていたら「止まっていました」。表の残りがどれも 0 分の返事を通していた的を置き換えた）",
   "by": "skill",
-  "promise": "PRM-185"
+  "promise": "PRM-566"
  },
  {
   "key": "7bb317c459e86f0a",
@@ -13487,5 +13487,113 @@
   "why": "約束の文だけを書き換えて、コードがそのままの PR が緑で通る",
   "by": "maynae",
   "promise": "PRM-565"
+ },
+ {
+  "key": "ebc63def42497cbc",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "const HALTED = /止まって(?:い)?",
+  "replace": "const HALTED = /止ま|止まって(?:い)?",
+  "expect_red": [
+   "TST-3090"
+  ],
+  "why": "★ **欄の中の「止ま」をどれも数えると、「止まりません」「止まるようにする」と書いた行のために返事全体を「止まっていました」にさせる**（2026-12-27、記録の 8 回のうち 3 回）",
+  "by": "maynae",
+  "promise": "PRM-566"
+ },
+ {
+  "key": "1ea05f800ad15c71",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "WAITS.test(`${r[col]} ${r[left]}`) || ",
+  "replace": "",
+  "expect_red": [
+   "TST-3090"
+  ],
+  "why": "★ **人の返事を待つ行を数えると、待っているだけの返事を「止まっていました」にさせる**（2026-12-27、記録の 8 回のうち 5 回）",
+  "by": "maynae",
+  "promise": "PRM-566"
+ },
+ {
+  "key": "e7cacfae7e9eed89",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "AFTER.test(r[left] ?? \"\")",
+  "replace": "AFTER.test(r.join(\" \"))",
+  "expect_red": [
+   "TST-3090"
+  ],
+  "why": "★ **根拠の欄の「返事」の字でも数えないと、返事に気づかず止まっていた自分の仕事を「進めています」で通す**",
+  "by": "maynae",
+  "promise": "PRM-566"
+ },
+ {
+  "key": "7610bf2880e3ff75",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "      && !r.some((c) => HEARSAY.test(c))",
+  "replace": "",
+  "expect_red": [
+   "TST-3090"
+  ],
+  "why": "★ **伝聞の行を数えると、ほかの会話の仕事が止まっていただけで自分の返事が「止まっていました」になる**（2026-12-27、オーナーの指摘）",
+  "by": "maynae",
+  "promise": "PRM-566"
+ },
+ {
+  "key": "cc79f61c52a9825f",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "(?:た(?!ら)|る(?!か)|ま(?:す|した)|て(?=[、,]|いま|再開))|止まったまま",
+  "replace": "た(?!ら)",
+  "expect_red": [
+   "TST-3090"
+  ],
+  "why": "★ **「止まっている」と今の形で書いた自分の仕事を数えないと、止まっているのに「進めています」で通す**（2026-12-27、2 週間分の返事の再生で見つけた）",
+  "by": "maynae",
+  "promise": "PRM-566"
+ },
+ {
+  "key": "be1dd7e9e6505711",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": " && !NOT_HALTED.test(r[col])",
+  "replace": "",
+  "expect_red": [
+   "TST-3090"
+  ],
+  "why": "「もう止まらない」と書いた行を、止まっていたと読んで返事を止める",
+  "by": "maynae",
+  "promise": "PRM-566"
+ },
+ {
+  "key": "fdf1afee95acbdaf",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "OWN.test(`${r[col]} ${r[left]}`) || ",
+  "replace": "",
+  "expect_red": [
+   "TST-3090"
+  ],
+  "why": "返事を見落として止まっていた行を、人の返事待ちとして通す",
+  "by": "maynae",
+  "promise": "PRM-566"
+ },
+ {
+  "key": "d0ac12d04414ed5f",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "(?:の|を)?(?:後|から|てから|いただ|",
+  "replace": "(?:の|を)?(?:",
+  "expect_red": [
+   "TST-3090"
+  ],
+  "why": "「お返事の後」と書いた待ちの行で、返事全体を止まっていたにさせる",
+  "by": "maynae",
+  "promise": "PRM-566"
+ },
+ {
+  "key": "9a09880fdf663dd0",
+  "file": "packages/core/hooks/progress-guard.mts",
+  "find": "FIRST.test(r[left] ?? \"\") || ",
+  "replace": "",
+  "expect_red": [
+   "TST-3090"
+  ],
+  "why": "自分の仕事の後に来る待ちを書いた行を、人の返事待ちとして通す",
+  "by": "maynae",
+  "promise": "PRM-566"
  }
 ]

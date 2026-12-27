@@ -16,8 +16,8 @@
 //             "いま実施している作業はありません" (no work, all done included; "No work is in progress")
 //         (b) in progress or had stopped: the table (lines starting with `|`) has a row with the "残り" header and a row with "分"
 //             (in English, Remaining and min). No work needs no table
-//         (c) when a row's state column (State, Status, 状態) in a progress table (one with the remaining column) says a job had stopped (止ま, stopped, stalled; not a negative such as
-//             止まらずに or not stopped), the first line says it had stopped: one stopped job makes the whole reply "had stopped"
+//         (c) when a row's state column (State, Status, 状態) in a progress table (one with the remaining column) says a job had stopped (HALTED; see haltedRow for
+//             the rows not counted), the first line says it had stopped: one stopped job of its own makes the whole reply "had stopped"
 //       The first line is read with its bold marks (**) and surrounding spaces taken off. No work counts only when the first sentence (up to
 //       。 or . or the line end) is that phrase alone ("No work is in progress, but CI is running" is not no work).
 //       When one is missing, it blocks with the three sample first lines and the table header, and has the reply rewritten.
@@ -30,8 +30,8 @@
 //         (a) 最初の空でない行が 3 つの状態のどれかを言う（2026-12-16、オーナーの決め）:「進めています。いまは」（進行中。待ちも含む）・
 //             「止まっていました。」（止まっていた）・「いま実施している作業はありません」（作業なし。全部終わった場合も含む）
 //         (b) 進行中か止まっていたなら、表（`|` で始まる行）に「残り」の見出しの行と「分」を含む行が在る（英語なら Remaining と min）。作業なしは表が要らない
-//         (c) 進捗の表（残りの欄を持つ表）の状態の欄（状態・State・Status）に止まっていた仕事（止ま・stopped・stalled。止まらずに・not stopped などの否定形は除く）が在れば、
-//             1 行目が「止まっていました。」。1 つでも止まっていたら返事全体が止まっていた
+//         (c) 進捗の表（残りの欄を持つ表）の状態の欄（状態・State・Status）が、止まっていたと言う行が在れば（言い方は HALTED、数えない行は haltedRow を見る）、
+//             1 行目が「止まっていました。」。自分の仕事が 1 つでも止まっていたら返事全体が止まっていた
 //       1 行目は、頭の太字（**）と前後の空白を外してから読む。作業なしは 1 行目の最初の一文（。か . か行末まで）がその語だけのとき
 //       （「いま実施している作業はありませんが、CI を待っています」は作業なしと読まない）
 //       どれかが欠けたら block で、3 つの 1 行目の見本と表の見出しを添えて書き直させる。
@@ -91,17 +91,39 @@ export const record = recorder(HOOK, DECISIONS, RULES);   // exported for the co
 //     going:   in progress, waiting included (your own run, CI, a person's answer) / 進行中（自分の走行・CI・人の返事を待つのも含む）
 //     stopped: something had stopped; the reason and where it restarted from follow / 止まっていた。理由と、何から再開したかが続く
 //     none:    no work in progress, all done included; no table is needed / 作業なし（全部終わった場合も含む）。表は要らない
-//   Mixed: one stopped job makes it "stopped"; otherwise one running job makes it "going" / 混ざったら、1 つでも止まっていれば止まっていた、そうでなく 1 つでも進行中なら進行中
+//   Mixed: one stopped job of its own makes it "stopped"; otherwise one running job makes it "going" / 混ざったら、自分の仕事が 1 つでも止まっていれば止まっていた、そうでなく 1 つでも進行中なら進行中
 export const HEAD = ["進めています。いまは", "In progress. Now waiting for"];
 export const STOPPED = ["止まっていました。", "It had stopped."];
 export const NONE = ["いま実施している作業はありません", "No work is in progress"];
 const LEFT = ["残り", "remaining"];     // the header of the remaining column (English in any case) / 表の残りの見出し（英語は大小を問わない）
 const MINUTES = ["分", "min"];          // the unit of the remaining column / 残りの欄の単位
 const STATE = ["状態", "state", "status"];   // the header of the state column / 表の状態の見出し
-const HALTED = /止ま|stopped|stalled/iu;   // a state cell that says the job had stopped / 状態の欄が、止まっていたと言う形
+//   A state cell that says the job had stopped or is stopped: 止まっていた, 止まっている, 止まったまま, or an English cell that starts with stopped or
+//   stalled. Until 2026-12-27 any 止ま counted, and 3 of the 8 stops were such words as 止まりません or 止まるようにする. The present tense counts
+//   because a replay of two weeks of replies found jobs of its own written that way /
+//   状態の欄が、止まっていた・止まっている・止まったままと言う形。英語は stopped か stalled で始まる欄。2026-12-27 までは「止ま」をどれも数え、止めた
+//   8 回のうち 3 回は「止まりません」「止まるようにする」などの字だった。「止まっている」も数えるのは、2 週間分の返事の再生で、自分の仕事をそう書いた行が在ったから
+const HALTED = /止まって(?:い)?(?:た(?!ら)|る(?!か)|ま(?:す|した)|て(?=[、,]|いま|再開))|止まったまま|^\**(?:(?:it|had|has|is|was|still)[ \t]+)*(?:stopped|stalled)\b/iu;
 //   ...unless it says the job did not stop (止まらずに, 止まっていない, not stopped, never stalled). A cell with both a negative and a stop
 //   reads as not stopped / ただし止まっていないと言う形は除く。1 つの欄に打ち消しと止まったの両方があれば、止まっていないと読む
 const NOT_HALTED = /止まら|止まって(?:い)?な|\b(?:not|never)[ \t]+(?:stopped|stalled)|n't[ \t]+(?:stop|stall)|unstopped/iu;
+//   The state or the remaining cell says it waits for a person, which counts as in progress (5 of the 8). The word for waiting is needed: a person
+//   or an answer named alone (オーナーの Mac が眠っていた) is not a wait (review) /
+//   状態か残りの欄が、人を待つと言う形。待ちは進行中に数える（8 回のうち 5 回）。待つと言う語まで求める: 人や返事を挙げただけ
+//   （オーナーの Mac が眠っていた）は待ちと読まない（査読）
+const WAITS = /(?:返事|回答|答え|許し|許可|了承|承認|判断|決め(?:直し)?|指示|確認|オーナー|あなた|(?<!たく)さん)(?:(?:を|の)?待[ちっつ]|しだい|次第)|伺い中|\b(?:waiting[ \t]+(?:for|on)|awaiting|pending)[ \t]+(?:you|your|the owner|the owner's|the person|the person's|approval|permission)\b/iu;
+//   Only in the remaining cell, where it says when the job goes on: after an answer, or when a person does the step /
+//   残りの欄だけ。いつ進むかを言う所なので: 返事の後、または人がその手を打つ
+const AFTER = /(?:返事|回答|答え|許し|許可|了承|承認|判断|決め|指示|ご確認)(?:の|を)?(?:後|から|てから|いただ|が(?:来|出|あ)(?:たら|れば|てから|った後))|(?:オーナー|あなた|(?<!たく)さん)(?:が[^。、]*(?:打つ|押す|決める|選ぶ|答える|返す|許す|確かめる|実行する|てから|たら|ば)|の[^。、]{0,8}(?:後|手が))|\b(?:after|until|once|from|on|pending)[ \t]+(?:(?:your|the owner's|the person's)[ \t]+(?:answer|reply|approval|permission|decision)|approval|permission|you[ \t]+(?:answer|reply|approve|decide))\b/iu;
+//   But the job is its own to go on with when the row says the answer was missed or misread, that it fell while waiting, that it has restarted, or
+//   that the wait comes after its own work (review) /
+//   ただし、返事を見落とした・思い違いした・待つ間に落ちた・もう再開した・待ちは自分の仕事の後に来ると書いた行は、自分の仕事の止まり（査読）
+const OWN = /気[づ付が](?:か|つか)|忘れ|見落と|勘違い|思い込|誤解|待たず|間に[^、。]*(?:落ち|止ま|切れ|眠)|再開(?:した|しまし|済)|(?:いま|今)再開|いただいたので|いただきまし|承認済|\b(?:missed|forgot|forgotten|unnoticed|restarted|resumed)\b/iu;
+//   In the remaining cell, minutes, then a joining word, then a wait: the minutes are its own work. The order matters: 返事の後、約 30 分。その後 CI waits first /
+//   残りの欄で、分・つなぎの語・待ちの順に並ぶ形。分は自分の仕事。並び順で読む: 「返事の後、約 30 分。その後 CI」は待ちが先
+const FIRST = /[0-9][ \t]*(?:分|min)[^待]*?(?:その後|そのあと|後で|→|終わったら|済んだら|終わり次第|\bthen\b|\bafter that\b)[^|]*(?:待ち|決め|\bwaiting\b)/iu;
+//   In any cell: heard from another conversation, so it is that conversation's job / どの欄でも: ほかの会話から聞いた話。その会話の仕事
+const HEARSAY = /伝聞|\bhearsay\b/iu;
 //   The end of the first sentence / 最初の一文の終わり
 const SENTENCE_END = /[。.．!！?？]/u;
 //   Python's str.splitlines() boundaries / Python の str.splitlines() の区切り
@@ -152,24 +174,26 @@ function tables(ls: string[]): string[][] {
  *  (2026-12-16, review): a later table with other headers, such as past incidents, is not read with the first table's column.
  *  Only a progress table counts: one whose header row also has the remaining column (残り, Remaining), so a past-incidents table
  *  with a 状態 column is not read (2026-12-16, the lead's choice).
- *  A cell that has both a negative and a stop (止まらずに, not stopped) reads as not stopped: the negative wins /
+ *  Only a job of its own that had stopped counts (2026-12-27): not a row that waits for a person's answer, nor one marked as hearsay /
  *  進捗の表の状態の欄に、止まっていた仕事があるか。見出しは表ごとに探し直す（2026-12-16、査読）: 過去の事件の表のように見出しの違う後ろの表を、
  *  最初の表の列で読まない。読むのは進捗の表だけ: 見出しの行に残りの欄（残り・Remaining）もある表。「状態」の欄を持つ過去の事件の表は読まない
- *  （2026-12-16、決め）。1 つの欄に打ち消しと止まったの両方があれば（止まらずに・not stopped）、止まっていないと読む: 打ち消しが勝つ */
+ *  （2026-12-16、決め）。数えるのは、自分の仕事が止まっていた行だけ（2026-12-27）: 人の返事を待つ行と、伝聞と書いた行は数えない */
 function haltedRow(ls: string[]): boolean {
   return tables(ls).some((t) => {
     const rows = cells(t);
     const head = rows.findIndex((r) => r.some((c) => has(c, STATE)) && r.some((c) => has(c, LEFT)));
     if (head < 0) return false;
-    const col = rows[head].findIndex((c) => has(c, STATE));
-    return rows.slice(head + 1).some((r) => r.length > col && HALTED.test(r[col]) && !NOT_HALTED.test(r[col]));
+    const col = rows[head].findIndex((c) => has(c, STATE)), left = rows[head].findIndex((c) => has(c, LEFT));
+    return rows.slice(head + 1).some((r) => HALTED.test(r[col] ?? "") && !NOT_HALTED.test(r[col])
+      && !r.some((c) => HEARSAY.test(c))
+      && (OWN.test(`${r[col]} ${r[left]}`) || FIRST.test(r[left] ?? "") || !(WAITS.test(`${r[col]} ${r[left]}`) || AFTER.test(r[left] ?? ""))));
   });
 }
 
 /** What is missing ("head", "stopped", "table"). Empty means the reply is in shape /
  *  欠けているもの（"head"・"stopped"・"table"）の並び。空なら形どおり
  *    head:    the first line starts with none of the three states / 1 行目が 3 つの状態のどれでも始まらない
- *    stopped: the table has a stopped job, but the first line does not say it had stopped / 表に止まっていた仕事があるのに、1 行目が止まっていたと言わない
+ *    stopped: the table has a stopped job of its own, but the first line does not say it had stopped / 表に、止まっていた自分の仕事があるのに、1 行目が止まっていたと言わない
  *    table:   going or stopped, but no table with the remaining column in minutes / 進行中か止まっていたのに、残り分数の欄の表が無い */
 export function lacks(msg: string): string[] {
   const ls = lines(msg);
