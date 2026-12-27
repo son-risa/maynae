@@ -6490,5 +6490,13 @@
  "TST-3090": {
   "name": "progress-guard: **止まっていたと数えるのは、自分の仕事の行だけ**（人の返事を待つ行・伝聞の行・「止まりません」などの別の意味の字は数えない）",
   "runner": "node"
+ },
+ "TST-3084": {
+  "name": "rc-guard: **zsh で `${PIPESTATUS[0]}` を読む命令は、正しい名を添えて止める**（bash で走るときと、別の殻に渡す字・単引用の中では止めない）",
+  "runner": "node"
+ },
+ "TST-3085": {
+  "name": "rc-guard: **パイプの後ろの `$?` の知らせは、走っている殻の名を勧める**（zsh は `${pipestatus[1]}`、bash は `${PIPESTATUS[0]}`）",
+  "runner": "node"
  }
 }

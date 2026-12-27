@@ -23,6 +23,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 //   Start from a clean environment: no knob of the session that runs the tests leaks in / 試験を走らせる側の摘みを持ち込まない
 for (const k of Object.keys(process.env)) if (/^(MAYNAE_|CLAUDE_)/.test(k) || k === "NODE_TEST_CONTEXT") delete process.env[k];
+//   The gate asks which shell runs the commands; the tests say it themselves / 門は命令の走る殻を見る。試験は自分で決める
+process.env.SHELL = "/bin/bash";
 const PLUGIN = join(dirname(fileURLToPath(import.meta.url)), "..", "dist", "claude-code");
 const GATE = join(PLUGIN, "hooks", "rc-guard.mts");
 
@@ -48,6 +50,11 @@ function rc(command: string): string {
   return out;
 }
 const denied = (command: string) => rc(command).includes("deny");
+/** The same, with the commands run in zsh / 命令が zsh で走るときの同じ物 */
+function zsh(command: string): string {
+  process.env.SHELL = "/bin/zsh";
+  try { return rc(command); } finally { process.env.SHELL = "/bin/bash"; }
+}
 
 test("rc-guard: **パイプの後ろで `$?` を読んだら止める**（rc=0 は tail の値だった）", () => {
   //   Stepped on 2026-08-22: check_skill was rc=3, and two WARNs were missed / 2026-08-22 に踏んだ。check_skill は rc=3 で、WARN 2 件を見落とした
@@ -169,4 +176,39 @@ test("rc-guard: **在らない旗を既定値で覆ったら止める**（「測
   if (lacks) assert.notEqual(spawnSync(PG, ["-c", "launchd"]).status, 0, "旗が在るなら、この検査は何も主張していない");
   assert.equal(denied(`n=$(${PG} -cf '[O]rb' ${DN} || echo 0)`), lacks);
   assert.ok(!denied(`${PG} -f '[O]rb' | wc -l`));
+});
+
+//   In zsh `${PIPESTATUS[0]}` is empty, and the gate's own message recommended it (December 2026: 4 of the 4 outputs that could be read
+//   were empty) / zsh では `${PIPESTATUS[0]}` は空で、門の知らせがそれを勧めていた（2026 年 12 月。読めた出力 4 件の全部が空）
+const TAIL = "python3 x.py | tail -4; echo ";
+test("rc-guard: **zsh で `${PIPESTATUS[0]}` を読む命令は、正しい名を添えて止める**（bash で走るときと、別の殻に渡す字・単引用の中では止めない）", () => {
+  for (const c of [TAIL + "${PIPESTATUS[0]}", TAIL + '"rc=$PIPESTATUS"', "./run.sh | tail -4; echo ${PIPESTATUS[0]}", "bash run.sh | tail -4; echo ${PIPESTATUS[0]}", "command grep '${pipestatus' a | tail -4; echo ${PIPESTATUS[0]}", TAIL + "${PIPESTATUS[0]} $?",
+    "python3 - <<'PY' | tail -1; echo ${PIPESTATUS[0]}\nprint(1)\nPY", "python3 - <<PY\nprint(\"${PIPESTATUS[0]}\")\nPY", "node x.ts <<'A' | tail\n1\nA\necho ${PIPESTATUS[0]}",
+    "x=`" + TAIL + "${PIPESTATUS[0]}`",
+    //   A single quote right inside `"…"` is a plain character, also after a `$( )` in it / `"…"` のすぐ中の単引用はただの字。中の `$( )` の後ろでも
+    TAIL + `"it's \${PIPESTATUS[0]}, isn't it"`, TAIL + `"$(date) it's \${PIPESTATUS[0]}, isn't it"`, `out="$(${TAIL}\${PIPESTATUS[0]})"`, TAIL + '"(it\'s ${PIPESTATUS[0]}, isn\'t it)"']) {
+    const o = zsh(c);
+    assert.ok(o.includes("deny") && o.includes("${pipestatus[1]}"), `止めないか、正しい名が無い: ${c} → ${o.slice(0, 80)}`);
+  }
+  for (const c of [`bash -c '${TAIL}\${PIPESTATUS[0]}'`, `ssh host "${TAIL}\\\${PIPESTATUS[0]}"`, "bash <<'EOF'\n" + TAIL + "${PIPESTATUS[0]}\nEOF",
+    "command grep -n '${PIPESTATUS' a.md",
+    "python3 - <<'PY'\nprint(\"${PIPESTATUS[0]}\")\n\nprint(1)\nPY", "git commit -F - <<\"M\" -q\nit's zsh: ${PIPESTATUS[0]} is empty\nM\n", "python3 x.py | tail -1 # don't read ${PIPESTATUS[0]}", 'command grep -n "\\${PIPESTATUS" a.md', TAIL + "${pipestatus[1]}", TAIL + "${pipestatus[1]} $?",
+    //   Inside `$( )` in `"…"`, single quotes and comments are themselves again (review) / `"…"` の中の `$( )` では、単引用と注釈は元の意味に戻る（査読）
+    `out="$(bash -c '${TAIL}\${PIPESTATUS[0]}')"; echo "$out"`, `echo "$(printf '%s' '\${PIPESTATUS[0]}')"`, 'x="$(ls # ${PIPESTATUS[0]}\n)"', `x="$( (cd a; ls "b c") ; bash -c '${TAIL}\${PIPESTATUS[0]}')"`,
+    //   Shapes in which the gate does not follow the quotes, with a quote in them (review) / 門が引用を追わない形に、引用符が混ざる（査読）
+    ...["out=\"`%`\"", "wc -l <<EOF\nit's\nEOF\n%", "x=\"$(case a in a) %;; esac)\"", "echo \"${x:-\"it's\"}\"; %", "echo $'it\\'s'; %", "(# it's\n%)", "(true)# it's\n%", "true &# it's\n%", "true |# it's\ncat; %"].map((f) => f.replace("%", () => `bash -c '${TAIL}\${PIPESTATUS[0]}'`)),
+    //   `'\''` is the usual way to put a quote in single quotes; reading both names is right in either shell (review) /
+    //   `'\''` は単引用に引用符を入れるふつうの書き方。両方の名を並べれば、どちらの殻でも正しい（査読）
+    "git commit -m 'don'\\''t read ${PIPESTATUS[0]} in zsh'", "echo it\\'s; echo 'a ${PIPESTATUS[0]}'", TAIL + '"${PIPESTATUS[0]}${pipestatus[1]}"', TAIL + "${PIPESTATUS[0]:-${pipestatus[1]}}"])
+    assert.ok(!zsh(c).includes("deny"), `止めすぎ: ${c}`);
+  assert.ok(!denied(TAIL + "${PIPESTATUS[0]} $?"), "bash では正しい綴り");
+  process.env.CLAUDE_CODE_SHELL = "/bin/bash";
+  try { assert.ok(!zsh(TAIL + "${PIPESTATUS[0]}").includes("deny"), "Claude Code に渡した殻を先に見る"); } finally { delete process.env.CLAUDE_CODE_SHELL; }
+});
+test("rc-guard: **パイプの後ろの `$?` の知らせは、走っている殻の名を勧める**（zsh は `${pipestatus[1]}`、bash は `${PIPESTATUS[0]}`）", () => {
+  const z = zsh(TAIL + "$?"), b = rc(TAIL + "$?");
+  assert.ok(z.includes("deny") && z.includes("${pipestatus[1]}") && !z.includes("PIPESTATUS"), z);
+  assert.ok(b.includes("deny") && b.includes("${PIPESTATUS[0]}") && !b.includes("pipestatus[1]"), b);
+  //   zsh's name means nothing in bash, so it is no way out there / zsh の名は bash では何も言わないので、逃げ道にしない
+  assert.ok(denied(TAIL + "${pipestatus[1]} $?"));
 });

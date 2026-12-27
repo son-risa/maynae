@@ -729,8 +729,8 @@
     "P-PREDENY",
     "P-OOR-SHELLTEXT"
    ],
-   "en": "rc-guard stops a command that reads `$?` right after a pipe whose last step is a cutting or filtering tool (head, tail, grep, sed, wc, and the like), because `$?` then holds that tool's exit code, not the measured one. It passes when the last step is the tool being measured, when the command uses `PIPESTATUS` or `pipefail`, and when the `|` is inside quotes.",
-   "ja": "rc-guard は、切る・絞る道具（head・tail・grep・sed・wc など）で終わるパイプのすぐ後ろで `$?` を読む命令を止める。そのとき `$?` は測りたい道具でなく最後の道具の終了値になるため。パイプの最後が測りたい道具そのもののとき・`PIPESTATUS` か `pipefail` を使うとき・`|` が引用符の中にあるときは通す。"
+   "en": "rc-guard stops a command that reads `$?` right after a pipe whose last step is a cutting or filtering tool (head, tail, grep, sed, wc, and the like), because `$?` then holds that tool's exit code, not the measured one. It passes when the last step is the tool being measured, when the command uses `pipefail` or the shell's own name for the exit codes of a pipe, and when the `|` is inside quotes. In zsh it stops bash's `PIPESTATUS`, which is empty there, and gives the right name, `pipestatus`; text that zsh does not expand (single quotes, comments, the body of a heredoc with a quoted end word) passes, and so does a command that reads zsh's name beside it.",
+   "ja": "rc-guard は、切る・絞る道具（head・tail・grep・sed・wc など）で終わるパイプのすぐ後ろで `$?` を読む命令を止める。そのとき `$?` は測りたい道具でなく最後の道具の終了値になるため。パイプの最後が測りたい道具そのもののとき・`pipefail` か、その殻でのパイプの終了値の名を使うとき・`|` が引用符の中にあるときは通す。zsh では、空になる bash の名 `PIPESTATUS` を止め、正しい名 `pipestatus` を示す。zsh が展開しない字（単引用・注釈・引用付きの heredoc の本文）と、zsh の名も並べて読む命令は通す。"
   },
   {
    "id": "RD-53",

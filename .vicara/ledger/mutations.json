@@ -204,10 +204,10 @@
   "promise": "PRM-96"
  },
  {
-  "key": "f58b84f491344ecd",
+  "key": "0d7e30bc84b8d5d6",
   "file": "packages/core/hooks/rc-guard.mts",
-  "find": "if (ESCAPE.test(cmd))",
-  "replace": "if (false)",
+  "find": "{ record(d, \"pass\", \"escaped\"); return; }",
+  "replace": "{}",
   "expect_red": [
    "TST-744"
   ],
@@ -13595,5 +13595,173 @@
   "why": "自分の仕事の後に来る待ちを書いた行を、人の返事待ちとして通す",
   "by": "maynae",
   "promise": "PRM-566"
+ },
+ {
+  "key": "f524c406667c8818",
+  "file": "packages/core/hooks/rc-guard.mts",
+  "find": "if (BASH_NAME.test(live)",
+  "replace": "if (false",
+  "expect_red": [
+   "TST-3084"
+  ],
+  "why": "zsh で空になる名を通すと、終了値が消えたまま気づけない",
+  "by": "maynae",
+  "promise": "PRM-563"
+ },
+ {
+  "key": "0052e717e08ad3e3",
+  "file": "packages/core/hooks/rc-guard.mts",
+  "find": "/(?<!\\\\)\\$\\{?PIPESTATUS/u",
+  "replace": "/\\$\\{?PIPESTATUS/u",
+  "expect_red": [
+   "TST-3084"
+  ],
+  "why": "別の殻のために逃がした字や、字を探すだけの命令まで止める",
+  "by": "maynae",
+  "promise": "PRM-563"
+ },
+ {
+  "key": "a98745e568d71bf2",
+  "file": "packages/core/hooks/rc-guard.mts",
+  "find": "else if (c === \"'\" && !quoted) end = s.indexOf(\"'\", i + 1);",
+  "replace": "",
+  "expect_red": [
+   "TST-3084"
+  ],
+  "why": "単引用や注釈の中の字は殻が読まないのに止める",
+  "by": "maynae",
+  "promise": "PRM-563"
+ },
+ {
+  "key": "27ce3b3e2149b1c3",
+  "file": "packages/core/hooks/rc-guard.mts",
+  "find": "env.CLAUDE_CODE_SHELL || env.SHELL",
+  "replace": "env.SHELL",
+  "expect_red": [
+   "TST-3084"
+  ],
+  "why": "Claude Code に別の殻を渡した会話で、正しい綴りを止める",
+  "by": "maynae",
+  "promise": "PRM-563"
+ },
+ {
+  "key": "470b9bc306768495",
+  "file": "packages/core/hooks/rc-guard.mts",
+  "find": "first: zsh ? \"${pipestatus[1]}\" : \"${PIPESTATUS[0]}\"",
+  "replace": "first: \"${PIPESTATUS[0]}\"",
+  "expect_red": [
+   "TST-3085"
+  ],
+  "why": "知らせが zsh で空になる名を勧める（もとの形）",
+  "by": "maynae",
+  "promise": "PRM-563"
+ },
+ {
+  "key": "7df896f18d781e1e",
+  "file": "packages/core/hooks/rc-guard.mts",
+  "find": "(zsh ? ZSH_ESCAPE : ESCAPE)",
+  "replace": "ZSH_ESCAPE",
+  "expect_red": [
+   "TST-3085"
+  ],
+  "why": "bash で意味の無い小文字の名を逃げ道と読み、後ろの `$?` を通す",
+  "by": "maynae",
+  "promise": "PRM-563"
+ },
+ {
+  "key": "474d12dce41ffb58",
+  "file": "packages/core/hooks/rc-guard.mts",
+  "find": "s = cmd.replace(RAW_HEREDOC, (_m, _q, _w, rest: string) => `${rest}\\n`)",
+  "replace": "s = cmd",
+  "expect_red": [
+   "TST-3084"
+  ],
+  "why": "引用付きの heredoc の本文に書いた字まで止める",
+  "by": "maynae",
+  "promise": "PRM-563"
+ },
+ {
+  "key": "541f7a62f6693b6c",
+  "file": "packages/core/hooks/rc-guard.mts",
+  "find": "(_m, _q, _w, rest: string) => `${rest}\\n`",
+  "replace": "() => \"\"",
+  "expect_red": [
+   "TST-3084"
+  ],
+  "why": "heredoc の始まりの行の残りで読む名を見落とす",
+  "by": "maynae",
+  "promise": "PRM-563"
+ },
+ {
+  "key": "4377c902e541fc03",
+  "file": "packages/core/hooks/rc-guard.mts",
+  "find": "out += s.slice(i, i + 2); i++; continue;",
+  "replace": "",
+  "expect_red": [
+   "TST-3084"
+  ],
+  "why": "単引用の中の `'\\''` を引用の始まりと読み、書いてあるだけの `${PIPESTATUS[0]}` で止める",
+  "by": "maynae",
+  "promise": "PRM-563"
+ },
+ {
+  "key": "81b5eb59976fa1a1",
+  "file": "packages/core/hooks/rc-guard.mts",
+  "find": " && !ZSH_NAME.test(live)",
+  "replace": "",
+  "expect_red": [
+   "TST-3084"
+  ],
+  "why": "両方の名を並べて読む、どちらの殻でも正しい命令を止める",
+  "by": "maynae",
+  "promise": "PRM-563"
+ },
+ {
+  "key": "5ae336dcb9654e01",
+  "file": "packages/core/hooks/rc-guard.mts",
+  "find": "(!quoted || s[i - 1] === \"$\")",
+  "replace": "!quoted",
+  "expect_red": [
+   "TST-3084"
+  ],
+  "why": "★ **二重引用の中の `$( )` を開かないと、`\"$(bash -c '… ${PIPESTATUS[0]}')\"` という正しい命令を止める**（2026-12-27、査読）",
+  "by": "maynae",
+  "promise": "PRM-563"
+ },
+ {
+  "key": "82e7772c570a9356",
+  "file": "packages/core/hooks/rc-guard.mts",
+  "find": "const c = s[i], quoted = open.at(-1) === '\"';",
+  "replace": "const c = s[i], quoted = false;",
+  "expect_red": [
+   "TST-3084"
+  ],
+  "why": "★ **二重引用の中の `'` を引用の始まりと読むと、`\"it's ${PIPESTATUS[0]}, isn't it\"` の空になる名を見逃す**（2026-12-27）",
+  "by": "maynae",
+  "promise": "PRM-563"
+ },
+ {
+  "key": "d7a33092c1bcccdd",
+  "file": "packages/core/hooks/rc-guard.mts",
+  "find": "if (UNFOLLOWED.test(s)",
+  "replace": "if (false",
+  "expect_red": [
+   "TST-3084"
+  ],
+  "why": "★ **引用を追えない形で言い切ると、バッククォートや heredoc の中の `bash -c '… ${PIPESTATUS[0]}'` という正しい命令を止める**（2026-12-27、査読）",
+  "by": "maynae",
+  "promise": "PRM-563"
+ },
+ {
+  "key": "68e41f25cf9154de",
+  "file": "packages/core/hooks/rc-guard.mts",
+  "find": " && /['#]/u.test(s)",
+  "replace": "",
+  "expect_red": [
+   "TST-3084"
+  ],
+  "why": "★ **引用符が無いのに追えない形だけで通すと、`x=`… ${PIPESTATUS[0]}`` の空になる名を見逃す**（2026-12-27）",
+  "by": "maynae",
+  "promise": "PRM-563"
  }
 ]

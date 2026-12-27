@@ -8,7 +8,12 @@
 //   本当は 3 だった。殻の `$?` はパイプの最後の要素の終了値なので、`| head` `| tail` `| grep` を挟むと、測っている当の道具の rc が消える。
 //   族「不在が成功に見える」の一種（「異常なし」と「見ていない」を読む側が区別できない）。
 //
-//   Passes (the way out is not closed): `${PIPESTATUS[0]}`, `set -o pipefail`, or no pipe (write to a file first, then read it).
+//   Passes (the way out is not closed): `${PIPESTATUS[0]}` in bash, `${pipestatus[1]}` in zsh, `set -o pipefail`, or no pipe (write to a
+//   file first, then read it).
+//   In zsh `${PIPESTATUS[0]}` is empty, and this gate's own message used to recommend it: the reader got `rc=` with nothing after it
+//   (December 2026: every one of the 4 cases whose output could be read). So in zsh that spelling is stopped with the right name. The shell is the one Claude Code
+//   starts commands with ($CLAUDE_CODE_SHELL, else $SHELL). Only what that shell expands is looked at: single
+//   quotes, comments, `\$` and the body of a heredoc with a quoted end word are for something else.
 //   Stops only when the last step of the pipe is a cutting or filtering tool (2026-10-01): when the last step is the tool being measured
 //   (`printf … | python3 gate.py; echo rc=$?`), `$?` is right. The `|` inside quotes does not go to the shell, so it is not a pipe
 //   (2026-08-23: 4 of 13 stops were wrong, all for this). The body of a heredoc that only writes data (`cat > f <<'EOF'`) is not looked
@@ -16,7 +21,10 @@
 //   On macOS it also stops `pgrep -c` covered with a default value (`2>/dev/null || echo 0`, `| xargs echo`): macOS's pgrep has no -c, so
 //   it always printed 0 and a running process was reported as 0 (2026-08-24, found in another session). Not covering it is not stopped: the usage error
 //   shows at once.
-//   通す（逃げ道は塞がない）: `${PIPESTATUS[0]}`・`set -o pipefail`・パイプを使わない（file に落としてから読む）。
+//   通す（逃げ道は塞がない）: bash の `${PIPESTATUS[0]}`・zsh の `${pipestatus[1]}`・`set -o pipefail`・パイプを使わない（file に落としてから読む）。
+//   zsh では `${PIPESTATUS[0]}` は空になる。前はこの門の知らせがそれを勧めていて、`rc=` の後ろに何も出なかった（2026 年 12 月。出力を読めた
+//   4 件の全部）。なので zsh ではこの綴りを、正しい名を添えて止める。殻は Claude Code が命令を走らせる物（$CLAUDE_CODE_SHELL、無ければ $SHELL）。
+//   見るのは、その殻が展開する字だけ。単引用・注釈・`\$`・終わりの語を引用した heredoc の本文は、別の物に渡す字なので見ない。
 //   止めるのは、パイプの最後が切る・絞る道具のときだけ（2026-10-01）。最後が測りたい道具そのもの（`printf … | python3 門.py; echo rc=$?`）
 //   なら `$?` は正しい。引用符の中の `|` は殻に渡らないのでパイプではない（2026-08-23: 止めた 13 件のうち 4 件がこれで誤発火）。
 //   データを書き出すだけの heredoc の本文（`cat > f <<'EOF'`）は見ない（2026-10-01: 形を説明した便を止めた）。
@@ -61,6 +69,7 @@ export const RULES = [
   "no_question",
   "not_applicable",
   "ok",
+  "zsh_pipestatus",
   "undeclared",            // a spelling outside the declaration / 宣言に無い綴りが来たとき
   "decision_undeclared",   // every gate declares the cross-cutting branches / 横断する枝は、どの門も宣言する
   "hook_crashed",
@@ -75,6 +84,11 @@ const SEP = /\|\||&&|;|\n/u;
 const PIPE = /(?<!\|)\|(?!\|)/u;
 //   The ways out: either one means the writer knows / 逃げ道。どれか 1 つでも在れば、書いた側は分かっている
 const ESCAPE = /PIPESTATUS|pipefail/u;
+const ZSH_ESCAPE = /pipestatus|PIPESTATUS|pipefail/u;
+//   bash's name read by the shell itself (`\$` is for another shell) / 殻が自分で読む bash の名（`\$` は別の殻のため）
+const BASH_NAME = /(?<!\\)\$\{?PIPESTATUS/u;
+//   Read side by side with zsh's name, one of the two is right in either shell / zsh の名と並べて読むなら、どちらの殻でも片方が正しい
+const ZSH_NAME = /(?<!\\)\$\{?pipestatus/u;
 //   Quoted ranges; Python's "." does not match "\n" only / 引用符で囲まれた範囲。Python の「.」は「\n」だけを外す
 const QUOTED = /'[^']*'|"(?:\\[^\n]|[^"\\])*"/gu;
 
@@ -94,6 +108,42 @@ const ISDIGIT = /^[\p{Nd}\u{b2}-\u{b3}\u{b9}\u{1369}-\u{1371}\u{19da}\u{2070}\u{
 
 const basename = (p: string): string => p.slice(p.lastIndexOf("/") + 1);
 const cp = (s: string, n: number): string => Array.from(s).slice(0, n).join("");   // Python's s[:n] / Python の s[:n]
+
+//   A heredoc with a quoted end word: the shell hands its body on as it is / 終わりの語を引用した heredoc。殻は本文を字のまま渡す
+const RAW_HEREDOC = /(?<!<)<<-?[ \t]*(['"\\])([\p{L}\p{N}_.-]+)\1?([^\n]*)\n(?:[^]*?\n)?\t*\2(?=[\n)]|$)/gu;
+//   Shapes in which where a quote opens is not followed here: backquotes, a heredoc whose body the shell expands, `case` (its `a)`), quotes
+//   inside `${…}`, `$'…'`, a comment right after `(`, `)`, `&` or `|` / 引用の始まりをここでは追わない形: バッククォート・殻が本文を展開する heredoc・`case`（その `a)`）・
+//   `${…}` の中の引用符・`$'…'`・`(`・`)`・`&`・`|` のすぐ後ろの注釈
+const UNFOLLOWED = /`|<<|\bcase\b|\$\{\w*[^\w}"'][^}"']*["']|\$'|[&|()]#/u;
+/** What this shell expands: without the bodies of quoted heredocs, single quotes and comments. `"…"` and `$( )` nest: single quotes are
+ *  plain characters right inside `"…"`, and quotes again inside its `$( )` /
+ *  この殻が展開する字。引用付きの heredoc の本文・単引用・注釈を除く。`"…"` と `$( )` は入れ子になる: 単引用は、`"…"` のすぐ中ではただの字、
+ *  その中の `$( )` では引用に戻る */
+function expanded(cmd: string): string {
+  const s = cmd.replace(RAW_HEREDOC, (_m, _q, _w, rest: string) => `${rest}\n`);
+  //   Such a shape with a single quote or a comment: what is quoted is not certain, so nothing is said to be expanded (review) /
+  //   そういう形に単引用か注釈が混ざると、どこが引用か言い切れないので、展開される字は無いとする（査読）
+  if (UNFOLLOWED.test(s) && /['#]/u.test(s)) return "";
+  const open: string[] = [];   // the open `"` and `(` / 開いている `"` と `(`
+  let out = "";
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i], quoted = open.at(-1) === '"';
+    let end = -1;   // where the part left out ends / 除く所の終わり
+    if (c === "\\") { out += s.slice(i, i + 2); i++; continue; }   // `\'` opens no quote / `\'` は引用を始めない
+    if (c === '"') { if (quoted) open.pop(); else open.push(c); }
+    else if (c === "(" && (!quoted || s[i - 1] === "$")) open.push(c);
+    else if (c === ")" && open.at(-1) === "(") open.pop();
+    else if (c === "'" && !quoted) end = s.indexOf("'", i + 1);
+    else if (c === "#" && !quoted && /^$|[\s;]/u.test(s[i - 1] ?? "")) end = `${s}\n`.indexOf("\n", i) - 1;
+    if (end < 0) out += c; else i = end;
+  }
+  return out;
+}
+
+/** Whether commands run in zsh / 命令が zsh で走るか */
+export function inZsh(env: NodeJS.ProcessEnv = process.env): boolean {
+  return basename(env.CLAUDE_CODE_SHELL || env.SHELL || "") === "zsh";
+}
 
 /** Whether the head word of the last step of the pipe is a cutting or filtering tool. Unreadable: true (fall to the stopping side) /
  *  節の中のパイプの最後の要素の頭の語が、切る・絞る道具か。読めなければ true（止める側に倒す） */
@@ -160,13 +210,20 @@ function main(d: Payload): void {
       return;
     }
   }
+  const zsh = inZsh();
+  const live = zsh ? expanded(cmd) : "";
+  if (BASH_NAME.test(live) && !ZSH_NAME.test(live)) {
+    record(d, "deny", "zsh_pipestatus", { cmd: cp(cmd, 200) });
+    deny(text("rc-guard.zsh_pipestatus"));
+    return;
+  }
   if (!cmd.includes("$?")) { record(d, "skip", "no_question"); return; }
-  if (ESCAPE.test(cmd)) { record(d, "pass", "escaped"); return; }   // the writer knows; recorded for the denominator / 書いた側は分かっている。分母のため記録する
+  if ((zsh ? ZSH_ESCAPE : ESCAPE).test(cmd)) { record(d, "pass", "escaped"); return; }   // the writer knows; recorded for the denominator / 書いた側は分かっている。分母のため記録する
 
   const bad = offending(cmd);
   if (!bad.length) { record(d, "pass", "ok"); return; }
   record(d, "deny", "after_pipe", { segments: bad.slice(0, 3) });
-  deny(text("rc-guard.after_pipe", { segment: cp(bad[0], 160) }));
+  deny(text("rc-guard.after_pipe", { segment: cp(bad[0], 160), first: zsh ? "${pipestatus[1]}" : "${PIPESTATUS[0]}" }));
 }
 export { main };
 

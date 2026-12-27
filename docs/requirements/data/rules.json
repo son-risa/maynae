@@ -20,11 +20,11 @@
     "who": "無し",
     "word": null,
     "read_from": {
-     "ja": "$? を先に変数に入れるか、パイプを外せば通る。通す語は無い",
-     "en": "Passes once $? is saved first or the pipe is removed. There is no word that lets it through"
+     "ja": "出力を file に落としてパイプを外すか、その殻でのパイプの終了値の名（zsh は ${pipestatus[1]}、bash は ${PIPESTATUS[0]}）か pipefail を使えば通る。通す語は無い",
+     "en": "Passes once the output goes to a file and the pipe is removed, or with the shell's own name for the exit codes of a pipe (${pipestatus[1]} in zsh, ${PIPESTATUS[0]} in bash) or pipefail. There is no word that lets it through"
     }
    },
-   "at": "packages/core/hooks/rc-guard.mts:168",
+   "at": "packages/core/hooks/rc-guard.mts:225",
    "why": "registry の Bash の行から rc-guard.mts の main を辿り、record の deny after_pipe の行を見た。文は gate_messages.json の rc-guard.after_pipe",
    "doubt": null
   },
@@ -52,8 +52,36 @@
      "en": "Passes once the missing flag is removed. There is no word that lets it through"
     }
    },
-   "at": "packages/core/hooks/rc-guard.mts:158",
+   "at": "packages/core/hooks/rc-guard.mts:208",
    "why": "同じく record の deny missing_flag の行と rc-guard.missing_flag の文を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-101",
+   "gate": "rc-guard",
+   "event": "PreToolUse Bash",
+   "reg": [
+    "adapters/claude-code/hooks/registry.json:38"
+   ],
+   "group": {
+    "ja": "命令の終了値（$?）× 読む",
+    "en": "A command's exit status ($?) x read"
+   },
+   "when": {
+    "ja": "命令が zsh で走るのに、bash の名 ${PIPESTATUS[0]} でパイプの終了値を読むとき。zsh では空になる。",
+    "en": "A command that runs in zsh reads the exit codes of a pipe by bash's name, ${PIPESTATUS[0]}. In zsh it is empty."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": {
+     "ja": "zsh の名 ${pipestatus[1]} に直せば通る。zsh が展開しない字（単引用の中など）は初めから通す。通す語は無い",
+     "en": "Passes once zsh's name, ${pipestatus[1]}, is used. Text that zsh does not expand (such as in single quotes) passes from the start. There is no word that lets it through"
+    }
+   },
+   "at": "packages/core/hooks/rc-guard.mts:216",
+   "why": "record の deny zsh_pipestatus の行と gate_messages.json の rc-guard.zsh_pipestatus を見た",
    "doubt": null
   },
   {
@@ -77,8 +105,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/rc-guard.mts:142",
-   "why": "Stop の配線が在るので行にした。rc-guard.mts:142 で PreToolUse 以外は skip not_applicable",
+   "at": "packages/core/hooks/rc-guard.mts:191",
+   "why": "Stop の配線が在るので行にした。rc-guard.mts:191 で PreToolUse 以外は skip not_applicable",
    "doubt": {
     "ja": "Stop に配線する理由はコードからは読めなかった。",
     "en": "The code does not say why the gate is wired to Stop."
