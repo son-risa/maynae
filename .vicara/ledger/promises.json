@@ -4639,5 +4639,23 @@
    "subject": "オーナーの指摘（2026-12-27）: 人の返事を待つ 1 行や、ほかの会話の仕事のために、返事全体が「止まっていました」になり、意味が分からない時がある"
   },
   "check": "progress-guard: **止まっていたと数えるのは、自分の仕事の行だけ**（人の返事を待つ行・伝聞の行・「止まりません」などの別の意味の字は数えない）"
+ },
+ "PRM-563": {
+  "text": "rc-guard は、命令が zsh で走るとき、bash の名 `${PIPESTATUS[0]}` を読む命令を `${pipestatus[1]}` を添えて止め、パイプの後ろの `$?` の知らせにも走っている殻の名を書く。zsh が展開しない字（単引用・注釈・引用付きの heredoc の本文・`\\$` と逃がした字）と、zsh の名も並べて読む命令では止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "rc-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "48d09f8",
+   "date": "2026-12-27",
+   "subject": "the gate's message recommended ${PIPESTATUS[0]}, which is empty in zsh, so a command written as it said lost the exit code without a sign"
+  },
+  "check": "rc-guard: **zsh で `${PIPESTATUS[0]}` を読む命令は、正しい名を添えて止める**（bash で走るときと、別の殻に渡す字・単引用の中では止めない）"
  }
 }
