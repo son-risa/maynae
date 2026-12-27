@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  suite:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -54,3 +54,62 @@ jobs:
       - name: requirements follow the code
         if: github.event_name == 'pull_request'
         run: node "$RUNNER_TEMP/req-tools/drift.ts" --pr "origin/${GITHUB_BASE_REF}" --root .
+
+  # Breaks the code at the targets this pull request concerns and expects their tests to turn red. A test whose body was taken out still
+  # passes; here it does not turn red, and the pull request does. Which targets: .vicara/node-slice.mts, --pick. All of them: mutation.yml /
+  # この PR に関わる的のコードを壊し、試験が赤になるかを見る。中身を抜いた試験は緑のまま通るが、ここでは赤にならないので PR が赤になる。
+  # どの的かは .vicara/node-slice.mts の --pick が決める。全部の的は mutation.yml が当てる
+  mutation:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      # The commit of the public vicara repository that holds the mutation runner / 走らせ役を持つ公開の vicara の commit
+      VICARA: f543af322a4067c35b30c0d14cbf4ab5bbe8b630
+    steps:
+      # Side by side, as in mutation.yml: a file added inside the repository would be an uncommitted change
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: repo
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24.11.1
+      - name: pick the targets of this pull request
+        id: pick
+        working-directory: repo
+        run: |
+          node .vicara/node-slice.mts --pick "origin/${GITHUB_BASE_REF}" --shard "$SHARD/4" --out "$RUNNER_TEMP/keys.txt"
+          if [ -s "$RUNNER_TEMP/keys.txt" ]; then echo "any=1" >> "$GITHUB_OUTPUT"; fi
+        env:
+          SHARD: ${{ matrix.shard }}
+      - name: fetch the mutation runner
+        if: steps.pick.outputs.any == '1'
+        run: |
+          git init -q vicara
+          git -C vicara fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY_OWNER}/vicara" "$VICARA"
+          git -C vicara checkout -q FETCH_HEAD
+      - name: break the code and expect red
+        if: steps.pick.outputs.any == '1'
+        run: node vicara/packages/core/bin/run-mutation.ts --repo repo --only-keys "$RUNNER_TEMP/keys.txt" --production -j 4
+
+  # The one check the branch protection asks for. It is red unless both jobs above are green: a job that is skipped or fails must not pass /
+  # main の保護が求める検査はこの 1 つ。上の 2 つが両方緑でなければ赤（飛ばされた物や落ちた物を、通ったと数えない）
+  test:
+    needs: [suite, mutation]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "suite: $SUITE / mutation: $MUTATION / event: $GITHUB_EVENT_NAME"
+          [ "$SUITE" = success ] || exit 1
+          [ "$MUTATION" = success ] || [ "$GITHUB_EVENT_NAME" = push ]
+        env:
+          SUITE: ${{ needs.suite.result }}
+          MUTATION: ${{ needs.mutation.result }}

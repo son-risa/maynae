@@ -13763,5 +13763,185 @@
   "why": "★ **引用符が無いのに追えない形だけで通すと、`x=`… ${PIPESTATUS[0]}`` の空になる名を見逃す**（2026-12-27）",
   "by": "maynae",
   "promise": "PRM-563"
+ },
+ {
+  "key": "934fa202bf3c587f",
+  "file": ".github/workflows/test.yml",
+  "find": "[ \"$MUTATION\" = success ] || [ \"$GITHUB_EVENT_NAME\" = push ]",
+  "replace": "true",
+  "expect_red": [
+   "TST-3102"
+  ],
+  "why": "変異試験が落ちた PR も、必須の検査が緑で通る",
+  "by": "maynae",
+  "promise": "PRM-570"
+ },
+ {
+  "key": "842397441e95207e",
+  "file": ".github/workflows/test.yml",
+  "find": "[ \"$SUITE\" = success ] || exit 1",
+  "replace": "true",
+  "expect_red": [
+   "TST-3102"
+  ],
+  "why": "全件の試験が落ちた PR も、必須の検査が緑で通る",
+  "by": "maynae",
+  "promise": "PRM-570"
+ },
+ {
+  "key": "537188eed94362cf",
+  "file": ".github/workflows/test.yml",
+  "find": "    if: always()\n",
+  "replace": "",
+  "expect_red": [
+   "TST-3102"
+  ],
+  "why": "前の job が落ちるとまとめの job が飛ばされ、GitHub は飛ばされた必須の検査を通ったと数える",
+  "by": "maynae",
+  "promise": "PRM-570"
+ },
+ {
+  "key": "9ffa62b055f4f828",
+  "file": ".vicara/node-slice.mts",
+  "find": " || r.expect_red.some(inTouched);",
+  "replace": ";",
+  "expect_red": [
+   "TST-3103"
+  ],
+  "why": "試験の中身だけを抜いた PR で的が 0 本になり、緑で通る",
+  "by": "maynae",
+  "promise": "PRM-571"
+ },
+ {
+  "key": "377b767bb1aadead",
+  "file": ".vicara/node-slice.mts",
+  "find": "if (names.some((n) => t.text.includes(n))) own.add(t.file);",
+  "replace": "continue;",
+  "expect_red": [
+   "TST-3103"
+  ],
+  "why": "場面の file だけを変えた PR で、その場面を読む試験の的を選ばない",
+  "by": "maynae",
+  "promise": "PRM-571"
+ },
+ {
+  "key": "845d56a05db82539",
+  "file": ".vicara/node-slice.mts",
+  "find": "files.has(r.file) || !before ||",
+  "replace": "!before ||",
+  "expect_red": [
+   "TST-3104"
+  ],
+  "why": "コードだけを変えた PR で、その file の的を選ばない",
+  "by": "maynae",
+  "promise": "PRM-571"
+ },
+ {
+  "key": "c929d54168a66958",
+  "file": ".vicara/node-slice.mts",
+  "find": "!before.marks.has(markOf(r))",
+  "replace": "false",
+  "expect_red": [
+   "TST-3104"
+  ],
+  "why": "足した的が赤になるかを、一度も当てないまま取り込む",
+  "by": "maynae",
+  "promise": "PRM-571"
+ },
+ {
+  "key": "306d4aa531df8e7d",
+  "file": ".vicara/node-slice.mts",
+  "find": "if (!/^# tests \\d+$/m.test(tap)) throw",
+  "replace": "if (false) throw",
+  "expect_red": [
+   "TST-3105"
+  ],
+  "why": "途中で死んだ試験の file の的を選ばず、足りない一覧を全部と読ませる",
+  "by": "maynae",
+  "promise": "PRM-572"
+ },
+ {
+  "key": "243257855f70b3ce",
+  "file": ".vicara/node-slice.mts",
+  "find": "if (diff.status !== 0) throw",
+  "replace": "if (false) throw",
+  "expect_red": [
+   "TST-3105"
+  ],
+  "why": "比べる先が無いのに、差分を 0 件と読む",
+  "by": "maynae",
+  "promise": "PRM-572"
+ },
+ {
+  "key": "27a62cc1e183835f",
+  "file": ".vicara/node-slice.mts",
+  "find": "if (!r.key || /\\s/.test(r.key)) throw",
+  "replace": "if (false) throw",
+  "expect_red": [
+   "TST-3105"
+  ],
+  "why": "鍵の無い的を黙って当てない",
+  "by": "maynae",
+  "promise": "PRM-572"
+ },
+ {
+  "key": "5652a08000042526",
+  "file": ".vicara/node-slice.mts",
+  "find": "\"c07ec6287a0c4949\": \"rc",
+  "replace": "\"c07ec6287a0c4940\": \"rc",
+  "expect_red": [
+   "TST-3106"
+  ],
+  "why": "在らない的の指紋を名指し、当てない的の断りが何も指さなくなる",
+  "by": "maynae",
+  "promise": "PRM-571"
+ },
+ {
+  "key": "ffa49690de547487",
+  "file": ".vicara/node-slice.mts",
+  "find": ", true).length > 0",
+  "replace": ").length > 0",
+  "expect_red": [
+   "TST-3103"
+  ],
+  "why": "中身を抜いて todo の印を付けた試験の的を選ばない。全件の試験も追従の確かめも通るので、緑で取り込まれる",
+  "by": "maynae",
+  "promise": "PRM-571"
+ },
+ {
+  "key": "313c41e3dfcaae84",
+  "file": ".vicara/node-slice.mts",
+  "find": "!NOTES.has(k)",
+  "replace": "k === \"file\"",
+  "expect_red": [
+   "TST-3104"
+  ],
+  "why": "鍵を残して中身だけを書き換えた的を選ばず、何も壊さない的が緑で通る",
+  "by": "maynae",
+  "promise": "PRM-571"
+ },
+ {
+  "key": "be3bf4a5b2a2a2ea",
+  "file": ".vicara/node-slice.mts",
+  "find": "before.names[id] !== names[id]",
+  "replace": "false",
+  "expect_red": [
+   "TST-3104"
+  ],
+  "why": "番号の指す試験の名だけを付け替えた PR で、その的を当てない",
+  "by": "maynae",
+  "promise": "PRM-571"
+ },
+ {
+  "key": "333719befad5ace0",
+  "file": ".vicara/node-slice.mts",
+  "find": "new Set([\"key\", \"why\", \"by\", \"promise\"])",
+  "replace": "new Set([\"key\", \"why\", \"by\", \"promise\", \"exact\", \"equivalent\"])",
+  "expect_red": [
+   "TST-3104"
+  ],
+  "why": "合否を逆にする `equivalent` の一言を足しただけの的を選ばず、誤った宣言が一度も当てられずに入る",
+  "by": "maynae",
+  "promise": "PRM-571"
  }
 ]
