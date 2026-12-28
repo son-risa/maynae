@@ -120,6 +120,15 @@ test("ターンの読み方: 途中に送った利用者の発言は数え、要
   assert.equal(lastUserText([line({ type: "user", message: { content: "allow NPM" } })]), "allow NPM");
 });
 
+test("ターンの読み方: 途中に送った利用者の発言が塊の並びで書かれていても、文の塊を読む。自動の知らせとほかの会話の並びは数えない", () => {
+  const queued = (prompt: unknown, kind = "human") => JSON.stringify({ type: "attachment", attachment: { type: "queued_command", prompt, origin: { kind } } });
+  const said = [{ type: "image", source: {} }, { type: "text", text: "allow NPM" }];
+  assert.equal(lastUserText([userTurn("はじめ"), queued(said)]), "はじめ\nallow NPM");
+  //   文でない塊・形の違う塊は読まず、落ちもしない
+  assert.equal(lastUserText([userTurn("はじめ"), queued([{ type: "image", alt: "allow NPM" }, null, { type: "text", text: 1 }])]), "はじめ");
+  for (const kind of ["task-notification", "peer"]) assert.equal(lastUserText([userTurn("はじめ"), queued(said, kind)]), "はじめ", kind);
+});
+
 function runHook(input: object, env: Record<string, string> = {}, hook = HOOK) {
   const st = mkdtempSync(join(tmpdir(), "npm-age-"));
   try {

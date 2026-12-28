@@ -21,7 +21,7 @@ npm can refuse versions that are younger than a set number of days (`min-release
 - It does not see: a string piped into a shell (`echo … | bash`), a command started from another language (`node -e`, `python3 -c`), variables, aliases, functions, wrappers not on its list (`watch`, `corepack`), or other package managers. Editing `.npmrc` is stopped by [secret-guard](secret-guard.md), not here.
 
 ## How to get through
-- The person writes `allow NPM` in their own message in this turn. Only the person's words count: Claude's text, a message from another session and an automatic notice do not. The pass is logged (rule `allow_npm`).
+- The person writes `allow NPM` in their own message in this turn. Only the person's words count: Claude's text, a message from another session and an automatic notice do not. A message sent while a turn is running counts too, in either form the transcript records it (a string or a list of blocks). The pass is logged (rule `allow_npm`).
 - If a version that is at least 3 days old is enough, pin that version instead (for example, look at release dates with `npm view <name> time`).
 
 ## Settings

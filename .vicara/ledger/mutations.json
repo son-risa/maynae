@@ -14783,5 +14783,17 @@
   "why": "赤で終わった回も判じたと数え、赤い的が次の日から当たらなくなる",
   "by": "maynae",
   "promise": "PRM-586"
+ },
+ {
+  "key": "469e40889780be5b",
+  "file": "packages/core/hooks/lib/turn.mts",
+  "find": "    if (att && Array.isArray(att.prompt)) att.prompt = blockText(att.prompt);\n",
+  "replace": "",
+  "expect_red": [
+   "TST-3124"
+  ],
+  "why": "ターンの途中に送った許しの一言が塊の並びで記録されると読まれず、人が許しても門が止め続ける",
+  "by": "maynae",
+  "promise": "PRM-588"
  }
 ]

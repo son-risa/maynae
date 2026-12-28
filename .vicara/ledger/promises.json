@@ -5004,5 +5004,23 @@
    "subject": "takes over from PRM-583, which spoke of the run after a push"
   },
   "check": "CI: **分けた走行機は、自分の分のうち選ばれた的だけを当て、赤くならない的が在れば赤になる**（残した通しが 9 日より古いのに、また通しが要るときも赤）"
+ },
+ "PRM-588": {
+  "text": "人の一言（allow …）で通す門は、利用者がターンの途中に送った発言が塊の並びで記録されていても、文の塊をそのターンの利用者の言葉として読む。自動の知らせとほかの会話から来た並びは数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "npm-age-gate",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "aaea8a0",
+   "date": "2026-12-28",
+   "subject": "a message sent while a turn runs is recorded as a string or as a list of blocks; an allow in a list was not read, so the gate kept stopping what the person had allowed"
+  },
+  "check": "ターンの読み方: 途中に送った利用者の発言が塊の並びで書かれていても、文の塊を読む。自動の知らせとほかの会話の並びは数えない"
  }
 }
