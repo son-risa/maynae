@@ -109,6 +109,8 @@ maynae を別の名前で組み込む製品のための設定が 2 つありま�
 
 maynae を独立した plugin として入れると、更新のたびに folder の中身が全部入れ替わります。maynae と一緒に働く製品は、設定を自分の側に置いてください。`MAYNAE_DEFAULTS_FILE` でその file を名指しします（絶対の道。形は同じ）。この file は `data/env-defaults.json` に勝ち、環境はどちらにも勝ちます。`MAYNAE_WORDS_FILE`・`MAYNAE_PLAIN_CORE`・`MAYNAE_HANDOFF_TOOL`・`MAYNAE_ROUNDS_CORE` に書いた相対の道は、その file の folder から読みます。名指しした file が使えないとき（絶対の道でない・そこに無い・JSON の object でない）は、頼まれた設定なしで門が走っていることになるので、ターンの終わりを 1 度だけ止めて理由を伝えます。
 
+入口は、行事のたびに、状態の置き場（`MAYNAE_STATE_DIR`）の `entry/<会話の番号>` も書き直します。中身は maynae の版です。同じ門の写しを持つ製品は、この file が新しい間は写しを休ませられるので、門が 2 回走らずに済みます。古くなったら、写しをまた使えます。
+
 ほかの設定（どれも任意）:
 
 - 置き場: `MAYNAE_GUARD_LOG`（判定の記録の file）、`MAYNAE_GATE_DIR` と `MAYNAE_REVIEW_DIR`（peer-guard の判定と査読の記録。既定は `<state>/gate` と `<state>/review`）、`MAYNAE_APPROVAL_DIR`（合流を許したオーナーの言葉。既定は `<state>/merge`）、`MAYNAE_SHELL_SNAPSHOTS`（cut-note が Claude Code の殻の写しを探す所）、`MAYNAE_HANDOFF_TOOL`（bell-guard が文で案内する便の器）、`MAYNAE_PLAIN_CORE`（plain-note を参照）。

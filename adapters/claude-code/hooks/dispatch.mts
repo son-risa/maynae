@@ -19,7 +19,7 @@
 // **この file は lib/gate.mts を読み込まない**: 共有の部品が在るかを確かめる側（base_missing）であり、確かめる相手を読み込むと、欠けたときに
 // 確かめる側が先に落ちて黙って通る。
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, appendFileSync, readFileSync, writeFileSync, realpathSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, appendFileSync, readFileSync, writeFileSync, realpathSync, statSync, readdirSync, rmSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -490,6 +490,26 @@ export function mergeContexts(lines: string[], event: string = EVENT): string[] 
   return out;
 }
 
+/** **"maynae is running in this conversation"**: <state>/entry/<session id>, written anew on every event, holding the version. Another
+ *  product that carries its own copies of these gates reads the time of this file and rests its copies while maynae runs them; when the
+ *  file stops being fresh (maynae turned off, or not loaded), the copies work again. Written after the wiring was read and only
+ *  with the shared part in place: an entry that cannot call its gates leaves no mark. It stops nothing /
+ *  **「この会話で maynae が動いている」の印**: <state>/entry/<session id>。行事のたびに書き直し、中身は版。同じ門の写しを持つ別の製品が、この file の時刻を見て、
+ *  maynae が門を走らせている間は自分の写しを休ませる。時刻が古くなれば（maynae を切った・読み込まれていない）、写しがまた働く。配線を読んだ後、
+ *  共有の部品が在るときだけ書く。門を呼べない入口は印を残さない。何も止めない */
+export const ENTRY_MARKS = join(STATE, "entry");
+const MARK_DAYS = 7;
+export function markEntry(dir: string = ENTRY_MARKS, session: unknown = D.session_id, event: string = EVENT): void {
+  const sid = typeof session === "string" ? session.replace(/[^A-Za-z0-9_-]/gu, "") : "";
+  if (!sid) return;
+  try {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, sid), (pluginVersion() ?? "") + "\n");
+    if (event !== "SessionStart") return;
+    for (const f of readdirSync(dir)) try { if (Date.now() - statSync(join(dir, f)).mtimeMs > MARK_DAYS * 864e5) rmSync(join(dir, f), { force: true }); } catch { /* the next one / 次へ */ }
+  } catch { /* best effort: without the mark the other product's copies run as well / 残せる限り。印が無ければ、別の製品の写しも走るだけ */ }
+}
+
 async function main(): Promise<void> {
   RAW = readFileSync(0, "utf8");
   try {
@@ -518,6 +538,7 @@ async function main(): Promise<void> {
   if (ENV_DEFAULTS_BAD) record("note", "env_defaults_bad", { path: ENV_DEFAULTS, why: ENV_DEFAULTS_BAD });
   if (NAMED_DEFAULTS_BAD) record("note", "defaults_file_bad", { path: process.env.MAYNAE_DEFAULTS_FILE, why: NAMED_DEFAULTS_BAD });
   const scripts = loadWiring();
+  if (existsSync(GATE_LIB)) markEntry();
   if (!scripts.length) finish();
 
   //   **Without the shared part, close without calling the gates**: every gate takes its way of closing on a crash from

@@ -4831,5 +4831,22 @@
    "subject": "a wrong path to the settings file would leave every gate running without the settings the product asked for, and nobody would know"
   },
   "check": "(f6) MAYNAE_DEFAULTS_FILE that cannot be used stops the end of the turn once and says why / 使えない名指しの file は、ターンの終わりを 1 度だけ止めて理由を言う"
+ },
+ "PRM-580": {
+  "text": "入口は、配線を読めたら、どの行事でも <state>/entry/<session id> を書き直し、中身に版を入れる。配線か共有の部品（lib/gate.mts）が欠けた入口は印を残さない。印の名は folder の外を指せず、会話の始めに 7 日書かれていない印を消す。印を書けなくても何も止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "design",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "b4b03b1",
+   "date": "2026-12-28",
+   "subject": "a product that carries copies of these gates could not tell whether maynae runs in a conversation: with both, every gate runs twice; with neither, none runs and nobody knows"
+  },
+  "check": "(f7) while maynae runs in a conversation, the entry leaves a fresh mark with its version; an entry that cannot call its gates leaves none / 動いている会話ごとに、入口は版の入った新しい印を残す。門を呼べない入口は残さない"
  }
 }

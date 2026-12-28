@@ -1808,6 +1808,16 @@
    ],
    "en": "MAYNAE_DEFAULTS_FILE names, by an absolute path, a file of MAYNAE_* settings kept outside the plugin. Its values are used for names the environment does not set, before those of data/env-defaults.json; a relative path in MAYNAE_HANDOFF_TOOL, MAYNAE_PLAIN_CORE, MAYNAE_ROUNDS_CORE or MAYNAE_WORDS_FILE is read from the folder of that file. If the path is not absolute, nothing is there, or the content is not a JSON object, one `defaults_file_bad` row per call goes to the decision log and the end of the turn is stopped once with the reason; on re-entry it passes, and no other event is stopped for this.",
    "ja": "MAYNAE_DEFAULTS_FILE は、plugin の外に置いた MAYNAE_* の設定の file を、絶対の道で名指しする。値は環境に無い名にだけ、data/env-defaults.json より先に使う。MAYNAE_HANDOFF_TOOL・MAYNAE_PLAIN_CORE・MAYNAE_ROUNDS_CORE・MAYNAE_WORDS_FILE の相対の道は、その file の folder から読む。道が絶対でない・そこに何も無い・中身が JSON の object でないときは、呼ぶたびに判定の記録へ `defaults_file_bad` を 1 行残し、ターンの終わりを 1 度だけ理由つきで止める。再入では通し、ほかの行事はこれを理由に止めない。"
+  },
+  {
+   "id": "RD-128",
+   "from": [
+    "gate:dispatch",
+    "P-EVENTS",
+    "P-ENTRYCRASH"
+   ],
+   "en": "On every event the entry writes <state>/entry/<session id> anew, holding its version, once the wiring was read (an event with no gate wired to it included). Another product that carries copies of these gates can rest them while this file is fresh. An entry whose wiring or shared part (lib/gate.mts) is missing leaves no mark. When a conversation starts, marks not written for 7 days are removed. If the mark cannot be written, nothing is stopped.",
+   "ja": "入口は、配線を読んだ後、どの行事でも（配線された門が無い行事でも）<state>/entry/<session id> を書き直し、中身に版を入れる。同じ門の写しを持つ別の製品は、この file が新しい間、写しを休ませられる。配線か共有の部品（lib/gate.mts）が欠けた入口は印を残さない。会話の始めに、7 日書かれていない印を消す。印を書けなくても、何も止めない。"
   }
  ]
 }
