@@ -107,6 +107,8 @@ Two gates take a field's own words from a words file: `{"intent_control": [...],
 
 Settings like these can also be written once as data: `data/env-defaults.json` next to `hooks/` holds `MAYNAE_*` names with string values, used when the environment does not set them. It is read on every call, so changing it needs no restart.
 
+When maynae is installed as a plugin of its own, an update replaces everything in its folder, so a product that works with it keeps the settings on its own side: `MAYNAE_DEFAULTS_FILE` names that file (an absolute path, the same shape). It wins over `data/env-defaults.json`, and the environment wins over both. A relative path in `MAYNAE_WORDS_FILE`, `MAYNAE_PLAIN_CORE`, `MAYNAE_HANDOFF_TOOL` or `MAYNAE_ROUNDS_CORE` is read from the folder of that file. If the file is named but cannot be used (not an absolute path, not there, not a JSON object), the end of the turn is stopped once with the reason, because the gates are then running without settings someone asked for.
+
 More settings, all optional:
 
 - Where things are kept: `MAYNAE_GUARD_LOG` (the decision log file), `MAYNAE_GATE_DIR` and `MAYNAE_REVIEW_DIR` (peer-guard's verdicts and review records; default `<state>/gate` and `<state>/review`), `MAYNAE_APPROVAL_DIR` (the owner's words that allowed a merge; default `<state>/merge`), `MAYNAE_SHELL_SNAPSHOTS` (where cut-note looks for Claude Code's shell snapshots), `MAYNAE_HANDOFF_TOOL` (the letter tool bell-guard names in its message), `MAYNAE_PLAIN_CORE` (see plain-note).

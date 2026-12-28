@@ -26,8 +26,8 @@
    "fail": {
     "look": "断",
     "what": {
-     "ja": "入力の JSON が読めない・受け口が落ちると、止める行事（PreToolUse・Stop・SubagentStop・UserPromptSubmit）では止める（dispatch.mts:190、279-294）。記録が読めないときは門ごとに決まる（読めなければ判じない門が多い）。",
-     "en": "If the input JSON cannot be read or the entry point crashes, stopping events (PreToolUse, Stop, SubagentStop, UserPromptSubmit) stop (dispatch.mts:190, 279-294). When the transcript cannot be read, each gate decides (many skip)."
+     "ja": "入力の JSON が読めない・受け口が落ちると、止める行事（PreToolUse・Stop・SubagentStop・UserPromptSubmit）では止める（dispatch.mts:215、304-319）。記録が読めないときは門ごとに決まる（読めなければ判じない門が多い）。",
+     "en": "If the input JSON cannot be read or the entry point crashes, stopping events (PreToolUse, Stop, SubagentStop, UserPromptSubmit) stop (dispatch.mts:215, 304-319). When the transcript cannot be read, each gate decides (many skip)."
     }
    },
    "exits": [
@@ -162,7 +162,7 @@
    "exits": [
     {
      "entry": "ps -A -o pid=,ppid=",
-     "at": "adapters/claude-code/hooks/dispatch.mts:239"
+     "at": "adapters/claude-code/hooks/dispatch.mts:264"
     },
     {
      "entry": "ps -Ao comm",
@@ -463,7 +463,7 @@
    "system_name": "OS のプロセス表（ps・pgrep）",
    "object": "受け口の子の残り",
    "verb": "削除",
-   "tool": "adapters/claude-code/hooks/dispatch.mts:239",
+   "tool": "adapters/claude-code/hooks/dispatch.mts:264",
    "gate": "門の時間切れのあと",
    "external_gate": "なし",
    "destination": "入らない（判定の記録に killed_stragglers）",
@@ -471,7 +471,7 @@
     "R-088"
    ],
    "certainty": "見込み",
-   "note": "残りを止める細部（dispatch.mts:239-256）は頭だけ読んだ。"
+   "note": "残りを止める細部（dispatch.mts:264-281）は頭だけ読んだ。"
   },
   {
    "id": "XO-011",

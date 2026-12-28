@@ -6546,5 +6546,17 @@
  "TST-3113": {
   "name": "的の選び方: **全件の走行では、どの的も、Linux か macOS のどちらか片方の走行機がちょうど 1 度だけ当てる**",
   "runner": "node"
+ },
+ "TST-3114": {
+  "name": "(f4) MAYNAE_DEFAULTS_FILE: another product's settings file reaches the gates, and relative paths start at that file / 別の製品の設定の file が門に届き、相対の道はその file から読む",
+  "runner": "node"
+ },
+ "TST-3115": {
+  "name": "(f5) MAYNAE_DEFAULTS_FILE wins over data/env-defaults.json / 名指しの file は plugin の中の既定に勝つ",
+  "runner": "node"
+ },
+ "TST-3116": {
+  "name": "(f6) MAYNAE_DEFAULTS_FILE that cannot be used stops the end of the turn once and says why / 使えない名指しの file は、ターンの終わりを 1 度だけ止めて理由を言う",
+  "runner": "node"
  }
 }

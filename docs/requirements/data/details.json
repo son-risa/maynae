@@ -1793,6 +1793,21 @@
    ],
    "en": "The default state store replaces a mark whole: it writes a file beside it and renames it over the mark. A gate that reads while another process writes sees the old text or the new, never an empty or half-written file. If the write fails, it throws and leaves no unfinished file, and the list of keys does not name one that a killed process left.",
    "ja": "既定の状態の置き場は、印を丸ごと入れ替える。隣の file に書いてから、名前を替えて印に重ねる。別の process が書いている間に読んだ門に見えるのは古い中身か新しい中身で、空や書きかけは見えない。書けなければ例外にして書きかけを残さず、止められた process が残した書きかけは鍵の一覧に出さない。"
+  },
+  {
+   "id": "RD-127",
+   "from": [
+    "gate:dispatch",
+    "P-EVENTS",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL",
+    "P-HOOKTIMEOUT",
+    "P-GATETIMEOUT"
+   ],
+   "en": "MAYNAE_DEFAULTS_FILE names, by an absolute path, a file of MAYNAE_* settings kept outside the plugin. Its values are used for names the environment does not set, before those of data/env-defaults.json; a relative path in MAYNAE_HANDOFF_TOOL, MAYNAE_PLAIN_CORE, MAYNAE_ROUNDS_CORE or MAYNAE_WORDS_FILE is read from the folder of that file. If the path is not absolute, nothing is there, or the content is not a JSON object, one `defaults_file_bad` row per call goes to the decision log and the end of the turn is stopped once with the reason; on re-entry it passes, and no other event is stopped for this.",
+   "ja": "MAYNAE_DEFAULTS_FILE は、plugin の外に置いた MAYNAE_* の設定の file を、絶対の道で名指しする。値は環境に無い名にだけ、data/env-defaults.json より先に使う。MAYNAE_HANDOFF_TOOL・MAYNAE_PLAIN_CORE・MAYNAE_ROUNDS_CORE・MAYNAE_WORDS_FILE の相対の道は、その file の folder から読む。道が絶対でない・そこに何も無い・中身が JSON の object でないときは、呼ぶたびに判定の記録へ `defaults_file_bad` を 1 行残し、ターンの終わりを 1 度だけ理由つきで止める。再入では通し、ほかの行事はこれを理由に止めない。"
   }
  ]
 }

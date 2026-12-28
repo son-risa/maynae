@@ -105,6 +105,10 @@ maynae を別の名前で組み込む製品のための設定が 2 つありま�
 
 2 つの門は、分野ごとの語を語の file から受け取ります。形は `{"intent_control": [...], "count_nouns": [...]}` です。`intent_control` は、intent-guard が「試験・仕様・対照を見に行った」と数える語を足します。`count_nouns` は、hearsay-guard が読む名詞を足します。「N 本の○○がすべて」では分母を書いた形と読み、「○○はもう無い」では「無い」と言い切った形と読みます。**主張を通す側の語（`intent_control` の全部と、分母としての `count_nouns`）は、製品の file からだけ受け取ります。**maynae を組み込む製品は、`MAYNAE_WORDS_FILE` でその file を指します（相対の道は plugin の根 `CLAUDE_PLUGIN_ROOT` から読みます）。この file は、作業がどの folder でも全部の会話に届きます。repo も自分の `gate-words.json` を置けます。門は作業の folder から上へ、木の根（`maynae.json` か `MAYNAE_CONFIG_NAMES` の名前のある folder）までこの file を探します。ただし、この file は木で働く誰でも書けるので、ここの語は門の止めを増やす側にしか使いません。使うのは `count_nouns` を「○○はもう無い」の形に足すことだけで、ほかは受け取りません。製品の file は 2 つの一覧を両方持つ必要があります（空の一覧でかまいません）。次のときは、製品が頼んだより少ない語で判定しないよう、ターンの終わりで止めます（規則 `words_unreadable`）。`MAYNAE_WORDS_FILE` が空の文字列のとき、指した file が無いとき、file に一覧が欠けているとき、語の file が JSON として読めないとき、一覧の形が違うとき。製品の語なしで動かすときは、`MAYNAE_WORDS_FILE` を環境から消してください。空の文字列にすると止まります。
 
+こうした設定は、データとして 1 度に書くこともできます。`hooks/` の隣の `data/env-defaults.json` に `MAYNAE_*` の名と文字列の値を書くと、環境に無い名にだけ使います。呼ぶたびに読むので、変えても開き直しは要りません。
+
+maynae を独立した plugin として入れると、更新のたびに folder の中身が全部入れ替わります。maynae と一緒に働く製品は、設定を自分の側に置いてください。`MAYNAE_DEFAULTS_FILE` でその file を名指しします（絶対の道。形は同じ）。この file は `data/env-defaults.json` に勝ち、環境はどちらにも勝ちます。`MAYNAE_WORDS_FILE`・`MAYNAE_PLAIN_CORE`・`MAYNAE_HANDOFF_TOOL`・`MAYNAE_ROUNDS_CORE` に書いた相対の道は、その file の folder から読みます。名指しした file が使えないとき（絶対の道でない・そこに無い・JSON の object でない）は、頼まれた設定なしで門が走っていることになるので、ターンの終わりを 1 度だけ止めて理由を伝えます。
+
 ほかの設定（どれも任意）:
 
 - 置き場: `MAYNAE_GUARD_LOG`（判定の記録の file）、`MAYNAE_GATE_DIR` と `MAYNAE_REVIEW_DIR`（peer-guard の判定と査読の記録。既定は `<state>/gate` と `<state>/review`）、`MAYNAE_APPROVAL_DIR`（合流を許したオーナーの言葉。既定は `<state>/merge`）、`MAYNAE_SHELL_SNAPSHOTS`（cut-note が Claude Code の殻の写しを探す所）、`MAYNAE_HANDOFF_TOOL`（bell-guard が文で案内する便の器）、`MAYNAE_PLAIN_CORE`（plain-note を参照）。

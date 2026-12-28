@@ -4797,5 +4797,39 @@
    "subject": "the full run was started by hand only, and on Linux it stayed red on the one target that works on macOS only"
   },
   "check": "CI: **的の全件の走行は、週 1 回と手で押したときに走る**（macOS だけで働く規則の的は、macOS の走行機が当てる）"
+ },
+ "PRM-578": {
+  "text": "環境変数 MAYNAE_DEFAULTS_FILE が絶対の道で名指しした file の MAYNAE_* の設定は、どの門にも届く。環境に在る名は環境が勝ち、plugin の中の data/env-defaults.json には名指しの file が勝つ。語の file・説明文の芯・便の器・査読の巡の芯の相対の道は、その file の folder から読む",
+  "state": "active",
+  "kind": "own",
+  "source": "design",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "b4b03b1",
+   "date": "2026-12-28",
+   "subject": "a product that installs maynae as a plugin of its own had nowhere to keep its settings: an update replaces the whole folder"
+  },
+  "check": "(f4) MAYNAE_DEFAULTS_FILE: another product's settings file reaches the gates, and relative paths start at that file / 別の製品の設定の file が門に届き、相対の道はその file から読む"
+ },
+ "PRM-579": {
+  "text": "MAYNAE_DEFAULTS_FILE が名指しした file を使えないとき（絶対の道でない・そこに無い・JSON の object でない）は、呼ぶたびに判定の記録へ defaults_file_bad を残し、ターンの終わりを 1 度だけ理由つきで止める。再入では通し、ターンの終わり以外の行事はこれを理由に止めない",
+  "state": "active",
+  "kind": "own",
+  "source": "design",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "b4b03b1",
+   "date": "2026-12-28",
+   "subject": "a wrong path to the settings file would leave every gate running without the settings the product asked for, and nobody would know"
+  },
+  "check": "(f6) MAYNAE_DEFAULTS_FILE that cannot be used stops the end of the turn once and says why / 使えない名指しの file は、ターンの終わりを 1 度だけ止めて理由を言う"
  }
 }

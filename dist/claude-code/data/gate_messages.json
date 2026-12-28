@@ -200,6 +200,10 @@
   "ja": "**フックの受け口が落ちた。** 落ちた受け口は、通した受け口と区別が付かない。**登録した門がまとめて止まる**ので、通さない。\n\n  {{why}}\n\n**`hooks/dispatch.mts` か `hooks/registry.json` を直してから続けること。**",
   "en": "**The hook entry point crashed.** A crashed entry point cannot be told from one that let the call pass. **Every registered gate stops working at once**, so this is not let through.\n\n  {{why}}\n\n**Fix `hooks/dispatch.mts` or `hooks/registry.json` before going on.**"
  },
+ "dispatch.defaults_file": {
+  "ja": "**MAYNAE_DEFAULTS_FILE が指す設定の file を使えない**（{{why}}）: {{path}}\n\n  門はその設定なしで動いている。止まるはずの物が通っているかもしれない。\n\n**人に伝えて、道か file を直してもらうこと。** 設定が要らなくなったのなら、環境から MAYNAE_DEFAULTS_FILE を外してもらう。",
+  "en": "**The settings file named by MAYNAE_DEFAULTS_FILE cannot be used** ({{why}}): {{path}}\n\n  The gates are running without those settings, so something that should be stopped may be passing.\n\n**Tell the person, so they can fix the path or the file.** If the settings are no longer wanted, they can remove MAYNAE_DEFAULTS_FILE from the environment."
+ },
  "list-guard.unlisted": {
   "ja": "**一覧に無いものを書こうとしている。** この file に書けるのは、人が決めた一覧（MAYNAE_LIST）に載っているものだけ。\n\n  一覧に無いもの: {{items}}\n\n**一覧に載っているものに書き直すこと。** 一覧に足すべきだと思うなら、書かずに人へ伝えること（一覧を直すのは人の手）。",
   "en": "**You are about to write something that is not on the list.** This file may hold only what is on the list a person decided (MAYNAE_LIST).\n\n  Not on the list: {{items}}\n\n**Rewrite it with what is on the list.** If you think it belongs on the list, do not write it; tell a person (only a person edits the list)."
