@@ -65,6 +65,11 @@ const { main } = await import(pathToFileURL(GATE).href) as { main: Main };
 const payload = (command: string, cwd = REPO) =>
   ({ hook_event_name: "PreToolUse", tool_name: "Bash", session_id: "T-dg", cwd, tool_input: { command } });
 
+//   In front of a command, a folder that the command does not tell: only the gate's first reading takes it, as the session's folder. Without it the
+//   reading of each git one by one finds the same file, and a break in the first one stays green (2026-12-28) /
+//   命令の前に置く、行き先の分からない folder。これを会話の folder として読むのは門の初めの読みだけ。無いと、git を 1 つずつ読む方が同じ file を
+//   見つけて、初めの読みを壊しても緑のまま（2026-12-28）
+const UNKNOWN = 'cd "$D" && ';
 /** Call the gate in this process with a Bash command; what it printed. A throw fails the test (a throw is not a decision) /
  *  Bash の命令で門をこの process で呼ぶ。刷った文。投げたら試験が落ちる（投げたのは判定ではない） */
 function dg(command: string, cwd?: string): string {
@@ -96,6 +101,7 @@ test("discard-guard: **範囲を絞った `git checkout -- <path>` も、その�
 //   **基準を揃えること。** `git status --porcelain` は根から、コマンドは cwd から。揃えずに比べて**通す側へ倒れた**（探りで実測）。ここが要の升である
 test("discard-guard: **下の階層から出しても、根からの名前と突き合わせて止める**", () => {
   assert.ok(denied("git checkout -- dirty.txt", join(REPO, "sub")), "揃えずに比べると当たらず、通す側へ倒れる");
+  assert.ok(denied(`${UNKNOWN}git checkout -- dirty.txt`, join(REPO, "sub")), "行き先の分からない cd の後ろ");
 });
 test("discard-guard: **汚れていない範囲は通す**（空振りで作業を止めない）", () => {
   assert.ok(!denied("git checkout -- clean.txt"));
@@ -113,7 +119,7 @@ test("discard-guard: **`allow DISCARD` を書けば通る**（逃げ道が在る
 //   A pattern that matches no file where the command runs reaches git as it is, and git matches it in the folders below too. In these cases
 //   only sub/dirty.txt is changed / 打った所に合う file が無い型は字のまま git に届き、git は下の階層まで当てる。変更が在るのは sub/dirty.txt だけ
 test("discard-guard: **git に届く `*` の型は、git 自身に当てさせて止める**（下の階層の変更も）", () => {
-  for (const c of ["git checkout -- *irty.txt", "git checkout -- 'sub/*.txt'", "git checkout -- '*.txt'", "git restore s*/dirty.txt", "git restore -- sub/d?rty.txt", "git checkout -- sub/[d]irty.txt"]) {
+  for (const c of ["git checkout -- *irty.txt", "git checkout -- 'sub/*.txt'", "git checkout -- '*.txt'", "git restore s*/dirty.txt", "git restore -- sub/d?rty.txt", "git checkout -- sub/[d]irty.txt"].flatMap((x) => [x, UNKNOWN + x])) {
     const out = dg(c);
     assert.ok(out.includes("deny") && out.includes("sub/dirty.txt"), c);
   }
@@ -140,7 +146,7 @@ test("discard-guard: **空白や日本語の名の file・zsh の `**/` が開�
   }
 });
 test("discard-guard: **変更の在る file への `git rm -f` を止める**（変更の無い file・`--cached`・`-f` なしは通す）", () => {
-  for (const c of ["git rm -f sub/dirty.txt", "git rm -rf sub", "git rm --force -- '*.txt'", "git rm -f *irty.txt"]) assert.ok(denied(c), c);
+  for (const c of ["git rm -f sub/dirty.txt", "git rm -rf sub", "git rm --force -- '*.txt'", "git rm -f *irty.txt", `${UNKNOWN}git rm -f sub/dirty.txt`]) assert.ok(denied(c), c);
   for (const c of ["git rm -f clean.txt", "git rm -f feature-x", "git rm --cached -f sub/dirty.txt", "git rm sub/dirty.txt", "git rm -f sub/dirty.txt # allow DISCARD"]) assert.ok(!denied(c), c);
 });
 test("discard-guard: **失う中身が無い `git rm -f` は通す**（先に消した file・片方が消した衝突の file）。衝突の file を手で直していれば止める", () => {
@@ -188,7 +194,7 @@ test("discard-guard: **枝の切り替えの後ろを読んでも、失う物が
 //   repo の外の語が 1 つ在ると git は問い全体を断り、門はそれを「分からない」と読んで通した（2026-12-28）
 test("discard-guard: **git が受け取らない道が並んでも、読める道の変更は止める**（注釈の語・並んだ別の命令の、木の外の型）", () => {
   for (const c of ["git checkout -- sub/dirty.txt # see /tmp/*.log", "git checkout -- sub/dirty.txt # undo /x/y?", "git rm -f sub/dirty.txt # see /tmp/*.log",
-    "git restore sub/dirty.txt && git rm -f /private/tmp/zz*.none", "git restore /private/tmp/zz*.none; git rm -f sub/dirty.txt"]) assert.ok(dg(c).includes("sub/dirty.txt"), c);
+    "git restore sub/dirty.txt && git rm -f /private/tmp/zz*.none", "git restore /private/tmp/zz*.none; git rm -f sub/dirty.txt"].flatMap((x) => [x, UNKNOWN + x])) assert.ok(dg(c).includes("sub/dirty.txt"), c);
   for (const c of ["git checkout -- clean.txt # see /tmp/*.log", "git restore clean.txt && git rm -f /private/tmp/zz*.none", "git checkout -- /tmp/*.log",
     "git restore 'sub/*.txt' ':!sub/dirty.txt' # see /tmp/*.log"]) assert.ok(!denied(c), c);
 });
