@@ -110,7 +110,7 @@ test("CI: **関わる的の変異試験が落ちたか飛ばされた PR は、�
   assert.doesNotMatch(mut, /continue-on-error|\|\| true/u);
 });
 
-//   ---- mutation.yml after a push to main / main への push の後の mutation.yml ----
+//   ---- mutation.yml, once a day / 1 日 1 回の mutation.yml ----
 const FULL = readFileSync(join(ROOT, ".github/workflows/mutation.yml"), "utf-8");
 const jobOf = (name: string): string => new RegExp(`\\n  ${name}:\\n((?:(?:    .*|  #.*)?\\n)+)`, "u").exec(FULL)?.[1] ?? "";
 //   A step's own lines are run, with stand-ins for the tools it calls, so what it does and not its wording is checked /
@@ -131,20 +131,25 @@ const inWork = <T>(body: (d: string) => T): T => {
 };
 const linesIn = (f: string): string[] => existsSync(f) ? readFileSync(f, "utf-8").split("\n").filter(Boolean) : [];
 
-test("CI: **main への push の後は、変わった的だけを選び、週 1 回と手で押したときは全部を選ぶ。決められなければ赤**", () => {
-  assert.match(FULL, /\n  workflow_dispatch:\n  push:\n    branches: \[main\]\n(?:    #.*\n)*    paths-ignore:\n      - \.vicara\/ledger\/mutation_results\.json\npermissions:\n  contents: read\n/u);
+test("CI: **1 日 1 回、前の緑の回から変わった的だけを選び、手で押したときは全部を選ぶ。決められなければ赤**", () => {
+  //   No push here: a merge starts nothing / push は無い。取り込みでは走らない
+  assert.match(FULL, /\non:\n  schedule:\n    - cron: '\d+ \d+ \* \* \*'[^\n]*\n  workflow_dispatch:\npermissions:\n  contents: read\n/u);
   assert.match(jobOf("decide"), /\n          path: repo\n          fetch-depth: 0\n/u);
-  const go = (EVENT: string, rc = 0) => inWork((d) => {
+  const go = (EVENT: string, gh: string, rc = 0) => inWork((d) => {
     const r = runStep(stepOf("decide", "Decide what to run"), d,
-      { node: `echo "$@" >> ../called; while [ $# -gt 0 ]; do [ "$1" = --out ] && printf 'k1\\nk2\\n' > "$2"; shift; done; exit ${rc}` }, { EVENT });
+      { gh, node: `echo "$@" >> ../called; while [ $# -gt 0 ]; do [ "$1" = --out ] && printf 'k1\\nk2\\n' > "$2"; shift; done; exit ${rc}` }, { EVENT, GITHUB_REPOSITORY: "o/r" });
     return { rc: r.status, called: linesIn(join(d, "../called")).map((l) => l.replace(/\S+\/out\/keys\.txt/u, "OUT")), output: r.output.replaceAll(" ", "") };
   });
-  assert.deepEqual(go("push"), { rc: 0, called: ["vicara/packages/core/bin/mutation-due.ts --repo repo --out OUT"], output: "" });
-  for (const e of ["schedule", "workflow_dispatch"]) {
-    assert.deepEqual(go(e), { rc: 0, called: ["vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard 1/1 --out OUT"], output: "mode=full\ncount=2\n" });
-  }
+  const due = "vicara/packages/core/bin/mutation-due.ts --repo repo";
+  assert.deepEqual(go("schedule", "echo abc123"), { rc: 0, called: [`${due} --since abc123 --out OUT`], output: "" });
+  assert.deepEqual(go("schedule", ":"), { rc: 0, called: [`${due} --out OUT`], output: "" });
+  assert.deepEqual(go("workflow_dispatch", "echo abc123"),
+    { rc: 0, called: ["vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard 1/1 --out OUT"], output: "mode=full\ncount=2\n" });
   //   Without this the run would go on with no keys, and end green / これが無いと、鍵の無いまま進んで緑で終わる
-  assert.equal(go("push", 2).rc, 2);
+  assert.equal(go("schedule", "echo abc123", 2).rc, 2);
+  assert.equal(go("schedule", "exit 1").rc, 1);
+  //   Only a green daily run counts as judged / 判じたと数えるのは、緑の毎日の回だけ
+  assert.match(stepOf("decide", "Decide what to run"), / --workflow mutation\.yml --event schedule --status success --limit 1 /u);
 });
 
 test("CI: **分けた走行機は、自分の分のうち選ばれた的だけを当て、赤くならない的が在れば赤になる**（残した通しが 9 日より古いのに、また通しが要るときも赤）", () => {
@@ -170,7 +175,7 @@ test("CI: **分けた走行機は、自分の分のうち選ばれた的だけ�
   const old = (days: number) => inWork((d) => runStep(stepOf("stale", "Check the age of the kept full run"), d,
     { jq: "echo kept", date: `case "$*" in *-d*) echo 0;; *) echo ${days * 86_400};; esac` }, {}).status);
   assert.deepEqual([old(9), old(10)], [0, 1]);
-  assert.match(jobOf("stale"), /^    needs: decide\n    if: \$\{\{ github\.event_name == 'push' && needs\.decide\.outputs\.mode == 'full' \}\}\n/u);
+  assert.match(jobOf("stale"), /^    needs: decide\n    if: \$\{\{ github\.event_name == 'schedule' && needs\.decide\.outputs\.mode == 'full' \}\}\n/u);
 });
 
 test("CI: **全件の結果を PR にして、検査の始め方を書く。書けるのはその仕事だけで、main には書かない**", () => {
@@ -317,9 +322,8 @@ test("的の選び方: **Linux で当てない的は、中身の指紋と理由�
   assert.equal(Object.keys(MAC_ONLY).length, 1);
 });
 
-test("CI: **的の全件の走行は、週 1 回と手で押したときに走る**（macOS だけで働く規則の的は、macOS の走行機が当てる）", () => {
+test("CI: **的の全件の走行は、どの的もちょうど 1 度当てる**（macOS だけで働く規則の的は、macOS の走行機が当てる）", () => {
   const yml = readFileSync(join(ROOT, ".github/workflows/mutation.yml"), "utf-8");
-  assert.match(yml, /\non:\n  schedule:\n    - cron: '\d+ \d+ \* \* [0-6]'[^\n]*\n  workflow_dispatch:\n/u);
   const job = yml.split("\n  shard:\n")[1]?.split("\n  merge:\n")[0] ?? "";
   assert.match(job, /^    runs-on: \$\{\{ matrix\.os \|\| 'ubuntu-latest' \}\}\n/u);
   assert.match(job, /\n        shard: \[1, 2, 3, 4, 5, 6, 7, 8\]\n        include:\n          - shard: mac\n            os: macos-\d+\n/u);

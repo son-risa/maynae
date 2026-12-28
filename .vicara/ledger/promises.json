@@ -4783,7 +4783,20 @@
  },
  "PRM-577": {
   "text": "台帳の的の全件は、mutation.yml が週 1 回と、手で押したときに当てる。macOS だけで働く規則の的（.vicara/node-slice.mts に中身の指紋と理由を書いた物）は macOS の走行機が、ほかの的は Linux の走行機が当て、どの的もちょうど 1 度だけ当たる",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "全件は週 1 回の決まった日でなく、毎日の回が要ると決めた日に当てるようになった。どの的もちょうど 1 度当てることは PRM-585 が、いつ走るかは PRM-586 が受け持つ（オーナーの allow PROMISE、2026-12-28）",
+   "date": "2026-12-28",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-585",
+    "PRM-586"
+   ]
+  },
+  "no_target": "引退した。的は PRM-585 と PRM-586 に移した（2026-12-28）",
   "kind": "own",
   "source": "design",
   "module": "requirements",
@@ -4796,7 +4809,7 @@
    "date": "2026-12-28",
    "subject": "the full run was started by hand only, and on Linux it stayed red on the one target that works on macOS only"
   },
-  "check": "CI: **的の全件の走行は、週 1 回と手で押したときに走る**（macOS だけで働く規則の的は、macOS の走行機が当てる）"
+  "check": "CI: **的の全件の走行は、どの的もちょうど 1 度当てる**（macOS だけで働く規則の的は、macOS の走行機が当てる）"
  },
  "PRM-578": {
   "text": "環境変数 MAYNAE_DEFAULTS_FILE が絶対の道で名指しした file の MAYNAE_* の設定は、どの門にも届く。環境に在る名は環境が勝ち、plugin の中の data/env-defaults.json には名指しの file が勝つ。語の file・説明文の芯・便の器・査読の巡の芯の相対の道は、その file の folder から読む",
@@ -4868,7 +4881,19 @@
  },
  "PRM-582": {
   "text": "mutation.yml は main への push のたびにも走り、当てる的を vicara の mutation-due.ts で決める（全部・最後の全件から変わった分だけ・なしのどれか）。決められなければ、当てずに赤で終わる。結果の file だけを変えた push では走らない",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "取り込みのたびに同じ的を当て直していたので、1 日 1 回にした。PRM-586 へ移す（オーナーの allow PROMISE、2026-12-28）",
+   "date": "2026-12-28",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-586"
+   ]
+  },
+  "no_target": "引退した。的は PRM-586 に移した（2026-12-28）",
   "kind": "own",
   "source": "requirement",
   "module": "requirements",
@@ -4881,11 +4906,23 @@
    "date": "2026-12-28",
    "subject": "between two weekly full runs, nobody saw a target that a merge had made rot"
   },
-  "check": "CI: **main への push の後は、変わった的だけを選び、週 1 回と手で押したときは全部を選ぶ。決められなければ赤**"
+  "check": "CI: **1 日 1 回、前の緑の回から変わった的だけを選び、手で押したときは全部を選ぶ。決められなければ赤**"
  },
  "PRM-583": {
   "text": "mutation.yml の分けた走行機は、自分の分のうち選ばれた的だけを当てる。結果を出せずに終わった分が在れば赤。変わった的だけの回は、赤くならない的が在ればその場で赤にし、全部の回は、分けた分が落ちてもまとめの仕事を走らせる。push の後に全部を当てることになったのに、台帳に残した全件の結果が 9 日より古ければ赤にする",
-  "state": "active",
+  "state": "retired",
+  "retirement": {
+   "reason": "mutation.yml は push では走らなくなり、1 日 1 回になった。古い結果を赤にするのは毎日の回だと書いた PRM-587 へ移す（オーナーの allow PROMISE、2026-12-28）",
+   "date": "2026-12-28",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-587"
+   ]
+  },
+  "no_target": "引退した。的は PRM-587 に移した（2026-12-28）",
   "kind": "own",
   "source": "requirement",
   "module": "requirements",
@@ -4916,5 +4953,56 @@
    "subject": "a person made the pull request that brings a full run's results into the ledger, so the results of a full run waited until somebody remembered them"
   },
   "check": "CI: **全件の結果を PR にして、検査の始め方を書く。書けるのはその仕事だけで、main には書かない**"
+ },
+ "PRM-585": {
+  "text": "台帳の的の全件を当てる回は、macOS だけで働く規則の的（.vicara/node-slice.mts に中身の指紋と理由を書いた物）を macOS の走行機が、ほかの的を Linux の走行機が当て、どの的もちょうど 1 度だけ当たる",
+  "state": "active",
+  "kind": "own",
+  "source": "design",
+  "module": "requirements",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "93f8c3d",
+   "date": "2026-12-28",
+   "subject": "takes over from PRM-577, which also said when the full run starts: once a week. PRM-586 says that now"
+  },
+  "check": "CI: **的の全件の走行は、どの的もちょうど 1 度当てる**（macOS だけで働く規則の的は、macOS の走行機が当てる）"
+ },
+ "PRM-586": {
+  "text": "mutation.yml は 1 日 1 回走り、台帳の的のうち今日当てる分を vicara の mutation-due.ts で決める（全部・変わった分だけ・なしのどれか）。前に判じた版は、最後に緑で終わった毎日の回の版。手で押したときは全部を当て、main への push では走らない。決められなければ、当てずに赤で終わる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "requirements",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "93f8c3d",
+   "date": "2026-12-28",
+   "subject": "a run after every merge judged the same targets again and again, in the hours when the runners are busy"
+  },
+  "check": "CI: **1 日 1 回、前の緑の回から変わった的だけを選び、手で押したときは全部を選ぶ。決められなければ赤**"
+ },
+ "PRM-587": {
+  "text": "mutation.yml の分けた走行機は、自分の分のうち選ばれた的だけを当てる。結果を出せずに終わった分が在れば赤。変わった的だけの回は、赤くならない的が在ればその場で赤にし、全部の回は、分けた分が落ちてもまとめの仕事を走らせる。毎日の回がまた全部を当てることになったのに、台帳に残した全件の結果が 9 日より古ければ赤にする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "requirements",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "93f8c3d",
+   "date": "2026-12-28",
+   "subject": "takes over from PRM-583, which spoke of the run after a push"
+  },
+  "check": "CI: **分けた走行機は、自分の分のうち選ばれた的だけを当て、赤くならない的が在れば赤になる**（残した通しが 9 日より古いのに、また通しが要るときも赤）"
  }
 }
