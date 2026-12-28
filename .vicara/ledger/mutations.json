@@ -14603,5 +14603,161 @@
   "why": "門の文が、先頭でない名の門番を案内する",
   "by": "maynae",
   "promise": "PRM-581"
+ },
+ {
+  "key": "4e6e4e41510e3ff9",
+  "file": ".github/workflows/mutation.yml",
+  "find": "  push:\n    branches: [main]\n",
+  "replace": "",
+  "expect_red": [
+   "TST-3121"
+  ],
+  "why": "main への push で何も当たらず、腐った的が週 1 回まで見えない",
+  "by": "maynae",
+  "promise": "PRM-582"
+ },
+ {
+  "key": "a7cb3b6f6b238b2b",
+  "file": ".github/workflows/mutation.yml",
+  "find": "          EVENT: ${{ github.event_name }}\n        run: |\n          set -o pipefail\n",
+  "replace": "          EVENT: ${{ github.event_name }}\n        run: |\n",
+  "expect_red": [
+   "TST-3121"
+  ],
+  "why": "決められずに終わっても、鍵の無いまま緑で終わる",
+  "by": "maynae",
+  "promise": "PRM-582"
+ },
+ {
+  "key": "8bcaae0bf1790c9e",
+  "file": ".github/workflows/mutation.yml",
+  "find": "if [ \"$EVENT\" = push ]; then",
+  "replace": "if true; then",
+  "expect_red": [
+   "TST-3121"
+  ],
+  "why": "週 1 回と手で押したときも、変わった的しか当たらない",
+  "by": "maynae",
+  "promise": "PRM-582"
+ },
+ {
+  "key": "89ae4235a73ecf0b",
+  "file": ".github/workflows/mutation.yml",
+  "find": "{ due[$0]; next } $0 in due",
+  "replace": "{ next } 1",
+  "expect_red": [
+   "TST-3122"
+  ],
+  "why": "選ばれていない的まで、push のたびに全部当てる",
+  "by": "maynae",
+  "promise": "PRM-583"
+ },
+ {
+  "key": "944f59ab063f6a12",
+  "file": ".github/workflows/mutation.yml",
+  "find": "if [ \"$rc\" -eq 1 ] && [ \"$MODE\" = partial ]; then",
+  "replace": "if false; then",
+  "expect_red": [
+   "TST-3122"
+  ],
+  "why": "変わった的だけの回で、赤くならない的が在っても緑になる",
+  "by": "maynae",
+  "promise": "PRM-583"
+ },
+ {
+  "key": "fe2d0ad47c8e8a2c",
+  "file": ".github/workflows/mutation.yml",
+  "find": "if [ \"$rc\" -gt 1 ] || [ ! -f",
+  "replace": "if [ ! -f",
+  "expect_red": [
+   "TST-3122"
+  ],
+  "why": "走らせ役が途中で止まった分が、緑になる",
+  "by": "maynae",
+  "promise": "PRM-583"
+ },
+ {
+  "key": "d643056aeed095e0",
+  "file": ".github/workflows/mutation.yml",
+  "find": "if: ${{ !cancelled() && needs.decide.outputs.mode == 'full'",
+  "replace": "if: ${{ needs.decide.outputs.mode == 'full'",
+  "expect_red": [
+   "TST-3122"
+  ],
+  "why": "分けた分が 1 つでも落ちると、まとめが飛ばされる",
+  "by": "maynae",
+  "promise": "PRM-583"
+ },
+ {
+  "key": "1ae9270108df9e7c",
+  "file": ".github/workflows/mutation.yml",
+  "find": "\"$age\" -gt 9",
+  "replace": "\"$age\" -gt 99",
+  "expect_red": [
+   "TST-3122"
+  ],
+  "why": "結果の PR が待たされたままでも、だれにも見えない",
+  "by": "maynae",
+  "promise": "PRM-583"
+ },
+ {
+  "key": "9dacf18c30843e35",
+  "file": ".github/workflows/mutation.yml",
+  "find": " Its checks wait for someone who can write here to press Approve workflows to run.",
+  "replace": "",
+  "expect_red": [
+   "TST-3123"
+  ],
+  "why": "検査が許しを待っていることが PR に書かれず、待ったまま忘れられる",
+  "by": "maynae",
+  "promise": "PRM-584"
+ },
+ {
+  "key": "bcfc9a00318db0e1",
+  "file": ".github/workflows/mutation.yml",
+  "find": "git push -q origin \"$branch\"",
+  "replace": "git push -q origin \"$branch\" \"$branch:main\"",
+  "expect_red": [
+   "TST-3123"
+  ],
+  "why": "人も検査も通らずに、main へ書く",
+  "by": "maynae",
+  "promise": "PRM-584"
+ },
+ {
+  "key": "110e7ef40a7e41ab",
+  "file": ".github/workflows/mutation.yml",
+  "find": "if: ${{ !cancelled() && needs.merge.result != 'skipped' }}",
+  "replace": "if: ${{ needs.merge.result != 'skipped' }}",
+  "expect_red": [
+   "TST-3123"
+  ],
+  "why": "赤くならない的が在った回の結果が、PR にならない",
+  "by": "maynae",
+  "promise": "PRM-584"
+ },
+ {
+  "key": "4b7a2f88ae5b2f7c",
+  "file": ".github/workflows/mutation.yml",
+  "find": "if [ \"$MERGED\" = success ]; then verdict",
+  "replace": "if true; then verdict",
+  "expect_red": [
+   "TST-3123"
+  ],
+  "why": "赤くならない的が在っても、PR に全部赤と書く",
+  "by": "maynae",
+  "promise": "PRM-584"
+ },
+ {
+  "key": "d1de346990be4319",
+  "file": ".github/workflows/mutation.yml",
+  "find": "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"",
+  "replace": "$GITHUB_RUN_ID\"",
+  "expect_red": [
+   "TST-3123"
+  ],
+  "why": "枝を送った後で落ちた回をやり直しても、同じ名の枝が拒まれ、結果の PR ができない",
+  "by": "maynae",
+  "promise": "PRM-584"
  }
 ]
