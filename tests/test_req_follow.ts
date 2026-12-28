@@ -110,6 +110,109 @@ test("CI: **関わる的の変異試験が落ちたか飛ばされた PR は、�
   assert.doesNotMatch(mut, /continue-on-error|\|\| true/u);
 });
 
+//   ---- mutation.yml after a push to main / main への push の後の mutation.yml ----
+const FULL = readFileSync(join(ROOT, ".github/workflows/mutation.yml"), "utf-8");
+const jobOf = (name: string): string => new RegExp(`\\n  ${name}:\\n((?:(?:    .*|  #.*)?\\n)+)`, "u").exec(FULL)?.[1] ?? "";
+//   A step's own lines are run, with stand-ins for the tools it calls, so what it does and not its wording is checked /
+//   段の行を、呼ぶ道具の代わりを置いて走らせる。字面でなく働きを見る
+const stepOf = (job: string, name: string): string =>
+  (new RegExp(`- name: ${name}\\n[\\s\\S]*?run: \\|\\n((?: {10}.*\\n)+)`, "u").exec(jobOf(job))?.[1] ?? "exit 99\n").replace(/^ {10}/gmu, "");
+const runStep = (body: string, d: string, tools: Record<string, string>, env: Record<string, string>): { status: number | null; stderr: string; output: string } => {
+  mkdirSync(join(d, "../bin"), { recursive: true });
+  for (const [n, sh] of Object.entries(tools)) writeFileSync(join(d, "../bin", n), `#!/bin/bash\n${sh}\n`, { mode: 0o755 });
+  const files = { GITHUB_OUTPUT: join(d, "../output"), GITHUB_STEP_SUMMARY: join(d, "../summary") };
+  for (const f of Object.values(files)) writeFileSync(f, "");
+  const r = spawnSync("bash", ["-e", "-c", body], { cwd: d, encoding: "utf-8", env: { ...process.env, ...files, ...env, PATH: `${join(d, "../bin")}:${process.env.PATH}` } });
+  return { status: r.status, stderr: r.stderr, output: readFileSync(files.GITHUB_OUTPUT, "utf-8") };
+};
+const inWork = <T>(body: (d: string) => T): T => {
+  const top = mkdtempSync(join(tmpdir(), "full-run-step-"));
+  try { mkdirSync(join(top, "w")); return body(join(top, "w")); } finally { rmSync(top, { recursive: true, force: true }); }
+};
+const linesIn = (f: string): string[] => existsSync(f) ? readFileSync(f, "utf-8").split("\n").filter(Boolean) : [];
+
+test("CI: **main への push の後は、変わった的だけを選び、週 1 回と手で押したときは全部を選ぶ。決められなければ赤**", () => {
+  assert.match(FULL, /\n  workflow_dispatch:\n  push:\n    branches: \[main\]\n(?:    #.*\n)*    paths-ignore:\n      - \.vicara\/ledger\/mutation_results\.json\npermissions:\n  contents: read\n/u);
+  assert.match(jobOf("decide"), /\n          path: repo\n          fetch-depth: 0\n/u);
+  const go = (EVENT: string, rc = 0) => inWork((d) => {
+    const r = runStep(stepOf("decide", "Decide what to run"), d,
+      { node: `echo "$@" >> ../called; while [ $# -gt 0 ]; do [ "$1" = --out ] && printf 'k1\\nk2\\n' > "$2"; shift; done; exit ${rc}` }, { EVENT });
+    return { rc: r.status, called: linesIn(join(d, "../called")).map((l) => l.replace(/\S+\/out\/keys\.txt/u, "OUT")), output: r.output.replaceAll(" ", "") };
+  });
+  assert.deepEqual(go("push"), { rc: 0, called: ["vicara/packages/core/bin/mutation-due.ts --repo repo --out OUT"], output: "" });
+  for (const e of ["schedule", "workflow_dispatch"]) {
+    assert.deepEqual(go(e), { rc: 0, called: ["vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard 1/1 --out OUT"], output: "mode=full\ncount=2\n" });
+  }
+  //   Without this the run would go on with no keys, and end green / これが無いと、鍵の無いまま進んで緑で終わる
+  assert.equal(go("push", 2).rc, 2);
+});
+
+test("CI: **分けた走行機は、自分の分のうち選ばれた的だけを当て、赤くならない的が在れば赤になる**（残した通しが 9 日より古いのに、また通しが要るときも赤）", () => {
+  const go = (picked: string[], mine: string[], MODE = "full", rc = 0, writes = true) => inWork((d) => {
+    mkdirSync(join(d, "picked")); mkdirSync(join(d, "repo"));
+    writeFileSync(join(d, "picked/keys.txt"), picked.map((k) => `${k}\n`).join(""));
+    const r = runStep(stepOf("shard", "Break the code and expect red"), d, {
+      node: `case "$1" in *node-slice.mts) printf '${mine.map((k) => `${k}\\n`).join("")}' > "\${@: -1}"; exit 0;; esac\n`
+        + `while [ $# -gt 0 ]; do case "$1" in --only-keys) cat "$2" >> ../ran;; --result-json) ${writes ? 'echo "{}" > "$2"' : ":"};; esac; shift; done; exit ${rc}`,
+    }, { SHARD: "1", MODE });
+    return { rc: r.status, ran: linesIn(join(d, "../ran")) };
+  });
+  assert.deepEqual(go(["a", "b", "c", "m"], ["a", "c"]), { rc: 0, ran: ["a", "c"] });
+  assert.deepEqual(go(["b", "c"], ["a", "c", "d"], "partial"), { rc: 0, ran: ["c"] });
+  //   Nothing picked for this machine: the runner is not started, for an empty list / 自分の分に選ばれた的が無ければ、走らせ役を起こさない
+  assert.deepEqual([go(["b"], ["a"], "partial"), go([], ["a"], "partial")], [{ rc: 0, ran: [] }, { rc: 0, ran: [] }]);
+  //   1 = a target stayed green. After a full run the merge job says so / 1 は緑のままの的が在る。全部の回は、まとめの仕事が言う
+  assert.deepEqual([go(["a"], ["a"], "partial", 1).rc, go(["a"], ["a"], "full", 1).rc, go(["a"], ["a"], "full", 2).rc, go(["a"], ["a"], "full", 0, false).rc], [1, 0, 1, 1]);
+  assert.match(jobOf("shard"), /\n    needs: decide\n    if: \$\{\{ needs\.decide\.outputs\.mode == 'full' \|\| needs\.decide\.outputs\.mode == 'partial' \}\}\n/u);
+  assert.match(jobOf("merge"), /^    needs: \[decide, shard\]\n    if: \$\{\{ !cancelled\(\) && needs\.decide\.outputs\.mode == 'full' && needs\.shard\.result != 'skipped' \}\}\n/u);
+  assert.doesNotMatch(FULL, /continue-on-error|\|\| true/u);
+  //   `date -d` is not on every machine, so the clock is a stand-in / `date -d` の無い機械も在るので、時計は代わりを置く
+  const old = (days: number) => inWork((d) => runStep(stepOf("stale", "Check the age of the kept full run"), d,
+    { jq: "echo kept", date: `case "$*" in *-d*) echo 0;; *) echo ${days * 86_400};; esac` }, {}).status);
+  assert.deepEqual([old(9), old(10)], [0, 1]);
+  assert.match(jobOf("stale"), /^    needs: decide\n    if: \$\{\{ github\.event_name == 'push' && needs\.decide\.outputs\.mode == 'full' \}\}\n/u);
+});
+
+test("CI: **全件の結果を PR にして、検査の始め方を書く。書けるのはその仕事だけで、main には書かない**", () => {
+  assert.deepEqual([...FULL.matchAll(/^.*: write$/gmu)].map((m) => m[0].trim()), ["contents: write", "pull-requests: write"]);
+  assert.match(jobOf("propose"), /\n    permissions:\n      contents: write\n      pull-requests: write\n    steps:\n/u);
+  assert.match(jobOf("propose"), /^    needs: merge\n(?:    #.*\n)*    if: \$\{\{ !cancelled\(\) && needs\.merge\.result != 'skipped' \}\}\n/u);
+  const go = (result: string, MERGED: string) => inWork((d) => {
+    const g = (...a: string[]): string => {
+      const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", ...a], { cwd: d, encoding: "utf-8" });
+      assert.equal(r.status, 0, r.stderr);
+      return r.stdout.trim();
+    };
+    g("init", "-q", "--bare", "-b", "main", join(d, "../origin.git"));
+    g("init", "-q", "-b", "main"); g("remote", "add", "origin", join(d, "../origin.git"));
+    mkdirSync(join(d, ".vicara/ledger"), { recursive: true });
+    writeFileSync(join(d, ".vicara/ledger/mutation_results.json"), "old\n");
+    g("add", "-A"); g("commit", "-qm", "0"); g("push", "-q", "origin", "main");
+    const main = g("rev-parse", "main");
+    mkdirSync(join(d, "results")); writeFileSync(join(d, "results/mutation_results.json"), result);
+    writeFileSync(join(d, ".git/info/exclude"), "results\n");
+    const attempt = (n: string): string[] => {
+      const r = runStep(stepOf("propose", "Open the results pull request"), d,
+        { gh: 'echo "$*" >> ../gh; case "$1 $2" in "pr list") echo 3;; esac' }, { MERGED, GITHUB_RUN_ID: "42", GITHUB_RUN_ATTEMPT: n });
+      assert.equal(r.status, 0, r.stderr);
+      return linesIn(join(d, "../gh"));
+    };
+    const gh = attempt("1");
+    //   Started again after the branch was pushed, the job still gets to the pull request / 枝を送った後にやり直しても、PR まで進む
+    g("switch", "-q", "main");
+    assert.equal(attempt("2").length, gh.length * 2);
+    assert.equal(g("ls-remote", "origin", "refs/heads/main").split("\t")[0], main);
+    const b = g("ls-remote", "origin", "refs/heads/mutation-results/run-42-1") && "mutation-results/run-42-1";
+    return { gh, files: b && g("diff", "--name-only", "main", b), text: b && g("show", `${b}:.vicara/ledger/mutation_results.json`) };
+  });
+  const got = go("new\n", "success");
+  assert.deepEqual([got.files, got.text], [".vicara/ledger/mutation_results.json", "new"]);
+  assert.deepEqual(got.gh.map((l) => l.split(" ").slice(0, 3).join(" ")), ["pr list --state", "pr close 3", "pr create --base"]);
+  assert.match(got.gh[2], /--base main --head mutation-results\/run-42-1 .*Every target turned red\. .*press Approve workflows to run\.$/u);
+  assert.match(go("new\n", "failure").gh[2], /A target survived or could not be judged: read the run before merging\. /u);
+  assert.deepEqual(go("old\n", "success").gh, []);
+});
+
 const pickRepo = (body: (d: string, sh: (...a: string[]) => void, pick: (shard?: string) => { status: number | null; keys: string[]; err: string }) => void): void => {
   const d = mkdtempSync(join(tmpdir(), "node-pick-test-"));
   try {
