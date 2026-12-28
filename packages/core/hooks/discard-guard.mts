@@ -386,10 +386,10 @@ function elsewhere(cmd: string, cwd: string, own = false): Call[] {
   };
   const put = (v: string, glob = false): void => { w ??= { v: "", glob: false }; w.v += v; w.glob ||= glob; };
   const run = (): void => {
-    word(); redir = "";
+    word(); redir = ""; let tree: string | null = null;   // GIT_WORK_TREE in front of this one git / この git 1 つに前置きした物
     while (ws.length && /^(?:[{}!]|if|then|elif|else|do|while|until|time|timeout|\d+[smh]?|command|env|export|local|readonly|declare|typeset|\w+=.*)$/su.test(ws[0].v)) {
       const m = /^(\w+)=(.*)$/su.exec(ws.shift()!.v);
-      if (m) names.set(m[1], m[2]);
+      if (m) names.set(m[1], m[2]); if (m?.[1] === "GIT_WORK_TREE") tree = go(here, m[2]);
     }
     const [cmd0, ...a] = ws, to = a.find((x) => x.v === "-" || !x.v.startsWith("-"))?.v;
     ws = [];
@@ -406,7 +406,7 @@ function elsewhere(cmd: string, cwd: string, own = false): Call[] {
         else if (a[i].v === "-c") i++;
         else if (/^--(?:git-dir|work-tree)/u.test(a[i].v)) return;
       }
-      if (at !== null && (at !== from || here !== from) !== own) out.push({ place: at, shell: here, args: a.slice(i) });
+      if (at !== null && !(own && tree !== null && !`${tree}/`.startsWith(`${from}/`) && !`${from}/`.startsWith(`${tree}/`)) && (at !== from || here !== from) !== own) out.push({ place: at, shell: here, args: a.slice(i) });
     }
   };
   //   `$name` as this command set it; anything else that the shell works out becomes `$`, which no folder is read from /
@@ -508,7 +508,7 @@ function over(place: string, tree: string, words: string[]): [string, string, st
   };
   return [...loose.filter((x) => !same(x)).map(([n]): [string, string] => ["追跡外", n]), ...(ours.length ? count(top, null, [KNOWN, "--", ...ours]) ?? [] : [])];
 }
-type Discard = { kind: string; paths: string[]; pattern: boolean; rows: () => [string, string, string?][]; wipes?: () => [string, string, string?][] };
+type Discard = { kind: string; paths: string[]; pattern: boolean; rows: () => [string, string, string?][] };
 /** What one git call elsewhere throws away, or null when it is not a discard / 別の folder の git 1 つが捨てる物。捨てる操作でなければ null */
 function discardOf({ place, shell, args }: Call): Discard | null {
   const verb = args[0]?.v, cut = args.findIndex((x) => x.v === "--"), opts: string[] = [], bare: Word[] = [], left: string[] = [];
@@ -537,7 +537,7 @@ function discardOf({ place, shell, args }: Call): Discard | null {
   });
   if (verb === "rm" && given.length && has("f", "--force") && !has("n", "--dry-run") && !has("", "--cached")) return all("git rm -f", (ws) => known(ws).filter(([, n, st]) => !gitHas(place, n, st)));
   if (verb === "restore" && has("S", "--staged") && !has("W", "--worktree")) return null;   // the file itself is left / file そのものは残る
-  if (verb === "checkout" && opts.some((o) => /^(?:-[bB]|--orphan|--detach)$/u.test(o))) return null;
+  if (verb === "checkout" && opts.some((o) => /^(?:-[a-zA-Z]*[bBd]|--orphan|--detach)/u.test(o))) return null;
   if ((verb !== "restore" && verb !== "checkout") || !given.length) return null;
   let tree = verb === "restore" ? left.at(-1) ?? (has("S", "--staged") ? "HEAD" : "") : cut >= 0 ? bare[0]?.v ?? "" : "";
   if (verb === "checkout" && cut < 0 && !GLOB.test(given[0].v) && commitOf(place, given[0].v) !== null) {
@@ -547,7 +547,7 @@ function discardOf({ place, shell, args }: Call): Discard | null {
   //   Without a commit the files come back from the index, so what is staged and not changed since is kept /
   //   commit を指さなければ index から戻るので、add した後に変えていない物は残る
   const wipes = tree ? () => over(place, tree, words()) : undefined;
-  return { ...all("git checkout/restore <path>", (ws) => [...new Map([...known(ws).filter(([, , st]) => tree || st[1] !== " "), ...(wipes?.() ?? [])].map((x) => [x[1], x])).values()]), wipes };
+  return all("git checkout/restore <path>", (ws) => [...new Map([...known(ws).filter(([, , st]) => tree || st[1] !== " "), ...(wipes?.() ?? [])].map((x) => [x[1], x])).values()]);
 }
 
 function main(d: Payload): void {
@@ -579,7 +579,11 @@ function main(d: Payload): void {
     const listing = rows.map(([k, n]) => `  ${k}  ${n}  (${place})`).join("\n");
     deny(text("discard-guard.uncommitted", { count: rows.length, kinds: kind, listing })); return;
   }
-  if (!kinds.length) {
+  //   Each checkout, restore and rm that runs in the session's folder, read one by one: the words above stop at the first one, and a branch switch
+  //   in front hid the discard behind it (2026-12-28) /
+  //   会話の folder で走る checkout・restore・rm を 1 つずつ読む。上の読みは最初の 1 つまでで、前に枝の切り替えが在ると後ろの破棄が隠れた（2026-12-28）
+  const own = typeof cwd !== "string" ? [] : elsewhere(cmd, cwd, true).filter((c) => /^(?:checkout|restore|rm)$/u.test(c.args[0]?.v ?? "")).flatMap((c) => discardOf(c) ?? []);
+  if (!kinds.length && !own.length) {
     //   Passing is recorded too (2026-08-23): Bash ran 39 times in a trial run and this gate left no row /
     //   通した段も残す（2026-08-23）。ある試しの走行で Bash が 39 回走ったのに、この門は 1 行も残していなかった
     record(d, "skip", "not_destructive");
@@ -589,12 +593,15 @@ function main(d: Payload): void {
 
   //   A cwd that is not a string: git cannot be read, so it passes as unknown (Python's subprocess failed the same way) /
   //   文字列でない cwd は git が読めないので unknown で通す（Python の subprocess も同じく落ちて None）
-  let rows = typeof cwd !== "string" ? null : lost(cwd, { kinds, scope, gone });
-  if (typeof cwd === "string") for (const c of elsewhere(cmd, cwd, true)) {
-    const more = c.args[0]?.v === "checkout" || c.args[0]?.v === "restore" ? discardOf(c)?.wipes?.().filter(([, n]) => !rows?.some(([, m]) => m === n)) ?? [] : [];
-    if (more.length) rows = [...rows ?? [], ...more];
-  }
+  let rows = typeof cwd !== "string" ? null : kinds.length ? lost(cwd, { kinds, scope, gone }) : [];
   if (gone.length) scope = [...(scope ?? []), ...gone];
+  for (const { kind, paths, rows: find } of own) {
+    const more = find().filter(([, n]) => !rows?.some(([, m]) => m === n));
+    if (!more.length) continue;
+    rows = [...rows ?? [], ...more];
+    if (!kinds.includes(kind)) kinds.push(kind);
+    if (!/reset|clean/u.test(kinds.join())) scope = [...new Set([...scope ?? [], ...paths])];
+  }
   if (rows === null) { record(d, "pass", "unknown", { kinds }); return; }   // cannot judge: pass / 判定できない → 通す
   if (!rows.length) { record(d, "pass", "nothing", { kinds, scope }); return; }
 

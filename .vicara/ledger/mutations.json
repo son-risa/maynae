@@ -14005,10 +14005,10 @@
   "promise": "PRM-574"
  },
  {
-  "key": "24b25d2ca75ec95e",
+  "key": "03d5194df12130d1",
   "file": "packages/core/hooks/discard-guard.mts",
-  "find": "for (const c of elsewhere(cmd, cwd, true))",
-  "replace": "for (const c of elsewhere(cmd, cwd).slice(0, 0))",
+  "find": "elsewhere(cmd, cwd, true).filter(",
+  "replace": "elsewhere(cmd, cwd).slice(0, 0).filter(",
   "expect_red": [
    "TST-3108"
   ],
@@ -14101,15 +14101,123 @@
   "promise": "PRM-574"
  },
  {
-  "key": "07653480445a55bf",
+  "key": "779fead77080e9a3",
   "file": "packages/core/hooks/discard-guard.mts",
-  "find": "if (typeof cwd === \"string\") for (const c of elsewhere(cmd, cwd, true))",
-  "replace": "if (typeof cwd === \"string\" && scope) for (const c of elsewhere(cmd, cwd, true))",
+  "find": "rows: find } of own) {",
+  "replace": "rows: find } of scope ? own : []) {",
   "expect_red": [
    "TST-3108"
   ],
   "why": "木の全体に効く操作が並ぶと、無視される file の上書きを見ない",
   "by": "maynae",
   "promise": "PRM-574"
+ },
+ {
+  "key": "7816f934e8a1a9b5",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "/^(?:checkout|restore|rm)$/u",
+  "replace": "/^(?:restore|rm)$/u",
+  "expect_red": [
+   "TST-3110"
+  ],
+  "why": "枝の切り替えの後ろの checkout を読まない",
+  "by": "maynae",
+  "promise": "PRM-576"
+ },
+ {
+  "key": "bee82388b56c2a23",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "/^(?:checkout|restore|rm)$/u",
+  "replace": "/^(?:checkout|restore)$/u",
+  "expect_red": [
+   "TST-3110"
+  ],
+  "why": "2 つ目の git rm -f を読まない",
+  "by": "maynae",
+  "promise": "PRM-576"
+ },
+ {
+  "key": "336b2ac95a2a2a13",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "if (!kinds.length && !own.length) {",
+  "replace": "if (!kinds.length) {",
+  "expect_red": [
+   "TST-3110"
+  ],
+  "why": "最初の読みで何も無ければ、後ろの破棄を見ずに通す",
+  "by": "maynae",
+  "promise": "PRM-576"
+ },
+ {
+  "key": "127d5a01ba6c8eb6",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "if (!kinds.includes(kind)) kinds.push(kind);",
+  "replace": "if (kinds.includes(kind)) kinds.push(kind);",
+  "expect_red": [
+   "TST-3110"
+  ],
+  "why": "後ろで見つけた破棄の種類が、行と知らせに残らない",
+  "by": "maynae",
+  "promise": "PRM-576"
+ },
+ {
+  "key": "4830c5e6bebeb2b9",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "kinds.length ? lost(cwd, { kinds, scope, gone }) : [];",
+  "replace": "lost(cwd, { kinds, scope, gone });",
+  "expect_red": [
+   "TST-3111"
+  ],
+  "why": "枝の切り替えの後ろを読むとき、道でなく木の全体で判じて止めすぎる",
+  "by": "maynae",
+  "promise": "PRM-576"
+ },
+ {
+  "key": "84dcd98c79d4d9d4",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "-[a-zA-Z]*[bBd]|--orphan|--detach)/u",
+  "replace": "-[bB]|--orphan|--detach)$/u",
+  "expect_red": [
+   "TST-3111"
+  ],
+  "why": "まとめ書きの `-qb` を枝を作る指定と読まないと、枝の名と同じ名の変更を理由に止める",
+  "by": "maynae",
+  "promise": "PRM-576"
+ },
+ {
+  "key": "2790477f90524ca4",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "own && tree !== null",
+  "replace": "false",
+  "expect_red": [
+   "TST-3111"
+  ],
+  "why": "前置きの GIT_WORK_TREE を読まないと、別の木に効く checkout を会話の folder の破棄と読む",
+  "by": "maynae",
+  "promise": "PRM-576"
+ },
+ {
+  "key": "3570e74308d62ae5",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": " && !`${tree}/`.startsWith(`${from}/`)",
+  "replace": "",
+  "expect_red": [
+   "TST-3110"
+  ],
+  "why": "会話の folder を指す GIT_WORK_TREE まで外すと、本当の破棄を見逃す",
+  "by": "maynae",
+  "promise": "PRM-576"
+ },
+ {
+  "key": "d25b952e7e99b827",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": " && !`${from}/`.startsWith(`${tree}/`)",
+  "replace": "",
+  "expect_red": [
+   "TST-3110"
+  ],
+  "why": "会話の folder の上を指す GIT_WORK_TREE まで外すと、会話の folder に届く破棄を見逃す",
+  "by": "maynae",
+  "promise": "PRM-576"
  }
 ]

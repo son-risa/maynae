@@ -6530,5 +6530,13 @@
  "TST-3109": {
   "name": "discard-guard: **commit を指した上書きは、その名の場所に実際に在る物で判じる**（folder の所に在る file・大文字と小文字だけが違う名・同じ先を指すリンク。変更の無い追跡中の file では止めない）",
   "runner": "node"
+ },
+ "TST-3110": {
+  "name": "discard-guard: **枝の切り替えや別の道の操作の後ろに在る破棄も止める**（会話の folder で走る `checkout`・`restore`・`rm -f` を 1 つずつ読む）",
+  "runner": "node"
+ },
+ "TST-3111": {
+  "name": "discard-guard: **枝の切り替えの後ろを読んでも、失う物が無い形と、別の folder で走る形は通す**",
+  "runner": "node"
  }
 }
