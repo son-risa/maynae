@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, readdirSync, statSync, utimesSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,7 +15,6 @@ import * as hearsayMod from "../dist/claude-code/hooks/hearsay-guard.mts";
 import * as listGuardMod from "../dist/claude-code/hooks/list-guard.mts";
 import * as stallMod from "../dist/claude-code/hooks/stall-watch.mts";
 import * as gateLib from "../dist/claude-code/hooks/lib/gate.mts";
-import { readdirSync } from "node:fs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "dist", "claude-code");
 const HOOKS = join(ROOT, "hooks");
@@ -232,6 +231,42 @@ test("(f6) MAYNAE_DEFAULTS_FILE that cannot be used stops the end of the turn on
   assert.ok(both.includes("hearsay-guard"), "another gate's stop is still told / ほかの門の止めも届く");
   writeFileSync(f, "{}");
   assert.ok(!isBlock(go(f)), "a usable file: nothing to say / 使える file なら何も言わない");
+}));
+
+test("(f7) while maynae runs in a conversation, the entry leaves a fresh mark with its version; an entry that cannot call its gates leaves none / 動いている会話ごとに、入口は版の入った新しい印を残す。門を呼べない入口は残さない", () => withDir((s) => {
+  const go = (root: string, d: Record<string, unknown>) => spawnSync(process.execPath, [join(root, "hooks", "dispatch.mts")],
+    { input: JSON.stringify({ transcript_path: join(s, "transcript.jsonl"), ...d }), encoding: "utf8", timeout: 60_000, env: cleanEnv({ MAYNAE_STATE_DIR: s, MAYNAE_LANG: "ja" }) });
+  const dir = join(s, "entry"), mark = join(dir, "smoke-1");
+  //   An event no gate is wired to leaves it too / どの門も配線されていない行事でも残す
+  go(ROOT, { hook_event_name: "Notification", session_id: "smoke-1" });
+  assert.equal(readFileSync(mark, "utf8").trim(), JSON.parse(readFileSync(join(ROOT, ".claude-plugin", "plugin.json"), "utf8")).version);
+  const old = new Date(Date.now() - 3_600_000);
+  utimesSync(mark, old, old);
+  go(ROOT, { hook_event_name: "PreToolUse", session_id: "smoke-1", tool_name: "Read", tool_input: { file_path: "/x" } });
+  assert.ok(Date.now() - statSync(mark).mtimeMs < 600_000, "written anew on every event / 行事のたびに新しくなる");
+  //   Marks of conversations not seen for a week go away when a conversation starts; the id cannot leave the folder / 1 週間見ない会話の印は、会話の始めに消える。id は folder の外を指せない
+  const past = new Date(Date.now() - 8 * 864e5), near = new Date(Date.now() - 6 * 864e5);
+  for (const [f, t] of [["gone", past], ["kept", near]] as const) { writeFileSync(join(dir, f), "x"); utimesSync(join(dir, f), t, t); }
+  go(ROOT, { hook_event_name: "SessionStart", session_id: "../../smoke-2" });
+  assert.deepEqual(readdirSync(dir).sort(), ["kept", "smoke-1", "smoke-2"]);
+  const root = join(s, "plugin");
+  cpSync(ROOT, root, { recursive: true, filter: (p) => !p.includes("node_modules") });
+  writeFileSync(join(root, "hooks", "registry.json"), "[]");
+  go(root, { hook_event_name: "PreToolUse", session_id: "smoke-3", tool_name: "Read", tool_input: { file_path: "/x" } });
+  assert.ok(!existsSync(join(dir, "smoke-3")), "the wiring cannot be read: no mark / 配線を読めなければ印は無い");
+  cpSync(join(ROOT, "hooks", "registry.json"), join(root, "hooks", "registry.json"));
+  go(root, { hook_event_name: "PostToolUse", session_id: "smoke-4", tool_name: "Read", tool_input: { file_path: "/x" } });
+  assert.ok(existsSync(join(dir, "smoke-4")), "the copy works / 写しは動く");
+  rmSync(join(root, "hooks", "lib", "gate.mts"));
+  go(root, { hook_event_name: "PostToolUse", session_id: "smoke-5", tool_name: "Read", tool_input: { file_path: "/x" } });
+  assert.ok(!existsSync(join(dir, "smoke-5")), "the shared part is missing, no gate runs: no mark / 共有の部品が無く、門が走らなければ印は無い");
+  //   A folder in the way stops only itself from going away; a mark that cannot be written stops no tool / 消せない物は、それだけが残る。印を書けなくても道具は止まらない
+  mkdirSync(join(dir, "a-folder")); utimesSync(join(dir, "a-folder"), past, past);
+  writeFileSync(join(dir, "gone"), "x"); utimesSync(join(dir, "gone"), past, past);
+  go(ROOT, { hook_event_name: "SessionStart", session_id: "smoke-2" });
+  assert.deepEqual(readdirSync(dir).sort(), ["a-folder", "kept", "smoke-1", "smoke-2", "smoke-4"]);
+  rmSync(dir, { recursive: true }); writeFileSync(dir, "");
+  assert.equal(go(ROOT, { hook_event_name: "PreToolUse", session_id: "smoke-6", tool_name: "Read", tool_input: { file_path: "/x" } }).stdout, "");
 }));
 
 test('(c) cut output, then "0件です" blocks / 切った後の「0件です」は止める', () => withDir((s) => {

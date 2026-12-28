@@ -6558,5 +6558,9 @@
  "TST-3116": {
   "name": "(f6) MAYNAE_DEFAULTS_FILE that cannot be used stops the end of the turn once and says why / 使えない名指しの file は、ターンの終わりを 1 度だけ止めて理由を言う",
   "runner": "node"
+ },
+ "TST-3117": {
+  "name": "(f7) while maynae runs in a conversation, the entry leaves a fresh mark with its version; an entry that cannot call its gates leaves none / 動いている会話ごとに、入口は版の入った新しい印を残す。門を呼べない入口は残さない",
+  "runner": "node"
  }
 }

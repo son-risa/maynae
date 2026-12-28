@@ -208,8 +208,8 @@
  },
  "text": {
   "table_note": {
-   "ja": "出所: maynae 0.25.2（9ae1dbc）のコードを読んで書いた。registry.json の 45 行（25 本の門）を、判定の表の行の reg にどれも 1 回以上載せた。受け口（dispatch.mts）の決まり（落ちた門・時間切れ・土台が無い・止めの束ね・数えるだけの摘み・判定の記録・版の印）も gate が dispatch の行にした。表に載せない入口: 運用の道具（bin/plain-lint.mjs・send/mask_log.ts）、作法 3 本、体 5 体、門の無い行事（SessionEnd・Notification）。PostToolUseFailure は PostToolUse に訳して cut-note にだけ配る（dispatch.mts:340, 506-513）。",
-   "en": "Source: read from the code of maynae 0.25.2 (9ae1dbc). Every one of the 45 entries (25 gates) in registry.json appears at least once in a row's reg. The entry point's own rules (crashed gates, timeouts, missing base, combining stops, count-only knobs, the decision log, the version mark) are rows with gate dispatch. Not in the table: the CLI tools (bin/plain-lint.mjs, send/mask_log.ts), 3 skills, 5 agents, and events with no gate (SessionEnd, Notification). PostToolUseFailure is translated to PostToolUse and given only to cut-note (dispatch.mts:340, 506-513)."
+   "ja": "出所: maynae 0.25.2（9ae1dbc）のコードを読んで書いた。registry.json の 45 行（25 本の門）を、判定の表の行の reg にどれも 1 回以上載せた。受け口（dispatch.mts）の決まり（落ちた門・時間切れ・土台が無い・止めの束ね・数えるだけの摘み・判定の記録・版の印）も gate が dispatch の行にした。表に載せない入口: 運用の道具（bin/plain-lint.mjs・send/mask_log.ts）、作法 3 本、体 5 体、門の無い行事（SessionEnd・Notification）。PostToolUseFailure は PostToolUse に訳して cut-note にだけ配る（dispatch.mts:340, 526-533）。",
+   "en": "Source: read from the code of maynae 0.25.2 (9ae1dbc). Every one of the 45 entries (25 gates) in registry.json appears at least once in a row's reg. The entry point's own rules (crashed gates, timeouts, missing base, combining stops, count-only knobs, the decision log, the version mark) are rows with gate dispatch. Not in the table: the CLI tools (bin/plain-lint.mjs, send/mask_log.ts), 3 skills, 5 agents, and events with no gate (SessionEnd, Notification). PostToolUseFailure is translated to PostToolUse and given only to cut-note (dispatch.mts:340, 526-533)."
   },
   "opener_note": {
    "ja": "README_ja.md は allow DISCARD・allow MAIN・allow NOREVIEW・allow VM を人の一言のように書くが、コードは命令か返事の文を読む。表の opener はコードのとおりに書き、食い違いは doubt に書いた。",

@@ -14423,5 +14423,101 @@
   "why": "設定の file の知らせが、同じ時に止めたほかの門の理由を消す",
   "by": "maynae",
   "promise": "PRM-579"
+ },
+ {
+  "key": "debec8bbe5fe0dcb",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "  const scripts = loadWiring();\n  if (existsSync(GATE_LIB)) markEntry();\n",
+  "replace": "  const scripts = loadWiring();\n  if (scripts.length && existsSync(GATE_LIB)) markEntry();\n",
+  "expect_red": [
+   "TST-3117"
+  ],
+  "why": "門の無い行事で印が古くなり、写しの門が二重に走る",
+  "by": "maynae",
+  "promise": "PRM-580"
+ },
+ {
+  "key": "5de84370363f56ff",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "  const scripts = loadWiring();\n",
+  "replace": "  markEntry();\n  const scripts = loadWiring();\n",
+  "expect_red": [
+   "TST-3117"
+  ],
+  "why": "門を呼べない入口が印を残し、写しの門が休んで、どの門も走らない",
+  "by": "maynae",
+  "promise": "PRM-580"
+ },
+ {
+  "key": "eff1f0d560ff60a7",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "session.replace(/[^A-Za-z0-9_-]/gu, \"\") : \"\";\n  if (!sid) return;\n  try {\n    mkdirSync(dir",
+  "replace": "session : \"\";\n  if (!sid) return;\n  try {\n    mkdirSync(dir",
+  "expect_red": [
+   "TST-3117"
+  ],
+  "why": "会話の番号が folder の外の file を書き換える",
+  "by": "maynae",
+  "promise": "PRM-580"
+ },
+ {
+  "key": "916725fb602910bb",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "> MARK_DAYS * 864e5)",
+  "replace": "> 0)",
+  "expect_red": [
+   "TST-3117"
+  ],
+  "why": "動いている会話の印まで消える",
+  "by": "maynae",
+  "promise": "PRM-580"
+ },
+ {
+  "key": "798bd0b24e18a55e",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "if (event !== \"SessionStart\") return;\n    for",
+  "replace": "return;\n    for",
+  "expect_red": [
+   "TST-3117"
+  ],
+  "why": "古い印が溜まり続ける",
+  "by": "maynae",
+  "promise": "PRM-580"
+ },
+ {
+  "key": "94bfefea1971f9c2",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "  if (existsSync(GATE_LIB)) markEntry();",
+  "replace": "  if (scripts) markEntry();",
+  "expect_red": [
+   "TST-3117"
+  ],
+  "why": "部品が欠けて門が 1 本も走らないのに印を残し、写しの門も休む",
+  "by": "maynae",
+  "promise": "PRM-580"
+ },
+ {
+  "key": "a1b66fbd3639b318",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "} catch { /* best effort: without the mark",
+  "replace": "} catch (e) { throw e; /* best effort: without the mark",
+  "expect_red": [
+   "TST-3117"
+  ],
+  "why": "印を書けない環境で、入口が落ちて全部の道具が止まる",
+  "by": "maynae",
+  "promise": "PRM-580"
+ },
+ {
+  "key": "d84d9170f1556c14",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "{ force: true }); } catch { /* the next one",
+  "replace": "{ force: true }); } catch { break; /* the next one",
+  "expect_red": [
+   "TST-3117"
+  ],
+  "why": "消せない物が 1 つ在ると、古い印が溜まり続ける",
+  "by": "maynae",
+  "promise": "PRM-580"
  }
 ]

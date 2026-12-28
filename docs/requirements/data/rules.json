@@ -167,8 +167,8 @@
    "at": "packages/core/hooks/push-guard.mts:1017",
    "why": "record の deny merged_branch と push-guard.merged_branch の文を見た",
    "doubt": {
-    "ja": "branch-guard と push-guard の 2 つの門が、同じ「取り込み済みの枝に押す」を別の見方で止める。両方が当たると止める文が 2 つ並ぶ見込み（束ね方は dispatch.mts:594-599）。",
-    "en": "Two gates (branch-guard and push-guard) stop the same \"push to a merged branch\" in different ways. When both hit, two messages are likely shown together (merged in dispatch.mts:594-599)."
+    "ja": "branch-guard と push-guard の 2 つの門が、同じ「取り込み済みの枝に押す」を別の見方で止める。両方が当たると止める文が 2 つ並ぶ見込み（束ね方は dispatch.mts:615-620）。",
+    "en": "Two gates (branch-guard and push-guard) stop the same \"push to a merged branch\" in different ways. When both hit, two messages are likely shown together (merged in dispatch.mts:615-620)."
    }
   },
   {
@@ -2412,7 +2412,7 @@
     "read_from": null
    },
    "at": "packages/core/hooks/cut-note.mts:430",
-   "why": "cut-note.mts:430 noted・431 searched が note。registry.json:112 と 118 の on_failure、dispatch.mts:340 と 506-513 で失敗の行事を訳して配るのを読んだ",
+   "why": "cut-note.mts:430 noted・431 searched が note。registry.json:112 と 118 の on_failure、dispatch.mts:340 と 526-533 で失敗の行事を訳して配るのを読んだ",
    "doubt": null
   },
   {
@@ -2483,8 +2483,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "adapters/claude-code/hooks/dispatch.mts:533",
-   "why": "dispatch.mts:528-537 の base_missing_pass と base_missing を読んだ",
+   "at": "adapters/claude-code/hooks/dispatch.mts:554",
+   "why": "dispatch.mts:549-558 の base_missing_pass と base_missing を読んだ",
    "doubt": null
   },
   {
@@ -2506,8 +2506,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "adapters/claude-code/hooks/dispatch.mts:595",
-   "why": "dispatch.mts:594-599 の deny block を読んだ",
+   "at": "adapters/claude-code/hooks/dispatch.mts:616",
+   "why": "dispatch.mts:615-620 の deny block を読んだ",
    "doubt": null
   },
   {
@@ -2532,8 +2532,8 @@
      "en": "An environment variable set by the user"
     }
    },
-   "at": "adapters/claude-code/hooks/dispatch.mts:575",
-   "why": "dispatch.mts:122-155 で摘みを読み、560-577 で observe_gate_pass・observe_pass を記録するのを読んだ",
+   "at": "adapters/claude-code/hooks/dispatch.mts:596",
+   "why": "dispatch.mts:122-155 で摘みを読み、581-598 で observe_gate_pass・observe_pass を記録するのを読んだ",
    "doubt": {
     "ja": "環境変数は Claude が Bash の中で置いても、門を呼ぶのは Claude Code の過程なので効かない見込み。確かめていない。",
     "en": "Claude setting the variable inside Bash likely has no effect, because the gates are run by the Claude Code process. Not checked."
