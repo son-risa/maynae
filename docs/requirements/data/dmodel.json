@@ -46,7 +46,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "adapters/claude-code/hooks/dispatch.mts:409"
+    "adapters/claude-code/hooks/dispatch.mts:434"
    ],
    "writers": [
     "R-093"
@@ -512,7 +512,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "adapters/claude-code/hooks/dispatch.mts:71"
+    "adapters/claude-code/hooks/dispatch.mts:95"
    ],
    "writers": [],
    "readers": []

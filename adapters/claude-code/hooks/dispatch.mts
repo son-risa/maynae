@@ -21,7 +21,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, appendFileSync, readFileSync, writeFileSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Worker } from "node:worker_threads";
 
@@ -43,16 +43,40 @@ const GATE_LIB = join(HERE, "lib", "gate.mts");
 //   下で読むより前に置くので、門（この環境を受け取る worker で走る）にも届く。環境が勝つ。ほかの鍵は触らない（「_why」で説明を書ける）。
 //   hooks.json は起動時にしか読まれないが、この file は呼ぶたびに読むので、設定を替えても開き直しが要らない
 export const ENV_DEFAULTS = join(dirname(HERE), "data", "env-defaults.json");
-/** Put the defaults in env; returns why the file could not be read, or null (no file is not an error) /
- *  既定を env に置く。読めなかった理由か null を返す（file が無いのは誤りでない） */
-export function envDefaults(path: string, env: NodeJS.ProcessEnv): string | null {
+/** Put the defaults in env; returns why the file could not be read, or null (no file is not an error). With `from`, a relative path in one
+ *  of PATH_KEYS is read from that folder /
+ *  既定を env に置く。読めなかった理由か null を返す（file が無いのは誤りでない）。`from` を渡すと、PATH_KEYS の相対の道をその folder から読む */
+export function envDefaults(path: string, env: NodeJS.ProcessEnv, from: string | null = null): string | null {
   if (!existsSync(path)) return null;
   let v: unknown;
   try { v = JSON.parse(readFileSync(path, "utf8")); } catch (e) { return String(e); }
   if (!isObj(v)) return "not an object";
-  for (const [k, x] of Object.entries(v)) if (/^MAYNAE_[A-Z0-9_]+$/u.test(k) && typeof x === "string" && env[k] === undefined) env[k] = x;
+  for (const [k, x] of Object.entries(v)) {
+    if (!/^MAYNAE_[A-Z0-9_]+$/u.test(k) || typeof x !== "string" || env[k] !== undefined) continue;
+    env[k] = from !== null && x && PATH_KEYS.includes(k) ? resolve(from, x) : x;
+  }
   return null;
 }
+//   **A second file, named by the environment** (MAYNAE_DEFAULTS_FILE, an absolute path): settings another product keeps for maynae when
+//   maynae is installed as a plugin of its own (an update replaces everything under hooks/ and data/, so nothing can be kept there). Read
+//   before data/env-defaults.json, so it wins over it; the environment wins over both. A relative path in PATH_KEYS is read from the
+//   folder of that file, because the product does not know where maynae is installed. Named but unreadable is not "no settings": the
+//   gates would judge with fewer settings than the product asked for, so the end of the turn is stopped once and says so
+//   **環境が名指しする 2 つ目の file**（MAYNAE_DEFAULTS_FILE。絶対の道）: maynae を独立した plugin として入れたとき、別の製品が maynae に渡す設定。
+//   （更新のたびに hooks/ と data/ は丸ごと入れ替わるので、そこには置けない。）data/env-defaults.json より先に読むので、そちらに勝つ。環境はどちらにも
+//   勝つ。PATH_KEYS の相対の道はその file の folder から読む（製品は maynae の置き場を知らない）。名指ししたのに読めないのは「設定が無い」ではない:
+//   製品が頼んだより少ない設定で門が判じることになるので、ターンの終わりを 1 度止めて知らせる
+export const PATH_KEYS = ["MAYNAE_HANDOFF_TOOL", "MAYNAE_PLAIN_CORE", "MAYNAE_ROUNDS_CORE", "MAYNAE_WORDS_FILE"];
+/** Read the file MAYNAE_DEFAULTS_FILE names into env; returns why it could not be used, or null (not set is not an error) /
+ *  MAYNAE_DEFAULTS_FILE の file を env に置く。使えなかった理由か null を返す（置いていないのは誤りでない） */
+export function namedDefaults(env: NodeJS.ProcessEnv): string | null {
+  const p = env.MAYNAE_DEFAULTS_FILE;
+  if (p === undefined) return null;
+  if (!isAbsolute(p)) return "not an absolute path";
+  if (!existsSync(p)) return "not there";
+  return envDefaults(p, env, dirname(p));
+}
+const NAMED_DEFAULTS_BAD = namedDefaults(process.env);
 const ENV_DEFAULTS_BAD = envDefaults(ENV_DEFAULTS, process.env);
 export const PER_GUARD_TIMEOUT_MS = 10_000;   // the value hooks.json gave each gate before the entry existed / 受け口の前に hooks.json が門ごとに与えていた値
 
@@ -157,6 +181,7 @@ export const RULES = [
   "translated",          // PostToolUseFailure translated into the after-tool form / PostToolUseFailure を道具の後の形に訳した
   "undeclared",
   "decision_undeclared",
+  "defaults_file_bad",   // MAYNAE_DEFAULTS_FILE names a file that cannot be used / MAYNAE_DEFAULTS_FILE の file が使えない
   "hook_crashed",
   "env_defaults_bad",    // data/env-defaults.json is there but is not a JSON object (the defaults are not used) / 既定の file が在るが JSON の object でない
 ] as const;   // the same form as the gates / 門と同じ形
@@ -491,6 +516,7 @@ async function main(): Promise<void> {
   noteVersion();
   //   A broken defaults file is not silent: the settings it meant are missing from every gate / 壊れた既定の file は黙らない（意図した設定がどの門にも無い）
   if (ENV_DEFAULTS_BAD) record("note", "env_defaults_bad", { path: ENV_DEFAULTS, why: ENV_DEFAULTS_BAD });
+  if (NAMED_DEFAULTS_BAD) record("note", "defaults_file_bad", { path: process.env.MAYNAE_DEFAULTS_FILE, why: NAMED_DEFAULTS_BAD });
   const scripts = loadWiring();
   if (!scripts.length) finish();
 
@@ -524,6 +550,12 @@ async function main(): Promise<void> {
     if (why !== null) reasons.push([script, why]);
     else passthru.push(out!.replace(/\n+$/u, ""));
   });
+
+  //   Once per turn: on re-entry it passes, or a wrong path could never be reported to the person /
+  //   ターンに 1 度だけ。再入では通す（止め続けると、道の誤りを人に伝えられない）
+  if (NAMED_DEFAULTS_BAD && EVENT === "Stop" && !STOP_ACTIVE) reasons.push(["dispatch.mts", say("dispatch.defaults_file",
+    "**The settings file named by MAYNAE_DEFAULTS_FILE cannot be used** ({{why}}): {{path}}. The gates are running without those settings. " +
+    "**Tell the person, so they can fix the path or the file.**", { why: NAMED_DEFAULTS_BAD, path: process.env.MAYNAE_DEFAULTS_FILE ?? "" })]);
 
   //   **Observe mode**: runs, stops nothing, and writes only to the decision log (stdout would be read by the model). The flag's notices go to the
   //   decision log only / **観測**: 走るが止めない。判定の記録にだけ残す（stdout に書くとモデルが読む）。旗の知らせも判定の記録にだけ書く

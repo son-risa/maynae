@@ -12570,10 +12570,10 @@
   "promise": "PRM-533"
  },
  {
-  "key": "396cf4c65fa460f2",
+  "key": "79d8aa5dddfcf071",
   "file": "adapters/claude-code/hooks/dispatch.mts",
-  "find": " && env[k] === undefined) env[k] = x;",
-  "replace": ") env[k] = x;",
+  "find": " || env[k] !== undefined) continue;",
+  "replace": ") continue;",
   "expect_red": [
    "TST-3029"
   ],
@@ -14291,5 +14291,137 @@
   "why": "この機械が受け持つ的が 1 本抜けても気づかない",
   "by": "maynae",
   "promise": "PRM-577"
+ },
+ {
+  "key": "4e6e4e76e60d3a9f",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "env[k] = from !== null && x && PATH_KEYS.includes(k) ? resolve(from, x) : x;",
+  "replace": "env[k] = x;",
+  "expect_red": [
+   "TST-3114"
+  ],
+  "why": "相対の道が、設定の file でなく今いる folder から読まれ、語の file や道具が見つからない",
+  "by": "maynae",
+  "promise": "PRM-578"
+ },
+ {
+  "key": "5193bc578983c640",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "from !== null && x && PATH_KEYS",
+  "replace": "from !== null && PATH_KEYS",
+  "expect_red": [
+   "TST-3114"
+  ],
+  "why": "空の値で切った設定が、folder の道に変わる",
+  "by": "maynae",
+  "promise": "PRM-578"
+ },
+ {
+  "key": "235c31593deed4a1",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "return envDefaults(p, env, dirname(p));",
+  "replace": "return null;",
+  "expect_red": [
+   "TST-3114"
+  ],
+  "why": "名指しした file の設定が、どの門にも届かない",
+  "by": "maynae",
+  "promise": "PRM-578"
+ },
+ {
+  "key": "44d6107433d3cb40",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "const NAMED_DEFAULTS_BAD = namedDefaults(process.env);\nconst ENV_DEFAULTS_BAD = envDefaults(ENV_DEFAULTS, process.env);",
+  "replace": "const ENV_DEFAULTS_BAD = envDefaults(ENV_DEFAULTS, process.env);\nconst NAMED_DEFAULTS_BAD = namedDefaults(process.env);",
+  "expect_red": [
+   "TST-3115"
+  ],
+  "why": "plugin の中の既定が、製品の設定に勝つ",
+  "by": "maynae",
+  "promise": "PRM-578"
+ },
+ {
+  "key": "d06aac4468dfff45",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "if (!isAbsolute(p)) return \"not an absolute path\";",
+  "replace": "",
+  "expect_red": [
+   "TST-3116"
+  ],
+  "why": "今いる folder しだいで、読める日と読めない日ができる",
+  "by": "maynae",
+  "promise": "PRM-579"
+ },
+ {
+  "key": "587e583bb837c7cb",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "if (!existsSync(p)) return \"not there\";",
+  "replace": "",
+  "expect_red": [
+   "TST-3116"
+  ],
+  "why": "file が無くなっても黙ったまま、設定なしで門が走る",
+  "by": "maynae",
+  "promise": "PRM-579"
+ },
+ {
+  "key": "860c2094dbe88b56",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "if (NAMED_DEFAULTS_BAD && EVENT === \"Stop\" && !STOP_ACTIVE)",
+  "replace": "if (NAMED_DEFAULTS_BAD && EVENT === \"Stop\")",
+  "expect_red": [
+   "TST-3116"
+  ],
+  "why": "何度でも止め、人に伝えられないまま終われない",
+  "by": "maynae",
+  "promise": "PRM-579"
+ },
+ {
+  "key": "4e9cbb5e7d39af5b",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "if (NAMED_DEFAULTS_BAD) record(\"note\", \"defaults_file_bad\"",
+  "replace": "if (false) record(\"note\", \"defaults_file_bad\"",
+  "expect_red": [
+   "TST-3116"
+  ],
+  "why": "いつから設定なしで走っていたかが、記録から分からない",
+  "by": "maynae",
+  "promise": "PRM-579"
+ },
+ {
+  "key": "bf556c4ff68e83d7",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "\"MAYNAE_HANDOFF_TOOL\", \"MAYNAE_PLAIN_CORE\", \"MAYNAE_ROUNDS_CORE\", \"MAYNAE_WORDS_FILE\"",
+  "replace": "\"MAYNAE_PLAIN_CORE\", \"MAYNAE_WORDS_FILE\"",
+  "expect_red": [
+   "TST-3114"
+  ],
+  "why": "便の器と査読の巡の芯の相対の道が plugin の folder から読まれ、製品の道具が見つからない",
+  "by": "maynae",
+  "promise": "PRM-578"
+ },
+ {
+  "key": "8b5d95266fcb9d73",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "if (NAMED_DEFAULTS_BAD) record(",
+  "replace": "if (NAMED_DEFAULTS_BAD && EVENT === \"Stop\") record(",
+  "expect_red": [
+   "TST-3116"
+  ],
+  "why": "ターンの終わりのほかの呼び出しが、設定なしで走ったことが記録に残らない",
+  "by": "maynae",
+  "promise": "PRM-579"
+ },
+ {
+  "key": "33f0b0636fa81eef",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "!STOP_ACTIVE) reasons.push([\"dispatch.mts\", say(\"dispatch.defaults_file\",",
+  "replace": "!STOP_ACTIVE) reasons.splice(0, reasons.length, [\"dispatch.mts\", say(\"dispatch.defaults_file\",",
+  "expect_red": [
+   "TST-3116"
+  ],
+  "why": "設定の file の知らせが、同じ時に止めたほかの門の理由を消す",
+  "by": "maynae",
+  "promise": "PRM-579"
  }
 ]

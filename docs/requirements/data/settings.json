@@ -141,7 +141,7 @@
     "ja": "判定の記録の file の道を決める。",
     "en": "Sets the path of the decision log file."
    },
-   "reader": "adapters/claude-code/hooks/dispatch.mts:69",
+   "reader": "adapters/claude-code/hooks/dispatch.mts:93",
    "parent": null
   },
   {
@@ -285,7 +285,7 @@
     "ja": "終わりの日付を置くと、その日まで、すべての門の止めを数えるだけにして通す。日付の無い値は 1 版だけ知らせる。",
     "en": "With an end date, every gate's stop is only counted and the call passes until that date. A value without a date is noted for one version only."
    },
-   "reader": "adapters/claude-code/hooks/dispatch.mts:98",
+   "reader": "adapters/claude-code/hooks/dispatch.mts:122",
    "parent": null
   },
   {
@@ -301,7 +301,7 @@
     "ja": "名指した門だけを、終わりの日付まで数えるだけにする。",
     "en": "Only the named gates are count-only until the end date."
    },
-   "reader": "adapters/claude-code/hooks/dispatch.mts:118",
+   "reader": "adapters/claude-code/hooks/dispatch.mts:142",
    "parent": null
   },
   {
@@ -573,7 +573,7 @@
     "ja": "状態の置き場（<state>）を決める。判定の記録と門の帳面はすべてここに置く。",
     "en": "Sets the state folder (<state>). The decision log and all gate notebooks live here."
    },
-   "reader": "adapters/claude-code/hooks/dispatch.mts:68",
+   "reader": "adapters/claude-code/hooks/dispatch.mts:92",
    "parent": null
   },
   {
@@ -637,7 +637,7 @@
     "ja": "MAYNAE_STATE_DIR が無いとき、状態の置き場の親になる。",
     "en": "The parent of the state folder when MAYNAE_STATE_DIR is unset."
    },
-   "reader": "adapters/claude-code/hooks/dispatch.mts:68",
+   "reader": "adapters/claude-code/hooks/dispatch.mts:92",
    "parent": null
   },
   {
@@ -685,7 +685,7 @@
     "ja": "node の翻訳の控えの置き場。",
     "en": "Where node keeps its compile cache."
    },
-   "reader": "adapters/claude-code/hooks/dispatch.mts:71",
+   "reader": "adapters/claude-code/hooks/dispatch.mts:95",
    "parent": null
   },
   {
@@ -941,7 +941,7 @@
     "ja": "MAYNAE_* の既定。環境に無いときだけ置く。呼ぶたびに読むので開き直しが要らない。",
     "en": "Defaults for MAYNAE_* variables, used only when not in the environment. Read on each call, so no restart is needed."
    },
-   "reader": "adapters/claude-code/hooks/dispatch.mts:53",
+   "reader": "adapters/claude-code/hooks/dispatch.mts:54",
    "parent": null
   },
   {
@@ -990,6 +990,22 @@
     "en": "Gates run .mts files directly with node. An older node makes gates crash, and a crashed gate stops."
    },
    "reader": "README_ja.md:60",
+   "parent": null
+  },
+  {
+   "id": "ST-063",
+   "name": "env:MAYNAE_DEFAULTS_FILE",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。名指しした file の中身は呼ぶたびに読む）",
+   "kind": "infra",
+   "default": "無し（読まない）",
+   "effect": {
+    "ja": "MAYNAE_* の設定を書いた file を絶対の道で名指しする。data/env-defaults.json に勝ち、環境には負ける。使えない file なら、ターンの終わりを 1 度止めて知らせる。",
+    "en": "Names a file of MAYNAE_* settings by an absolute path. It wins over data/env-defaults.json and loses to the environment. If the file cannot be used, the end of the turn is stopped once and says so."
+   },
+   "reader": "adapters/claude-code/hooks/dispatch.mts:73",
    "parent": null
   }
  ],
@@ -1255,6 +1271,10 @@
   "ST-061": {
    "c": "④土台",
    "s": "確か"
+  },
+  "ST-063": {
+   "c": "④土台",
+   "s": "確か"
   }
  },
  "GN": {
@@ -1292,13 +1312,13 @@
    "n": "env:MAYNAE_OBSERVE",
    "w": "終わりの日付を置くと、その日まで、すべての門の止めを数えるだけにして通す。日付の無い値は 1 版だけ知らせる。",
    "s": "確か",
-   "e": "adapters/claude-code/hooks/dispatch.mts:98"
+   "e": "adapters/claude-code/hooks/dispatch.mts:122"
   },
   "ST-019": {
    "n": "env:MAYNAE_OBSERVE_GATES",
    "w": "名指した門だけを、終わりの日付まで数えるだけにする。",
    "s": "確か",
-   "e": "adapters/claude-code/hooks/dispatch.mts:118"
+   "e": "adapters/claude-code/hooks/dispatch.mts:142"
   },
   "ST-024": {
    "n": "env:MAYNAE_REPLY_LANG",
@@ -1445,7 +1465,7 @@
     "env:XDG_STATE_HOME"
    ],
    "order": "MAYNAE_GUARD_LOG が勝つ。無ければ MAYNAE_STATE_DIR/guard.jsonl、さらに無ければ XDG_STATE_HOME/maynae",
-   "how": "adapters/claude-code/hooks/dispatch.mts:68-69; packages/core/hooks/lib/gate.mts:137, 164"
+   "how": "adapters/claude-code/hooks/dispatch.mts:92-93; packages/core/hooks/lib/gate.mts:137, 164"
   },
   {
    "names": [
@@ -1469,10 +1489,11 @@
   {
    "names": [
     "env:MAYNAE_*",
+    "env:MAYNAE_DEFAULTS_FILE",
     "file:data/env-defaults.json"
    ],
-   "order": "環境が勝つ。file は環境に無い名だけを置く",
-   "how": "adapters/claude-code/hooks/dispatch.mts:45-56"
+   "order": "環境が勝つ。次が MAYNAE_DEFAULTS_FILE の file、最後が data/env-defaults.json。どちらの file も、まだ無い名だけを置く",
+   "how": "adapters/claude-code/hooks/dispatch.mts:49-80"
   },
   {
    "names": [
@@ -1502,12 +1523,12 @@
  "SP": [],
  "UR": [
   {
-   "at": "adapters/claude-code/hooks/dispatch.mts:53",
+   "at": "adapters/claude-code/hooks/dispatch.mts:54",
    "what": "data/env-defaults.json は MAYNAE_ で始まる任意の名を置く。名は実行時の file で決まるので、行にしたのは file の 1 つだけ。"
   }
  ],
  "notes": [
-  "MAYNAE_* は本体（packages/core/hooks と packages/send）が読む 38 名を行にした。試験だけが読む名（MAYNAE_A・MAYNAE_B・MAYNAE_D・MAYNAE_N・MAYNAE_BLIND_DIR・MAYNAE_HANDOFF_DIR）は除いた。",
+  "MAYNAE_* は本体（packages/core/hooks と packages/send）が読む 39 名を行にした。試験だけが読む名（MAYNAE_A・MAYNAE_B・MAYNAE_D・MAYNAE_N・MAYNAE_BLIND_DIR・MAYNAE_HANDOFF_DIR）は除いた。",
   "MAYNAE_STALL_TEST_THROW と MAYNAE_VM_FAKE は本体が読むが、試験のための摘みなので ④土台 に置いた。",
   "effect は ja と en の対にした（見本は日本語の文字列だけ）。",
   "①入口 の n は、その設定が開け閉めする判定の表（rules.json）の行の数。GATE は判定の表の行 → 設定の行。"

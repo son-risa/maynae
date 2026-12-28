@@ -167,8 +167,8 @@
    "at": "packages/core/hooks/push-guard.mts:1017",
    "why": "record の deny merged_branch と push-guard.merged_branch の文を見た",
    "doubt": {
-    "ja": "branch-guard と push-guard の 2 つの門が、同じ「取り込み済みの枝に押す」を別の見方で止める。両方が当たると止める文が 2 つ並ぶ見込み（束ね方は dispatch.mts:562-567）。",
-    "en": "Two gates (branch-guard and push-guard) stop the same \"push to a merged branch\" in different ways. When both hit, two messages are likely shown together (merged in dispatch.mts:562-567)."
+    "ja": "branch-guard と push-guard の 2 つの門が、同じ「取り込み済みの枝に押す」を別の見方で止める。両方が当たると止める文が 2 つ並ぶ見込み（束ね方は dispatch.mts:594-599）。",
+    "en": "Two gates (branch-guard and push-guard) stop the same \"push to a merged branch\" in different ways. When both hit, two messages are likely shown together (merged in dispatch.mts:594-599)."
    }
   },
   {
@@ -2412,7 +2412,7 @@
     "read_from": null
    },
    "at": "packages/core/hooks/cut-note.mts:430",
-   "why": "cut-note.mts:430 noted・431 searched が note。registry.json:112 と 118 の on_failure、dispatch.mts:315 と 481-488 で失敗の行事を訳して配るのを読んだ",
+   "why": "cut-note.mts:430 noted・431 searched が note。registry.json:112 と 118 の on_failure、dispatch.mts:340 と 506-513 で失敗の行事を訳して配るのを読んだ",
    "doubt": null
   },
   {
@@ -2434,8 +2434,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "adapters/claude-code/hooks/dispatch.mts:286",
-   "why": "dispatch.mts:279-294 の落ちたときの閉じ方と gate_messages.json の dispatch.crashed を読んだ",
+   "at": "adapters/claude-code/hooks/dispatch.mts:311",
+   "why": "dispatch.mts:304-319 の落ちたときの閉じ方と gate_messages.json の dispatch.crashed を読んだ",
    "doubt": null
   },
   {
@@ -2457,8 +2457,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "adapters/claude-code/hooks/dispatch.mts:344",
-   "why": "dispatch.mts:57 の時間切れ、325 missing_script・333 spawn_failed・344 timeout・360 guard_broken を crash として記録するのを読んだ。lib/gate.mts:223-259 で落ちた門は止める（PreToolUse は拒否、Stop は差し戻す）",
+   "at": "adapters/claude-code/hooks/dispatch.mts:369",
+   "why": "dispatch.mts:81 の時間切れ、350 missing_script・358 spawn_failed・369 timeout・385 guard_broken を crash として記録するのを読んだ。lib/gate.mts:223-259 で落ちた門は止める（PreToolUse は拒否、Stop は差し戻す）",
    "doubt": {
     "ja": "Stop の 2 度目（stop_hook_active）は、落ちても差し戻さない見込み（lib/gate.mts:242 の close が stopActive を受ける）。",
     "en": "On the second Stop (stop_hook_active), a crash likely does not send the turn back (close in lib/gate.mts:242 takes stopActive)."
@@ -2483,8 +2483,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "adapters/claude-code/hooks/dispatch.mts:507",
-   "why": "dispatch.mts:502-511 の base_missing_pass と base_missing を読んだ",
+   "at": "adapters/claude-code/hooks/dispatch.mts:533",
+   "why": "dispatch.mts:528-537 の base_missing_pass と base_missing を読んだ",
    "doubt": null
   },
   {
@@ -2506,8 +2506,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "adapters/claude-code/hooks/dispatch.mts:563",
-   "why": "dispatch.mts:562-567 の deny block を読んだ",
+   "at": "adapters/claude-code/hooks/dispatch.mts:595",
+   "why": "dispatch.mts:594-599 の deny block を読んだ",
    "doubt": null
   },
   {
@@ -2532,8 +2532,8 @@
      "en": "An environment variable set by the user"
     }
    },
-   "at": "adapters/claude-code/hooks/dispatch.mts:543",
-   "why": "dispatch.mts:98-131 で摘みを読み、528-545 で observe_gate_pass・observe_pass を記録するのを読んだ",
+   "at": "adapters/claude-code/hooks/dispatch.mts:575",
+   "why": "dispatch.mts:122-155 で摘みを読み、560-577 で observe_gate_pass・observe_pass を記録するのを読んだ",
    "doubt": {
     "ja": "環境変数は Claude が Bash の中で置いても、門を呼ぶのは Claude Code の過程なので効かない見込み。確かめていない。",
     "en": "Claude setting the variable inside Bash likely has no effect, because the gates are run by the Claude Code process. Not checked."
@@ -2559,7 +2559,7 @@
     "read_from": null
    },
    "at": "packages/core/hooks/lib/gate.mts:194",
-   "why": "lib/gate.mts:164 で道を決め、194-210 の recorder、dispatch.mts:174-186 を読んだ",
+   "why": "lib/gate.mts:164 で道を決め、194-210 の recorder、dispatch.mts:199-211 を読んだ",
    "doubt": null
   },
   {
@@ -2604,8 +2604,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "adapters/claude-code/hooks/dispatch.mts:413",
-   "why": "dispatch.mts:405-417 を読んだ",
+   "at": "adapters/claude-code/hooks/dispatch.mts:438",
+   "why": "dispatch.mts:430-442 を読んだ",
    "doubt": null
   },
   {

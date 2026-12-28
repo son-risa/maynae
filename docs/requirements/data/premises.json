@@ -14,7 +14,7 @@
       "en": "Before (PreToolUse) and after (PostToolUse) a tool call, the hook input carries the tool's name (tool_name) and its arguments (tool_input): the command text for Bash, the path and the text for Write and Edit, the agent type and the task text for Agent, the recipient and the body for SendMessage.",
       "basis": [
         "docs: hooks, PreToolUse input (summary)",
-        "code: adapters/claude-code/hooks/dispatch.mts:476 (tool_name), tool_input is read by 20 gates"
+        "code: adapters/claude-code/hooks/dispatch.mts:501 (tool_name), tool_input is read by 20 gates"
       ],
       "relies": [
         "dispatch",
@@ -51,7 +51,7 @@
       "en": "The built-in tools are named Bash, Read, Write, Edit, NotebookEdit, Glob, Grep, Agent, Skill and SendMessage, and registry.json picks gates by these names (a whole-name regular expression; '*' takes all).",
       "basis": [
         "code: adapters/claude-code/hooks/registry.json",
-        "code: adapters/claude-code/hooks/dispatch.mts:297 (matches)",
+        "code: adapters/claude-code/hooks/dispatch.mts:322 (matches)",
         "test: test_smoke.ts '(a) every script in registry.json exists'",
         "docs: hooks, Matcher patterns (word for word)"
       ],
@@ -237,7 +237,7 @@
       "ja": "道具の後（PostToolUse）の入力に、道具の結果（tool_response。Bash なら標準出力・標準エラー・中断の印）が載る。失敗したときは PostToolUseFailure になり、error と is_interrupt が載る。",
       "en": "After a tool (PostToolUse) the input carries its result (tool_response; for Bash, stdout, stderr and an interrupted flag). On failure the event is PostToolUseFailure, carrying error and is_interrupt.",
       "basis": [
-        "code: adapters/claude-code/hooks/dispatch.mts:479 (translation of PostToolUseFailure)",
+        "code: adapters/claude-code/hooks/dispatch.mts:504 (translation of PostToolUseFailure)",
         "code: cut-note.mts, hearsay-guard.mts, peer-guard.mts (tool_response)",
         "test: test_smoke.ts '(i) PostToolUse on cd x && grep y | head -n 8 adds a note'"
       ],
@@ -341,7 +341,7 @@
       "ja": "門が動く機械に node・git・gh・ps・df があり、git と gh が repo の状態（枝・合流・開いた PR・未コミットの作業）を答える。",
       "en": "The machine that runs the gates has node, git, gh, ps and df, and git and gh report the repository state (branches, merges, open PRs, uncommitted work).",
       "basis": [
-        "code: adapters/claude-code/hooks/dispatch.mts:239 (ps)",
+        "code: adapters/claude-code/hooks/dispatch.mts:264 (ps)",
         "code: packages/core/hooks/push-guard.mts:862 (gh pr list)",
         "test: test_gate_push.ts '印が無い／古い／落ちているなら、押させない'",
         "test: test_gate_pr.ts '巡を数える道具が落ちても着地は止めず'"
@@ -366,7 +366,7 @@
       "en": "Returning hookSpecificOutput.permissionDecision 'deny' with exit 0 before a tool (PreToolUse) stops the call, and the reason (permissionDecisionReason) reaches the model. It holds in bypassPermissions mode too.",
       "basis": [
         "docs: hooks, PreToolUse decision control (summary)",
-        "code: adapters/claude-code/hooks/dispatch.mts:269 (blockJson)",
+        "code: adapters/claude-code/hooks/dispatch.mts:294 (blockJson)",
         "test: test_gate_peer.ts 'fail-closed: peer-guard.mts が落ちたら拒否する'",
         "unverified: that deny holds in bypassPermissions is not in the part of the docs that was read"
       ],
@@ -400,7 +400,7 @@
       "en": "Returning decision 'block' with a reason at Stop or SubagentStop keeps the turn going, and the reason reaches the model.",
       "basis": [
         "docs: hooks, Stop decision control (summary)",
-        "code: adapters/claude-code/hooks/dispatch.mts:272",
+        "code: adapters/claude-code/hooks/dispatch.mts:297",
         "test: test_smoke.ts '(c) cut output, then 0件です blocks'",
         "test: test_gate_peer.ts 'fail-closed: Stop で落ちたら差し戻す'"
       ],
@@ -426,7 +426,7 @@
       "en": "Text in hookSpecificOutput.additionalContext reaches the model without stopping anything (before and after a tool, on a user message, at session start). Plain text printed by a gate is wrapped into this form by the entry.",
       "basis": [
         "docs: hooks, additionalContext (summary)",
-        "code: adapters/claude-code/hooks/dispatch.mts:431 (wrapPlain), :452 (mergeContexts)",
+        "code: adapters/claude-code/hooks/dispatch.mts:456 (wrapPlain), :477 (mergeContexts)",
         "test: test_smoke.ts 'dispatch: plain text on PreToolUse/PostToolUse is wrapped as additionalContext'",
         "test: test_smoke.ts 'dispatch: pr-guard's no record, not stopped reaches the model as a note'"
       ],
@@ -492,7 +492,7 @@
       "ja": "道具が失敗した後の行事（PostToolUseFailure）は止める形を持たない、と受け口は読んでいる。止める理由は注記（additionalContext）に変えて渡す。",
       "en": "The entry assumes the event after a failed tool (PostToolUseFailure) has no form that stops; any stop reason is passed on as a note (additionalContext).",
       "basis": [
-        "code: adapters/claude-code/hooks/dispatch.mts:547 (comment cites the official docs)",
+        "code: adapters/claude-code/hooks/dispatch.mts:579 (comment cites the official docs)",
         "docs: hooks, events table (summary) says PostToolUseFailure can use a top-level decision, which does not match the code's reading; not settled"
       ],
       "relies": [
@@ -571,7 +571,7 @@
       "ja": "道具が失敗すると PostToolUse は来ず、PostToolUseFailure が来る。受け口はこれを道具の後の形に訳し、on_failure の印の付いた門（cut-note）だけに配る。",
       "en": "When a tool fails, PostToolUse does not come; PostToolUseFailure does. The entry translates it into the after-tool form and hands it only to gates marked on_failure (cut-note).",
       "basis": [
-        "code: adapters/claude-code/hooks/dispatch.mts:477",
+        "code: adapters/claude-code/hooks/dispatch.mts:502",
         "code: adapters/claude-code/hooks/registry.json (on_failure)",
         "no test in tests names PostToolUseFailure"
       ],
@@ -629,7 +629,7 @@
       "en": "Hooks matching one event run in parallel. Inside maynae there is one entry, so it decides the order and merging (it runs all gates and joins every stop reason). How Claude Code combines conflicting decisions with hooks from other plugins or settings is not in the part of the docs that was read.",
       "basis": [
         "docs: hooks, Hook handler fields (word for word: matching hooks run in parallel)",
-        "code: adapters/claude-code/hooks/dispatch.mts:513"
+        "code: adapters/claude-code/hooks/dispatch.mts:539"
       ],
       "relies": [
         "dispatch"
@@ -1009,9 +1009,9 @@
       "ja": "受け口は門を 1 本ずつ別の worker で並べて走らせ、10 秒を越えた門は打ち切る。打ち切った門は出力なしとして扱い（通す）、判定の記録に crash / timeout を書く。ほかの門の判定はそのまま使う。出る前に、打ち切った門が待たせている子（git・gh）を殺す。",
       "en": "The entry runs each gate in its own worker, side by side, and cuts a gate off after 10 seconds. A cut-off gate is treated as giving no output (it passes), and crash / timeout is written to the decision log. Other gates' verdicts are kept. Before leaving, the entry kills children (git, gh) left by the cut-off gates.",
       "basis": [
-        "code: adapters/claude-code/hooks/dispatch.mts:57 (10 seconds)",
-        "code: adapters/claude-code/hooks/dispatch.mts:341",
-        "code: adapters/claude-code/hooks/dispatch.mts:237 (killStragglers)",
+        "code: adapters/claude-code/hooks/dispatch.mts:81 (10 seconds)",
+        "code: adapters/claude-code/hooks/dispatch.mts:366",
+        "code: adapters/claude-code/hooks/dispatch.mts:262 (killStragglers)",
         "no test in tests checks the entry's timeout"
       ],
       "relies": [
@@ -1028,9 +1028,9 @@
       "ja": "受け口が動き出した後に落ちたとき（registry.json の形の崩れを含む）は、道具の前・ターンの終わり・体の終わり・利用者の文を受けたときは止める。ただしターンの終わりの 2 回目では止めない。道具の後などほかの行事では通す。観測の摘みが入っていれば止めずに記録だけ。",
       "en": "If the entry fails after it has started (including a malformed registry.json), it stops on PreToolUse, Stop, SubagentStop and UserPromptSubmit, except on the second Stop of a turn. On other events (such as PostToolUse) it passes. With the observe knob on, it only logs.",
       "basis": [
-        "code: adapters/claude-code/hooks/dispatch.mts:190 (CLOSE_EVENTS)",
-        "code: adapters/claude-code/hooks/dispatch.mts:280 (failClosed)",
-        "code: adapters/claude-code/hooks/dispatch.mts:304 (registry shape)",
+        "code: adapters/claude-code/hooks/dispatch.mts:215 (CLOSE_EVENTS)",
+        "code: adapters/claude-code/hooks/dispatch.mts:305 (failClosed)",
+        "code: adapters/claude-code/hooks/dispatch.mts:329 (registry shape)",
         "no test in tests checks the entry's crash"
       ],
       "relies": [
@@ -1048,7 +1048,7 @@
       "en": "If node does not start or dispatch.mts itself cannot load (a syntax error, for example), the entry's crash handling never runs. The process exits with a code other than 0 or 2, Claude Code treats that as a non-blocking error, and the tool runs.",
       "basis": [
         "docs: hooks, exit codes (summary: other non-zero codes are non-blocking errors and the action proceeds unless onFailure is block)",
-        "code: adapters/claude-code/hooks/dispatch.mts:579 (failClosed is attached only after loading)",
+        "code: adapters/claude-code/hooks/dispatch.mts:611 (failClosed is attached only after loading)",
         "code: adapters/claude-code/hooks/hooks.json (no onFailure set)"
       ],
       "relies": [
@@ -1105,8 +1105,8 @@
       "ja": "門の file が読み込みの段で落ちたとき（import の失敗・構文の誤り）は、run が走らない。受け口は判定の記録に guard_broken と書くが、止めない（その門は通す）。file が無いときも missing_script と書いて通す。",
       "en": "If a gate file fails while loading (a failed import, a syntax error), run never starts. The entry writes guard_broken to the decision log but does not stop (that gate passes). A missing file is written as missing_script and also passes.",
       "basis": [
-        "code: adapters/claude-code/hooks/dispatch.mts:349",
-        "code: adapters/claude-code/hooks/dispatch.mts:325 (missing_script)",
+        "code: adapters/claude-code/hooks/dispatch.mts:374",
+        "code: adapters/claude-code/hooks/dispatch.mts:350 (missing_script)",
         "no test in tests names guard_broken"
       ],
       "relies": [
@@ -1123,7 +1123,7 @@
       "ja": "共有の部品 lib/gate.mts が無いときは、門を呼ばずに、道具の前・ターンの終わり・体の終わり・利用者の文を受けたときは止める。ほかの行事は通して skip と書く。",
       "en": "If the shared part lib/gate.mts is missing, the entry calls no gate and stops on PreToolUse, Stop, SubagentStop and UserPromptSubmit; on other events it passes and writes skip.",
       "basis": [
-        "code: adapters/claude-code/hooks/dispatch.mts:502",
+        "code: adapters/claude-code/hooks/dispatch.mts:528",
         "no test in tests names base_missing"
       ],
       "relies": [

@@ -170,6 +170,70 @@ test("(f3) data/env-defaults.json gives MAYNAE_* settings to the gates; the envi
   assert.equal(dispatchMod.envDefaults(join(root, "data", "env-defaults.json"), {}), "not an object");
 }));
 
+test("(f4) MAYNAE_DEFAULTS_FILE: another product's settings file reaches the gates, and relative paths start at that file / 別の製品の設定の file が門に届き、相対の道はその file から読む", () => withDir((s) => {
+  const f = join(s, "product", "maynae-defaults.json");
+  mkdirSync(join(s, "product"), { recursive: true });
+  const put = (o: unknown) => writeFileSync(f, JSON.stringify(o));
+  const msg = "peer.a からの指摘で、原因は設定だった";
+  const go = (more: Record<string, string> = {}) => {
+    const d = { hook_event_name: "Stop", session_id: "smoke", transcript_path: join(s, "transcript.jsonl"), last_assistant_message: msg };
+    return spawnSync(process.execPath, [join(ROOT, "hooks", "dispatch.mts")], { input: JSON.stringify(d), encoding: "utf8", timeout: 60_000,
+      env: cleanEnv({ MAYNAE_STATE_DIR: s, MAYNAE_LANG: "ja", MAYNAE_HEARSAY_STOP: "1", MAYNAE_DEFAULTS_FILE: f, ...more }) }).stdout;
+  };
+  put({ MAYNAE_HEARSAY_SOURCES: "peer.a" });
+  assert.ok(isBlock(go()), "the named file reaches the gate / 名指しの file が門に届く");
+  assert.ok(!isBlock(go({ MAYNAE_HEARSAY_SOURCES: "other" })), "the environment wins / 環境が勝つ");
+  put({ MAYNAE_WORDS_FILE: "words.json", MAYNAE_PLAIN_CORE: "../core.ts", MAYNAE_HANDOFF_TOOL: "/abs/tool", MAYNAE_ROUNDS_CORE: "",
+    MAYNAE_ROUNDS_CORE_PROJECT: "bin/r.ts", PATH: "/x" });
+  const e: NodeJS.ProcessEnv = { MAYNAE_DEFAULTS_FILE: f };
+  assert.equal(dispatchMod.namedDefaults(e), null);
+  assert.deepEqual(e, { MAYNAE_DEFAULTS_FILE: f, MAYNAE_WORDS_FILE: join(s, "product", "words.json"), MAYNAE_PLAIN_CORE: join(s, "core.ts"),
+    MAYNAE_HANDOFF_TOOL: "/abs/tool", MAYNAE_ROUNDS_CORE: "", MAYNAE_ROUNDS_CORE_PROJECT: "bin/r.ts" });
+  put({ MAYNAE_HANDOFF_TOOL: "bin/letter.mts", MAYNAE_ROUNDS_CORE: "../rounds.ts" });
+  const e2: NodeJS.ProcessEnv = { MAYNAE_DEFAULTS_FILE: f };
+  dispatchMod.namedDefaults(e2);
+  assert.deepEqual(e2, { MAYNAE_DEFAULTS_FILE: f, MAYNAE_HANDOFF_TOOL: join(s, "product", "bin", "letter.mts"), MAYNAE_ROUNDS_CORE: join(s, "rounds.ts") });
+  assert.equal(dispatchMod.namedDefaults({}), null, "not set: nothing to say / 置いていなければ何も言わない");
+}));
+
+test("(f5) MAYNAE_DEFAULTS_FILE wins over data/env-defaults.json / 名指しの file は plugin の中の既定に勝つ", () => withDir((s) => {
+  const root = join(s, "plugin"), f = join(s, "named.json");
+  cpSync(ROOT, root, { recursive: true, filter: (p) => !p.includes("node_modules") });
+  mkdirSync(join(root, "data"), { recursive: true });
+  writeFileSync(join(root, "data", "env-defaults.json"), JSON.stringify({ MAYNAE_HEARSAY_SOURCES: "other" }));
+  writeFileSync(f, JSON.stringify({ MAYNAE_HEARSAY_SOURCES: "peer.a" }));
+  const d = { hook_event_name: "Stop", session_id: "smoke", transcript_path: join(s, "transcript.jsonl"), last_assistant_message: "peer.a からの指摘で、原因は設定だった" };
+  const out = spawnSync(process.execPath, [join(root, "hooks", "dispatch.mts")], { input: JSON.stringify(d), encoding: "utf8", timeout: 60_000,
+    env: cleanEnv({ MAYNAE_STATE_DIR: s, MAYNAE_LANG: "ja", MAYNAE_HEARSAY_STOP: "1", MAYNAE_DEFAULTS_FILE: f }) }).stdout;
+  assert.ok(isBlock(out), out);
+}));
+
+test("(f6) MAYNAE_DEFAULTS_FILE that cannot be used stops the end of the turn once and says why / 使えない名指しの file は、ターンの終わりを 1 度だけ止めて理由を言う", () => withDir((s) => {
+  const f = join(s, "named.json");
+  const go = (path: string, more: Record<string, unknown> = {}, env: Record<string, string> = {}) => {
+    const d = { hook_event_name: "Stop", session_id: "smoke", transcript_path: join(s, "transcript.jsonl"), last_assistant_message: "直しました。", ...more };
+    return spawnSync(process.execPath, [join(ROOT, "hooks", "dispatch.mts")], { input: JSON.stringify(d), encoding: "utf8", timeout: 60_000,
+      env: cleanEnv({ MAYNAE_STATE_DIR: s, MAYNAE_LANG: "ja", MAYNAE_DEFAULTS_FILE: path, ...env }) }).stdout;
+  };
+  const says = (out: string, why: string) => assert.ok(isBlock(out) && out.includes("MAYNAE_DEFAULTS_FILE") && out.includes(why), `${why}: ${out}`);
+  says(go(f), "not there");
+  says(go("named.json"), "not an absolute path");
+  says(go(""), "not an absolute path");
+  writeFileSync(f, "[]");
+  says(go(f), "not an object");
+  const bad = () => decisionLog(s, "dispatch").filter((r) => r.rule === "defaults_file_bad").length;
+  const n = bad();
+  assert.ok(n > 0, "and in the decision log / 判定の記録にも残す");
+  assert.ok(!isBlock(go(f, { stop_hook_active: true })), "passes on re-entry / 再入では通す");
+  assert.ok(!isBlock(go(f, { hook_event_name: "PreToolUse", tool_name: "Read", tool_input: { file_path: "/x" } })), "stops only the end of a turn / 止めるのはターンの終わりだけ");
+  assert.equal(bad(), n + 2, "one row per call, on every event / どの行事でも、呼ぶたびに 1 行");
+  const both = go(f, { last_assistant_message: "peer.a からの指摘で、原因は設定だった" }, { MAYNAE_HEARSAY_STOP: "1", MAYNAE_HEARSAY_SOURCES: "peer.a" });
+  says(both, "not an object");
+  assert.ok(both.includes("hearsay-guard"), "another gate's stop is still told / ほかの門の止めも届く");
+  writeFileSync(f, "{}");
+  assert.ok(!isBlock(go(f)), "a usable file: nothing to say / 使える file なら何も言わない");
+}));
+
 test('(c) cut output, then "0件です" blocks / 切った後の「0件です」は止める', () => withDir((s) => {
   assert.equal(bash(s, "grep -r foo . | head -5", "a\nb\nc\nd\ne\n")[0], 0);
   const [rc, out] = stop(s, "確かめました。0件です");
