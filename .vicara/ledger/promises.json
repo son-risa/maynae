@@ -4780,5 +4780,22 @@
    "subject": "the gate read the paths of the first checkout only, so `git checkout <commit> && git checkout -- .` passed (found by running past commands through the gate again)"
   },
   "check": "discard-guard: **枝の切り替えや別の道の操作の後ろに在る破棄も止める**（会話の folder で走る `checkout`・`restore`・`rm -f` を 1 つずつ読む）"
+ },
+ "PRM-577": {
+  "text": "台帳の的の全件は、mutation.yml が週 1 回と、手で押したときに当てる。macOS だけで働く規則の的（.vicara/node-slice.mts に中身の指紋と理由を書いた物）は macOS の走行機が、ほかの的は Linux の走行機が当て、どの的もちょうど 1 度だけ当たる",
+  "state": "active",
+  "kind": "own",
+  "source": "design",
+  "module": "requirements",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "805e0ac",
+   "date": "2026-12-28",
+   "subject": "the full run was started by hand only, and on Linux it stayed red on the one target that works on macOS only"
+  },
+  "check": "CI: **的の全件の走行は、週 1 回と手で押したときに走る**（macOS だけで働く規則の的は、macOS の走行機が当てる）"
  }
 }

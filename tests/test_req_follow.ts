@@ -6,7 +6,7 @@ import { existsSync, globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wri
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { MAC_ONLY, markOf } from "../.vicara/node-slice.mts";
+import { MAC_ONLY, markOf, rowsOn } from "../.vicara/node-slice.mts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 type Unit = { code: string; name: string; ifFile?: string; needs: { promise?: unknown; requirement?: unknown[]; page?: string[] } };
@@ -212,4 +212,45 @@ test("的の選び方: **Linux で当てない的は、中身の指紋と理由�
   for (const [k, why] of Object.entries(MAC_ONLY)) assert.ok(marks.has(k) && why.length > 20, k);
   //   A count on purpose: one more target left out is a decision, and changes this line too / 数はわざと固定。当てない的を足すのは決めなので、この行も変える
   assert.equal(Object.keys(MAC_ONLY).length, 1);
+});
+
+test("CI: **的の全件の走行は、週 1 回と手で押したときに走る**（macOS だけで働く規則の的は、macOS の走行機が当てる）", () => {
+  const yml = readFileSync(join(ROOT, ".github/workflows/mutation.yml"), "utf-8");
+  assert.match(yml, /\non:\n  schedule:\n    - cron: '\d+ \d+ \* \* [0-6]'[^\n]*\n  workflow_dispatch:\n/u);
+  const job = yml.split("\n  shard:\n")[1]?.split("\n  merge:\n")[0] ?? "";
+  assert.match(job, /^    runs-on: \$\{\{ matrix\.os \|\| 'ubuntu-latest' \}\}\n/u);
+  assert.match(job, /\n        shard: \[1, 2, 3, 4, 5, 6, 7, 8\]\n        include:\n          - shard: mac\n            os: macos-\d+\n/u);
+  //   The step's own lines are taken out of the yml and run, so what it asks for and not its wording is checked / 段の行を取り出して走らせる
+  const lines = /\n( {10}part=.*\n)( {10}out=.*\n)( {10}\(cd repo .*\n)/u.exec(job)?.slice(1).join("") ?? "";
+  const asked = (SHARD: string): string => {
+    const d = mkdtempSync(join(tmpdir(), "full-run-test-"));
+    try {
+      mkdirSync(join(d, "repo")); mkdirSync(join(d, "bin"));
+      writeFileSync(join(d, "bin/node"), '#!/bin/sh\necho "$@"\n', { mode: 0o755 });
+      const r = spawnSync("bash", ["-e", "-c", lines], { cwd: d, encoding: "utf-8", env: { ...process.env, SHARD, PATH: `${join(d, "bin")}:${process.env.PATH}` } });
+      assert.equal(r.status, 0, r.stderr);
+      return r.stdout.trim().replace(/ \S+\/out\/keys\.txt$/u, " OUT");
+    } finally { rmSync(d, { recursive: true, force: true }); }
+  };
+  assert.deepEqual([asked("3"), asked("mac")], [".vicara/node-slice.mts --all --shard 3/8 --out OUT", ".vicara/node-slice.mts --all --shard 1/1 --out OUT"]);
+  assert.match(job, /\n          node vicara\/packages\/core\/bin\/run-mutation\.ts --repo repo --only-keys "\$PWD\/out\/keys\.txt" --production -j \d+ \\\n/u);
+});
+
+test("的の選び方: **全件の走行では、どの的も、Linux か macOS のどちらか片方の走行機がちょうど 1 度だけ当てる**", () => {
+  const rows = JSON.parse(readFileSync(join(ROOT, ".vicara/ledger/mutations.json"), "utf-8")) as Parameters<typeof rowsOn>[0];
+  const [mac, linux] = ["darwin", "linux"].map((p) => rowsOn(rows, p).map((r) => r.key!));
+  assert.equal(mac.length, Object.keys(MAC_ONLY).length);
+  assert.deepEqual([...mac, ...linux].sort(), rows.map((r) => r.key!).sort());
+  assert.throws(() => rowsOn([{ file: "src/a.txt", expect_red: ["TST-1"] }], "linux"), /without a key/u);
+  //   The command itself: the shards together hold every target of this machine, once / 命令そのもの。分けた分を合わせると、この機械の的がちょうど 1 度ずつ入る
+  const d = mkdtempSync(join(tmpdir(), "node-all-test-"));
+  try {
+    const got = ["1/3", "2/3", "3/3"].flatMap((s, i) => {
+      const out = join(d, `${i}.txt`);
+      const r = spawnSync("node", [".vicara/node-slice.mts", "--all", "--shard", s, "--out", out], { cwd: ROOT, encoding: "utf-8" });
+      assert.equal(r.status, 0, r.stderr);
+      return readFileSync(out, "utf-8").split("\n").filter(Boolean);
+    });
+    assert.deepEqual(got.sort(), (process.platform === "darwin" ? mac : linux).sort());
+  } finally { rmSync(d, { recursive: true, force: true }); }
 });
