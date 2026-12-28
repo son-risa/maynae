@@ -1828,6 +1828,17 @@
    ],
    "en": "MAYNAE_AGENT_NS holds one or more namespaces separated by commas. body-guard, payload-guard and peer-guard treat a subagent as one of their own when its type starts with any of these names and a colon; a namespace that is not listed is not added. The messages name subagents by the first one. Spaces around a name and a colon at its end are dropped, and a value with no name in it is read as the default, maynae.",
    "ja": "MAYNAE_AGENT_NS には、名前空間を 1 つ以上、コンマで並べて書ける。body-guard・payload-guard・peer-guard は、体の型がそのどれかの名とコロンで始まれば、自分の守る体と見る。並べていない名前空間は足さない。門の文は先頭の名で体を呼ぶ。名の前後の空白と末尾のコロンは落とし、名が 1 つも無い値は既定の maynae と読む。"
+  },
+  {
+   "id": "RD-130",
+   "from": [
+    "gate:npm-age-guard",
+    "gate:secret-guard",
+    "P-QUEUED",
+    "P-TRANSCRIPTSHAPE"
+   ],
+   "en": "A message the user sends while a turn is running may be recorded as a string or as a list of blocks. npm-age-guard and secret-guard read the text blocks of such a list as the user's words of this turn, one per line, and leave out blocks of any other type. A list whose origin kind is not human (an automatic notice, a message from another session) does not count.",
+   "ja": "ターンの途中に利用者が送った発言は、文字列で記録されることも、塊の並びで記録されることもある。npm-age-guard と secret-guard は、並びのうち文の塊を、そのターンの利用者の言葉として 1 行ずつ読み、ほかの種類の塊は除く。origin の kind が human でない並び（自動の知らせ・ほかのセッションの便）は数えない。"
   }
  ]
 }

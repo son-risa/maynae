@@ -642,8 +642,8 @@
     {
       "id": "P-QUEUED",
       "kind": "時機",
-      "ja": "ターンの途中に利用者が送った文は、利用者の行でなく添え物（queued_command）として記録に書かれる。自動の知らせも同じ形で来るが、origin の kind が違う。",
-      "en": "A message the user sends mid-turn is written to the transcript as an attachment (queued_command), not as a user line. Automatic notices come in the same shape with a different origin kind.",
+      "ja": "ターンの途中に利用者が送った文は、利用者の行でなく添え物（queued_command）として記録に書かれる。文（prompt）は、文字列のことも塊の並びのこともある。自動の知らせも同じ形で来るが、origin の kind が違う。",
+      "en": "A message the user sends mid-turn is written to the transcript as an attachment (queued_command), not as a user line. Its prompt is a string or a list of blocks. Automatic notices come in the same shape with a different origin kind.",
       "basis": [
         "code: packages/core/hooks/lib/turn.mts:23",
         "test: test_gate_npm_age.ts (queued_command)",

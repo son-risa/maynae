@@ -19,6 +19,11 @@ import { tailLines, type Payload } from "./gate.mts";
 export const NOT_USER = [/^\s*<cross-session-message/, /^\s*<task-notification/, /^\s*<system-reminder/, /^\s*<command-/, /^\s*<local-command/,
   /^\s*Caveat:/, /^\s*This session is being continued/, /^\s*\[Request interrupted/];
 
+/** The text blocks of a list of blocks, one per line; other blocks (images) are left out / 塊の並びのうち、文の塊だけを 1 行ずつ。画像などは除く */
+const blockText = (blocks: unknown[]): string => blocks
+  .filter((x) => x && typeof x === "object" && (x as { type?: unknown }).type === "text" && typeof (x as { text?: unknown }).text === "string")
+  .map((x) => (x as { text: string }).text).join("\n");
+
 /** The text of the message that heads the current turn, if the user wrote it; otherwise "". Skipping non-user lines and going further back
  *  would let the previous turn's allow pass a turn started by another session, a task notification, an image or a compaction summary.
  *  Walking back, the first user-role line that heads a turn ends the search: a line with `origin` (or `turnOrigin`) is a head, and only kind "human"
@@ -39,6 +44,9 @@ export function lastUserText(lines: string[]): string {
     let d: Record<string, unknown>;
     try { d = JSON.parse(lines[i]); } catch { continue; }
     const att = d.attachment as { type?: unknown; prompt?: unknown; origin?: { kind?: unknown } } | undefined;
+    //   The prompt is either a string or a list of blocks; read the text blocks of a list (2026-12-28: an allow that came as a list was not read)
+    //   prompt は文字列のことも、塊の並びのこともある。並びなら文の塊を読む（2026-12-28: 並びで届いた許しが読まれなかった）
+    if (att && Array.isArray(att.prompt)) att.prompt = blockText(att.prompt);
     if (d.type === "attachment" && !d.isSidechain && att && att.type === "queued_command" && att.origin?.kind === "human"
       && typeof att.prompt === "string") { queued.push(att.prompt); continue; }
     if (d.type !== "user" || d.isSidechain || d.toolUseResult !== undefined) continue;
