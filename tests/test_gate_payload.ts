@@ -164,3 +164,16 @@ test("payload-guard: **名前空間は MAYNAE_AGENT_NS で替わる**（既定�
     assert.deepEqual([seen("maynae:drafter"), seen("prod:drafter")], [[], ["no_rules"]], "MAYNAE_AGENT_NS=prod");
   } finally { delete process.env.MAYNAE_AGENT_NS; }
 });
+test("payload-guard: MAYNAE_AGENT_NS にコンマで並べた名前空間の体は、どれも記録する。並べていない名前空間の体は記録しない", () => {
+  const LOGP = process.env.MAYNAE_GUARD_LOG as string;
+  const seen = (who: string): number => {
+    const rows = () => existsSync(LOGP) ? readFileSync(LOGP, "utf-8").split("\n").filter(Boolean).length : 0;
+    const n = rows();
+    pl({ hook_event_name: "PreToolUse", tool_name: "Agent", session_id: "T-ns2", cwd: PLUGIN, tool_input: { subagent_type: who, prompt: "x" } });
+    return rows() - n;
+  };
+  try {
+    process.env.MAYNAE_AGENT_NS = "prod, maynae";
+    assert.deepEqual([seen("prod:drafter"), seen("maynae:drafter"), seen("other:drafter")], [1, 1, 0]);
+  } finally { delete process.env.MAYNAE_AGENT_NS; }
+});

@@ -14519,5 +14519,89 @@
   "why": "消せない物が 1 つ在ると、古い印が溜まり続ける",
   "by": "maynae",
   "promise": "PRM-580"
+ },
+ {
+  "key": "815c90d699bb0125",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "set.split(\",\")",
+  "replace": "[set]",
+  "expect_red": [
+   "TST-3118"
+  ],
+  "why": "並べて書くと 1 つの名と読まれ、どの体も守られない",
+  "by": "maynae",
+  "promise": "PRM-581"
+ },
+ {
+  "key": "bc8642183e9e5ab6",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "(names.length ? names : [\"maynae\"])",
+  "replace": "names",
+  "expect_red": [
+   "TST-3118"
+  ],
+  "why": "コンマや空白だけの値で、体が 1 つも守られなくなる",
+  "by": "maynae",
+  "promise": "PRM-581"
+ },
+ {
+  "key": "0f1f6e398fd156e4",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "s.trim().replace(/[\\s:]+$/u, \"\")",
+  "replace": "s.trim().replace(/:+$/u, \"\")",
+  "expect_red": [
+   "TST-3120"
+  ],
+  "why": "値の末尾に空白が在ると、peer-guard が最後の名の体を守らない",
+  "by": "maynae",
+  "promise": "PRM-581"
+ },
+ {
+  "key": "23fa6b915a73f920",
+  "file": "packages/core/hooks/body-guard.mts",
+  "find": ".some((n) => who.startsWith(n))",
+  "replace": ".slice(0, 1).some((n) => who.startsWith(n))",
+  "expect_red": [
+   "TST-3118"
+  ],
+  "why": "2 つ目の名の目隠しの読み手が、道具を使える",
+  "by": "maynae",
+  "promise": "PRM-581"
+ },
+ {
+  "key": "6654d7aedacca215",
+  "file": "packages/core/hooks/payload-guard.mts",
+  "find": ".some((n) => who.startsWith(n))",
+  "replace": ".slice(0, 1).some((n) => who.startsWith(n))",
+  "expect_red": [
+   "TST-3119"
+  ],
+  "why": "2 つ目の名の体への課題文が見られず、記録にも残らない",
+  "by": "maynae",
+  "promise": "PRM-581"
+ },
+ {
+  "key": "377f5bfb482d6d7b",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "nsAll().some(",
+  "replace": "nsAll().slice(0, 1).some(",
+  "expect_red": [
+   "TST-3120"
+  ],
+  "why": "2 つ目の名の体に name を渡しても止まらない",
+  "by": "maynae",
+  "promise": "PRM-581"
+ },
+ {
+  "key": "1c8a9590f3b4e1eb",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "return nsList(set);",
+  "replace": "return nsList(set).reverse();",
+  "expect_red": [
+   "TST-3120"
+  ],
+  "why": "門の文が、先頭でない名の門番を案内する",
+  "by": "maynae",
+  "promise": "PRM-581"
  }
 ]

@@ -37,7 +37,7 @@ Inside a repo, the nearest words file up to the root applies. To apply one outsi
 | Variable | Meaning |
 |---|---|
 | `MAYNAE_BRAND` | The name at the head of gate notes (default `maynae`). |
-| `MAYNAE_AGENT_NS` | The bodies' namespace (default `maynae`). |
+| `MAYNAE_AGENT_NS` | The bodies' namespaces, separated by commas (default `maynae`). |
 | `MAYNAE_CONFIG_NAMES` | More file names that, like `maynae.json`, mark a repo the gates bind (comma-separated). |
 | `MAYNAE_HEARSAY_SOURCES` | More source names hearsay-guard treats like another session. |
 | `MAYNAE_REVIEW_DEFAULT` | `1` makes pr-guard stop by default. |

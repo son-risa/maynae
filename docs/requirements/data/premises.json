@@ -87,7 +87,7 @@
       "en": "Every hook input carries the path of the conversation transcript (transcript_path), and the gates can read that file.",
       "basis": [
         "docs: hooks, Common input fields (summary)",
-        "code: transcript_path is read by 10 gates and packages/core/hooks/lib/gate.mts:150"
+        "code: transcript_path is read by 10 gates and packages/core/hooks/lib/gate.mts:159"
       ],
       "relies": [
         "body-guard",
@@ -258,7 +258,7 @@
       "ja": "入力に session_id が載る。体の中でも親と同じ session_id で、違うのは agent_id だけ。門はこの 3 つ（session_id・transcript_path・agent_id）でターンごとの印を分ける。",
       "en": "The input carries session_id. Inside an agent it is the same as the parent's; only agent_id differs. Gates key per-turn marks on session_id, transcript_path and agent_id.",
       "basis": [
-        "code: packages/core/hooks/lib/gate.mts:150 (turnMark)",
+        "code: packages/core/hooks/lib/gate.mts:159 (turnMark)",
         "code: packages/core/hooks/intent-guard.mts:141 (observed 2026-08-21)",
         "code: packages/core/hooks/lang-guard.mts:379"
       ],
@@ -474,7 +474,7 @@
       "basis": [
         "docs: hooks, PreToolUse updatedInput (summary)",
         "code: packages/core/hooks/cut-note.mts:420",
-        "code: packages/core/hooks/peer-guard.mts:1284",
+        "code: packages/core/hooks/peer-guard.mts:1291",
         "test: test_smoke.ts '(f) grep -rn x . | head -5 is rewritten'"
       ],
       "relies": [
@@ -543,7 +543,7 @@
       "en": "After a stop at turn end, the next Stop input carries stop_hook_active true. Gates do not stop this second one (stopping it again would never end).",
       "basis": [
         "docs: hooks, Stop input (stop_hook_active not found in the part that was read)",
-        "code: packages/core/hooks/lib/gate.mts:245",
+        "code: packages/core/hooks/lib/gate.mts:254",
         "test: test_gate_peer.ts '条3: stop_hook_active なら通す（無限ループにしない）'",
         "test: test_gate_progress.ts '同じターンの 2 回目では止めない'",
         "test: test_smoke.ts '(f) ... the rewrite's Stop is recorded as second_stop'",
@@ -727,7 +727,7 @@
       "en": "An agent definition's `tools:` only decides which tools it has, not what it may use them on. An empty `tools:` gives all tools. Built-in agents (such as Explore) have no definition file.",
       "basis": [
         "code: packages/core/hooks/body-guard.mts:9 (observed)",
-        "code: packages/core/hooks/peer-guard.mts:365"
+        "code: packages/core/hooks/peer-guard.mts:372"
       ],
       "relies": [
         "body-guard",
@@ -1065,7 +1065,7 @@
       "ja": "門が走っている間に落ちたときは、共有の部品（lib/gate.mts の run）が行事に合った形で閉じる。道具の前は拒否、ターンの終わり・体の終わり・利用者の文は差し戻す（ターンの終わりの 2 回目は通す）。止めない門（plain-note・progress-note・token-advice・stall-watch）は自分で捕まえて何も出さない。",
       "en": "If a gate fails while running, the shared part (run in lib/gate.mts) closes in the event's form: deny before a tool; block at Stop, SubagentStop and UserPromptSubmit (the second Stop passes). Gates that never stop (plain-note, progress-note, token-advice, stall-watch) catch it themselves and print nothing.",
       "basis": [
-        "code: packages/core/hooks/lib/gate.mts:223 (CLOSE_ON)",
+        "code: packages/core/hooks/lib/gate.mts:232 (CLOSE_ON)",
         "test: test_gate_peer.ts 'fail-closed: peer-guard.mts が落ちたら拒否する'",
         "test: test_gate_peer.ts 'fail-closed: Stop の再入では通す'",
         "test: test_gate_peer.ts 'fail-closed: PostToolUse では通す'",

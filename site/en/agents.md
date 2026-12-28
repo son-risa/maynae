@@ -32,7 +32,7 @@ A body with only Read can still open the conversation record and see other bodie
 
 ## Namespace
 
-Bodies are called with the plugin's namespace (default `maynae`, changed with `MAYNAE_AGENT_NS`). When a product has its own bodies in the same shape, the gates tell them apart by name.
+Bodies are called with the plugin's namespace (default `maynae`, changed with `MAYNAE_AGENT_NS`; to guard the bodies of two plugins side by side, list both names with a comma). When a product has its own bodies in the same shape, the gates tell them apart by name.
 
 ## Tests
 

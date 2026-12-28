@@ -4848,5 +4848,22 @@
    "subject": "a product that carries copies of these gates could not tell whether maynae runs in a conversation: with both, every gate runs twice; with neither, none runs and nobody knows"
   },
   "check": "(f7) while maynae runs in a conversation, the entry leaves a fresh mark with its version; an entry that cannot call its gates leaves none / 動いている会話ごとに、入口は版の入った新しい印を残す。門を呼べない入口は残さない"
+ },
+ "PRM-581": {
+  "text": "体の名前空間の設定（MAYNAE_AGENT_NS）には、名をコンマで並べて書ける。body-guard・payload-guard・peer-guard は、並べたどの名前空間の体も守り、並べていない名前空間は守る相手に足さない。門の文は先頭の名で体を呼ぶ。名が 1 つも無い値は既定（maynae）と同じに読む",
+  "state": "active",
+  "kind": "own",
+  "source": "review",
+  "module": "body",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "a02c398",
+   "date": "2026-12-28",
+   "subject": "with two plugins that ship the same bodies side by side, the setting took one name, so neither product's gates guarded the maynae: bodies"
+  },
+  "check": "body-guard: MAYNAE_AGENT_NS にコンマで並べた名前空間の体を、どれも縛る。名の無い値は既定と同じ"
  }
 }

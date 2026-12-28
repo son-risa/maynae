@@ -14,7 +14,7 @@ It guards the launch of review bodies (subagents) at the call site: a costly rev
 | SubagentStop | — | collects |
 | SessionStart | — | collects |
 
-"Guarded bodies" are the bodies in the plugin's `agents/` folder, any `subagent_type` starting with `MAYNAE_AGENT_NS` + `:`, and, for the `name` rule, any body that declares a `tools:` line in the plugin's `agents/`, `~/.claude/agents/`, the project's `.claude/agents/` or another installed plugin. Other Agent calls are not recorded.
+"Guarded bodies" are the bodies in the plugin's `agents/` folder, any `subagent_type` starting with a name in `MAYNAE_AGENT_NS` + `:`, and, for the `name` rule, any body that declares a `tools:` line in the plugin's `agents/`, `~/.claude/agents/`, the project's `.claude/agents/` or another installed plugin. Other Agent calls are not recorded.
 
 ## When it stops or tells
 At launch (PreToolUse, guarded bodies only), in this order:
@@ -44,7 +44,7 @@ At the end of a turn (Stop):
 ## Settings
 | Variable | Default | Meaning |
 |---|---|---|
-| `MAYNAE_AGENT_NS` | `maynae` | The plugin name the bodies are shipped under. |
+| `MAYNAE_AGENT_NS` | `maynae` | The plugin name the bodies are shipped under. Separate several names with commas (`acme,maynae`) to guard the bodies of each. The gate's texts call the bodies by the first name, so write the plugin that has a gatekeeper first. |
 | `MAYNAE_GATE_COST_KT` | `100` | Bodies with `cost_kt` under this skip the gatekeeper rules. A body with no `cost_kt` is treated as costly. |
 | `MAYNAE_GATE_TTL_SEC` | `21600` (6 h) | How long a gatekeeper verdict is valid. |
 | `MAYNAE_TASK_MAX_CHARS` | `4000` | Longest task text for a change review. |

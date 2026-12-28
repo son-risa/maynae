@@ -67,7 +67,7 @@
 import { closeSync, existsSync, opendirSync, openSync, readSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { deny, falsy, isEntry, PY_WS, recorder, run, text, type Payload } from "./lib/gate.mts";
+import { deny, falsy, isEntry, nsList, PY_WS, recorder, run, text, type Payload } from "./lib/gate.mts";
 
 const HOOK = "payload-guard";
 
@@ -94,10 +94,10 @@ export const RULES = [
 
 export const record = recorder(HOOK, DECISIONS, RULES);   // exported for the contract test / 契約試験が払い出すため
 
-//   The bodies' namespace: MAYNAE_AGENT_NS (default maynae; the gate adds ":"), read on each call. A product that ships these bodies
-//   under its own plugin name sets it / 体の名前空間: MAYNAE_AGENT_NS（既定は maynae。":" は門が足す）。呼ぶたびに読む。
-//   この体を自分の plugin の名前で配る製品が設定する
-const ns = (): string => (process.env.MAYNAE_AGENT_NS || "maynae") + ":";
+//   The bodies' namespaces: MAYNAE_AGENT_NS (comma-separated; default maynae; the gate adds ":"), read on each call. A product that
+//   ships these bodies under its own plugin name sets it / 体の名前空間: MAYNAE_AGENT_NS（コンマ区切り。既定は maynae。":" は門が足す）。
+//   呼ぶたびに読む。この体を自分の plugin の名前で配る製品が設定する
+const inNs = (who: string): boolean => nsList(process.env.MAYNAE_AGENT_NS || "maynae").some((n) => who.startsWith(n));
 
 const WS = `[${PY_WS}]`;                 // Python's \s / Python の \s
 const NWS = `[^${PY_WS}]`;               // Python's \S / Python の \S
@@ -360,7 +360,7 @@ function main(input: Payload): void {
   const st = falsy(raw) ? "" : raw;
   if (typeof st !== "string") throw pyError("AttributeError", `'${pyType(st)}' object has no attribute 'startswith'`);
   const sat = raw ?? null;   // every row carries the subagent_type as given / どの行にも、渡された subagent_type を残す
-  if (!(st.startsWith(ns()) || BODY_RULES.has(bare(st)))) {
+  if (!(inNs(st) || BODY_RULES.has(bare(st)))) {
     //   **Out of scope is not recorded** (2026-08-23), for peer-guard's reason: the spec says calls of other bodies are not kept
     //   (collecting too much) / **管轄外は記録しない。**（2026-08-23）peer-guard と同じ理由。仕様「対象外の体の呼び出しは記録に残さない」
     return;

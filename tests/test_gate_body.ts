@@ -331,3 +331,13 @@ test("body-guard: **名前空間は MAYNAE_AGENT_NS で替わる**（既定は m
   assert.equal(denied(read("prod:blind-reader", { MAYNAE_AGENT_NS: "prod" })), MSG["body-guard.blind"].ja);
   assert.ok(!read("maynae:blind-reader", { MAYNAE_AGENT_NS: "prod" }).includes("deny"));
 });
+
+//   Two plugins that ship the same bodies, side by side: every listed name is bound, no other is. A value with no name in it is the
+//   default, not "nobody" / 同じ体を配る 2 つの plugin を並べて使うとき: 書いた名は全部縛り、ほかは縛らない。名の無い値は既定と同じ（「誰も縛らない」ではない）
+test("body-guard: MAYNAE_AGENT_NS にコンマで並べた名前空間の体を、どれも縛る。名の無い値は既定と同じ", () => {
+  const read = (who: string, set: string) => denied(call({ hook_event_name: "PreToolUse", agent_id: "ns2", agent_type: who, tool_name: "Read",
+    tool_input: { file_path: "/tmp/a.txt" } }, { MAYNAE_AGENT_NS: set })) === MSG["body-guard.blind"].ja;
+  const three = (set: string) => ["prod", "maynae", "other"].map((n) => read(`${n}:blind-reader`, set));
+  assert.deepEqual(["prod,maynae", " maynae: , prod: ,", ",", " "].map(three),
+    [[true, true, false], [true, true, false], [false, true, false], [false, true, false]]);
+});

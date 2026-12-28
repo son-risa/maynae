@@ -39,7 +39,7 @@ maynae を製品の中に組み込むときの設定です。
 | 変数 | 意味 |
 |---|---|
 | `MAYNAE_BRAND` | 門の知らせの頭に出す名前（既定 `maynae`）。 |
-| `MAYNAE_AGENT_NS` | 体の名前空間（既定 `maynae`）。 |
+| `MAYNAE_AGENT_NS` | 体の名前空間。コンマ区切り（既定 `maynae`）。 |
 | `MAYNAE_CONFIG_NAMES` | `maynae.json` と並んで「門が縛る repo」の印になる file の名前を足します（コンマ区切り）。 |
 | `MAYNAE_HEARSAY_SOURCES` | hearsay-guard が「別のセッション」と同じに扱う出どころの名前を足します。 |
 | `MAYNAE_REVIEW_DEFAULT` | `1` で pr-guard の既定を「止める」にします。 |

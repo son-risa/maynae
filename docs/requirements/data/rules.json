@@ -904,8 +904,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1127",
-   "why": "peer-guard.mts:1127 の deny name と gate_messages.json の peer-guard.name の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1134",
+   "why": "peer-guard.mts:1134 の deny name と gate_messages.json の peer-guard.name の文を見た",
    "doubt": null
   },
   {
@@ -929,8 +929,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1109",
-   "why": "peer-guard.mts:1109 の deny unreadable と gate_messages.json の peer-guard.unreadable の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1116",
+   "why": "peer-guard.mts:1116 の deny unreadable と gate_messages.json の peer-guard.unreadable の文を見た",
    "doubt": null
   },
   {
@@ -954,8 +954,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1293",
-   "why": "peer-guard.mts:1293 の deny no_marker と gate_messages.json の peer-guard.no_marker の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1300",
+   "why": "peer-guard.mts:1300 の deny no_marker と gate_messages.json の peer-guard.no_marker の文を見た",
    "doubt": null
   },
   {
@@ -979,8 +979,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1304",
-   "why": "peer-guard.mts:1304 の deny no_verdict と gate_messages.json の peer-guard.no_verdict の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1311",
+   "why": "peer-guard.mts:1311 の deny no_verdict と gate_messages.json の peer-guard.no_verdict の文を見た",
    "doubt": null
   },
   {
@@ -1004,8 +1004,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1311",
-   "why": "peer-guard.mts:1311 の deny no_launch と gate_messages.json の peer-guard.no_launch の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1318",
+   "why": "peer-guard.mts:1318 の deny no_launch と gate_messages.json の peer-guard.no_launch の文を見た",
    "doubt": null
   },
   {
@@ -1029,8 +1029,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1326",
-   "why": "peer-guard.mts:1326 の deny stale と gate_messages.json の peer-guard.stale の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1333",
+   "why": "peer-guard.mts:1333 の deny stale と gate_messages.json の peer-guard.stale の文を見た",
    "doubt": null
   },
   {
@@ -1054,8 +1054,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1340",
-   "why": "peer-guard.mts:1340 の deny need_second と gate_messages.json の peer-guard.need_second の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1347",
+   "why": "peer-guard.mts:1347 の deny need_second と gate_messages.json の peer-guard.need_second の文を見た",
    "doubt": null
   },
   {
@@ -1079,8 +1079,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1353",
-   "why": "peer-guard.mts:1353 の deny over_bodies と gate_messages.json の peer-guard.over_bodies の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1360",
+   "why": "peer-guard.mts:1360 の deny over_bodies と gate_messages.json の peer-guard.over_bodies の文を見た",
    "doubt": null
   },
   {
@@ -1104,8 +1104,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1151",
-   "why": "peer-guard.mts:1151 の deny foreign_material と gate_messages.json の peer-guard.foreign_material の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1158",
+   "why": "peer-guard.mts:1158 の deny foreign_material と gate_messages.json の peer-guard.foreign_material の文を見た",
    "doubt": null
   },
   {
@@ -1129,8 +1129,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1142",
-   "why": "peer-guard.mts:1142 の deny relay_truncated と gate_messages.json の peer-guard.relay_truncated の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1149",
+   "why": "peer-guard.mts:1149 の deny relay_truncated と gate_messages.json の peer-guard.relay_truncated の文を見た",
    "doubt": null
   },
   {
@@ -1154,8 +1154,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1166",
-   "why": "peer-guard.mts:1166 の deny round_malformed と gate_messages.json の peer-guard.round_malformed の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1173",
+   "why": "peer-guard.mts:1173 の deny round_malformed と gate_messages.json の peer-guard.round_malformed の文を見た",
    "doubt": null
   },
   {
@@ -1179,8 +1179,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1175",
-   "why": "peer-guard.mts:1175 の deny task_no_first と gate_messages.json の peer-guard.task_no_first の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1182",
+   "why": "peer-guard.mts:1182 の deny task_no_first と gate_messages.json の peer-guard.task_no_first の文を見た",
    "doubt": null
   },
   {
@@ -1204,8 +1204,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1181",
-   "why": "peer-guard.mts:1181 の deny task_diff_pasted と gate_messages.json の peer-guard.task_diff_pasted の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1188",
+   "why": "peer-guard.mts:1188 の deny task_diff_pasted と gate_messages.json の peer-guard.task_diff_pasted の文を見た",
    "doubt": null
   },
   {
@@ -1229,8 +1229,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1186",
-   "why": "peer-guard.mts:1186 の deny task_too_long と gate_messages.json の peer-guard.task_too_long の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1193",
+   "why": "peer-guard.mts:1193 の deny task_too_long と gate_messages.json の peer-guard.task_too_long の文を見た",
    "doubt": null
   },
   {
@@ -1257,11 +1257,11 @@
      "en": "The user's own message (read from the transcript). ROUND off also lifts it. It works only for a stop by advice"
     }
    },
-   "at": "packages/core/hooks/peer-guard.mts:1235",
-   "why": "peer-guard.mts:1212 allow_round・1216 round_off が by: \"user\" で pass、1224-1251 が deny round_* なのを読んだ",
+   "at": "packages/core/hooks/peer-guard.mts:1242",
+   "why": "peer-guard.mts:1219 allow_round・1216 round_off が by: \"user\" で pass、1224-1251 が deny round_* なのを読んだ",
    "doubt": {
-    "ja": "巡を数える道具（packages/core/bin/review-rounds.ts）は配布物に無い。無いと round_core_missing の知らせだけで止めない（peer-guard.mts:1209）。",
-    "en": "The round-counting tool (packages/core/bin/review-rounds.ts) is not shipped. Without it the gate only notes round_core_missing and does not stop (peer-guard.mts:1209)."
+    "ja": "巡を数える道具（packages/core/bin/review-rounds.ts）は配布物に無い。無いと round_core_missing の知らせだけで止めない（peer-guard.mts:1216）。",
+    "en": "The round-counting tool (packages/core/bin/review-rounds.ts) is not shipped. Without it the gate only notes round_core_missing and does not stop (peer-guard.mts:1216)."
    }
   },
   {
@@ -1285,8 +1285,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1224",
-   "why": "peer-guard.mts:1224 の deny round_cause_unverified と 1228 round_cause_ci の pass を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1231",
+   "why": "peer-guard.mts:1231 の deny round_cause_unverified と 1228 round_cause_ci の pass を見た",
    "doubt": null
   },
   {
@@ -1415,8 +1415,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1085",
-   "why": "peer-guard.mts:1080-1085 で gateStore して note gate_recorded を記録するのを読んだ",
+   "at": "packages/core/hooks/peer-guard.mts:1092",
+   "why": "peer-guard.mts:1087-1092 で gateStore して note gate_recorded を記録するのを読んだ",
    "doubt": null
   },
   {
@@ -1440,8 +1440,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1065",
-   "why": "peer-guard.mts:1057-1065 pending_bump、1068-1074 pending_cleared を読んだ",
+   "at": "packages/core/hooks/peer-guard.mts:1072",
+   "why": "peer-guard.mts:1064-1072 pending_bump、1068-1074 pending_cleared を読んだ",
    "doubt": null
   },
   {
@@ -1465,8 +1465,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1049",
-   "why": "peer-guard.mts:1040-1053 で道具の数を判定の記録から数え、0 なら note report_unbacked を記録して控えるのを読んだ",
+   "at": "packages/core/hooks/peer-guard.mts:1056",
+   "why": "peer-guard.mts:1047-1060 で道具の数を判定の記録から数え、0 なら note report_unbacked を記録して控えるのを読んだ",
    "doubt": null
   },
   {
@@ -1490,8 +1490,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:943",
-   "why": "peer-guard.mts:936 gate_sub_ambiguous・943 gate_sub_noted が note なのを見た",
+   "at": "packages/core/hooks/peer-guard.mts:950",
+   "why": "peer-guard.mts:943 gate_sub_ambiguous・943 gate_sub_noted が note なのを見た",
    "doubt": null
   },
   {
@@ -1515,7 +1515,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:678",
+   "at": "packages/core/hooks/peer-guard.mts:685",
    "why": "peer-guard.mts の verdictFromOutput と gateResolveAsync を読んだ。約束は PRM-470",
    "doubt": null
   },
@@ -1961,8 +1961,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:966",
-   "why": "peer-guard.mts:966 の note vm_baseline を見た。数えるのは ps（peer-guard.mts:833）",
+   "at": "packages/core/hooks/peer-guard.mts:973",
+   "why": "peer-guard.mts:973 の note vm_baseline を見た。数えるのは ps（peer-guard.mts:840）",
    "doubt": null
   },
   {
@@ -1989,8 +1989,8 @@
      "en": "The last reply text (last_assistant_message). Claude writes it itself"
     }
    },
-   "at": "packages/core/hooks/peer-guard.mts:980",
-   "why": "peer-guard.mts:977 で ALLOW_VM を最後の返事に当て、978 allow_vm が pass、980 が deny vm_left なのを読んだ",
+   "at": "packages/core/hooks/peer-guard.mts:987",
+   "why": "peer-guard.mts:984 で ALLOW_VM を最後の返事に当て、978 allow_vm が pass、980 が deny vm_left なのを読んだ",
    "doubt": {
     "ja": "README_ja.md:41 は allow VM を利用者が書く語のように書くが、コードは最後の返事を読むので Claude が自分で書ける。数えられないとき（vm_undecidable）は通す。",
     "en": "README_ja.md:41 describes allow VM as the user's word, but the code reads the last reply, so Claude can write it itself. When it cannot count (vm_undecidable) it passes."
@@ -2017,8 +2017,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1003",
-   "why": "peer-guard.mts:1003 の deny unbacked_report と peer-guard.unbacked_report の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1010",
+   "why": "peer-guard.mts:1010 の deny unbacked_report と peer-guard.unbacked_report の文を見た",
    "doubt": null
   },
   {
@@ -2042,8 +2042,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1031",
-   "why": "peer-guard.mts:1012 no_pending_dir・1024 nothing_pending が skip、1031 が deny self_merged なのを見た",
+   "at": "packages/core/hooks/peer-guard.mts:1038",
+   "why": "peer-guard.mts:1019 no_pending_dir・1024 nothing_pending が skip、1031 が deny self_merged なのを見た",
    "doubt": null
   },
   {
@@ -2458,10 +2458,10 @@
     "read_from": null
    },
    "at": "adapters/claude-code/hooks/dispatch.mts:369",
-   "why": "dispatch.mts:81 の時間切れ、350 missing_script・358 spawn_failed・369 timeout・385 guard_broken を crash として記録するのを読んだ。lib/gate.mts:223-259 で落ちた門は止める（PreToolUse は拒否、Stop は差し戻す）",
+   "why": "dispatch.mts:81 の時間切れ、350 missing_script・358 spawn_failed・369 timeout・385 guard_broken を crash として記録するのを読んだ。lib/gate.mts:232-268 で落ちた門は止める（PreToolUse は拒否、Stop は差し戻す）",
    "doubt": {
-    "ja": "Stop の 2 度目（stop_hook_active）は、落ちても差し戻さない見込み（lib/gate.mts:242 の close が stopActive を受ける）。",
-    "en": "On the second Stop (stop_hook_active), a crash likely does not send the turn back (close in lib/gate.mts:242 takes stopActive)."
+    "ja": "Stop の 2 度目（stop_hook_active）は、落ちても差し戻さない見込み（lib/gate.mts:251 の close が stopActive を受ける）。",
+    "en": "On the second Stop (stop_hook_active), a crash likely does not send the turn back (close in lib/gate.mts:251 takes stopActive)."
    }
   },
   {
@@ -2558,8 +2558,8 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/lib/gate.mts:194",
-   "why": "lib/gate.mts:164 で道を決め、194-210 の recorder、dispatch.mts:199-211 を読んだ",
+   "at": "packages/core/hooks/lib/gate.mts:203",
+   "why": "lib/gate.mts:173 で道を決め、194-210 の recorder、dispatch.mts:199-211 を読んだ",
    "doubt": null
   },
   {
@@ -2581,7 +2581,7 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/lib/gate.mts:524",
+   "at": "packages/core/hooks/lib/gate.mts:533",
    "why": "lib/gate.mts の commandShape・deniedInput・recorder を読んだ。約束は PRM-469",
    "doubt": null
   },

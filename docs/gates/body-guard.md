@@ -14,7 +14,7 @@ It looks only at calls made by a subagent (the payload has an `agent_id`). Calls
 
 ## When it stops or tells
 - **Stops once** (`context_full`) any subagent whose context is over 250,000 tokens. The size is read from the body's own record (`<session>/subagents/agent-<agent_id>.jsonl` next to the main record: the sum of `input_tokens`, `cache_read_input_tokens` and `cache_creation_input_tokens` of its last reply). Only the first call over the limit is stopped, so the body can still write its letter. A record that cannot be read never stops (`context_unread`). Not applied to the blind reader or the drafter.
-- For bodies of this plugin (the `subagent_type` starts with `MAYNAE_AGENT_NS` + `:`):
+- For bodies of this plugin (the `subagent_type` starts with a name in `MAYNAE_AGENT_NS` + `:`):
   - **Stops** (`blind`) every tool call of `blind-reader` and `drafter`.
   - **Stops** (`transcript`) a call whose `file_path`, `path`, `pattern`, `glob` or Bash command names `.claude/projects`, `.claude/history.jsonl` or `.claude/teams` (also in the `~/` and `$HOME/` forms).
   - Passes everything else and records the tool and up to three targets (`tool_ok`).
@@ -27,7 +27,7 @@ It looks only at calls made by a subagent (the payload has an `agent_id`). Calls
 ## Settings
 | Variable | Default | Meaning |
 |---|---|---|
-| `MAYNAE_AGENT_NS` | `maynae` | The plugin name the bodies are shipped under. |
+| `MAYNAE_AGENT_NS` | `maynae` | The plugin name the bodies are shipped under. Separate several names with commas (`acme,maynae`) to guard the bodies of each. |
 
 ## Example message
 > The blind reader **uses no tools at all.** Look only at the text you were given. Once you open a file it points to, this check no longer holds.
