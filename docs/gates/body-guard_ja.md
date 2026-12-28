@@ -14,7 +14,7 @@
 
 ## 止める・知らせる条件
 - **1 回だけ止める**（`context_full`）: 文脈が 250,000 トークンを超えた子の体。大きさは、その体の記録（親の記録の隣の `<session>/subagents/agent-<agent_id>.jsonl`）の最後の返事の `input_tokens`・`cache_read_input_tokens`・`cache_creation_input_tokens` の和で読みます。止めるのは上限を超えた最初の 1 回だけなので、体は便を書けます。記録が読めないときは止めません（`context_unread`）。目隠しの読み手と下書きの読み手には当てません。
-- この plugin の体（`subagent_type` が `MAYNAE_AGENT_NS` と `:` で始まる）には:
+- この plugin の体（`subagent_type` が `MAYNAE_AGENT_NS` のどれかの名と `:` で始まる）には:
   - **止める**（`blind`）: `blind-reader` と `drafter` のすべての道具呼び出し。
   - **止める**（`transcript`）: `file_path`・`path`・`pattern`・`glob`・Bash の命令に、`.claude/projects`・`.claude/history.jsonl`・`.claude/teams` を含む呼び出し（`~/` や `$HOME/` の形も見ます）。
   - それ以外は通し、道具と対象（3 つまで）を記録します（`tool_ok`）。
@@ -27,7 +27,7 @@
 ## 設定
 | 変数 | 既定 | 意味 |
 |---|---|---|
-| `MAYNAE_AGENT_NS` | `maynae` | 体を配る plugin の名前。 |
+| `MAYNAE_AGENT_NS` | `maynae` | 体を配る plugin の名前。コンマで並べると（`acme,maynae`）、どの名前の体も守ります。 |
 
 ## 止めたときの文の例
 > 目隠しの読み手は、**道具を1つも使いません。** 渡された文面だけを見てください。指し示されているファイルを開いた時点で、この検査は成立しなくなります。

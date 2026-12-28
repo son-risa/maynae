@@ -10,7 +10,7 @@ It checks the task text a review body is started with, and refuses text that wou
 |---|---|---|
 | PreToolUse | Agent | decides |
 
-It looks at an Agent call whose `subagent_type` starts with `MAYNAE_AGENT_NS` + `:`, or whose name after the last `:` is `gatekeeper`, `blind-reader`, `replicator`, `peer` or `clusterer`. Other calls are not recorded. A body of the namespace with no rules (for example `drafter`) is recorded as `no_rules` and passed.
+It looks at an Agent call whose `subagent_type` starts with a name in `MAYNAE_AGENT_NS` + `:`, or whose name after the last `:` is `gatekeeper`, `blind-reader`, `replicator`, `peer` or `clusterer`. Other calls are not recorded. A body of the namespace with no rules (for example `drafter`) is recorded as `no_rules` and passed.
 
 ## When it stops or tells
 Checks, in this order. The word lists are Japanese; an English task text is caught only by `VERDICT:` and by the path check.
@@ -30,7 +30,7 @@ Checks, in this order. The word lists are Japanese; an English task text is caug
 ## Settings
 | Variable | Default | Meaning |
 |---|---|---|
-| `MAYNAE_AGENT_NS` | `maynae` | The plugin name the bodies are shipped under. |
+| `MAYNAE_AGENT_NS` | `maynae` | The plugin name the bodies are shipped under. Separate several names with commas (`acme,maynae`) to guard the bodies of each. |
 
 ## Example message
 > What you pass to gatekeeper contains **the desired verdict** (`期待:`).

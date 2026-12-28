@@ -107,6 +107,15 @@ export function textOr(fallback: string, key: string, vals: Record<string, unkno
   return fill(entry(key) ?? fallback, vals);
 }
 
+/** The bodies' namespaces, from MAYNAE_AGENT_NS: names separated by commas, each returned with ":" at its end. The first is the one
+ *  the gates write in their guidance. A value with no name in it counts as unset (maynae), so a slip never leaves the bodies unguarded.
+ *  体の名前空間。MAYNAE_AGENT_NS をコンマで区切って読み、どれも末尾に ":" を付けて返す。先頭は門が案内の文に書く名。名が 1 つも無い値は、
+ *  設定なし（maynae）と同じに読む。書き損じで体が守られなくなることは無い */
+export function nsList(set: string): string[] {
+  const names = set.split(",").map((s) => s.trim().replace(/[\s:]+$/u, "")).filter((s) => s !== "");
+  return (names.length ? names : ["maynae"]).map((s) => s + ":");
+}
+
 /** Python's whitespace, the characters str.strip() and str.split() take: JS's \s lacks \x1c-\x1f and \x85 and has ﻿.
  *  For a character class (`[${PY_WS}]`) / Python の空白（str.strip・str.split の字）。JS の \s は \x1c〜\x1f・\x85 を持たず、﻿ を持つ。字の組に入れて使う */
 export const PY_WS = "\\t\\n\\x0b\\x0c\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";

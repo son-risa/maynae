@@ -1448,6 +1448,15 @@ test("peer-guard: **体の名前空間は MAYNAE_AGENT_NS で決まり、既定�
   assert.ok(go("acme:未来の体", { MAYNAE_AGENT_NS: "acme" }).includes("deny") && !go("maynae:未来の体", { MAYNAE_AGENT_NS: "acme" }).includes("deny")
     && go("maynae:未来の体", { MAYNAE_AGENT_NS: undefined }).includes("deny") && !go("acme:未来の体", { MAYNAE_AGENT_NS: undefined }).includes("deny"));
 });
+test("peer-guard: MAYNAE_AGENT_NS にコンマで並べた名前空間の体を、どれも守る。門の文は先頭の名で体を呼ぶ", () => {
+  const st = tmp("ns2");
+  const go = (set: string, who: string): boolean => call({ hook_event_name: "PreToolUse", tool_name: "Agent", tool_input: { subagent_type: who, name: "x", prompt: "p" } },
+    { MAYNAE_STATE_DIR: st, MAYNAE_GUARD_LOG: undefined, MAYNAE_AGENT_NS: set }).includes("deny");
+  for (const set of ["acme, maynae", " acme , maynae "]) {
+    assert.deepEqual(["acme:未来の体", "maynae:未来の体", "other:未来の体"].map((who) => go(set, who)), [true, true, false], JSON.stringify(set));
+  }
+  assert.deepEqual(["acme, maynae", "acme ", " , "].map((set) => ns({ MAYNAE_AGENT_NS: set })), ["acme:", "acme:", "maynae:"]);
+});
 test("peer-guard: **巡を数える道具は設定で指す**（project からの道を先に、次に plugin の置き場からの道か絶対の道。どちらも無ければ null）", () => {
   const core = join(FAKE, CORE_REL);
   assert.equal(roundsCore({}), null);

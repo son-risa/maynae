@@ -6562,5 +6562,17 @@
  "TST-3117": {
   "name": "(f7) while maynae runs in a conversation, the entry leaves a fresh mark with its version; an entry that cannot call its gates leaves none / 動いている会話ごとに、入口は版の入った新しい印を残す。門を呼べない入口は残さない",
   "runner": "node"
+ },
+ "TST-3118": {
+  "name": "body-guard: MAYNAE_AGENT_NS にコンマで並べた名前空間の体を、どれも縛る。名の無い値は既定と同じ",
+  "runner": "node"
+ },
+ "TST-3119": {
+  "name": "payload-guard: MAYNAE_AGENT_NS にコンマで並べた名前空間の体は、どれも記録する。並べていない名前空間の体は記録しない",
+  "runner": "node"
+ },
+ "TST-3120": {
+  "name": "peer-guard: MAYNAE_AGENT_NS にコンマで並べた名前空間の体を、どれも守る。門の文は先頭の名で体を呼ぶ",
+  "runner": "node"
  }
 }

@@ -18,7 +18,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "packages/core/hooks/lib/gate.mts:164"
+    "packages/core/hooks/lib/gate.mts:173"
    ],
    "writers": [
     "R-092"
@@ -102,7 +102,7 @@
    "gap": [],
    "at": [
     "packages/core/hooks/peer-guard.mts:202",
-    "packages/core/hooks/peer-guard.mts:596"
+    "packages/core/hooks/peer-guard.mts:603"
    ],
    "writers": [
     "R-050",
@@ -135,7 +135,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "packages/core/hooks/peer-guard.mts:805"
+    "packages/core/hooks/peer-guard.mts:812"
    ],
    "writers": [
     "R-051"
@@ -162,7 +162,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "packages/core/hooks/peer-guard.mts:420"
+    "packages/core/hooks/peer-guard.mts:427"
    ],
    "writers": [
     "R-051"
@@ -242,7 +242,7 @@
    "pg": [],
    "gap": [],
    "at": [
-    "packages/core/hooks/peer-guard.mts:848"
+    "packages/core/hooks/peer-guard.mts:855"
    ],
    "writers": [
     "R-069"

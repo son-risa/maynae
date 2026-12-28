@@ -40,7 +40,7 @@ import { createHash } from "node:crypto";
 import { closeSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, statSync, unlinkSync, writeFileSync, appendFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { emit, close, deny, falsy, isEntry, noteCrash, observing, pyDumps, pyInt, PY_WS, recorder, run, stamp, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
+import { emit, close, deny, falsy, isEntry, noteCrash, nsList, observing, pyDumps, pyInt, PY_WS, recorder, run, stamp, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
 import { isDict, pyError, pyExists, pyExpanduser, pyGet, pyIsdir, pyIsfile, pyIter, pyJoin, pyJsonParse, pyRound1, pyFixed1, pyStr, pyStrip, pyType } from "./push-guard.mts";
 
 const HOOK = "peer-guard";
@@ -307,9 +307,16 @@ export const SCOPE_LINE = new RegExp(`${LS}[${PY_WS}>*\\-\`]*(?:SCOPE|FOLLOWS)[:
 export const FIRST_LINE = new RegExp(`${LS}[${PY_WS}>*\\-\`]*FIRST[:：][ \\t]*([^\\n]*)${LE}`, "gu");
 export const DIFF_RE = new RegExp(`${LS}[${PY_WS}>*\\-]*(?:diff --(?:git|cc) |@@@? -${D}+(?:,${D}+)? (?:-${D}+(?:,${D}+)? )?\\+${D}+|--- a/|\\+\\+\\+ b/)`, "u");
 export const FIRST_MAX = 10;
-//   The bodies' namespace: MAYNAE_AGENT_NS (default maynae; the gate adds ":"), read at each call. A product that ships the bodies
-//   under its own plugin name passes that name / 体の名前空間: MAYNAE_AGENT_NS（既定 maynae。":" は門が足す）。呼ぶたびに読む
-export const ns = (env: NodeJS.ProcessEnv = process.env): string => (env.MAYNAE_AGENT_NS || "maynae") + ":";
+//   The bodies' namespaces: MAYNAE_AGENT_NS (comma-separated; default maynae; the gate adds ":"), read at each call. A product that ships
+//   the bodies under its own plugin name passes that name. Every name is guarded; the gate's texts name the bodies by the first one.
+//   nsList drops the ":" added here; the line keeps its form because a mutation target points at it
+//   体の名前空間: MAYNAE_AGENT_NS（コンマ区切り。既定 maynae。":" は門が足す）。呼ぶたびに読む。守るのは全部の名。門の文は先頭の名で体を呼ぶ。
+//   ここで足す ":" は nsList が落とす。変異の的がこの行を指すので、形を残す
+const nsAll = (env: NodeJS.ProcessEnv = process.env): string[] => {
+  const set = (env.MAYNAE_AGENT_NS || "maynae") + ":";
+  return nsList(set);
+};
+export const ns = (env: NodeJS.ProcessEnv = process.env): string => nsAll(env)[0];
 
 export const GATE = "gatekeeper";
 export const MERGE = "clusterer";
@@ -1142,7 +1149,7 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
 
   //   **A body that declares `tools:` is guarded wherever it lives** (2026-08-30) / `tools:` を宣言した体は置き場を問わず守備範囲に入れる
   const decl = declaredNames(pluginRoot(), pyGet(d, "cwd"));
-  const guarded = inSet(names, st) || names.has(bare(st)) || (st as string).startsWith(ns()) || inSet(decl, st) || decl.has(bare(st));
+  const guarded = inSet(names, st) || names.has(bare(st)) || nsAll().some((n) => (st as string).startsWith(n)) || inSet(decl, st) || decl.has(bare(st));
 
   //   **A name given to a body that cannot be checked is counted, not stopped** (2026-08-30, plan C: the harness's own bodies have no .md;
   //   stopping general-purpose too would make the escape habitual) / 確かめられない体に名前が付いたら、止めずに数える

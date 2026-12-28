@@ -10,8 +10,8 @@
    "kind": "core",
    "default": "\"maynae\"",
    "effect": {
-    "ja": "体を呼ぶときの名前の頭（maynae:peer の maynae）を決める。門の文が案内する体の名と、査読の体を見分ける名に効く。",
-    "en": "Sets the prefix of subagent names (the maynae in maynae:peer). It changes the names the gates' messages point to and the names used to recognise review subagents."
+    "ja": "体を呼ぶときの名前の頭（maynae:peer の maynae）を決める。門の文が案内する体の名と、査読の体を見分ける名に効く。コンマで並べると、どの名の体も守り、門の文は先頭の名を使う。",
+    "en": "Sets the prefix of subagent names (the maynae in maynae:peer). It changes the names the gates' messages point to and the names used to recognise review subagents. With several names separated by commas, the subagents of each are guarded and the messages use the first."
    },
    "reader": "packages/core/hooks/payload-guard.mts:100",
    "parent": null
@@ -29,7 +29,7 @@
     "ja": "tools: を宣言した体を探す置き場を足す。足せるだけで、減らせない。",
     "en": "Adds folders to search for subagents that declare tools:. Folders can only be added, not removed."
    },
-   "reader": "packages/core/hooks/peer-guard.mts:362",
+   "reader": "packages/core/hooks/peer-guard.mts:369",
    "parent": null
   },
   {
@@ -61,7 +61,7 @@
     "ja": "知らせの文の頭に付ける製品の名を決める。",
     "en": "Sets the product name shown at the head of notices."
    },
-   "reader": "packages/core/hooks/lib/gate.mts:143",
+   "reader": "packages/core/hooks/lib/gate.mts:152",
    "parent": null
   },
   {
@@ -493,7 +493,7 @@
     "ja": "巡を数える道具の道。",
     "en": "The path of the round-counting tool."
    },
-   "reader": "packages/core/hooks/peer-guard.mts:469",
+   "reader": "packages/core/hooks/peer-guard.mts:476",
    "parent": null
   },
   {
@@ -509,7 +509,7 @@
     "ja": "巡を数える道具の道を、project の folder（CLAUDE_PROJECT_DIR）からの相対で指す。",
     "en": "Points to the round-counting tool relative to the project folder (CLAUDE_PROJECT_DIR)."
    },
-   "reader": "packages/core/hooks/peer-guard.mts:467",
+   "reader": "packages/core/hooks/peer-guard.mts:474",
    "parent": null
   },
   {
@@ -605,7 +605,7 @@
     "ja": "試験のための摘み。走っている重い実行系の一覧を差し替える。",
     "en": "A knob for tests. Replaces the list of running heavy runtimes."
    },
-   "reader": "packages/core/hooks/peer-guard.mts:837",
+   "reader": "packages/core/hooks/peer-guard.mts:844",
    "parent": null
   },
   {
@@ -717,7 +717,7 @@
     "ja": "project の folder。巡を数える道具の道に使う。",
     "en": "The project folder, used to find the round-counting tool."
    },
-   "reader": "packages/core/hooks/peer-guard.mts:467",
+   "reader": "packages/core/hooks/peer-guard.mts:474",
    "parent": null
   },
   {
@@ -1465,7 +1465,7 @@
     "env:XDG_STATE_HOME"
    ],
    "order": "MAYNAE_GUARD_LOG が勝つ。無ければ MAYNAE_STATE_DIR/guard.jsonl、さらに無ければ XDG_STATE_HOME/maynae",
-   "how": "adapters/claude-code/hooks/dispatch.mts:92-93; packages/core/hooks/lib/gate.mts:137, 164"
+   "how": "adapters/claude-code/hooks/dispatch.mts:92-93; packages/core/hooks/lib/gate.mts:146, 173"
   },
   {
    "names": [
@@ -1509,7 +1509,7 @@
     "env:MAYNAE_ROUNDS_CORE"
    ],
    "order": "project からの道を先に見て、次に MAYNAE_ROUNDS_CORE",
-   "how": "packages/core/hooks/peer-guard.mts:466-470"
+   "how": "packages/core/hooks/peer-guard.mts:473-477"
   },
   {
    "names": [

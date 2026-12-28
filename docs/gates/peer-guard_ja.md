@@ -14,7 +14,7 @@
 | SubagentStop | — | 溜める |
 | SessionStart | — | 溜める |
 
-「守る体」は、plugin の `agents/` にある体と、`subagent_type` が `MAYNAE_AGENT_NS` と `:` で始まる体です。`name` の規則だけは、`tools:` の行を書いた体も守ります（plugin の `agents/`・`~/.claude/agents/`・作業の project の `.claude/agents/`・ほかに入れた plugin）。ほかの Agent の呼び出しは記録しません。
+「守る体」は、plugin の `agents/` にある体と、`subagent_type` が `MAYNAE_AGENT_NS` のどれかの名と `:` で始まる体です。`name` の規則だけは、`tools:` の行を書いた体も守ります（plugin の `agents/`・`~/.claude/agents/`・作業の project の `.claude/agents/`・ほかに入れた plugin）。ほかの Agent の呼び出しは記録しません。
 
 ## 止める・知らせる条件
 起動のとき（PreToolUse、守る体だけ）。この順に見ます:
@@ -44,7 +44,7 @@
 ## 設定
 | 変数 | 既定 | 意味 |
 |---|---|---|
-| `MAYNAE_AGENT_NS` | `maynae` | 体を配る plugin の名前。 |
+| `MAYNAE_AGENT_NS` | `maynae` | 体を配る plugin の名前。コンマで並べると（`acme,maynae`）、どの名前の体も守ります。門の文は先頭の名で体を呼ぶので、門番の居る plugin の名を先頭に書きます。 |
 | `MAYNAE_GATE_COST_KT` | `100` | `cost_kt` がこれより小さい体は、門番の規則を飛ばします。`cost_kt` の無い体は高い体として扱います。 |
 | `MAYNAE_GATE_TTL_SEC` | `21600`（6 時間） | 門番の判定が使える時間。 |
 | `MAYNAE_TASK_MAX_CHARS` | `4000` | 変更の査読の課題文の長さの上限。 |

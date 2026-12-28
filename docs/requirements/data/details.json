@@ -1818,6 +1818,16 @@
    ],
    "en": "On every event the entry writes <state>/entry/<session id> anew, holding its version, once the wiring was read (an event with no gate wired to it included). Another product that carries copies of these gates can rest them while this file is fresh. An entry whose wiring or shared part (lib/gate.mts) is missing leaves no mark. When a conversation starts, marks not written for 7 days are removed. If the mark cannot be written, nothing is stopped.",
    "ja": "入口は、配線を読んだ後、どの行事でも（配線された門が無い行事でも）<state>/entry/<session id> を書き直し、中身に版を入れる。同じ門の写しを持つ別の製品は、この file が新しい間、写しを休ませられる。配線か共有の部品（lib/gate.mts）が欠けた入口は印を残さない。会話の始めに、7 日書かれていない印を消す。印を書けなくても、何も止めない。"
+  },
+  {
+   "id": "RD-129",
+   "from": [
+    "gate:body-guard",
+    "gate:payload-guard",
+    "gate:peer-guard"
+   ],
+   "en": "MAYNAE_AGENT_NS holds one or more namespaces separated by commas. body-guard, payload-guard and peer-guard treat a subagent as one of their own when its type starts with any of these names and a colon; a namespace that is not listed is not added. The messages name subagents by the first one. Spaces around a name and a colon at its end are dropped, and a value with no name in it is read as the default, maynae.",
+   "ja": "MAYNAE_AGENT_NS には、名前空間を 1 つ以上、コンマで並べて書ける。body-guard・payload-guard・peer-guard は、体の型がそのどれかの名とコロンで始まれば、自分の守る体と見る。並べていない名前空間は足さない。門の文は先頭の名で体を呼ぶ。名の前後の空白と末尾のコロンは落とし、名が 1 つも無い値は既定の maynae と読む。"
   }
  ]
 }

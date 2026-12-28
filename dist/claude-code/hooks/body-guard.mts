@@ -59,7 +59,7 @@
 import { spawnSync } from "node:child_process";
 import { closeSync, fstatSync, openSync, readSync, statSync } from "node:fs";
 import { homedir, userInfo } from "node:os";
-import { deny, falsy, isEntry, pyInt, recorder, run, state, text, type Payload } from "./lib/gate.mts";
+import { deny, falsy, isEntry, nsList, pyInt, recorder, run, state, text, type Payload } from "./lib/gate.mts";
 
 const HOOK = "body-guard";
 
@@ -89,10 +89,10 @@ export const RULES = [
 
 export const record = recorder(HOOK, DECISIONS, RULES);   // exported for the contract test / 契約試験が払い出すため
 
-//   The bodies' namespace: MAYNAE_AGENT_NS (default maynae; the gate adds ":"), read on each call. A product that ships these bodies
-//   under its own plugin name sets it / 体の名前空間: MAYNAE_AGENT_NS（既定は maynae。":" は門が足す）。呼ぶたびに読む。
-//   この体を自分の plugin の名前で配る製品が設定する
-const ns = (): string => (process.env.MAYNAE_AGENT_NS || "maynae") + ":";
+//   The bodies' namespaces: MAYNAE_AGENT_NS (comma-separated; default maynae; the gate adds ":"), read on each call. A product that
+//   ships these bodies under its own plugin name sets it / 体の名前空間: MAYNAE_AGENT_NS（コンマ区切り。既定は maynae。":" は門が足す）。
+//   呼ぶたびに読む。この体を自分の plugin の名前で配る製品が設定する
+const inNs = (who: string): boolean => nsList(process.env.MAYNAE_AGENT_NS || "maynae").some((n) => who.startsWith(n));
 
 const BLIND = "blind-reader";
 const DRAFTER = "drafter";   // the draft reader has no tools either (its materials are in the task text; G4-4, 2026-10-12) / 下書きの読み手も道具ゼロ
@@ -414,7 +414,7 @@ function main(input: Payload): void {
   //   （族 I-26）記録の分析そのものに体を使いうる。誤爆の幅が読めないので、まず何回起きるかを数える。
   const cand = candidates(ti, tool);
 
-  if (!(at as string).startsWith(ns())) {
+  if (!inNs(at as string)) {
     const hit = touchesTranscript(cand);
     if (hit) record(d, "pass", "transcript_unbound", body(d, { agent_type: cut(at as string, 80), target: cut(hit, 200) }));
     record(d, "skip", "not_ours", body(d, { agent_type: cut(at as string, 80) }));

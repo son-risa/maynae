@@ -10,7 +10,7 @@
 |---|---|---|
 | PreToolUse | Agent | 判定 |
 
-見るのは、`subagent_type` が `MAYNAE_AGENT_NS` と `:` で始まる Agent か、最後の `:` の後の名前が `gatekeeper`・`blind-reader`・`replicator`・`peer`・`clusterer` の Agent です。ほかの呼び出しは記録しません。名前空間の体でも規則の無い体（`drafter` など）は `no_rules` と記録して通します。
+見るのは、`subagent_type` が `MAYNAE_AGENT_NS` のどれかの名と `:` で始まる Agent か、最後の `:` の後の名前が `gatekeeper`・`blind-reader`・`replicator`・`peer`・`clusterer` の Agent です。ほかの呼び出しは記録しません。名前空間の体でも規則の無い体（`drafter` など）は `no_rules` と記録して通します。
 
 ## 止める・知らせる条件
 次の順に調べます。語の一覧は日本語です。英語の課題文で当たるのは `VERDICT:` と、道の検査だけです。
@@ -30,7 +30,7 @@
 ## 設定
 | 変数 | 既定 | 意味 |
 |---|---|---|
-| `MAYNAE_AGENT_NS` | `maynae` | 体を配る plugin の名前。 |
+| `MAYNAE_AGENT_NS` | `maynae` | 体を配る plugin の名前。コンマで並べると（`acme,maynae`）、どの名前の体も守ります。 |
 
 ## 止めたときの文の例
 > gatekeeper に渡すものに、**望ましい判定**が入っている（`期待:`）。
