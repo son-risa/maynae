@@ -164,6 +164,26 @@ test("discard-guard: **失う中身が無い `git rm -f` は通す**（先に消
 test("discard-guard: **木の全体に効く操作が並ぶとき、もう 1 つの操作の道で範囲を狭めない**", () => {
   for (const c of ["git rm -f clean.txt && git clean -fd", "git checkout -- clean.txt && git reset --hard"]) assert.ok(denied(c), c);
 });
+const far = mkdtempSync(join(tmpdir(), "dg-far-")); after(() => rmSync(far, { recursive: true, force: true }));   // a folder outside the session's / 会話の folder の外
+//   The gate read the first checkout only, so a branch switch in front hid the discard behind it (2026-12-28) /
+//   門は最初の checkout だけを読んだので、前に枝の切り替えが在ると後ろの破棄が隠れた（2026-12-28）
+test("discard-guard: **枝の切り替えや別の道の操作の後ろに在る破棄も止める**（会話の folder で走る `checkout`・`restore`・`rm -f` を 1 つずつ読む）", () => {
+  for (const c of ["git checkout -q --detach HEAD && git checkout -q -- .", "git checkout -q HEAD; git checkout -- .", "git checkout -b topic && git checkout HEAD -- sub/dirty.txt",
+    "git checkout -- clean.txt; git checkout -- sub/dirty.txt", "git checkout -- clean.txt && git restore sub/dirty.txt", "git rm -f clean.txt && git rm -f sub/dirty.txt",
+    "if true; then git checkout -q HEAD; git restore .; fi", `GIT_WORK_TREE=${far} git log -1; git checkout -q HEAD; git checkout -- sub`,
+    `GIT_WORK_TREE=${far}; git checkout -q HEAD; git checkout -- sub`, "GIT_DIR=$(git rev-parse --git-dir); git checkout -q HEAD; git checkout -- sub", "git checkout -q HEAD; GIT_WORK_TREE=. git checkout HEAD -- sub",
+    "git checkout -q HEAD; GIT_WORK_TREE=sub git checkout HEAD -- sub", `git checkout -q HEAD; GIT_WORK_TREE=${wk} git checkout HEAD -- sub`]) assert.ok(dg(c).includes("sub/dirty.txt"), c);
+  dg("git checkout -q HEAD; git checkout -- sub");
+  const row = JSON.parse(readFileSync(LOG, "utf-8").trim().split("\n").at(-1)!);
+  assert.deepEqual([row.rule, row.kinds, row.files.includes("sub/dirty.txt")], ["uncommitted", ["git checkout/restore <path>"], true], "判定の行");
+});
+test("discard-guard: **枝の切り替えの後ろを読んでも、失う物が無い形と、別の folder で走る形は通す**", () => {
+  for (const c of ["git checkout -q --detach HEAD && git checkout -", "git checkout -b topic && git checkout topic", "git checkout -q HEAD && git checkout -- clean.txt",
+    "git checkout -q HEAD && git rm --cached -f sub/dirty.txt", "git checkout -q HEAD && echo 'x; git checkout -- .'",
+    `cd ${wk} && git checkout -q HEAD && git checkout -- .`, `git checkout -q HEAD; cd "$(mktemp -d)" && git checkout -q x; git checkout -q -- .`,
+    "git checkout -q HEAD; git checkout -qb sub", "git checkout -q HEAD; git checkout -bsub", "git checkout -q HEAD; git checkout --orphan=sub", `git checkout -q HEAD; GIT_WORK_TREE=${far} git checkout HEAD -- .`, `git checkout -q HEAD; env GIT_DIR=${far}/.git GIT_WORK_TREE=${far} git checkout -- .`,
+    "git checkout -q HEAD && git checkout -- . # allow DISCARD"]) assert.ok(!denied(c), c);
+});
 //   A word outside the repository made git refuse the whole question, and the gate read the refusal as "cannot tell" and passed (2026-12-28) /
 //   repo の外の語が 1 つ在ると git は問い全体を断り、門はそれを「分からない」と読んで通した（2026-12-28）
 test("discard-guard: **git が受け取らない道が並んでも、読める道の変更は止める**（注釈の語・並んだ別の命令の、木の外の型）", () => {
