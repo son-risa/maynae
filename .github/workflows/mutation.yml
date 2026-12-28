@@ -1,8 +1,11 @@
 name: Mutation tests (full run)
 # Breaks the code at every target in .vicara/ledger/mutations.json, one at a time, and checks that the tests the target names turn red.
-# Started by hand. The last job puts the shards together into mutation_results.json (an artifact); a pull request then brings it into
+# Runs once a week, and when started by hand. A target whose rule works on macOS only is judged on a macOS runner, all the others on Linux, so
+# every target is judged once. The last job puts the shards together into mutation_results.json (an artifact); a pull request then brings it into
 # .vicara/ledger/. The workflow cannot write to the repository. The run is red when a target survives or cannot be judged.
 on:
+  schedule:
+    - cron: '43 19 * * 0' # Monday 04:43 in Japan / 月曜 04:43（日本時間）
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,13 +17,16 @@ env:
   VICARA: f543af322a4067c35b30c0d14cbf4ab5bbe8b630
 jobs:
   shard:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os || 'ubuntu-latest' }}
     timeout-minutes: 120
     strategy:
       fail-fast: false
       max-parallel: 4
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        include:
+          - shard: mac
+            os: macos-26
     steps:
       # The two checkouts sit side by side: a file added inside the target repository would be an uncommitted change,
       # and the results could then not say which commit they ran on.
@@ -44,7 +50,9 @@ jobs:
         run: |
           set -o pipefail
           mkdir out
-          node vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard "$SHARD/8" --out "$PWD/out/keys.txt"
+          part="$SHARD/8"; if [ "$SHARD" = mac ]; then part=1/1; fi
+          out="$PWD/out"
+          (cd repo && node .vicara/node-slice.mts --all --shard "$part" --out "$out/keys.txt")
           rc=0
           node vicara/packages/core/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --production -j 4 \
             --result-json "$PWD/out/result-$SHARD.json" 2>&1 | tee "out/run-$SHARD.txt" || rc=$?
@@ -88,7 +96,7 @@ jobs:
           rc=0
           #   the run without the owner's name: the name may not be in a file of this repo, and this one is kept in the ledger's folder /
           #   持ち主の名を含めない: 名はこの repo の file に書けず、この結果は台帳の folder に置く
-          node vicara/packages/core/bin/mutation-results.ts merge --repo repo --out "$PWD/mutation_results.json" --tool "$VICARA" --os linux \
+          node vicara/packages/core/bin/mutation-results.ts merge --repo repo --out "$PWD/mutation_results.json" --tool "$VICARA" --os linux+macos \
             --run "actions/runs/$GITHUB_RUN_ID" shards/result-*.json > merged.txt 2>&1 || rc=$?
           tee -a "$GITHUB_STEP_SUMMARY" < merged.txt
           exit "$rc"

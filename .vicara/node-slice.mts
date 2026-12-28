@@ -14,6 +14,8 @@
 //                                        read by running it, because many names are put together at run time; one marked skip or todo counts.
 //                                        A target the pull request deleted is not chosen: it has nothing left to apply.
 //                                        Any step that cannot tell ends with exit 2: a short list never passes for the whole one.
+//   --all --shard I/N --out KEYS         For the full run (mutation.yml): write the keys of every target this machine can judge. On macOS they are
+//                                        the targets of MAC_ONLY, elsewhere all the others, so the two together hold every target once.
 //
 // 変異の走らせ役の短い台本（2026-12-12）: 的 1 本ごとに、その試験を持つ試験の file だけを走らせる（全部ではなく）。
 // 走らせ役は .vicara/ledger/runners.json の `slice` で宣言し、.vicara/node-tap.sh がこの file を呼ぶ。
@@ -28,6 +30,8 @@
 //                                        試験の名は走るときに組み立てる物が多いので、直した試験の file を走らせて読む（skip・todo の印の試験も数える）。
 //                                        PR が消した的は選ばない（当てる物が残っていない）。
 //                                        分からない所が在れば 2 で終わる（足りない一覧を、全部と読ませない）。
+//   --all --shard I/N --out 鍵           通しの走行（mutation.yml）用。この機械で合否が分かる的の鍵を全部書く。macOS では MAC_ONLY の的だけ、
+//                                        ほかでは残りの全部。2 つを合わせると、どの的もちょうど 1 度ずつ入る。
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, realpathSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -94,15 +98,41 @@ export function pickRows(rows: Row[], names: Record<string, string>, touched: st
     return ran.get(id)!;
   };
   return rows.filter((r) => {
-    if (!r.key || /\s/.test(r.key)) throw new Error(`a target without a key the runner can read: ${r.file}`);
+    needKey(r);
     return files.has(r.file) || !before || !before.marks.has(markOf(r)) || r.expect_red.some((id) => before.names[id] !== names[id]) || r.expect_red.some(inTouched);
   });
 }
 
-function pick(args: string[]): void {
-  const ref = args[1], out = opt(args, "--out");
+const macOnly = (r: Row): boolean => Object.hasOwn(MAC_ONLY, markOf(r));
+
+/** The targets of a full run that a machine of this kind can judge / 通しの走行で、この種の機械が合否を決められる的 */
+export function rowsOn(rows: Row[], platform: string): Row[] {
+  for (const r of rows) needKey(r);
+  return rows.filter((r) => macOnly(r) === (platform === "darwin"));
+}
+
+function needKey(r: Row): void {
+  if (!r.key || /\s/.test(r.key)) throw new Error(`a target without a key the runner can read: ${r.file}`);
+}
+
+/** Write the part of `keys` that shard I/N holds, and give their number / 分割 I/N の分の鍵を書き、その数を返す */
+function writeShard(args: string[], keys: string[]): number {
   const m = /^(\d+)\/(\d+)$/.exec(opt(args, "--shard"));
   if (!m || Number(m[1]) < 1 || Number(m[1]) > Number(m[2])) throw new Error("--shard is I/N");
+  const mine = keys.filter((_, i) => i % Number(m[2]) === Number(m[1]) - 1);
+  writeFileSync(opt(args, "--out"), mine.map((k) => k + "\n").join(""));
+  return mine.length;
+}
+
+function all(args: string[]): void {
+  const rows = JSON.parse(readFileSync(".vicara/ledger/mutations.json", "utf-8")) as Row[];
+  const here = rowsOn(rows, process.platform);
+  const n = writeShard(args, here.map((r) => r.key!));
+  console.log(`targets ${rows.length}, judged on this machine ${here.length}, this shard ${n}`);
+}
+
+function pick(args: string[]): void {
+  const ref = args[1];
   const git = (...a: string[]) => spawnSync("git", a, { encoding: "utf-8", maxBuffer: 1 << 28 });
   const diff = git("diff", "--name-only", "--no-renames", `${ref}...HEAD`);
   if (diff.status !== 0) throw new Error(`git diff: ${diff.stderr.trim()}`);
@@ -127,12 +157,11 @@ function pick(args: string[]): void {
     if (!/^# tests \d+$/m.test(tap)) throw new Error("a changed test file did not run to its end");
   }
   const picked = pickRows(json("mutations.json") as Row[], nameOf(tests), touched, before, tap);
-  const left = process.platform === "darwin" ? [] : picked.filter((r) => Object.hasOwn(MAC_ONLY, markOf(r)));
+  const left = process.platform === "darwin" ? [] : picked.filter(macOnly);
   const keys = picked.filter((r) => !left.includes(r)).map((r) => r.key!);
   for (const r of left) console.log(`not applied here: ${r.key} ${MAC_ONLY[markOf(r)]}`);
-  const mine = keys.filter((_, i) => i % Number(m[2]) === Number(m[1]) - 1);
-  writeFileSync(out, mine.map((k) => k + "\n").join(""));
-  console.log(`changed files ${touched.length}, test files run ${files.length}, targets ${keys.length}, this shard ${mine.length}`);
+  const n = writeShard(args, keys);
+  console.log(`changed files ${touched.length}, test files run ${files.length}, targets ${keys.length}, this shard ${n}`);
 }
 
 function opt(args: string[], k: string): string {
@@ -158,8 +187,10 @@ if (isEntry) {
     console.log(files.join("\n"));
   } else if (args[0] === "--pick" && args[1]) {
     try { pick(args); } catch (e) { console.error(`the targets of this diff cannot be told: ${(e as Error).message}`); process.exit(2); }
+  } else if (args[0] === "--all") {
+    try { all(args); } catch (e) { console.error(`the targets of the full run cannot be told: ${(e as Error).message}`); process.exit(2); }
   } else {
-    console.error("usage: node-slice.mts --plan NAME --base BASE --out PLAN | --files PLAN | --pick REF --shard I/N --out KEYS");
+    console.error("usage: node-slice.mts --plan NAME --base BASE --out PLAN | --files PLAN | --pick REF --shard I/N --out KEYS | --all --shard I/N --out KEYS");
     process.exit(2);
   }
 }

@@ -14219,5 +14219,77 @@
   "why": "会話の folder の上を指す GIT_WORK_TREE まで外すと、会話の folder に届く破棄を見逃す",
   "by": "maynae",
   "promise": "PRM-576"
+ },
+ {
+  "key": "da7708b457ab72af",
+  "file": ".github/workflows/mutation.yml",
+  "find": "  schedule:\n    - cron: '43 19 * * 0'",
+  "replace": "  #schedule:\n    #- cron: '43 19 * * 0'",
+  "expect_red": [
+   "TST-3112"
+  ],
+  "why": "週 1 の予定が消えると、手で押すまで全件が当たらない",
+  "by": "maynae",
+  "promise": "PRM-577"
+ },
+ {
+  "key": "bd820e71a7494da7",
+  "file": ".github/workflows/mutation.yml",
+  "find": "          - shard: mac\n            os: macos-26\n",
+  "replace": "          - shard: mac\n",
+  "expect_red": [
+   "TST-3112"
+  ],
+  "why": "macOS の走行機を外すと、macOS だけで働く規則の的を Linux が受け持ち、当てる物が無くなる",
+  "by": "maynae",
+  "promise": "PRM-577"
+ },
+ {
+  "key": "ea6e0bbc853bf279",
+  "file": ".github/workflows/mutation.yml",
+  "find": "if [ \"$SHARD\" = mac ]; then part=1/1; fi",
+  "replace": "true",
+  "expect_red": [
+   "TST-3112"
+  ],
+  "why": "macOS の分の分け方が読めない形になる",
+  "by": "maynae",
+  "promise": "PRM-577"
+ },
+ {
+  "key": "75f0a6bf9d2565f2",
+  "file": ".vicara/node-slice.mts",
+  "find": "macOnly(r) === (platform === \"darwin\")",
+  "replace": "true",
+  "expect_red": [
+   "TST-3113"
+  ],
+  "why": "両方の走行機が全部の的を受け持ち、どちらの結果か決められない",
+  "by": "maynae",
+  "promise": "PRM-577"
+ },
+ {
+  "key": "659fc8312ebd9e5b",
+  "file": ".vicara/node-slice.mts",
+  "find": "  for (const r of rows) needKey(r);\n",
+  "replace": "",
+  "expect_red": [
+   "TST-3113"
+  ],
+  "why": "鍵の無い的が、黙って一覧から抜ける",
+  "by": "maynae",
+  "promise": "PRM-577"
+ },
+ {
+  "key": "e526421c633c9e31",
+  "file": ".vicara/node-slice.mts",
+  "find": "writeShard(args, here.map((r) => r.key!))",
+  "replace": "writeShard(args, here.slice(1).map((r) => r.key!))",
+  "expect_red": [
+   "TST-3113"
+  ],
+  "why": "この機械が受け持つ的が 1 本抜けても気づかない",
+  "by": "maynae",
+  "promise": "PRM-577"
  }
 ]
