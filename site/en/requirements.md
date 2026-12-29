@@ -32,4 +32,4 @@ The premises table will get a column "does this also hold on other harnesses". W
 
 ## What the tables do not say
 
-A premise whose basis says `unverified` was inferred from how the gates use it, not read in Claude Code's documentation. Line numbers in the tables are where the code was read when written, and can drift as the code changes.
+A premise whose basis says `unverified` was inferred from how the gates use it, not read in Claude Code's documentation. A place in the tables is made from a mark, a text that is in the file exactly once, and the test turns red when that text is gone. Line numbers inside sentences are where the code was read when written, and can drift.

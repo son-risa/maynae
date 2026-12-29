@@ -21,6 +21,7 @@ Other lists: `settings.json` (every setting and file the gates read), `external.
 - the mechanisms table equals what the wiring says;
 - every gate in the wiring has at least one decision rule, and every rule names a gate that is wired;
 - every premise id, rule id and gate named anywhere in the tables or gate pages exists;
+- every place has a mark, and the text of each mark is in its file exactly once;
 - every file under `packages/`, `adapters/` and `tests/` that the tables cite exists.
 
 `drift.ts` of req-tools also runs in CI on the whole ledger, with the settings in `.vicara/drift.json`: every test the ledger or a promise names must have run under exactly that name, every target's text must be in its file once, and the number of tests the ledger does not name must not go over the cap in `unboundMax`. The cap is 0, so a new test that is not in the ledger turns CI red. To add a test, name it in `.vicara/ledger/tests.json` and tie it to a promise: with a target, or, when no target aims at it, by adding its number to that promise in `.vicara/ledger/bindings.json`. Read the test before you tie it: breaking what the promise says must be able to turn it red. A test that states no promise goes into `.vicara/ledger/unbound.json` with its reason. `tests/test_requirements_data.ts` checks that every test the ledger names is tied to a promise in force.
@@ -37,7 +38,9 @@ Change a gate in this order: the requirement, the promise, a test that turns red
 No-Change: <gate|shared> <promise|requirement|page|all>: <reason>
 ```
 
-Line numbers in the tables are where the text was read when it was written; they can drift as the code changes, and the test does not check them.
+A place in the tables (`at`, `reg`, `reader` and the like, "file:line") is made from the mark beside it: `at_mark` and the like hold the file and a text that is in it exactly once. When you change that text in the code, the test turns red; put the new text in the mark and run `places.ts --config docs/requirements/data/links.json --root .` of req-tools, which writes the line numbers again. The test does not check that a number is today's; `places.ts --check` does. Line numbers inside sentences (`why`, `doubt`) are where the text was read when it was written, and nothing checks them.
+
+`data/links.json` is the setting of `links.ts` of req-tools, which counts the rows that no requirement detail names in `from` (holes). `holesMax` is the number there today; lower it as holes are closed, never raise it. Put a rule's id (`R-`) in `from` only when the detail states both the condition and what the gate does; being the same gate or the same topic is not enough.
 
 ## What these tables do not say
 

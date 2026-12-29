@@ -60,7 +60,7 @@ description: maynae is an open-source set of hooks (gates), subagents (bodies) a
     <article class="rh-card">
       <h3>Do not hide what a gate cannot reach</h3>
       <p>The gaps a gate does not see are listed on its page under "Where it cannot see". The Claude Code behaviours a gate relies on are listed one by one as premises.</p>
-      <p class="rh-gaveup"><span>Gave up</span> checking line numbers in the tables. They are where the code was read when written, and the tests do not check them.</p>
+      <p class="rh-gaveup"><span>Gave up</span> keeping line numbers in the tables right on every change. The tests check that the marked text is still in the file; the numbers are written again from the marks.</p>
       <p class="rh-src"><a href="../../docs/gates/README.md">docs/gates/</a></p>
     </article>
   </div>
@@ -165,7 +165,7 @@ description: maynae is an open-source set of hooks (gates), subagents (bodies) a
       <thead><tr><th>Check</th><th>Covers</th><th>Does not cover</th></tr></thead>
       <tbody>
         <tr><td>Gate tests</td><td>22 per-gate test files plus <code>test_smoke.ts</code>: a gate stops what it should and lets through what it should, with its stop message and audit-log line</td><td>Whether the AI's answer is right; gates read only the shape of a move</td></tr>
-        <tr><td>Requirements tables</td><td><code>test_requirements_data.ts</code>: the mechanisms table equals what the wiring generates, every gate has a rule row, and every premise, rule, gate and file the tables name exists</td><td>Line numbers in the tables</td></tr>
+        <tr><td>Requirements tables</td><td><code>test_requirements_data.ts</code>: the mechanisms table equals what the wiring generates, every gate has a rule row, every premise, rule, gate and file the tables name exists, and the marked text of every place is in its file once</td><td>That a line number is today's</td></tr>
         <tr><td>Premises table</td><td>60 Claude Code behaviours the gates rely on, each with its basis and what breaks if it fails</td><td>Premises whose basis says <code>unverified</code> were inferred from how the gates use them, not read in Claude Code's documentation</td></tr>
         <tr><td>Pages and code</td><td><code>site/doc-drift.mjs</code> lists commits to the code a page describes made after the page last changed</td><td>It is not a test; it only finds pages to look at again</td></tr>
       </tbody>

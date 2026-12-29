@@ -14867,5 +14867,41 @@
   "why": "塊に絵文字の半分が残ると、控えの名を作るところで門が落ち、打ち直した門番の起動が止まる",
   "by": "maynae",
   "promise": "PRM-589"
+ },
+ {
+  "key": "70f954e4d0f8191d",
+  "file": "docs/requirements/data/rules.json",
+  "find": "    \"find\": \"record(d, \\\"deny\\\", \\\"after_pipe\\\"",
+  "replace": "    \"find\": \"record(d, \\\"deny\\\", \\\"after_pipes\\\"",
+  "expect_red": [
+   "TST-3129"
+  ],
+  "why": "目印の字がコードに無くなっても気づかず、在処がずれたまま残る",
+  "by": "maynae",
+  "promise": "PRM-590"
+ },
+ {
+  "key": "f951fdfd7828b4a8",
+  "file": "docs/requirements/data/settings.json",
+  "find": "   \"reader_mark\": {\n    \"file\": \"packages/core/hooks/payload-guard.mts\",\n    \"find\": \"const inNs = (who: string): boolean => nsList(process.env.MAYNAE_AGENT_NS || \\\"maynae\\\")\"",
+  "replace": "   \"reader_marks\": {\n    \"file\": \"packages/core/hooks/payload-guard.mts\",\n    \"find\": \"const inNs = (who: string): boolean => nsList(process.env.MAYNAE_AGENT_NS || \\\"maynae\\\")\"",
+  "expect_red": [
+   "TST-3129"
+  ],
+  "why": "目印の無い在処の欄が足されても通り、その行番号だけがずれていく",
+  "by": "maynae",
+  "promise": "PRM-590"
+ },
+ {
+  "key": "e11c81429c011d05",
+  "file": "docs/requirements/data/external.json",
+  "find": "   \"tool\": \"packages/core/hooks/lib/turn.mts:",
+  "replace": "   \"tool\": \"packages/core/hooks/lib/turn.mts:9 ",
+  "expect_red": [
+   "TST-3129"
+  ],
+  "why": "「file:行 ほか」のように添え書きの付いた在処が通り、その行番号を誰も直さない",
+  "by": "maynae",
+  "promise": "PRM-590"
  }
 ]
