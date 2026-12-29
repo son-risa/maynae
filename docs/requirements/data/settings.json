@@ -28,7 +28,7 @@
    "who": "利用者",
    "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
    "kind": "core",
-   "default": "読み口の行に無し（足さなければ plugin の agents/・~/.claude/agents/・<cwd>/.claude/agents/ とほかの plugin）",
+   "default": "読み口の行に無し（足さなければ plugin の agents/・~/.claude/agents/・<cwd>/.claude/agents/・~/.claude/plugins の 2 段下と 3 段下の agents/）",
    "effect": {
     "ja": "tools: を宣言した体を探す置き場を足す。足せるだけで、減らせない。",
     "en": "Adds folders to search for subagents that declare tools:. Folders can only be added, not removed."
@@ -810,8 +810,8 @@
    "kind": "infra",
    "default": "~/.config",
    "effect": {
-    "ja": "隠して写す道具の設定 file と、秘密の置き場を探す所に効く。",
-    "en": "Used for the masking tool's settings file and when looking for secret stores."
+    "ja": "隠して写す道具の設定の file と、curl の設定の file（.curlrc・curlrc）を探す所に効く。",
+    "en": "Used to find the masking tool's settings file and curl's config file (.curlrc, curlrc)."
    },
    "reader_mark": {
     "file": "packages/core/hooks/secret-guard.mts",
@@ -830,8 +830,8 @@
    "kind": "infra",
    "default": "~/handoff",
    "effect": {
-    "ja": "便の置き場。鈴の門と圧縮の書き置きが読む。",
-    "en": "The letters folder read by the bell gate and the compaction note."
+    "ja": "便の置き場。鈴の門はここを読み、圧縮の書き置きは ~/handoff に加えてここも読む。",
+    "en": "The letters folder. The bell gate reads it; the compaction note reads it as well as ~/handoff."
    },
    "reader_mark": {
     "file": "packages/core/hooks/compact-note.mts",
@@ -848,7 +848,7 @@
    "who": "利用者（CLAUDE_* は Claude Code）",
    "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
    "kind": "infra",
-   "default": "<state>/node-compile-cache",
+   "default": "<判定の記録の folder>/node-compile-cache",
    "effect": {
     "ja": "node の翻訳の控えの置き場。",
     "en": "Where node keeps its compile cache."

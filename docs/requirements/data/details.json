@@ -422,7 +422,8 @@
     "P-TRANSCRIPTSHAPE",
     "P-OOR-SHELLTEXT",
     "P-OOR-SCRIPTFILE",
-    "P-OOR-MCP"
+    "P-OOR-MCP",
+    "ST-045"
    ],
    "en": "transcript-guard stops Write, Edit and NotebookEdit by the AI on a .jsonl in a transcript folder: ~/.claude/projects, $CLAUDE_CONFIG_DIR/projects, and the folder of this session's transcript_path. Files under memory/ and .jsonl files outside these folders pass.",
    "ja": "transcript-guard は、記録の置き場の .jsonl への AI の Write・Edit・NotebookEdit を止める。記録の置き場とは、~/.claude/projects・$CLAUDE_CONFIG_DIR/projects・この会話の transcript_path がある置き場を指す。memory/ の下の file と、置き場の外の .jsonl は通す。"
@@ -486,7 +487,8 @@
     "P-PREDENY",
     "P-HOSTTOOLS",
     "P-OOR-SHELLTEXT",
-    "P-OOR-SCRIPTFILE"
+    "P-OOR-SCRIPTFILE",
+    "ST-023"
    ],
    "en": "push-guard stops a `git push` to a branch that has already been merged into main. It looks for the branch name in the subjects of the merge commits on origin/main (`Merge pull request #N from <owner>/<branch>`), reading up to 200 merges (MAYNAE_PUSH_LOOKBACK). When it cannot judge (no remote branch, no origin/main), it lets the push through and writes that in the decision log.",
    "ja": "push-guard は、もう main に合流した枝への `git push` を止める。origin/main の合流の commit の表題（`Merge pull request #N from <所有者>/<枝>`）に枝の名前があるかを、新しい方から 200 件まで（MAYNAE_PUSH_LOOKBACK で変えられる）見て決める。遠隔の枝や origin/main が無くて判じられないときは通し、そのことを判定の記録に書く。"
@@ -1474,10 +1476,11 @@
     "P-GATECRASH",
     "P-ENTRYCRASH",
     "P-GATELOADFAIL",
-    "P-NODEFAIL"
+    "P-NODEFAIL",
+    "ST-041"
    ],
-   "en": "Before the conversation is compacted, compact-note writes the state of the work to a file in the state folder: the time, the trigger, the working folder, the branch and HEAD, up to 10 of the user's own latest messages, up to 20 files written lately and up to 5 handoff files touched. After compaction it has that file read again, within 2,000 characters. Text the user did not type (tool results, automatic notices, other sessions' messages, hook and command output, the summary) is not counted as the user's words, secrets are masked or dropped, and no failure stops the compaction.",
-   "ja": "会話を圧縮する前に、compact-note は仕事の状態を状態の置き場の file に書く。中身は、時刻・trigger・作業の folder・枝と HEAD・直近の利用者自身の発言 10 件まで・直近に書いた file 20 件まで・触れた引き継ぎの file 5 件まで。圧縮の後には、その file を 2,000 字以内の注記で読み直させる。利用者が打っていない文（道具の結果・自動の知らせ・ほかのセッションの知らせ・フックや命令の出力・要約）は発言に数えず、機密は伏せるか落とす。どんな失敗でも圧縮は止めない。"
+   "en": "Before the conversation is compacted, compact-note writes the state of the work to a file in the state folder: the time, the trigger, the working folder, the branch and HEAD, up to 10 of the user's own latest messages, up to 20 files written lately and up to 5 handoff files touched. After compaction it has that file read again, within 2,000 characters. Text the user did not type (tool results, automatic notices, other sessions' messages, hook and command output, the summary) is not counted as the user's words, secrets are masked or dropped, and no failure stops the compaction. Handoff files are looked for under ~/handoff and under HANDOFF_DIR.",
+   "ja": "会話を圧縮する前に、compact-note は仕事の状態を状態の置き場の file に書く。中身は、時刻・trigger・作業の folder・枝と HEAD・直近の利用者自身の発言 10 件まで・直近に書いた file 20 件まで・触れた引き継ぎの file 5 件まで。圧縮の後には、その file を 2,000 字以内の注記で読み直させる。利用者が打っていない文（道具の結果・自動の知らせ・ほかのセッションの知らせ・フックや命令の出力・要約）は発言に数えず、機密は伏せるか落とす。どんな失敗でも圧縮は止めない。引き継ぎの file は ~/handoff と HANDOFF_DIR の下で探す。"
   },
   {
    "id": "RD-101",
@@ -1609,7 +1612,8 @@
     "P-TRANSCRIPTPATH",
     "P-TRANSCRIPTSHAPE",
     "P-SESSIONID",
-    "ST-021"
+    "ST-021",
+    "ST-020"
    ],
    "en": "When a maynae subagent (other than blind-reader and drafter, which work without tools) returns a report that claims observations (\"観測回数 N 回\", \"observations: N\", or a wc -l / grep / rg command) but the decision log shows no tool call by that subagent in this session within the last MAYNAE_PEER_TAIL_HOURS hours (default 6), peer-guard stops the turn at its end and names the subagent and the claim. The check is made when the subagent returns, and a claim with no tool call behind it is saved. The decision log is read from its end. If MAYNAE_PEER_TAIL_MAX bytes (1 GiB by default) are read before the cut-off time is reached, the gate records that it cannot tell and does not stop the turn.",
    "ja": "maynae の体（subagent。道具を使わない blind-reader と drafter を除く）が観測をしたと書いた報告（「観測回数 N 回」「observations: N」、wc -l・grep・rg の命令）を返したのに、判定の記録にその体がこのセッションで道具を呼んだ行が直近 MAYNAE_PEER_TAIL_HOURS 時間（既定 6）の中に無ければ、peer-guard はターンの終わりにそのターンを止め、体の名前と申告を示す。この突き合わせは体が返った時に行い、道具の呼び出しが無ければ申告を控える。判定の記録は後ろから読む。区切りの時刻に着く前に MAYNAE_PEER_TAIL_MAX バイト（既定 1 GiB）を読み切ったら、判じられないと記録に残し、止めない。"
@@ -1648,10 +1652,11 @@
     "P-TRANSCRIPTSHAPE",
     "P-HOSTTOOLS",
     "P-TRANSCRIPTWRITER",
-    "P-QUEUED"
+    "P-QUEUED",
+    "X-04"
    ],
-   "en": "peer-guard notes which heavy runtimes (qemu-system, vfkit, colima, podman, OrbStack, Docker, VirtualBox) are running when the session starts and at each turn end. If a new one is running at the end of a turn, it stops the turn and asks for it to be stopped, unless the final reply contains `allow VM` (recorded in the decision log).",
-   "ja": "peer-guard は、会話の始めとターンの終わりごとに、重い実行系（qemu-system・vfkit・colima・podman・OrbStack・Docker・VirtualBox）のどれが走っているかを控える。ターンの終わりに前より増えたものが走っていれば、そのターンを止めて、止めてから終わるよう求める。最後の返事に `allow VM` と書けば通し、判定の記録に残す。"
+   "en": "peer-guard notes which heavy runtimes (qemu-system, vfkit, colima, podman, OrbStack, Docker, VirtualBox) are running when the session starts and at each turn end. If a new one is running at the end of a turn, it stops the turn and asks for it to be stopped, unless the final reply contains `allow VM` (recorded in the decision log). If ps cannot be run it does not judge, lets the turn end, and records that.",
+   "ja": "peer-guard は、会話の始めとターンの終わりごとに、重い実行系（qemu-system・vfkit・colima・podman・OrbStack・Docker・VirtualBox）のどれが走っているかを控える。ターンの終わりに前より増えたものが走っていれば、そのターンを止めて、止めてから終わるよう求める。最後の返事に `allow VM` と書けば通し、判定の記録に残す。ps を起こせなければ判じずに通し、判定の記録に残す。"
   },
   {
    "id": "RD-112",
@@ -1805,7 +1810,8 @@
     "P-GATETIMEOUT",
     "ST-015",
     "ST-050",
-    "ST-052"
+    "ST-052",
+    "ST-051"
    ],
    "en": "The messages gates show (stops, notices and crash messages) come from data/gate_messages.json, whose entries have Japanese and English. The language is chosen from MAYNAE_LANG, then LC_ALL, LC_MESSAGES and LANG (Japanese when the value starts with \"ja\"), and English otherwise. When the table cannot be read, the gate still stops, with a short message in the chosen language that says the table could not be read.",
    "ja": "門が人に見せる文（止める文・知らせ・門が落ちたときの文）は data/gate_messages.json の表から引き、表の項目は日本語と英語の両方を持つ。言語は MAYNAE_LANG、次に LC_ALL・LC_MESSAGES・LANG の順に見て（値が「ja」で始まれば日本語）、どれも無ければ英語にする。表が読めないときも門は止め、選んだ言語の短い文で、表が読めなかったと書く。"
@@ -2079,7 +2085,8 @@
     "P-PREDENY",
     "P-STOPBLOCK",
     "P-TRANSCRIPTPATH",
-    "P-TRANSCRIPTSHAPE"
+    "P-TRANSCRIPTSHAPE",
+    "ST-006"
    ],
    "en": "peer-guard stops a review subagent launch whose task text is not wrapped in <<<TASK … TASK>>>. It does not apply to a subagent that declares a cost below MAYNAE_GATE_COST_KT (100 by default).",
    "ja": "peer-guard は、査読の体に渡す課題文が <<<TASK … TASK>>> で挟まれていなければ、起動を止める。費用の宣言が MAYNAE_GATE_COST_KT（既定 100）より小さい体には掛からない。"
@@ -2130,7 +2137,8 @@
     "P-PREDENY",
     "P-STOPBLOCK",
     "P-TRANSCRIPTPATH",
-    "P-TRANSCRIPTSHAPE"
+    "P-TRANSCRIPTSHAPE",
+    "ST-008"
    ],
    "en": "peer-guard stops the launch when every gatekeeper verdict for the task is older than the limit (6 hours by default, changed with MAYNAE_GATE_TTL_SEC). It does not apply to a subagent that declares a cost below MAYNAE_GATE_COST_KT (100 by default).",
    "ja": "同じ課題文の門番の判定がどれも期限（既定 6 時間、MAYNAE_GATE_TTL_SEC で変えられる）を過ぎていれば、peer-guard は起動を止める。費用の宣言が MAYNAE_GATE_COST_KT（既定 100）より小さい体には掛からない。"
@@ -2363,10 +2371,11 @@
     "P-GATELOADFAIL",
     "P-NODEFAIL",
     "P-HOOKTIMEOUT",
-    "P-GATETIMEOUT"
+    "P-GATETIMEOUT",
+    "X-01"
    ],
-   "en": "When the hook entry itself crashes, it stops the events that can be stopped (PreToolUse, Stop, SubagentStop, UserPromptSubmit) and says why. A Stop entered again and the events after a tool pass, and nothing is stopped under MAYNAE_OBSERVE.",
-   "ja": "門の受け口そのものが落ちたら、止められる行事（PreToolUse・Stop・SubagentStop・UserPromptSubmit）では理由を示して止める。Stop の再入と道具の後は通し、MAYNAE_OBSERVE の下では止めない。"
+   "en": "When the hook entry itself crashes, it stops the events that can be stopped (PreToolUse, Stop, SubagentStop, UserPromptSubmit) and says why. A Stop entered again and the events after a tool pass, and nothing is stopped under MAYNAE_OBSERVE. An input that is not a JSON object is not a crash: the entry point and the gates read it as an empty PreToolUse.",
+   "ja": "門の受け口そのものが落ちたら、止められる行事（PreToolUse・Stop・SubagentStop・UserPromptSubmit）では理由を示して止める。Stop の再入と道具の後は通し、MAYNAE_OBSERVE の下では止めない。標準入力が JSON の object でなければ落ちたとはせず、受け口も門も空の PreToolUse として読む。"
   },
   {
    "id": "RD-161",
@@ -2478,13 +2487,44 @@
    "ja": "巡を数える道具は、MAYNAE_ROUNDS_CORE_PROJECT（CLAUDE_PROJECT_DIR からの道）、次に MAYNAE_ROUNDS_CORE（絶対の道か、plugin の置き場からの道）の順に見て、在る file を使う。どちらの file も無いとき、peer-guard は道具が無いとみなし、pr-guard は CLAUDE_PROJECT_DIR、次に hooks/ の 3 つ上の folder の packages/core/bin/review-rounds.ts を使う。"
   },
   {
-   "en": "The tool that masks the decision log drops the fields listed under drop, and hashes those listed under hash, in the file named by MAYNAE_SEND_CONFIG. Time fields (such as at) are not hashed: they stay as times cut to the minute. To hide one, list it under drop. Fields already dropped or hashed are not loosened by these settings. With an unknown key (other than ones starting with \"_\") it stops and writes nothing.",
+   "en": "The tool that masks the decision log drops the fields listed under drop, and hashes those listed under hash, in the file named by MAYNAE_SEND_CONFIG. Time fields (such as at) are not hashed: they stay as times cut to the minute. To hide one, list it under drop. Fields already dropped or hashed are not loosened by these settings. With an unknown key (other than ones starting with \"_\") it stops and writes nothing. Without MAYNAE_SEND_CONFIG it reads maynae/send.json under XDG_CONFIG_HOME, or under ~/.config when that is not set.",
    "from": [
     "ST-032",
-    "ST-059"
+    "ST-059",
+    "ST-040"
    ],
    "id": "RD-169",
-   "ja": "判定の記録を隠して写す道具は、MAYNAE_SEND_CONFIG の file の drop に挙げた欄を落とし、hash に挙げた欄を hash にする。ただし時刻の欄（at など）は hash にならず、分までの時刻のまま残る。隠すなら drop に挙げる。もとから落とすか hash にする欄は、この設定では緩まない。知らない鍵（「_」で始まる物を除く）が在れば、何も書かずに止まる。"
+   "ja": "判定の記録を隠して写す道具は、MAYNAE_SEND_CONFIG の file の drop に挙げた欄を落とし、hash に挙げた欄を hash にする。ただし時刻の欄（at など）は hash にならず、分までの時刻のまま残る。隠すなら drop に挙げる。もとから落とすか hash にする欄は、この設定では緩まない。知らない鍵（「_」で始まる物を除く）が在れば、何も書かずに止まる。MAYNAE_SEND_CONFIG が無ければ、XDG_CONFIG_HOME（無ければ ~/.config）の maynae/send.json を読む。"
+  },
+  {
+   "en": "peer-guard reads the bodies it guards from agents/ of CLAUDE_PLUGIN_ROOT, or of the folder above hooks/ when that is not set. Bodies that declare tools: are also looked for in ~/.claude/agents, in .claude/agents of the working folder and in agents/ of the folders two and three levels below ~/.claude/plugins (deeper ones, such as cache/<marketplace>/<plugin>/<version>, are not seen). MAYNAE_AGENT_ROOTS (separated by \":\") only adds folders to look in.",
+   "from": [
+    "gate:peer-guard",
+    "ST-002",
+    "ST-043"
+   ],
+   "id": "RD-170",
+   "ja": "peer-guard は、守る体の名を CLAUDE_PLUGIN_ROOT（無ければ hooks/ の上の folder）の agents/ から読む。tools: を宣言した体は、~/.claude/agents・作業の folder の .claude/agents・~/.claude/plugins の 2 段下と 3 段下の folder の agents/ からも探す（cache/<市場>/<plugin>/<版> のように深い所は見ない）。MAYNAE_AGENT_ROOTS（「:」区切り）は探す置き場を足すだけで、減らさない。"
+  },
+  {
+   "en": "node's compile cache is kept in NODE_COMPILE_CACHE, or in node-compile-cache/ beside the decision log when that is not set.",
+   "from": [
+    "gate:dispatch",
+    "ST-042",
+    "node-compile-cache/"
+   ],
+   "id": "RD-171",
+   "ja": "node の翻訳の控えは NODE_COMPILE_CACHE に置く。無ければ、判定の記録と同じ folder の node-compile-cache/ に置く。"
+  },
+  {
+   "en": "push-guard compares a repository written without a host as one on GH_HOST, or on github.com when that is not set. A leading ~name in a path is opened with /bin/sh, and read as written when it cannot be opened.",
+   "from": [
+    "gate:push-guard",
+    "ST-048",
+    "X-06"
+   ],
+   "id": "RD-172",
+   "ja": "push-guard は、ホストを書かない repo の名を GH_HOST（無ければ github.com）の物として比べる。道の頭の ~名前 は /bin/sh で開き、開けなければ書かれたまま読む。"
   }
  ]
 }

@@ -15131,5 +15131,185 @@
   "why": "判じられずに通したことが残らず、見て通したのと見分けられない",
   "by": "maynae",
   "promise": "PRM-599"
+ },
+ {
+  "key": "cacf12184b414aae",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "if (extra) roots.push(...",
+  "replace": "if (extra) roots.splice(0, roots.length, ...",
+  "expect_red": [
+   "TST-3139"
+  ],
+  "why": "足した置き場だけを見て、もとの置き場の体に名前を渡せる",
+  "by": "maynae",
+  "promise": "PRM-600"
+ },
+ {
+  "key": "b688f6b4ce363a9f",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "envInt(\"MAYNAE_GATE_COST_KT\", 100)",
+  "replace": "envInt(\"MAYNAE_GATE_COST_KT\", 100) && 100",
+  "expect_red": [
+   "TST-3140"
+  ],
+  "why": "線を変えても、いつも 100 で切る",
+  "by": "maynae",
+  "promise": "PRM-601"
+ },
+ {
+  "key": "a1f570c77e56470c",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "envInt(\"MAYNAE_GATE_TTL_SEC\", 6 * 3600)",
+  "replace": "envInt(\"MAYNAE_GATE_TTL_SEC\", 6 * 3600) && 6 * 3600",
+  "expect_red": [
+   "TST-3141"
+  ],
+  "why": "期限を変えても、いつも 6 時間まで古い判定を使う",
+  "by": "maynae",
+  "promise": "PRM-602"
+ },
+ {
+  "key": "d940d7f49b2dd031",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "process.env.MAYNAE_PEER_TAIL_HOURS ?? \"6\"",
+  "replace": "\"6\"",
+  "expect_red": [
+   "TST-3142"
+  ],
+  "why": "幅を変えても、いつも 6 時間前まで探す",
+  "by": "maynae",
+  "promise": "PRM-603"
+ },
+ {
+  "key": "b7a920d4d7b630a7",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "process.env.MAYNAE_PUSH_LOOKBACK || \"200\"",
+  "replace": "\"200\"",
+  "expect_red": [
+   "TST-3143"
+  ],
+  "why": "件数を変えても、いつも 200 件を見る",
+  "by": "maynae",
+  "promise": "PRM-604"
+ },
+ {
+  "key": "548f78768db81e4b",
+  "file": "packages/core/hooks/transcript-guard.mts",
+  "find": "  if (env.CLAUDE_CONFIG_DIR) add(join(env.CLAUDE_CONFIG_DIR, \"projects\"));\n",
+  "replace": "",
+  "expect_red": [
+   "TST-3144"
+  ],
+  "why": "設定の folder を移した人の会話の記録に、AI が書ける",
+  "by": "maynae",
+  "promise": "PRM-605"
+ },
+ {
+  "key": "bdaeff7c5082c3de",
+  "file": "packages/core/hooks/lib/gate.mts",
+  "find": "const v = (env[k] ?? \"\")",
+  "replace": "const v = (k === \"LC_MESSAGES\" ? \"\" : env[k] ?? \"\")",
+  "expect_red": [
+   "TST-3145"
+  ],
+  "why": "文の言語を LC_MESSAGES で選んだ人に、別の言語で出る",
+  "by": "maynae",
+  "promise": "PRM-606"
+ },
+ {
+  "key": "01e3ac16eac954d4",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "  } catch { D = {}; }\n",
+  "replace": "  } catch (e) { throw e; }\n",
+  "expect_red": [
+   "TST-3146"
+  ],
+  "why": "読めない入力が 1 つ来ると、受け口が落ちてその回を止める",
+  "by": "maynae",
+  "promise": "PRM-607"
+ },
+ {
+  "key": "9540cefd1652d93b",
+  "file": "packages/core/hooks/compact-note.mts",
+  "find": "(h === \"/\" ? \"/handoff\" : h + \"/handoff\")) roots.push(escapeRe(resolve(handoffDir)));",
+  "replace": "(h === \"/\" ? \"/handoff\" : h + \"/handoff\")) void escapeRe;",
+  "expect_red": [
+   "TST-3147"
+  ],
+  "why": "置き場を変えた人の便が、圧縮の後の書き置きに載らない",
+  "by": "maynae",
+  "promise": "PRM-608"
+ },
+ {
+  "key": "d03c154ca13a1cca",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "process.env.NODE_COMPILE_CACHE || join(dirname(LOG), \"node-compile-cache\")",
+  "replace": "process.env.NODE_COMPILE_CACHE || \"\"",
+  "expect_red": [
+   "TST-3148"
+  ],
+  "why": "控えが残らず、門を呼ぶたびに翻訳し直す",
+  "by": "maynae",
+  "promise": "PRM-609"
+ },
+ {
+  "key": "d03da4f39b99d816",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "  if (grew === null) {\n    record(d, \"skip\", \"vm_undecidable\", {}, {}, \"(stop)\");\n",
+  "replace": "  if (grew === null) {\n",
+  "expect_red": [
+   "TST-3149"
+  ],
+  "why": "数えられずに通したことが残らず、増えていないのと見分けられない",
+  "by": "maynae",
+  "promise": "PRM-610"
+ },
+ {
+  "key": "36dee50378bc3436",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "      if (r.status !== 0 || !r.stdout || r.stdout.startsWith(\"~\")) return p;\n",
+  "replace": "      if (r.status !== 0 || !r.stdout || r.stdout.startsWith(\"~\")) return \"\";\n",
+  "expect_red": [
+   "TST-3150"
+  ],
+  "why": "知らない名前の道が空になり、別の folder を見て判じる",
+  "by": "maynae",
+  "promise": "PRM-611"
+ },
+ {
+  "key": "cb1846c31d577d79",
+  "file": "packages/core/hooks/push-guard.mts",
+  "find": "(process.env.GH_HOST || \"github.com\")",
+  "replace": "(\"github.com\")",
+  "expect_red": [
+   "TST-3151"
+  ],
+  "why": "別のホストを使う人の、同じ repo を別の物と読む",
+  "by": "maynae",
+  "promise": "PRM-612"
+ },
+ {
+  "key": "98b548041843be13",
+  "file": "packages/send/mask_log.ts",
+  "find": "process.env.XDG_CONFIG_HOME || expandUser(\"/.config\")",
+  "replace": "expandUser(\"/.config\")",
+  "expect_red": [
+   "TST-3152"
+  ],
+  "why": "XDG_CONFIG_HOME に置いた「落とす欄」が効かないまま写す",
+  "by": "maynae",
+  "promise": "PRM-613"
+ },
+ {
+  "key": "4f0bb4923ba34ae1",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "export const pluginRoot = (): string => process.env.CLAUDE_PLUGIN_ROOT || ",
+  "replace": "export const pluginRoot = (): string => ",
+  "expect_red": [
+   "TST-3153"
+  ],
+  "why": "Claude Code が渡した plugin の置き場と違う所の体を守る",
+  "by": "maynae",
+  "promise": "PRM-614"
  }
 ]

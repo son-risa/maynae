@@ -26,8 +26,8 @@
    "fail": {
     "look": "断",
     "what": {
-     "ja": "入力の JSON が読めない・受け口が落ちると、止める行事（PreToolUse・Stop・SubagentStop・UserPromptSubmit）では止める（dispatch.mts:215、304-319）。記録が読めないときは門ごとに決まる（読めなければ判じない門が多い）。",
-     "en": "If the input JSON cannot be read or the entry point crashes, stopping events (PreToolUse, Stop, SubagentStop, UserPromptSubmit) stop (dispatch.mts:215, 304-319). When the transcript cannot be read, each gate decides (many skip)."
+     "ja": "入力の JSON が読めなければ、空の PreToolUse として読み、それだけでは止めない。受け口が落ちると、止められる行事（PreToolUse・Stop・SubagentStop・UserPromptSubmit）では止める。記録が読めないときは門ごとに決まる（読めなければ判じない門が多い）。",
+     "en": "An input whose JSON cannot be read is taken as an empty PreToolUse and is not stopped for that. If the entry point crashes, the events that can be stopped (PreToolUse, Stop, SubagentStop, UserPromptSubmit) are stopped. When the transcript cannot be read, it depends on the gate (many do not judge)."
     }
    },
    "exits": [
@@ -187,8 +187,8 @@
    "fail": {
     "look": "通",
     "what": {
-     "ja": "数えられないときは判じない（peer-guard.mts:981 vm_undecidable、heavy-guard.mts:254 unseen）。",
-     "en": "When it cannot count, it does not judge (peer-guard.mts:981 vm_undecidable, heavy-guard.mts:254 unseen)."
+     "ja": "道具を起こせないときは判じずに通し、記録に残す（peer-guard は vm_undecidable、heavy-guard は unseen）。道具が失敗して終わったときは、heavy-guard は同じく unseen を残し、peer-guard は 0 個と読む。",
+     "en": "When the tool cannot be started, it does not judge and records that (vm_undecidable in peer-guard, unseen in heavy-guard). When the tool ends with an error, heavy-guard records unseen as well, and peer-guard reads it as none running."
     }
    },
    "exits": [
@@ -281,8 +281,8 @@
    "fail": {
     "look": "他",
     "what": {
-     "ja": "時間切れは 5 秒。開けないときの扱いは門ごとで、細部は読んでいない。",
-     "en": "The timeout is 5 seconds. What happens when it fails depends on the gate; not read in detail."
+     "ja": "5 秒で時間切れ。開けなければ、書かれたままの道として読む。",
+     "en": "The timeout is 5 seconds. When the name cannot be opened, the path is read as written."
     }
    },
    "exits": [

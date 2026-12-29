@@ -6646,5 +6646,65 @@
  "TST-3138": {
   "name": "(f15) discard-guard lets a discard through when git cannot tell what would be lost, and records that it could not judge / discard-guard は、何が消えるかを git から読めなければ通し、判じられなかったことを記録に残す",
   "runner": "node"
+ },
+ "TST-3139": {
+  "name": "(f16) MAYNAE_AGENT_ROOTS adds folders where bodies that declare tools: are looked for, and takes none away / MAYNAE_AGENT_ROOTS は tools: を宣言した体を探す置き場を足し、減らさない",
+  "runner": "node"
+ },
+ "TST-3140": {
+  "name": "(f17) MAYNAE_GATE_COST_KT moves the cost line under which a body needs no gatekeeper / MAYNAE_GATE_COST_KT は、門番に掛けずに起こせる体の費用の線を動かす",
+  "runner": "node"
+ },
+ "TST-3141": {
+  "name": "(f18) MAYNAE_GATE_TTL_SEC moves how long a gatekeeper's verdict may be used / MAYNAE_GATE_TTL_SEC は、門番の判定を使ってよい長さを動かす",
+  "runner": "node"
+ },
+ "TST-3142": {
+  "name": "(f19) MAYNAE_PEER_TAIL_HOURS moves how far back a tool call of the body is looked for / MAYNAE_PEER_TAIL_HOURS は、体が道具を呼んだ行をどこまで遡って探すかを動かす",
+  "runner": "node"
+ },
+ "TST-3143": {
+  "name": "(f20) MAYNAE_PUSH_LOOKBACK moves how many merges are looked at for the branch being pushed / MAYNAE_PUSH_LOOKBACK は、push する枝を探すマージの数を動かす",
+  "runner": "node"
+ },
+ "TST-3144": {
+  "name": "(f21) with CLAUDE_CONFIG_DIR set, transcript-guard also guards its projects/ / CLAUDE_CONFIG_DIR を置くと、transcript-guard はその projects/ も守る",
+  "runner": "node"
+ },
+ "TST-3145": {
+  "name": "(f22) LC_MESSAGES sets the language of a gate's message after LC_ALL and before LANG / LC_MESSAGES は LC_ALL の次、LANG の前に、門の文の言語を決める",
+  "runner": "node"
+ },
+ "TST-3146": {
+  "name": "(f23) an input that is not JSON is read as an empty PreToolUse: nothing is stopped and nothing crashes / JSON でない入力は空の PreToolUse と読み、止めず、落ちない",
+  "runner": "node"
+ },
+ "TST-3147": {
+  "name": "(f24) compact-note lists the letters touched under HANDOFF_DIR as well as under ~/handoff / compact-note は、~/handoff に加えて HANDOFF_DIR の下の触れた便も載せる",
+  "runner": "node"
+ },
+ "TST-3148": {
+  "name": "(f25) node's compile cache goes beside the decision log, or to NODE_COMPILE_CACHE / node の翻訳の控えは判定の記録と同じ folder に置く。NODE_COMPILE_CACHE が在ればそこに置く",
+  "runner": "node"
+ },
+ "TST-3149": {
+  "name": "(f26) when ps cannot be run, peer-guard does not judge the heavy runtimes and says so / ps を起こせなければ、peer-guard は重い実行系を判じず、判じなかったことを記録に残す",
+  "runner": "node"
+ },
+ "TST-3150": {
+  "name": "(f27) push-guard reads ~name as written when /bin/sh does not know the name / push-guard は、/bin/sh が知らない ~名前 を書かれたまま読む",
+  "runner": "node"
+ },
+ "TST-3151": {
+  "name": "(f28) push-guard reads a repository written without a host as one on GH_HOST, or on github.com / push-guard は、ホストの無い repo の名を GH_HOST（無ければ github.com）の物と読む",
+  "runner": "node"
+ },
+ "TST-3152": {
+  "name": "(f29) without MAYNAE_SEND_CONFIG the masking tool reads maynae/send.json under XDG_CONFIG_HOME / MAYNAE_SEND_CONFIG が無ければ、隠して写す道具は XDG_CONFIG_HOME の下の maynae/send.json を読む",
+  "runner": "node"
+ },
+ "TST-3153": {
+  "name": "(f30) peer-guard reads the guarded bodies from agents/ of CLAUDE_PLUGIN_ROOT, or from the folder above hooks/ / peer-guard は守る体の名を CLAUDE_PLUGIN_ROOT の agents/ から読む。無ければ hooks/ の上の folder から読む",
+  "runner": "node"
  }
 }
