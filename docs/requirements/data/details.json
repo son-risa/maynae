@@ -2525,6 +2525,15 @@
    ],
    "id": "RD-172",
    "ja": "push-guard は、ホストを書かない repo の名を GH_HOST（無ければ github.com）の物として比べる。道の頭の ~名前 は /bin/sh で開き、開けなければ書かれたまま読む。"
+  },
+  {
+   "en": "When a gate does not end within 10 seconds, the hook entry signals the children that gate left to end before it leaves, waits a little, and kills only those still there. The stops of the other gates are delivered without waiting for those children.",
+   "from": [
+    "gate:dispatch",
+    "P-GATETIMEOUT"
+   ],
+   "id": "RD-173",
+   "ja": "門が 10 秒で終わらないとき、門の受け口は出る前に、その門が残した子へ終わりの合図を送り、少し待って、まだ居る子だけを強く止める。ほかの門の止めは、その子の終わりを待たずに届く。"
   }
  ]
 }

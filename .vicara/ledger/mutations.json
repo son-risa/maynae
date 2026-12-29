@@ -15311,5 +15311,41 @@
   "why": "Claude Code が渡した plugin の置き場と違う所の体を守る",
   "by": "maynae",
   "promise": "PRM-614"
+ },
+ {
+  "key": "2294da8b99a4a262",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "  if (timedOut) killStragglers();\n",
+  "replace": "",
+  "expect_red": [
+   "TST-3154"
+  ],
+  "why": "時間切れの門が待たせている子が終わるまで、ほかの門の止めも届かない",
+  "by": "maynae",
+  "promise": "PRM-615"
+ },
+ {
+  "key": "609d646187e01129",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "process.kill(k, \"SIGKILL\")",
+  "replace": "process.kill(k, 0)",
+  "expect_red": [
+   "TST-3154"
+  ],
+  "why": "合図を無視する子が 1 つ在るだけで、受け口がその子の終わりまで待つ",
+  "by": "maynae",
+  "promise": "PRM-615"
+ },
+ {
+  "key": "bf1721390b77c686",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "i < 10 && kids.some(alive)",
+  "replace": "i >= 10 && kids.some(alive)",
+  "expect_red": [
+   "TST-3154"
+  ],
+  "why": "合図のすぐ後に強く止め、git の index.lock が残って後の git が止まる",
+  "by": "maynae",
+  "promise": "PRM-615"
  }
 ]

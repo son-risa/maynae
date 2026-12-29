@@ -315,6 +315,25 @@ test("(f9) a gate that is missing, fails while loading, exits non-zero or does n
   assert.ok(isDeny(go(RC_LOST)), "its stop still counts / その門の止めは効く");
 }));
 
+test("(f31) the children a timed-out gate left get a signal to end, and the ones that ignore it are killed; the entry returns in time with the stop of another gate / 時間切れの門が残した子には終わりの合図を送り、無視する子は強く止める。受け口は時間内に返り、ほかの門の止めを届ける", () => withDir((s) => {
+  const { hooks, go } = broken(s);
+  const entry = join(hooks, "dispatch.mts"), src = readFileSync(entry, "utf8"), limit = "PER_GUARD_TIMEOUT_MS = 10_000;";
+  assert.equal(src.split(limit).length, 2, "the limit is 10 seconds / 上限は 10 秒");
+  writeFileSync(entry, src.replace(limit, "PER_GUARD_TIMEOUT_MS = 2_000;"));   // only the wait is shortened / 待つ時間だけを縮める
+  const tidied = join(s, "tidied"), wentOn = join(s, "went-on");
+  //   One child tidies up when told to end, the other ignores it / 1 つは合図で片づけて終わり、もう 1 つは合図を無視する
+  const kids = { "t-tidies": `trap 'sleep 0.05; echo x > "${tidied}"; exit 0' TERM; while :; do sleep 0.05; done`, "t-ignores": `trap '' TERM; sleep 28; echo x > "${wentOn}"` };
+  for (const [g, sh] of Object.entries(kids)) {
+    writeFileSync(join(hooks, `${g}.mts`), `import { spawnSync } from "node:child_process";\nspawnSync("sh", ["-c", ${JSON.stringify(sh)}], { encoding: "utf8", timeout: 40_000, killSignal: "SIGKILL" });\n`);
+  }
+  writeFileSync(join(hooks, "registry.json"), JSON.stringify({ PreToolUse: [...Object.keys(kids), "rc-guard"].map((g) => ({ matcher: "Bash", script: `${g}.mts` })) }));
+  const t0 = Date.now(), out = go(RC_LOST), secs = (Date.now() - t0) / 1000;
+  const row = decisionLog(s, "dispatch").find((r) => r.rule === "killed_stragglers");
+  assert.ok(isDeny(out), `the stop of the other gate is delivered / ほかの門の止めを届ける: ${out}`);
+  assert.ok(secs < 20 && !existsSync(wentOn) && Number(row?.hard) >= 1, `${secs.toFixed(1)} s, row=${JSON.stringify(row)}`);
+  assert.ok(existsSync(tidied), "a child that ends on the signal is given time to tidy up / 合図で終わる子は、片づける間を待つ");
+}));
+
 test("(f10) without the shared part lib/gate.mts no gate is called: the events that can be stopped are stopped, the others pass / 土台の lib/gate.mts が無ければ門を呼ばず、止められる行事では止め、ほかは通す", () => withDir((s) => {
   const { hooks, go, rules } = broken(s);
   rmSync(join(hooks, "lib", "gate.mts"));
