@@ -56,8 +56,8 @@
     "en": "A command's exit status ($?) x read"
    },
    "when": {
-    "ja": "その実行系に無い旗（-c など）を打ち、失敗を `|| echo <数>` のような既定の値で覆うとき。",
-    "en": "A command uses a flag the tool does not have (such as -c) and hides the failure with a default value such as `|| echo <number>`."
+    "ja": "macOS で `pgrep -c`（この pgrep に無い旗）を打ち、失敗を `|| echo <数>` のような既定の値で覆うとき。",
+    "en": "On macOS, a command uses `pgrep -c` (a flag its pgrep does not have) and hides the failure with a default value such as `|| echo <number>`."
    },
    "decision": "止める",
    "opener": {
@@ -208,8 +208,8 @@
     "en": "A remote branch x send (git push)"
    },
    "when": {
-    "ja": "押そうとする枝の遠隔の参照（origin/<枝>）が origin/main の祖先で、もう main に入っているとき。",
-    "en": "The remote ref of the branch (origin/<branch>) is an ancestor of origin/main, so it is already in main."
+    "ja": "押そうとする枝の名が、origin/main の合流の commit の表題（`Merge pull request #N from <所有者>/<枝>`）に在り、もう main に入っているとき。",
+    "en": "The subject of a merge commit on origin/main (`Merge pull request #N from <owner>/<branch>`) carries the name of the branch being pushed, so it is already in main."
    },
    "decision": "止める",
    "opener": {
@@ -989,8 +989,8 @@
     "en": "The conversation transcript x read by a subagent"
    },
    "when": {
-    "ja": "子の体（agent_id の在る呼び出し）が、会話のやりとりが入っている場所を読もうとするとき。",
-    "en": "A subagent (a call with agent_id) tries to read a place that holds the conversation."
+    "ja": "maynae の体（agent_id が在り、守る名前空間に入る体の呼び出し）が、会話のやりとりが入っている場所を読もうとするとき。",
+    "en": "A maynae subagent (a call with agent_id whose type is in the guarded namespace) tries to read a place that holds the conversation."
    },
    "decision": "止める",
    "opener": {
@@ -1281,8 +1281,8 @@
     "en": "A review subagent x launch (Agent)"
    },
    "when": {
-    "ja": "査読の体を起こす課題文が <<<TASK … TASK>>> で挟まれていないとき。",
-    "en": "The task text for a review subagent is not wrapped in <<<TASK … TASK>>>."
+    "ja": "査読の体を起こす課題文が <<<TASK … TASK>>> で挟まれていないとき。費用の宣言が MAYNAE_GATE_COST_KT（既定 100）より小さい体には掛からない。",
+    "en": "The task text for a review subagent is not wrapped in <<<TASK … TASK>>>. It does not apply to a subagent that declares a cost below MAYNAE_GATE_COST_KT (100 by default)."
    },
    "decision": "止める",
    "opener": {
@@ -1316,8 +1316,8 @@
     "en": "A review subagent x launch (Agent)"
    },
    "when": {
-    "ja": "同じ課題文で門番（gatekeeper）を通した記録が無いとき。1 字でも直すと記録は外れる。",
-    "en": "There is no record of the same task text passing the gatekeeper. Changing even one character drops the record."
+    "ja": "同じ課題文で門番（gatekeeper）を通した記録が無いとき。1 字でも直すと記録は外れる。費用の宣言が MAYNAE_GATE_COST_KT（既定 100）より小さい体には掛からない。",
+    "en": "There is no record of the same task text passing the gatekeeper. Changing even one character drops the record. It does not apply to a subagent that declares a cost below MAYNAE_GATE_COST_KT (100 by default)."
    },
    "decision": "止める",
    "opener": {
@@ -1351,8 +1351,8 @@
     "en": "A review subagent x launch (Agent)"
    },
    "when": {
-    "ja": "門番の判定が「起こさない」だったとき。期限内の判定に 1 つでもあれば、後から「起こす」が出ても止める。1 つの文や 1 行に LAUNCH と NO_LAUNCH の両方があれば「起こさない」と読む。",
-    "en": "The gatekeeper's verdict was \"do not launch\". One such verdict still in time stops it, even when \"launch\" comes later. A text or a line with both LAUNCH and NO_LAUNCH counts as \"do not launch\"."
+    "ja": "門番の判定が「起こさない」だったとき。期限内の判定に 1 つでもあれば、後から「起こす」が出ても止める。1 つの文や 1 行に LAUNCH と NO_LAUNCH の両方があれば「起こさない」と読む。費用の宣言が MAYNAE_GATE_COST_KT（既定 100）より小さい体には掛からない。",
+    "en": "The gatekeeper's verdict was \"do not launch\". One such verdict still in time stops it, even when \"launch\" comes later. A text or a line with both LAUNCH and NO_LAUNCH counts as \"do not launch\". It does not apply to a subagent that declares a cost below MAYNAE_GATE_COST_KT (100 by default)."
    },
    "decision": "止める",
    "opener": {
@@ -1386,8 +1386,8 @@
     "en": "A review subagent x launch (Agent)"
    },
    "when": {
-    "ja": "門番の判定が古いとき（時間が経って資料が変わった見込み）。",
-    "en": "The gatekeeper's verdict is old (the material has likely changed)."
+    "ja": "門番の判定が古いとき（時間が経って資料が変わった見込み）。費用の宣言が MAYNAE_GATE_COST_KT（既定 100）より小さい体には掛からない。",
+    "en": "The gatekeeper's verdict is old (the material has likely changed). It does not apply to a subagent that declares a cost below MAYNAE_GATE_COST_KT (100 by default)."
    },
    "decision": "止める",
    "opener": {
@@ -1421,8 +1421,8 @@
     "en": "A review subagent x launch (Agent)"
    },
    "when": {
-    "ja": "門番を 1 回しか通していないとき。判定は揺れるので 2 回求める。",
-    "en": "The gatekeeper has run only once. Verdicts vary, so two runs are required."
+    "ja": "門番を 1 回しか通していないとき。判定は揺れるので 2 回求める。費用の宣言が MAYNAE_GATE_COST_KT（既定 100）より小さい体には掛からない。",
+    "en": "The gatekeeper has run only once. Verdicts vary, so two runs are required. It does not apply to a subagent that declares a cost below MAYNAE_GATE_COST_KT (100 by default)."
    },
    "decision": "止める",
    "opener": {
@@ -1456,8 +1456,8 @@
     "en": "A review subagent x launch (Agent)"
    },
    "when": {
-    "ja": "門番が決めた体の数を超えて起こすとき。",
-    "en": "More subagents are launched than the gatekeeper allowed."
+    "ja": "同じ課題文で、決まった数（2 体）を超えて査読の体を起こすとき。費用の宣言が MAYNAE_GATE_COST_KT（既定 100）より小さい体には掛からない。",
+    "en": "More review subagents are launched for one task text than the fixed limit (2). It does not apply to a subagent that declares a cost below MAYNAE_GATE_COST_KT (100 by default)."
    },
    "decision": "止める",
    "opener": {
@@ -2320,8 +2320,8 @@
     "en": "Traces of checking x add"
    },
    "when": {
-    "ja": "Bash などの実行・取り寄せ・読みの道具が走ったとき、そのターンの帳面に残す（終わりの判定の材料）。",
-    "en": "When a run, fetch or read tool is used, it is written to the turn's notebook (material for the end-of-turn check)."
+    "ja": "Bash などの実行・取り寄せの道具か、切る指定のある読みの道具が走ったとき、そのターンの帳面に残す（終わりの判定の材料）。",
+    "en": "When a run or fetch tool is used, or a read tool with a limit, it is written to the turn's notebook (material for the end-of-turn check)."
    },
    "decision": "記録だけ",
    "opener": {
@@ -2406,8 +2406,8 @@
     "en": "A claim about intent in the reply x end the turn"
    },
    "when": {
-    "ja": "repo の語の file（gate-words.json）が読めないとき。",
-    "en": "The repo's words file (gate-words.json) cannot be read."
+    "ja": "MAYNAE_WORDS_FILE が指す語の file が読めないとき。",
+    "en": "The words file named by MAYNAE_WORDS_FILE cannot be read."
    },
    "decision": "止める",
    "opener": {
@@ -3100,10 +3100,10 @@
     "en": "Text for other people x prompt and check how it is written"
    },
    "when": {
-    "ja": "文書の file を書いたとき・ターンを終えるときに、分かりにくい形を見つけたら挙げる。",
-    "en": "When a document file is written or the turn ends, unclear forms that are found are listed."
+    "ja": "文書の file を書いたとき・ターンを終えるときに、分かりにくい形を見つけたら plain-note/findings.jsonl に書く。何も出さない。",
+    "en": "When a document file is written or the turn ends, unclear forms that are found are written to plain-note/findings.jsonl. Nothing is shown."
    },
-   "decision": "知らせる",
+   "decision": "記録だけ",
    "opener": {
     "who": "無し",
     "word": null,
@@ -3635,8 +3635,8 @@
     "en": "Stall span x count"
    },
    "when": {
-    "ja": "区間が開いている間に人が一言を書くと、承認だけ（黙った止まりの後は進み具合を聞くだけも）なら族の確定として、長さと書き直しの数とともに 1 行残す。何も刷らず、止めない。",
-    "en": "When the person writes while a span is open, a word that only approves (after a silent stop, only asking how it goes too) closes it as a case of the family, with its length and rewrites, in one row. Nothing is printed and nothing is stopped."
+    "ja": "区間が開いている間に人が一言を書くと、承認だけ（黙った止まりの後は進み具合を聞くだけも）なら族の確定として、長さと書き直しの数とともに 1 行残す。何も刷らず、止めない。外す問いの区間は確定にせずに閉じる。",
+    "en": "When the person writes while a span is open, a word that only approves (after a silent stop, only asking how it goes too) closes it as a case of the family, with its length and rewrites, in one row. Nothing is printed and nothing is stopped. A span whose question must be asked closes without counting as a case."
    },
    "decision": "記録だけ",
    "opener": {
@@ -3670,8 +3670,8 @@
     "en": "Stall span x count"
    },
    "when": {
-    "ja": "AskUserQuestion で問いを出すとき、帳面に区間の始まりの印（問いを出した時刻・おすすめの有無・外す問いか）を書き、1 行残す。許しの語・本番・公開・人しか知らない事実・戻せない一手・お金の問いは外す問いとして数える。何も刷らず、止めない。",
-    "en": "When a question is asked with AskUserQuestion, a span's opening mark (the time it was asked, whether an option is recommended, whether it must be asked) goes into the span book and one row is left. Questions on a permission word, production, publishing, a fact only the person knows, a step that cannot be undone or money are counted as ones that must be asked. Nothing is printed and nothing is stopped."
+    "ja": "AskUserQuestion で問いを出すとき、帳面に区間の始まりの印（問いを出した時刻・外す問いか・おすすめが在って外す問いでないか）を書き、1 行残す。許しの語・本番・公開・人しか知らない事実・戻せない一手・お金の問いは外す問いとして数える。何も刷らず、止めない。",
+    "en": "When a question is asked with AskUserQuestion, a span's opening mark (the time it was asked, whether it must be asked, whether it has a recommended option and need not be asked) goes into the span book and one row is left. Questions on a permission word, production, publishing, a fact only the person knows, a step that cannot be undone or money are counted as ones that must be asked. Nothing is printed and nothing is stopped."
    },
    "decision": "記録だけ",
    "opener": {
@@ -3705,8 +3705,8 @@
     "en": "Stall span x count"
    },
    "when": {
-    "ja": "AskUserQuestion に答えが返ると、どの問いもおすすめの選択肢で答えたなら族の確定として、長さと、待つ間に積まれた知らせの数とともに 1 行残す。何も刷らず、止めない。",
-    "en": "When AskUserQuestion is answered, an answer that picks the recommended option for every question closes the span as a case of the family, with its length and the number of notices queued while it waited, in one row. Nothing is printed and nothing is stopped."
+    "ja": "AskUserQuestion に答えが返ると、どの問いもおすすめの選択肢で答えたなら族の確定として、長さと、待つ間に積まれた知らせの数とともに 1 行残す。何も刷らず、止めない。外す問いの区間は確定にせずに閉じる。",
+    "en": "When AskUserQuestion is answered, an answer that picks the recommended option for every question closes the span as a case of the family, with its length and the number of notices queued while it waited, in one row. Nothing is printed and nothing is stopped. A span whose question must be asked closes without counting as a case."
    },
    "decision": "記録だけ",
    "opener": {

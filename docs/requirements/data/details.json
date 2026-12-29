@@ -478,6 +478,7 @@
    "from": [
     "gate:push-guard",
     "R-008",
+    "R-005",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-CWD",
@@ -743,13 +744,14 @@
     "gate:rc-guard",
     "R-001",
     "R-101",
+    "R-002",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-PREDENY",
     "P-OOR-SHELLTEXT"
    ],
-   "en": "rc-guard stops a command that reads `$?` right after a pipe whose last step is a cutting or filtering tool (head, tail, grep, sed, wc, and the like), because `$?` then holds that tool's exit code, not the measured one. It passes when the last step is the tool being measured, when the command uses `pipefail` or the shell's own name for the exit codes of a pipe, and when the `|` is inside quotes. In zsh it stops bash's `PIPESTATUS`, which is empty there, and gives the right name, `pipestatus`; text that zsh does not expand (single quotes, comments, the body of a heredoc with a quoted end word) passes, and so does a command that reads zsh's name beside it.",
-   "ja": "rc-guard は、切る・絞る道具（head・tail・grep・sed・wc など）で終わるパイプのすぐ後ろで `$?` を読む命令を止める。そのとき `$?` は測りたい道具でなく最後の道具の終了値になるため。パイプの最後が測りたい道具そのもののとき・`pipefail` か、その殻でのパイプの終了値の名を使うとき・`|` が引用符の中にあるときは通す。zsh では、空になる bash の名 `PIPESTATUS` を止め、正しい名 `pipestatus` を示す。zsh が展開しない字（単引用・注釈・引用付きの heredoc の本文）と、zsh の名も並べて読む命令は通す。"
+   "en": "rc-guard stops a command that reads `$?` right after a pipe whose last step is a cutting or filtering tool (head, tail, grep, sed, wc, and the like), because `$?` then holds that tool's exit code, not the measured one. It passes when the last step is the tool being measured, when the command uses `pipefail` or the shell's own name for the exit codes of a pipe, and when the `|` is inside quotes. In zsh it stops bash's `PIPESTATUS`, which is empty there, and gives the right name, `pipestatus`; text that zsh does not expand (single quotes, comments, the body of a heredoc with a quoted end word) passes, and so does a command that reads zsh's name beside it. On macOS it also stops a command that hides the failure of `pgrep -c` with a default value such as `|| echo 0`.",
+   "ja": "rc-guard は、切る・絞る道具（head・tail・grep・sed・wc など）で終わるパイプのすぐ後ろで `$?` を読む命令を止める。そのとき `$?` は測りたい道具でなく最後の道具の終了値になるため。パイプの最後が測りたい道具そのもののとき・`pipefail` か、その殻でのパイプの終了値の名を使うとき・`|` が引用符の中にあるときは通す。zsh では、空になる bash の名 `PIPESTATUS` を止め、正しい名 `pipestatus` を示す。zsh が展開しない字（単引用・注釈・引用付きの heredoc の本文）と、zsh の名も並べて読む命令は通す。macOS では、`pgrep -c` の失敗を `|| echo 0` などの既定の値で覆う命令も止める。"
   },
   {
    "id": "RD-53",
@@ -1141,14 +1143,15 @@
    "from": [
     "gate:intent-guard",
     "R-060",
+    "R-062",
     "P-LASTREPLY",
     "P-TRANSCRIPTPATH",
     "P-TRANSCRIPTSHAPE",
     "P-STOPBLOCK",
     "P-STOPONCE"
    ],
-   "en": "When the final reply states the intent of code as a fact (\"上流のバグ\", \"設計の意図\", \"意図的に\", \"設計どおり\", \"想定されている\" …), intent-guard stops the turn unless, in the same turn, a search tool's input named a test, a spec or a control (test, spec, 対照, baseline …). Saying in the reply that it was not checked (\"確かめていない\", \"推測\" …) or writing `allow INTENT` lets it through; both are recorded. Whether the claim is right is not judged.",
-   "ja": "最後の返事でコードの意図を事実として言い切った（「上流のバグ」「設計の意図」「意図的に」「設計どおり」「想定されている」など）のに、同じターンで探す道具の入力に試験・仕様・対照（test・spec・対照・baseline など）が出ていなければ、intent-guard はそのターンを止める。返事に「確かめていない」「推測」などと断るか、`allow INTENT` と書けば通し、どちらも記録に残す。言い切りが正しいかは判定しない。"
+   "en": "When the final reply states the intent of code as a fact (\"上流のバグ\", \"設計の意図\", \"意図的に\", \"設計どおり\", \"想定されている\" …), intent-guard stops the turn unless, in the same turn, a search tool's input named a test, a spec or a control (test, spec, 対照, baseline …). Saying in the reply that it was not checked (\"確かめていない\", \"推測\" …) or writing `allow INTENT` lets it through; both are recorded. Whether the claim is right is not judged. Each time a search tool runs, input that names a test, a spec or a control is noted in the turn's notebook.",
+   "ja": "最後の返事でコードの意図を事実として言い切った（「上流のバグ」「設計の意図」「意図的に」「設計どおり」「想定されている」など）のに、同じターンで探す道具の入力に試験・仕様・対照（test・spec・対照・baseline など）が出ていなければ、intent-guard はそのターンを止める。返事に「確かめていない」「推測」などと断るか、`allow INTENT` と書けば通し、どちらも記録に残す。言い切りが正しいかは判定しない。探す道具が走るたびに、試験・仕様・対照に当たる入力をそのターンの帳面に控える。"
   },
   {
    "id": "RD-80",
@@ -1398,6 +1401,7 @@
    "id": "RD-97",
    "from": [
     "gate:plain-note",
+    "R-080",
     "P-TRANSCRIPTWRITER",
     "P-TRANSCRIPTSHAPE",
     "P-QUEUED",
@@ -1582,6 +1586,7 @@
    "from": [
     "gate:peer-guard",
     "R-071",
+    "R-052",
     "P-AGENTTYPE",
     "P-TOOLINPUT",
     "P-BODYRESULT",
@@ -1592,14 +1597,15 @@
     "P-TRANSCRIPTSHAPE",
     "P-SESSIONID"
    ],
-   "en": "When a maynae subagent (other than blind-reader and drafter, which work without tools) returns a report that claims observations (\"観測回数 N 回\", \"observations: N\", or a wc -l / grep / rg command) but the decision log shows no tool call by that subagent in this session within the last MAYNAE_PEER_TAIL_HOURS hours (default 6), peer-guard stops the turn at its end and names the subagent and the claim.",
-   "ja": "maynae の体（subagent。道具を使わない blind-reader と drafter を除く）が観測をしたと書いた報告（「観測回数 N 回」「observations: N」、wc -l・grep・rg の命令）を返したのに、判定の記録にその体がこのセッションで道具を呼んだ行が直近 MAYNAE_PEER_TAIL_HOURS 時間（既定 6）の中に無ければ、peer-guard はターンの終わりにそのターンを止め、体の名前と申告を示す。"
+   "en": "When a maynae subagent (other than blind-reader and drafter, which work without tools) returns a report that claims observations (\"観測回数 N 回\", \"observations: N\", or a wc -l / grep / rg command) but the decision log shows no tool call by that subagent in this session within the last MAYNAE_PEER_TAIL_HOURS hours (default 6), peer-guard stops the turn at its end and names the subagent and the claim. The check is made when the subagent returns, and a claim with no tool call behind it is saved.",
+   "ja": "maynae の体（subagent。道具を使わない blind-reader と drafter を除く）が観測をしたと書いた報告（「観測回数 N 回」「observations: N」、wc -l・grep・rg の命令）を返したのに、判定の記録にその体がこのセッションで道具を呼んだ行が直近 MAYNAE_PEER_TAIL_HOURS 時間（既定 6）の中に無ければ、peer-guard はターンの終わりにそのターンを止め、体の名前と申告を示す。この突き合わせは体が返った時に行い、道具の呼び出しが無ければ申告を控える。"
   },
   {
    "id": "RD-110",
    "from": [
     "gate:peer-guard",
     "R-039",
+    "R-051",
     "P-AGENTTYPE",
     "P-TOOLINPUT",
     "P-BODYRESULT",
@@ -1609,8 +1615,8 @@
     "P-TRANSCRIPTPATH",
     "P-TRANSCRIPTSHAPE"
    ],
-   "en": "peer-guard keeps the last 60 characters (spaces removed) of each review subagent's returned text. When the clusterer subagent is started on the same task text and its prompt does not contain every one of those tails, peer-guard refuses the start and names the subagents whose text was cut or summarized.",
-   "ja": "peer-guard は、査読の体（subagent）が返した文の最後の 60 字（空白を除く）を控える。同じ課題文で突き合わせの体（clusterer）を起こすとき、その頼みの文に控えた末尾が 1 つでも欠けていれば、peer-guard は起動を止め、文を切ったり要約したりして渡した体の名前を示す。"
+   "en": "peer-guard keeps the last 60 characters (spaces removed) of each review subagent's returned text. When the clusterer subagent is started on the same task text and its prompt does not contain every one of those tails, peer-guard refuses the start and names the subagents whose text was cut or summarized. When the clusterer returns, the kept tails are removed and are not carried over to later starts.",
+   "ja": "peer-guard は、査読の体（subagent）が返した文の最後の 60 字（空白を除く）を控える。同じ課題文で突き合わせの体（clusterer）を起こすとき、その頼みの文に控えた末尾が 1 つでも欠けていれば、peer-guard は起動を止め、文を切ったり要約したりして渡した体の名前を示す。突き合わせの体が返ったら、控えた末尾を消し、次の起動に持ち越さない。"
   },
   {
    "id": "RD-111",
@@ -1708,6 +1714,7 @@
    "from": [
     "gate:peer-guard",
     "R-044",
+    "R-045",
     "P-AGENTTYPE",
     "P-TOOLINPUT",
     "P-BODYRESULT",
@@ -1717,8 +1724,8 @@
     "P-TRANSCRIPTPATH",
     "P-TRANSCRIPTSHAPE"
    ],
-   "en": "When the gatekeeper subagent is started with a `FOLLOWS:` line (the key of the previous round's review record), peer-guard runs the round counter on that record and refuses the start unless the advice is \"continue\". It also refuses, without advice, when the record is missing, has errors, its commit cannot be found, or the counter fails. If no round counter is configured (MAYNAE_ROUNDS_CORE_PROJECT or MAYNAE_ROUNDS_CORE), it lets the start through and records that.",
-   "ja": "門番の体（gatekeeper）を起こす頼みの文に `FOLLOWS:` の行（前の巡の査読の記録の鍵）があれば、peer-guard は巡を数える道具にその記録を通し、助言が「続けてよい」でなければ起動を止める。記録が無い・記録に誤りがある・記録の commit が見つからない・道具が落ちたときも、助言を出さずに止める。巡を数える道具を設定していない（MAYNAE_ROUNDS_CORE_PROJECT・MAYNAE_ROUNDS_CORE が無い）ときは通し、そのことを記録に残す。"
+   "en": "When the gatekeeper subagent is started with a `FOLLOWS:` line (the key of the previous round's review record), peer-guard runs the round counter on that record and refuses the start unless the advice is \"continue\". It also refuses, without advice, when the record is missing, has errors, its commit cannot be found, or the counter fails. If no round counter is configured (MAYNAE_ROUNDS_CORE_PROJECT or MAYNAE_ROUNDS_CORE), it lets the start through and records that. A `CAUSE: ci` line lets a round go on only when a CI failure is confirmed on the commit of a round closed with no findings or on a later one. Otherwise it stops.",
+   "ja": "門番の体（gatekeeper）を起こす頼みの文に `FOLLOWS:` の行（前の巡の査読の記録の鍵）があれば、peer-guard は巡を数える道具にその記録を通し、助言が「続けてよい」でなければ起動を止める。記録が無い・記録に誤りがある・記録の commit が見つからない・道具が落ちたときも、助言を出さずに止める。巡を数える道具を設定していない（MAYNAE_ROUNDS_CORE_PROJECT・MAYNAE_ROUNDS_CORE が無い）ときは通し、そのことを記録に残す。`CAUSE: ci` の行で巡を続けられるのは、指摘 0 で閉じた巡の commit か後の commit の CI が失敗したと確かめられたときだけで、ほかは止める。"
   },
   {
    "id": "RD-117",
@@ -1821,6 +1828,7 @@
    "from": [
     "gate:peer-guard",
     "R-099",
+    "R-053",
     "P-AGENTTYPE",
     "P-TOOLINPUT",
     "P-BODYRESULT",
@@ -1830,8 +1838,8 @@
     "P-TRANSCRIPTPATH",
     "P-TRANSCRIPTSHAPE"
    ],
-   "en": "The verdict of a gatekeeper started in the background is read from its own record, from the text it wrote and from the `message` of SubagentHandback, the tool that hands its report back; the last text with a verdict counts. When the record gives none, the verdict line noted when that gatekeeper ended (SubagentStop) is used. A `VERDICT:` line in the task text, in another tool's input or in another field of SubagentHandback is not a verdict.",
-   "ja": "裏で起こした門番の判定は、門番自身の記録のうち、門番が書いた地の文と、報告を渡す道具 SubagentHandback の `message` から読み、判定のある最後の文を採る。記録から読めなければ、その門番が終わったとき（SubagentStop）に控えた判定の行を使う。課題文・ほかの道具の入力・SubagentHandback のほかの欄にある `VERDICT:` の行は、判定として読まない。"
+   "en": "The verdict of a gatekeeper started in the background is read from its own record, from the text it wrote and from the `message` of SubagentHandback, the tool that hands its report back; the last text with a verdict counts. When the record gives none, the verdict line noted when that gatekeeper ended (SubagentStop) is used. A `VERDICT:` line in the task text, in another tool's input or in another field of SubagentHandback is not a verdict. At SubagentStop the verdict is saved only when exactly one gatekeeper is waiting for a verdict.",
+   "ja": "裏で起こした門番の判定は、門番自身の記録のうち、門番が書いた地の文と、報告を渡す道具 SubagentHandback の `message` から読み、判定のある最後の文を採る。記録から読めなければ、その門番が終わったとき（SubagentStop）に控えた判定の行を使う。課題文・ほかの道具の入力・SubagentHandback のほかの欄にある `VERDICT:` の行は、判定として読まない。SubagentStop で判定を控えるのは、判定を待つ門番がちょうど 1 体のときだけにする。"
   },
   {
    "id": "RD-125",
@@ -1907,6 +1915,417 @@
    ],
    "en": "When a gatekeeper start ends with the PRESEARCH block that peer-guard itself added, peer-guard leaves that block out of the MAYNAE_TASK_MAX_CHARS count and does not add a block again, so the same start sent again passes. It knows its own block by a note kept in its state folder. A block with no note, a changed block, a block followed by more text and a block given to another subagent count as task text.",
    "ja": "門番の起動の文が、peer-guard が自分で足した PRESEARCH の塊で終わっているとき、peer-guard はその塊を MAYNAE_TASK_MAX_CHARS の字数に数えず、塊を足し直さない。同じ起動の打ち直しは通る。自分の足した塊かどうかは、状態の置き場の控えで見分ける。控えの無い塊・字を変えた塊・後ろに文の続く塊・ほかの体に渡した塊は、課題文として数える。"
+  },
+  {
+   "id": "RD-132",
+   "from": [
+    "gate:push-guard",
+    "R-011",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-SHELLTEXT",
+    "P-OOR-SCRIPTFILE"
+   ],
+   "en": "push-guard stops a `gh run rerun` of a pull_request run when the default branch has moved since the run was created. It lets it through when it cannot read the run or the branch.",
+   "ja": "push-guard は、pull_request の走行を `gh run rerun` で走り直そうとし、走行を作った後に本線が進んでいれば止める。走行の種類や本線の動きを読めなければ通す。"
+  },
+  {
+   "id": "RD-133",
+   "from": [
+    "gate:pr-guard",
+    "R-020",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-HUMAN",
+    "P-OOR-SHELLTEXT"
+   ],
+   "en": "pr-guard stops a `gh pr create` whose `-R` names a repository other than the current one, because its content cannot be read here. Outside a git tree it stops `gh pr ready` and `gh pr merge` with `-R` too.",
+   "ja": "pr-guard は、`-R` で今の repo と違う repo を名指した `gh pr create` を止める。その repo の中身をここで読めないため。git の木の外から打った `-R` 付きの `gh pr ready` と `gh pr merge` も止める。"
+  },
+  {
+   "id": "RD-134",
+   "from": [
+    "gate:pr-guard",
+    "R-021",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-CWD",
+    "P-PREDENY",
+    "P-HOSTTOOLS",
+    "P-OOR-HUMAN",
+    "P-OOR-SHELLTEXT"
+   ],
+   "en": "pr-guard stops landing a PR whose HEAD commit is not in this clone.",
+   "ja": "pr-guard は、着地させる PR の HEAD の commit がこの clone に無ければ止める。"
+  },
+  {
+   "id": "RD-135",
+   "from": [
+    "gate:body-guard",
+    "R-024",
+    "P-AGENTID",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-PREDENY"
+   ],
+   "en": "body-guard stops a maynae subagent's call that tries to read the conversation record, including through Bash.",
+   "ja": "body-guard は、maynae の体（subagent）が会話の記録を読もうとする呼び出しを止める。Bash を通す形も止める。"
+  },
+  {
+   "id": "RD-136",
+   "from": [
+    "gate:body-guard",
+    "R-025",
+    "P-AGENTID",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-PREDENY"
+   ],
+   "en": "body-guard stops every tool call by maynae's blind-reader and drafter subagents.",
+   "ja": "body-guard は、maynae の目隠しの読み手（blind-reader）と下書きの読み手（drafter）の道具の呼び出しをすべて止める。"
+  },
+  {
+   "id": "RD-137",
+   "from": [
+    "gate:list-guard",
+    "R-027",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY"
+   ],
+   "en": "list-guard stops any write to the list file named by MAYNAE_LIST, whether by Write, Edit or Bash.",
+   "ja": "list-guard は、MAYNAE_LIST が指す一覧の file への書き込みを、Write・Edit・Bash のどれからでも止める。"
+  },
+  {
+   "id": "RD-138",
+   "from": [
+    "gate:list-guard",
+    "R-028",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY"
+   ],
+   "en": "list-guard stops a Write or Edit that adds a word matching the list's watch pattern but missing from its items. Keeping a word that was already there passes.",
+   "ja": "list-guard は、Write か Edit が、一覧の watch の形に合い items に無い語を新しく書き足すときに止める。前から在る語を残すだけなら通す。"
+  },
+  {
+   "id": "RD-139",
+   "from": [
+    "gate:list-guard",
+    "R-029",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-PREDENY"
+   ],
+   "en": "list-guard does nothing when MAYNAE_LIST is not set. When the list cannot be read or has the wrong shape, it tells you and does not stop.",
+   "ja": "list-guard は、MAYNAE_LIST が無ければ何もしない。一覧が読めないか形が違えば、止めずに知らせる。"
+  },
+  {
+   "id": "RD-140",
+   "from": [
+    "gate:peer-guard",
+    "R-030",
+    "R-031",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE"
+   ],
+   "en": "peer-guard stops launching a review subagent with a name, because a named subagent is put on other subagents' rosters. It also stops a launch with a name when agents/ cannot be read and it cannot tell which subagents are review subagents.",
+   "ja": "peer-guard は、査読の体を name つきで起こすのを止める。名前を付けると、ほかの体の名簿に載るため。agents/ が読めず、どれが査読の体か決められないときも、name つきの起動は止める。"
+  },
+  {
+   "id": "RD-141",
+   "from": [
+    "gate:peer-guard",
+    "R-032",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE"
+   ],
+   "en": "peer-guard stops a review subagent launch whose task text is not wrapped in <<<TASK … TASK>>>. It does not apply to a subagent that declares a cost below MAYNAE_GATE_COST_KT (100 by default).",
+   "ja": "peer-guard は、査読の体に渡す課題文が <<<TASK … TASK>>> で挟まれていなければ、起動を止める。費用の宣言が MAYNAE_GATE_COST_KT（既定 100）より小さい体には掛からない。"
+  },
+  {
+   "id": "RD-142",
+   "from": [
+    "gate:peer-guard",
+    "R-033",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE"
+   ],
+   "en": "peer-guard stops a review subagent launch when there is no gatekeeper verdict for the same task text. Changing even one character makes it a different task. It does not apply to a subagent that declares a cost below MAYNAE_GATE_COST_KT (100 by default).",
+   "ja": "peer-guard は、同じ課題文で門番（gatekeeper）の判定の記録が無ければ、査読の体の起動を止める。課題文を 1 字でも直すと、別の課題文になる。費用の宣言が MAYNAE_GATE_COST_KT（既定 100）より小さい体には掛からない。"
+  },
+  {
+   "id": "RD-143",
+   "from": [
+    "gate:peer-guard",
+    "R-034",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE"
+   ],
+   "en": "peer-guard stops the launch if any gatekeeper verdict still in time is NO_LAUNCH. A text or line with both LAUNCH and NO_LAUNCH counts as NO_LAUNCH. It does not apply to a subagent that declares a cost below MAYNAE_GATE_COST_KT (100 by default).",
+   "ja": "期限内の門番の判定に NO_LAUNCH が 1 つでもあれば、peer-guard は起動を止める。LAUNCH と NO_LAUNCH を両方並べた文や行は NO_LAUNCH と読む。費用の宣言が MAYNAE_GATE_COST_KT（既定 100）より小さい体には掛からない。"
+  },
+  {
+   "id": "RD-144",
+   "from": [
+    "gate:peer-guard",
+    "R-035",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE"
+   ],
+   "en": "peer-guard stops the launch when every gatekeeper verdict for the task is older than the limit (6 hours by default, changed with MAYNAE_GATE_TTL_SEC). It does not apply to a subagent that declares a cost below MAYNAE_GATE_COST_KT (100 by default).",
+   "ja": "同じ課題文の門番の判定がどれも期限（既定 6 時間、MAYNAE_GATE_TTL_SEC で変えられる）を過ぎていれば、peer-guard は起動を止める。費用の宣言が MAYNAE_GATE_COST_KT（既定 100）より小さい体には掛からない。"
+  },
+  {
+   "id": "RD-145",
+   "from": [
+    "gate:peer-guard",
+    "R-036",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE"
+   ],
+   "en": "peer-guard stops a review subagent launch until there are two gatekeeper verdicts for the same task text. It does not apply to a subagent that declares a cost below MAYNAE_GATE_COST_KT (100 by default).",
+   "ja": "同じ課題文の門番の判定が 2 回分そろうまで、peer-guard は査読の体の起動を止める。費用の宣言が MAYNAE_GATE_COST_KT（既定 100）より小さい体には掛からない。"
+  },
+  {
+   "id": "RD-146",
+   "from": [
+    "gate:peer-guard",
+    "R-037",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE"
+   ],
+   "en": "peer-guard stops a launch that exceeds the set number of review subagents for one task text, which is now two. It does not apply to a subagent that declares a cost below MAYNAE_GATE_COST_KT (100 by default).",
+   "ja": "同じ課題文の査読の体が決めた数を超えると、peer-guard は起動を止める。今の数は 2 体。費用の宣言が MAYNAE_GATE_COST_KT（既定 100）より小さい体には掛からない。"
+  },
+  {
+   "id": "RD-147",
+   "from": [
+    "gate:peer-guard",
+    "R-038",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE"
+   ],
+   "en": "peer-guard stops a launch when the fingerprint on a material tag does not match the task text.",
+   "ja": "peer-guard は、頼みの文の材料の札の指紋が課題文と合わなければ、起動を止める。"
+  },
+  {
+   "id": "RD-148",
+   "from": [
+    "gate:peer-guard",
+    "R-050",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE"
+   ],
+   "en": "When the gatekeeper returns, peer-guard saves its verdict in the state folder under the task fingerprint.",
+   "ja": "門番が返すと、peer-guard はその判定を課題文の指紋ごとに状態の置き場へ控える。"
+  },
+  {
+   "id": "RD-149",
+   "from": [
+    "gate:hearsay-guard",
+    "R-054",
+    "P-LASTREPLY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-STOPBLOCK",
+    "P-STOPONCE"
+   ],
+   "en": "hearsay-guard stops a reply that states a claim from outside as fact when no command was run in the turn. It does not stop when the reply presents it as what someone said.",
+   "ja": "hearsay-guard は、ターンの中で命令を走らせずに、外から届いた話を事実として言い切った返事を止める。出どころを人の話として書けば止めない。"
+  },
+  {
+   "id": "RD-150",
+   "from": [
+    "gate:hearsay-guard",
+    "R-056",
+    "P-LASTREPLY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-STOPBLOCK",
+    "P-STOPONCE"
+   ],
+   "en": "hearsay-guard stops the end of the turn without judging when a words file, such as the repo's gate-words.json, cannot be read.",
+   "ja": "hearsay-guard は、repo の gate-words.json などの語の file が読めなければ、判じずにターンの終わりを止める。"
+  },
+  {
+   "id": "RD-151",
+   "from": [
+    "gate:hearsay-guard",
+    "R-059",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES"
+   ],
+   "en": "hearsay-guard notes in the turn's notebook each run or fetch tool, and each read tool used with a limit.",
+   "ja": "hearsay-guard は、実行・取り寄せの道具と、切る指定のある読みの道具が走るたびに、そのターンの帳面に控える。"
+  },
+  {
+   "id": "RD-152",
+   "from": [
+    "gate:intent-guard",
+    "R-061",
+    "P-LASTREPLY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-STOPBLOCK",
+    "P-STOPONCE"
+   ],
+   "en": "intent-guard stops the end of the turn when the words file named by MAYNAE_WORDS_FILE cannot be read. It does not use the repo's gate-words.json.",
+   "ja": "intent-guard は、MAYNAE_WORDS_FILE の語の file が読めなければ、ターンの終わりを止める。repo の gate-words.json は使わない。"
+  },
+  {
+   "id": "RD-153",
+   "from": [
+    "gate:lang-guard",
+    "R-065",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-AGENTID",
+    "P-PREDENY"
+   ],
+   "en": "With MAYNAE_REPLY_LANG=ja, lang-guard stops the next tool once when the text between tools is in English or Chinese. It does not stop a subagent's tools. Writing `allow LANG` in that text lets the tool through.",
+   "ja": "MAYNAE_REPLY_LANG=ja のとき、道具の合間の文が英語か中国語なら、lang-guard は次の道具を 1 回だけ止める。子の体の道具は止めない。その文に `allow LANG` と書けば止めない。"
+  },
+  {
+   "id": "RD-154",
+   "from": [
+    "gate:lang-guard",
+    "R-066",
+    "P-TOOLINPUT",
+    "P-ADDCONTEXT"
+   ],
+   "en": "With MAYNAE_REPLY_LANG=ja, lang-guard notes an English tool description without stopping. Short descriptions are not checked.",
+   "ja": "MAYNAE_REPLY_LANG=ja のとき、道具の説明が英語なら、lang-guard は止めずに知らせる。短い説明は見ない。"
+  },
+  {
+   "id": "RD-155",
+   "from": [
+    "gate:lang-guard",
+    "R-067",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-ADDCONTEXT"
+   ],
+   "en": "With MAYNAE_REPLY_LANG=ja, after a tool lang-guard notes text between tools that is in English or Chinese, without stopping. It does not when the text itself has `allow LANG`.",
+   "ja": "MAYNAE_REPLY_LANG=ja のとき、道具の後に、合間の文が英語か中国語なら、lang-guard は止めずに知らせる。文の中に `allow LANG` が在れば知らせない。"
+  },
+  {
+   "id": "RD-156",
+   "from": [
+    "gate:cut-note",
+    "R-086",
+    "P-TOOLINPUT",
+    "P-TOOLNAMES",
+    "P-ADDCONTEXT",
+    "P-TOOLRESPONSE",
+    "P-FAILEVENT"
+   ],
+   "en": "cut-note adds a note on what was shown or searched to cuts it did not rewrite and to Grep, Glob, grep -r and rg results, also when the tool fails.",
+   "ja": "cut-note は、書き換えなかった切り方と、Grep・Glob・grep -r・rg の結果に、見た範囲か探した範囲の注記を添える。道具が失敗したときも添える。"
+  },
+  {
+   "id": "RD-157",
+   "from": [
+    "gate:dispatch",
+    "R-090",
+    "P-EVENTS",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL",
+    "P-HOOKTIMEOUT",
+    "P-GATETIMEOUT"
+   ],
+   "en": "When two or more gates block, the hook entry combines their messages into one.",
+   "ja": "2 つ以上の門が止めたら、門の受け口は止める文を 1 つに束ねて返す。"
+  },
+  {
+   "id": "RD-158",
+   "from": [
+    "gate:span-policies",
+    "R-094",
+    "R-096",
+    "P-LASTREPLY",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-TOOLINPUT"
+   ],
+   "en": "span-policies opens a span in its book when a turn ends on a question, or with work left and nothing running. It stops nothing. When a question is asked with AskUserQuestion, span-policies opens a span and records whether it must be asked, such as permission words, publishing or money, and whether it has a recommended option and need not be asked (would_stop).",
+   "ja": "span-policies は、返事が問いで終わるか、仕事が残るのに何も走らせずにターンが終わると、帳面に区間の始まりを書く。何も止めない。AskUserQuestion で問いを出すと、span-policies は区間の始まりを書き、外す問いかと、おすすめが在って外す問いでないか（would_stop）を残す。許しの語・公開・お金などの問いは外す問いにする。"
+  },
+  {
+   "id": "RD-159",
+   "from": [
+    "gate:span-policies",
+    "R-095",
+    "R-097",
+    "P-TOOLINPUT",
+    "P-TOOLRESPONSE",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE"
+   ],
+   "en": "When the person writes an approval-only message while a span is open, span-policies records it as a case of the family, with length and rewrites. After a silent stop, only asking for progress counts too. When every AskUserQuestion question is answered with its recommended option, span-policies records a case of the family, with the length and the number of notices queued while waiting. A span whose question must be asked closes without being recorded as a case.",
+   "ja": "区間が開いている間に人が承認だけの一言を書くと、span-policies は族の確定として長さと書き直しの数を残す。黙った止まりの後は、進み具合を聞くだけの一言も同じ。AskUserQuestion のすべての問いにおすすめの選択肢で答えると、span-policies は族の確定として長さと待つ間の知らせの数を残す。外す問いの区間は、どちらの形でも確定にせずに閉じる。"
   }
  ]
 }
