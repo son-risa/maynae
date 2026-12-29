@@ -79,6 +79,18 @@ Stumble: many end up "manual only". `links.ts` counts "none" and "manual only" a
 
 ## 4. Write the requirement details
 
+### Before reading the holes one by one
+
+A hole is a row or a route that no promise holds; req-tools' `links.ts` counts them. Before anyone reads them one at a time, look for a table that can already close them, such as an upstream's routes with the promises that hold them.
+
+1. Count how many holes the table closes with req-tools' `tablefit.ts`. It writes nothing.
+2. If it closes any, copy the table into the system, with the commit it came from, and name it in `links.json` (`upstream`). `links.json` names one table: if it already names another, merge the two into one file, or the holes the old one closed come back. If the system's list of routes has the method, name that column too (`upstream.method`; `--method` when counting), or a route with another method closes the hole.
+3. Read only what is left. When many promises are left to read, `bundle.ts` groups them so that shared code is read once, `tasktext.ts` checks the task text before it goes to the readers, and `verdicts.ts` checks their answers before any goes into the ledger.
+
+A hole closed this way rests on the upstream's promise, not on a test in this system. In amate-apple, AMATE's table (130 routes with promises) took the holes from 217 to 10, and none of the 207 had to be read.
+
+### Writing them
+
 1. For each row of the seven lists, write in one sentence the behaviour that would hurt if it broke, in English and Japanese. Put the row's id in `from`.
 2. Make each one small enough for one test assertion to turn red.
 3. Start with the operations named in the procedures that have no requirement detail yet (`rules.md`, procedure rule 11).
