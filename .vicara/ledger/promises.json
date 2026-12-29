@@ -5471,5 +5471,22 @@
    "subject": "15 rows of the settings, external systems and data tables had no test for what they say"
   },
   "check": "(f30) peer-guard reads the guarded bodies from agents/ of CLAUDE_PLUGIN_ROOT, or from the folder above hooks/ / peer-guard は守る体の名を CLAUDE_PLUGIN_ROOT の agents/ から読む。無ければ hooks/ の上の folder から読む"
+ },
+ "PRM-615": {
+  "text": "門が 10 秒で終わらないとき、受け口は出る前に、その門が残した子へ終わりの合図を送り、少し待って、まだ居る子だけを強く止める。ほかの門の止めは、その子の終わりを待たずに届く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "5809e22",
+   "date": "2026-12-29",
+   "subject": "The entry's way of ending the children of a timed-out gate had neither a promise nor a test"
+  },
+  "check": "(f31) the children a timed-out gate left get a signal to end, and the ones that ignore it are killed; the entry returns in time with the stop of another gate / 時間切れの門が残した子には終わりの合図を送り、無視する子は強く止める。受け口は時間内に返り、ほかの門の止めを届ける"
  }
 }

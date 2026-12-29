@@ -6706,5 +6706,9 @@
  "TST-3153": {
   "name": "(f30) peer-guard reads the guarded bodies from agents/ of CLAUDE_PLUGIN_ROOT, or from the folder above hooks/ / peer-guard は守る体の名を CLAUDE_PLUGIN_ROOT の agents/ から読む。無ければ hooks/ の上の folder から読む",
   "runner": "node"
+ },
+ "TST-3154": {
+  "name": "(f31) the children a timed-out gate left get a signal to end, and the ones that ignore it are killed; the entry returns in time with the stop of another gate / 時間切れの門が残した子には終わりの合図を送り、無視する子は強く止める。受け口は時間内に返り、ほかの門の止めを届ける",
+  "runner": "node"
  }
 }
