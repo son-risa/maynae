@@ -5073,5 +5073,143 @@
    "subject": "the cap on holes and the marks of places were in the repository, but nothing in CI compared them with the tables"
   },
   "check": "CI: **穴（要件詳細の無い行と門）が上限を超えたか、在処が無いか、行番号が目印とずれた変更を赤にする**（req-tools の links.ts と places.ts を、版を決めて走らせる）"
+ },
+ "PRM-592": {
+  "text": "門の受け口そのものが落ちたら、止められる行事（PreToolUse・Stop・SubagentStop・UserPromptSubmit）では理由を示して止める。Stop の再入と道具の後は通し、MAYNAE_OBSERVE の下では止めない。どの回も判定の記録に残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "8 rows of the decision table had no test for what they say, so no requirement detail could name them"
+  },
+  "check": "(f8) an entry that crashes stops the events that can be stopped; a Stop entered again and the events after a tool pass / 受け口が落ちたら、止められる行事では止める。Stop の再入と道具の後は通す"
+ },
+ "PRM-593": {
+  "text": "門の file が無い・読み込みの段で落ちる（import の失敗・構文の誤り）・0 でない終了値で終わる・10 秒で終わらないとき、受け口は判定の記録に crash の行を残す。それだけでは止めず、ほかの門は走らせ、その止めは効く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "8 rows of the decision table had no test for what they say, so no requirement detail could name them"
+  },
+  "check": "(f9) a gate that is missing, fails while loading, exits non-zero or does not end in time leaves a crash row, stops nothing by itself, and the other gates still run / 門が無い・読み込みの段で落ちる・0 でない終了値・時間内に終わらないとき、crash の行を残し、それだけでは止めず、ほかの門は走る"
+ },
+ "PRM-594": {
+  "text": "土台の hooks/lib/gate.mts が無いとき、受け口は門を 1 つも呼ばず、止められる行事では止め、ほかの行事では通す。どちらも判定の記録に残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "8 rows of the decision table had no test for what they say, so no requirement detail could name them"
+  },
+  "check": "(f10) without the shared part lib/gate.mts no gate is called: the events that can be stopped are stopped, the others pass / 土台の lib/gate.mts が無ければ門を呼ばず、止められる行事では止め、ほかは通す"
+ },
+ "PRM-595": {
+  "text": "MAYNAE_OBSERVE=終わりの日付 の間、受け口は門の止めを止めずに数え、止めたはずの門の名を判定の記録に残す。切れた日付と日付の無い 1 ではふつうに止め、Stop で 1 行残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "8 rows of the decision table had no test for what they say, so no requirement detail could name them"
+  },
+  "check": "(f11) MAYNAE_OBSERVE=END: until END a stop is only counted; a past END or a value without a date stops as usual and leaves a row at Stop / MAYNAE_OBSERVE=終わりの日付: その日までは止めを数えるだけ。切れた日付・日付の無い値はふつうに止め、Stop で 1 行残す"
+ },
+ "PRM-596": {
+  "text": "門の版が前に見た版と違えば、受け口は前の版と今の版を判定の記録に 1 行残し、印を書き換える。同じ版なら書かない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "8 rows of the decision table had no test for what they say, so no requirement detail could name them"
+  },
+  "check": "(f12) when the gates' version differs from the one seen last, one row is written and the mark is updated / 門の版が前に見た版と違えば、1 行残して印を書き換える"
+ },
+ "PRM-597": {
+  "text": "registry.json に載る門はどれも、判じた結果を判定の記録に行として残し、結果の語は 6 語（crash・deny・idle・note・pass・skip）のどれかである",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "8 rows of the decision table had no test for what they say, so no requirement detail could name them"
+  },
+  "check": "(f13) every gate in registry.json leaves a row in the decision log, with one of the six decision words / registry の門はどれも、判定の記録に 6 語のどれかで行を残す"
+ },
+ "PRM-598": {
+  "text": "rc-guard は Stop では何も判じず、判じなかったことを判定の記録に残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "rc-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "8 rows of the decision table had no test for what they say, so no requirement detail could name them"
+  },
+  "check": "(f14) rc-guard at Stop judges nothing and says so in the decision log / rc-guard は Stop では何も判じず、判じなかったことを記録に残す"
+ },
+ "PRM-599": {
+  "text": "discard-guard は、作業の folder が分からない・git が読めないなどで、何が消えるかを読めなければ通し、判じられなかったことを判定の記録に残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "discard-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "8 rows of the decision table had no test for what they say, so no requirement detail could name them"
+  },
+  "check": "(f15) discard-guard lets a discard through when git cannot tell what would be lost, and records that it could not judge / discard-guard は、何が消えるかを git から読めなければ通し、判じられなかったことを記録に残す"
  }
 }

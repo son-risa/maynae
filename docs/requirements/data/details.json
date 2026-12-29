@@ -728,6 +728,7 @@
    "from": [
     "gate:discard-guard",
     "R-012",
+    "R-013",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-CWD",
@@ -735,8 +736,8 @@
     "P-HOSTTOOLS",
     "P-OOR-SHELLTEXT"
    ],
-   "en": "discard-guard stops `git reset --hard`, `git checkout`/`git restore` of paths, `git rm -f` of paths (not with `--cached`), and `git clean -f` when `git status --porcelain` shows uncommitted changes they would throw away (for paths, only within those paths; a `*`, `?` or `[` pattern counts the files it opens to where the command runs, or, when it matches none there or is quoted, the tracked files git matches in the folders below too; with `git reset --hard` or `git clean -f` in the same command, the whole tree), and lists every file. A checkout or restore from another commit also counts the untracked files, ignored ones included, that it writes over (the commit has the same name with other content; a file named without a pattern, and listed by that name in `git status`, is counted without comparing). A folder that stands where the commit has a file can be missed (for example, when a pattern matches it). When git refuses one of the paths, the others are still counted. Each checkout, restore and rm that runs in the session's folder is read, also after a branch switch (`git checkout <commit> && git checkout -- .`). A git call in another folder (`cd <dir>`, `git -C <dir>`) is stopped there when it carries a pattern, and only noted when it does not. Writing `allow DISCARD` in the same command lets it through and is kept in the decision log. `git stash` is not stopped.",
-   "ja": "discard-guard は、`git reset --hard`・道を指した `git checkout`／`git restore`／`git rm -f`（`--cached` は除く）・`git clean -f` を、`git status --porcelain` で未コミットの変更が見つかるとき（道を指したときはその範囲だけ。`*`・`?`・`[` の型は、打った所の file に開くならその file、そこに合う物が無いか引用してあれば、git が下の階層まで当てる追跡中の file。同じ命令に `git reset --hard` か `git clean -f` が在れば木の全体）に止め、消えてしまう file を全部見せる。別の commit を指した checkout・restore は、上書きされる追跡していない file（その commit に同じ名が別の中身で在る物。無視される file も含む。型を使わずに名指しし、`git status` にその名で出る file は中身を比べずに数える）も数える。その commit では file の所に folder が在る形は、見落とすことが在る（例: 型で当てたとき）。git が道の 1 つを断っても、ほかの道は数える。会話の folder で走る checkout・restore・rm は、枝の切り替えの後ろに在る物も 1 つずつ読む（`git checkout <commit> && git checkout -- .`）。別の folder で走る git（`cd <dir>`・`git -C <dir>`）は、型が在ればそこで当てて止め、型が無ければ行を残すだけにする。同じ命令に `allow DISCARD` と書けば通り、そのことは判定の記録に残る。`git stash` は止めない。"
+   "en": "discard-guard stops `git reset --hard`, `git checkout`/`git restore` of paths, `git rm -f` of paths (not with `--cached`), and `git clean -f` when `git status --porcelain` shows uncommitted changes they would throw away (for paths, only within those paths; a `*`, `?` or `[` pattern counts the files it opens to where the command runs, or, when it matches none there or is quoted, the tracked files git matches in the folders below too; with `git reset --hard` or `git clean -f` in the same command, the whole tree), and lists every file. A checkout or restore from another commit also counts the untracked files, ignored ones included, that it writes over (the commit has the same name with other content; a file named without a pattern, and listed by that name in `git status`, is counted without comparing). A folder that stands where the commit has a file can be missed (for example, when a pattern matches it). When git refuses one of the paths, the others are still counted. Each checkout, restore and rm that runs in the session's folder is read, also after a branch switch (`git checkout <commit> && git checkout -- .`). A git call in another folder (`cd <dir>`, `git -C <dir>`) is stopped there when it carries a pattern, and only noted when it does not. Writing `allow DISCARD` in the same command lets it through and is kept in the decision log. `git stash` is not stopped. When it cannot read what would be lost (the working folder is unknown, git cannot be read), it lets the command through and records that it could not judge.",
+   "ja": "discard-guard は、`git reset --hard`・道を指した `git checkout`／`git restore`／`git rm -f`（`--cached` は除く）・`git clean -f` を、`git status --porcelain` で未コミットの変更が見つかるとき（道を指したときはその範囲だけ。`*`・`?`・`[` の型は、打った所の file に開くならその file、そこに合う物が無いか引用してあれば、git が下の階層まで当てる追跡中の file。同じ命令に `git reset --hard` か `git clean -f` が在れば木の全体）に止め、消えてしまう file を全部見せる。別の commit を指した checkout・restore は、上書きされる追跡していない file（その commit に同じ名が別の中身で在る物。無視される file も含む。型を使わずに名指しし、`git status` にその名で出る file は中身を比べずに数える）も数える。その commit では file の所に folder が在る形は、見落とすことが在る（例: 型で当てたとき）。git が道の 1 つを断っても、ほかの道は数える。会話の folder で走る checkout・restore・rm は、枝の切り替えの後ろに在る物も 1 つずつ読む（`git checkout <commit> && git checkout -- .`）。別の folder で走る git（`cd <dir>`・`git -C <dir>`）は、型が在ればそこで当てて止め、型が無ければ行を残すだけにする。同じ命令に `allow DISCARD` と書けば通り、そのことは判定の記録に残る。`git stash` は止めない。何が消えるかを読めなければ（作業の folder が分からない・git が読めない）通し、判じられなかったことを判定の記録に残す。"
   },
   {
    "id": "RD-52",
@@ -745,13 +746,14 @@
     "R-001",
     "R-101",
     "R-002",
+    "R-003",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-PREDENY",
     "P-OOR-SHELLTEXT"
    ],
-   "en": "rc-guard stops a command that reads `$?` right after a pipe whose last step is a cutting or filtering tool (head, tail, grep, sed, wc, and the like), because `$?` then holds that tool's exit code, not the measured one. It passes when the last step is the tool being measured, when the command uses `pipefail` or the shell's own name for the exit codes of a pipe, and when the `|` is inside quotes. In zsh it stops bash's `PIPESTATUS`, which is empty there, and gives the right name, `pipestatus`; text that zsh does not expand (single quotes, comments, the body of a heredoc with a quoted end word) passes, and so does a command that reads zsh's name beside it. On macOS it also stops a command that hides the failure of `pgrep -c` with a default value such as `|| echo 0`.",
-   "ja": "rc-guard は、切る・絞る道具（head・tail・grep・sed・wc など）で終わるパイプのすぐ後ろで `$?` を読む命令を止める。そのとき `$?` は測りたい道具でなく最後の道具の終了値になるため。パイプの最後が測りたい道具そのもののとき・`pipefail` か、その殻でのパイプの終了値の名を使うとき・`|` が引用符の中にあるときは通す。zsh では、空になる bash の名 `PIPESTATUS` を止め、正しい名 `pipestatus` を示す。zsh が展開しない字（単引用・注釈・引用付きの heredoc の本文）と、zsh の名も並べて読む命令は通す。macOS では、`pgrep -c` の失敗を `|| echo 0` などの既定の値で覆う命令も止める。"
+   "en": "rc-guard stops a command that reads `$?` right after a pipe whose last step is a cutting or filtering tool (head, tail, grep, sed, wc, and the like), because `$?` then holds that tool's exit code, not the measured one. It passes when the last step is the tool being measured, when the command uses `pipefail` or the shell's own name for the exit codes of a pipe, and when the `|` is inside quotes. In zsh it stops bash's `PIPESTATUS`, which is empty there, and gives the right name, `pipestatus`; text that zsh does not expand (single quotes, comments, the body of a heredoc with a quoted end word) passes, and so does a command that reads zsh's name beside it. On macOS it also stops a command that hides the failure of `pgrep -c` with a default value such as `|| echo 0`. At Stop it judges nothing and records in the decision log that it did not judge.",
+   "ja": "rc-guard は、切る・絞る道具（head・tail・grep・sed・wc など）で終わるパイプのすぐ後ろで `$?` を読む命令を止める。そのとき `$?` は測りたい道具でなく最後の道具の終了値になるため。パイプの最後が測りたい道具そのもののとき・`pipefail` か、その殻でのパイプの終了値の名を使うとき・`|` が引用符の中にあるときは通す。zsh では、空になる bash の名 `PIPESTATUS` を止め、正しい名 `pipestatus` を示す。zsh が展開しない字（単引用・注釈・引用付きの heredoc の本文）と、zsh の名も並べて読む命令は通す。macOS では、`pgrep -c` の失敗を `|| echo 0` などの既定の値で覆う命令も止める。Stop では何も判じず、判じなかったことを判定の記録に残す。"
   },
   {
    "id": "RD-53",
@@ -1796,6 +1798,7 @@
    "id": "RD-121",
    "from": [
     "gate:dispatch",
+    "R-091",
     "P-EVENTS",
     "P-GATECRASH",
     "P-ENTRYCRASH",
@@ -1804,8 +1807,8 @@
     "P-HOOKTIMEOUT",
     "P-GATETIMEOUT"
    ],
-   "en": "With MAYNAE_OBSERVE_GATES=END:gate,gate (END is a date YYYY-MM-DD), the hook entry does not let the named gates stop anything until that date; each time one of them would have stopped, it writes `observe_gate_pass` to the decision log, and the named gates' rows carry `observe: true`. Other gates stop as usual. If the date is missing, the form is wrong, the date is not a real calendar date or is more than 31 days ahead, or the date has passed, every gate stops as usual and one row is written to the decision log at Stop.",
-   "ja": "MAYNAE_OBSERVE_GATES=終わりの日付:門,門（日付は YYYY-MM-DD）と書くと、門の受け口は、名指しした門をその日付まで止めさせない。名指しの門が止めたはずの回は、判定の記録に `observe_gate_pass` として残し、名指しの門の行には `observe: true` を付ける。ほかの門はふつうに止める。日付が無い・形が違う・暦に無い日付や 31 日より先の日付・日付を過ぎたときは、どの門もふつうに止め、Stop のときに判定の記録に 1 行残す。"
+   "en": "With MAYNAE_OBSERVE_GATES=END:gate,gate (END is a date YYYY-MM-DD), the hook entry does not let the named gates stop anything until that date; each time one of them would have stopped, it writes `observe_gate_pass` to the decision log, and the named gates' rows carry `observe: true`. Other gates stop as usual. If the date is missing, the form is wrong, the date is not a real calendar date or is more than 31 days ahead, or the date has passed, every gate stops as usual and one row is written to the decision log at Stop. With MAYNAE_OBSERVE=END, every gate's stop is only counted until that date; with a past date, or 1 without a date, the gates stop as usual and one row is written at Stop.",
+   "ja": "MAYNAE_OBSERVE_GATES=終わりの日付:門,門（日付は YYYY-MM-DD）と書くと、門の受け口は、名指しした門をその日付まで止めさせない。名指しの門が止めたはずの回は、判定の記録に `observe_gate_pass` として残し、名指しの門の行には `observe: true` を付ける。ほかの門はふつうに止める。日付が無い・形が違う・暦に無い日付や 31 日より先の日付・日付を過ぎたときは、どの門もふつうに止め、Stop のときに判定の記録に 1 行残す。MAYNAE_OBSERVE=終わりの日付 なら、その日までどの門の止めも数えるだけにする。切れた日付や日付の無い 1 ではふつうに止め、Stop のときに 1 行残す。"
   },
   {
    "id": "RD-122",
@@ -2326,6 +2329,85 @@
    ],
    "en": "When the person writes an approval-only message while a span is open, span-policies records it as a case of the family, with length and rewrites. After a silent stop, only asking for progress counts too. When every AskUserQuestion question is answered with its recommended option, span-policies records a case of the family, with the length and the number of notices queued while waiting. A span whose question must be asked closes without being recorded as a case.",
    "ja": "区間が開いている間に人が承認だけの一言を書くと、span-policies は族の確定として長さと書き直しの数を残す。黙った止まりの後は、進み具合を聞くだけの一言も同じ。AskUserQuestion のすべての問いにおすすめの選択肢で答えると、span-policies は族の確定として長さと待つ間の知らせの数を残す。外す問いの区間は、どちらの形でも確定にせずに閉じる。"
+  },
+  {
+   "id": "RD-160",
+   "from": [
+    "gate:dispatch",
+    "R-087",
+    "P-EVENTS",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL",
+    "P-HOOKTIMEOUT",
+    "P-GATETIMEOUT"
+   ],
+   "en": "When the hook entry itself crashes, it stops the events that can be stopped (PreToolUse, Stop, SubagentStop, UserPromptSubmit) and says why. A Stop entered again and the events after a tool pass, and nothing is stopped under MAYNAE_OBSERVE.",
+   "ja": "門の受け口そのものが落ちたら、止められる行事（PreToolUse・Stop・SubagentStop・UserPromptSubmit）では理由を示して止める。Stop の再入と道具の後は通し、MAYNAE_OBSERVE の下では止めない。"
+  },
+  {
+   "id": "RD-161",
+   "from": [
+    "gate:dispatch",
+    "R-088",
+    "P-EVENTS",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL",
+    "P-HOOKTIMEOUT",
+    "P-GATETIMEOUT"
+   ],
+   "en": "When a gate file is missing, fails while loading (a failed import, a syntax error), exits non-zero or does not end within 10 seconds, the hook entry writes a crash row in the decision log. That alone stops nothing; the other gates still run and their stops count.",
+   "ja": "門の file が無い・読み込みの段で落ちる（import の失敗・構文の誤り）・0 でない終了値で終わる・10 秒で終わらないとき、門の受け口は判定の記録に crash の行を残す。それだけでは止めず、ほかの門は走らせ、その止めは効く。"
+  },
+  {
+   "id": "RD-162",
+   "from": [
+    "gate:dispatch",
+    "R-089",
+    "P-EVENTS",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL",
+    "P-HOOKTIMEOUT",
+    "P-GATETIMEOUT"
+   ],
+   "en": "When the shared hooks/lib/gate.mts is missing, the hook entry calls no gate: it stops the events that can be stopped and lets the others pass.",
+   "ja": "土台の hooks/lib/gate.mts が無ければ、門の受け口は門を 1 つも呼ばず、止められる行事では止め、ほかの行事では通す。"
+  },
+  {
+   "id": "RD-163",
+   "from": [
+    "gate:dispatch",
+    "R-092",
+    "P-EVENTS",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL",
+    "P-HOOKTIMEOUT",
+    "P-GATETIMEOUT"
+   ],
+   "en": "Every gate in registry.json leaves its decision as a row in the decision log (<state>/guard.jsonl), with one of six words: crash, deny, idle, note, pass, skip.",
+   "ja": "registry.json に載る門はどれも、判じた結果を判定の記録（<state>/guard.jsonl）に行として残す。結果の語は 6 語（crash・deny・idle・note・pass・skip）のどれか。"
+  },
+  {
+   "id": "RD-164",
+   "from": [
+    "gate:dispatch",
+    "R-093",
+    "P-EVENTS",
+    "P-GATECRASH",
+    "P-ENTRYCRASH",
+    "P-GATELOADFAIL",
+    "P-NODEFAIL",
+    "P-HOOKTIMEOUT",
+    "P-GATETIMEOUT"
+   ],
+   "en": "When the gates' version differs from the one seen last, the hook entry writes the old and new versions as one row and updates the mark (<state>/guard.jsonl.version).",
+   "ja": "門の版が前に見た版と違えば、門の受け口は前の版と今の版を判定の記録に 1 行残し、印（<state>/guard.jsonl.version）を書き換える。"
   }
  ]
 }

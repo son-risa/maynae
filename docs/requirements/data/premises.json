@@ -1012,7 +1012,7 @@
         "code: adapters/claude-code/hooks/dispatch.mts:81 (10 seconds)",
         "code: adapters/claude-code/hooks/dispatch.mts:366",
         "code: adapters/claude-code/hooks/dispatch.mts:262 (killStragglers)",
-        "no test in tests checks the entry's timeout"
+        "test: test_smoke.ts '(f9) a gate that is missing, fails while loading, exits non-zero or does not end in time'"
       ],
       "relies": [
         "dispatch"
@@ -1107,7 +1107,7 @@
       "basis": [
         "code: adapters/claude-code/hooks/dispatch.mts:374",
         "code: adapters/claude-code/hooks/dispatch.mts:350 (missing_script)",
-        "no test in tests names guard_broken"
+        "test: test_smoke.ts '(f9) a gate that is missing, fails while loading, exits non-zero or does not end in time'"
       ],
       "relies": [
         "dispatch"

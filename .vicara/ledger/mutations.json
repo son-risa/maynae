@@ -14939,5 +14939,197 @@
   "why": "行番号がずれていても、CI の中だけで書き直して緑になる",
   "by": "maynae",
   "promise": "PRM-591"
+ },
+ {
+  "key": "12288e4a7f09c25b",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "  if (EVENT === \"Stop\" && STOP_ACTIVE) return emit();\n  if (CLOSE",
+  "replace": "  if (CLOSE",
+  "expect_red": [
+   "TST-3131"
+  ],
+  "why": "受け口が落ちたまま、Stop の再入でも止め続け、ターンを終えられない",
+  "by": "maynae",
+  "promise": "PRM-592"
+ },
+ {
+  "key": "8193dcc4ab605093",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "    return emit(blockJson(say(\"dispatch.crashed\",",
+  "replace": "    return emit((() => \"\")() && blockJson(say(\"dispatch.crashed\",",
+  "expect_red": [
+   "TST-3131"
+  ],
+  "why": "受け口が落ちると、登録した門がまとめて黙って消える",
+  "by": "maynae",
+  "promise": "PRM-592"
+ },
+ {
+  "key": "45ef3b9be043ab5d",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "    record(\"crash\", \"observe_crashed\", { why: why.slice(0, 200) });\n    return emit();",
+  "replace": "    record(\"crash\", \"observe_crashed\", { why: why.slice(0, 200) });",
+  "expect_red": [
+   "TST-3131"
+  ],
+  "why": "観測の旗の下でも、受け口が落ちると止める",
+  "by": "maynae",
+  "promise": "PRM-592"
+ },
+ {
+  "key": "0ccb6fbc94866285",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "record(\"crash\", \"missing_script\", { script }); ",
+  "replace": "",
+  "expect_red": [
+   "TST-3132"
+  ],
+  "why": "門の file が無いことが、どこにも残らない",
+  "by": "maynae",
+  "promise": "PRM-593"
+ },
+ {
+  "key": "d66116cd6431517e",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "record(\"crash\", \"guard_broken\", {",
+  "replace": "record(\"deny\", \"guard_broken\", {",
+  "expect_red": [
+   "TST-3132"
+  ],
+  "why": "落ちた門が、止めた門として数えられる",
+  "by": "maynae",
+  "promise": "PRM-593"
+ },
+ {
+  "key": "ba2b872e5000a96f",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "      record(\"crash\", \"timeout\", { script });\n",
+  "replace": "",
+  "expect_red": [
+   "TST-3132"
+  ],
+  "why": "時間内に終わらない門が、どこにも残らない",
+  "by": "maynae",
+  "promise": "PRM-593"
+ },
+ {
+  "key": "3b504512f4f700c1",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "    finish(blockJson(say(\"dispatch.base_missing\",",
+  "replace": "    finish((() => \"\")() && blockJson(say(\"dispatch.base_missing\",",
+  "expect_red": [
+   "TST-3133"
+  ],
+  "why": "土台が欠けると、どの門も働かないまま黙って通る",
+  "by": "maynae",
+  "promise": "PRM-594"
+ },
+ {
+  "key": "67505fc9199d1c7d",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "    if (!CLOSE_EVENTS.includes(EVENT)) {\n      record(\"skip\", \"base_missing_pass\"",
+  "replace": "    if (false) {\n      record(\"skip\", \"base_missing_pass\"",
+  "expect_red": [
+   "TST-3133"
+  ],
+  "why": "土台が欠けると、止められない行事でも止める文を返す",
+  "by": "maynae",
+  "promise": "PRM-594"
+ },
+ {
+  "key": "b61986d59a459c8f",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "  if (!existsSync(GATE_LIB)) {\n",
+  "replace": "  await Promise.all(scripts.map(runOne));\n  if (!existsSync(GATE_LIB)) {\n",
+  "expect_red": [
+   "TST-3133"
+  ],
+  "why": "土台の無いまま門を呼び、どの門も読み込みで落ちる",
+  "by": "maynae",
+  "promise": "PRM-594"
+ },
+ {
+  "key": "60b3de0216946de7",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "return day <= v ? \"on\" : \"expired\";",
+  "replace": "return \"on\";",
+  "expect_red": [
+   "TST-3134"
+  ],
+  "why": "置き忘れた日付が、いつまでも全部の門の止めを切る",
+  "by": "maynae",
+  "promise": "PRM-595"
+ },
+ {
+  "key": "63dcdc9c7d14afc6",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "if (EVENT === \"Stop\" && OBSERVE_MODE === \"expired\") record(",
+  "replace": "if (false) record(",
+  "expect_red": [
+   "TST-3134"
+  ],
+  "why": "切れた旗が置き去りになっていることが、どこにも出ない",
+  "by": "maynae",
+  "promise": "PRM-595"
+ },
+ {
+  "key": "27f090ecee5c1cca",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "    if (prev === v) return;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-3135"
+  ],
+  "why": "版が同じでも、呼ぶたびに 1 行増える",
+  "by": "maynae",
+  "promise": "PRM-596"
+ },
+ {
+  "key": "baf9a762d7986760",
+  "file": "adapters/claude-code/hooks/dispatch.mts",
+  "find": "    writeFileSync(p, v);\n",
+  "replace": "",
+  "expect_red": [
+   "TST-3135"
+  ],
+  "why": "印が書き換わらず、版が変わった行が呼ぶたびに出る",
+  "by": "maynae",
+  "promise": "PRM-596"
+ },
+ {
+  "key": "7ce747b0314cb324",
+  "file": "packages/core/hooks/payload-guard.mts",
+  "find": "record(d, \"pass\", \"ok\", { subagent_type: sat, who, len: [...p].length });",
+  "replace": "",
+  "expect_red": [
+   "TST-3136"
+  ],
+  "why": "門の 1 つが、判じた結果を残さない",
+  "by": "maynae",
+  "promise": "PRM-597"
+ },
+ {
+  "key": "3764c9ed3630ed33",
+  "file": "packages/core/hooks/rc-guard.mts",
+  "find": "    record(d, \"skip\", \"not_applicable\");\n",
+  "replace": "",
+  "expect_red": [
+   "TST-3137"
+  ],
+  "why": "Stop で動いたことが記録に残らず、呼ばれなかったのと見分けられない",
+  "by": "maynae",
+  "promise": "PRM-598"
+ },
+ {
+  "key": "098c349e4988b5ac",
+  "file": "packages/core/hooks/discard-guard.mts",
+  "find": "if (rows === null) { record(d, \"pass\", \"unknown\", { kinds }); return; }",
+  "replace": "if (rows === null) { return; }",
+  "expect_red": [
+   "TST-3138"
+  ],
+  "why": "判じられずに通したことが残らず、見て通したのと見分けられない",
+  "by": "maynae",
+  "promise": "PRM-599"
  }
 ]

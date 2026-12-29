@@ -3394,10 +3394,10 @@
     "en": "All gates x combine at the entry point"
    },
    "when": {
-    "ja": "門の script が無い・起こせない・10 秒で終わらない・0 でない終了値で終わったとき、その門は落ちたとして扱う。",
-    "en": "A gate script is missing, cannot start, does not finish within 10 seconds, or exits non-zero: that gate is treated as crashed."
+    "ja": "門の script が無い・起こせない・読み込みの段で落ちた・10 秒で終わらない・0 でない終了値で終わったとき。",
+    "en": "A gate script is missing, cannot start, fails while loading, does not finish within 10 seconds, or exits non-zero."
    },
-   "decision": "止める",
+   "decision": "記録だけ",
    "opener": {
     "who": "無し",
     "word": null,
@@ -3408,11 +3408,8 @@
     "find": "record(\"crash\", \"timeout\", { script });"
    },
    "at": "adapters/claude-code/hooks/dispatch.mts:369",
-   "why": "dispatch.mts:81 の時間切れ、350 missing_script・358 spawn_failed・369 timeout・385 guard_broken を crash として記録するのを読んだ。lib/gate.mts:232-268 で落ちた門は止める（PreToolUse は拒否、Stop は差し戻す）",
-   "doubt": {
-    "ja": "Stop の 2 度目（stop_hook_active）は、落ちても差し戻さない見込み（lib/gate.mts:251 の close が stopActive を受ける）。",
-    "en": "On the second Stop (stop_hook_active), a crash likely does not send the turn back (close in lib/gate.mts:251 takes stopActive)."
-   }
+   "why": "dispatch.mts:81 の時間切れ、350 missing_script・358 spawn_failed・369 timeout・385 guard_broken を crash として記録するのを読んだ。走っている間に落ちた門は別で、lib/gate.mts の run が行事に合った形で閉じる（PreToolUse は拒否、Stop は差し戻す）。止めない門は自分で捕まえて何も出さない（P-GATECRASH）",
+   "doubt": null
   },
   {
    "id": "R-089",
@@ -3511,8 +3508,8 @@
     "en": "The decision log x add"
    },
    "when": {
-    "ja": "どの門も、判じた結果（止める・通す・知らせる・判じない・落ちた）を判定の記録（<state>/guard.jsonl）に 1 行足す。",
-    "en": "Every gate adds one row per decision (stop, pass, note, skip, crash) to the decision log (<state>/guard.jsonl)."
+    "ja": "どの門も、判じた結果（止める・通す・知らせる・判じない・落ちた・休み）を判定の記録（<state>/guard.jsonl）に足す。何も見なかった行事では残さない門が在る。",
+    "en": "Every gate adds its decision (stop, pass, note, skip, crash, idle) to the decision log (<state>/guard.jsonl). Some gates leave no row on an event where there was nothing to look at."
    },
    "decision": "記録だけ",
    "opener": {
