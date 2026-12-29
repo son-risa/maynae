@@ -77,8 +77,8 @@
    "fail": {
     "look": "通",
     "what": {
-     "ja": "gh が誤りを返す・時間切れ（8〜25 秒）のときは、多くの規則が判じずに通す（push-guard.mts:502-506・1027）。PR の HEAD が読めないと着地を止める（pr-guard.mts:586）。",
-     "en": "When gh fails or times out (8 to 25 seconds), most rules pass without judging (push-guard.mts:502-506, 1027). If the PR's HEAD cannot be read, landing is stopped (pr-guard.mts:586)."
+     "ja": "gh が誤りを返すか時間切れのときは、多くの規則が判じずに通す。PR の HEAD を読めないときは作業の木の中身で査読の記録を引く。読めた HEAD がこの clone に無ければ、着地を止める。",
+     "en": "When gh fails or times out, most rules pass without judging. If the PR's HEAD cannot be read, the review record is looked up by the contents of the working tree. If the HEAD is read but is not in this clone, landing is stopped."
     }
    },
    "exits": [
@@ -338,8 +338,8 @@
    "fail": {
     "look": "断",
     "what": {
-     "ja": "道具が動かないと巡を止める（peer-guard.mts:1258 round_crash）。道具が無いと知らせるだけで止めない（peer-guard.mts:1216）。",
-     "en": "If the tool fails, the round is stopped (peer-guard.mts:1258 round_crash). If the tool is missing, it only notes it (peer-guard.mts:1216)."
+     "ja": "道具が動かないと巡を止める（round_crash）。道具が無いと、記録に残すだけで止めない（round_core_missing）。",
+     "en": "If the tool fails, the round is stopped (round_crash). If the tool is missing, it is only recorded (round_core_missing)."
     }
    },
    "exits": [

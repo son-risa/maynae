@@ -26,6 +26,11 @@
   "key": "NF",
   "manual": "manual"
  },
+ "settled": {
+  "file": "docs/requirements/data/config.json",
+  "key": "ND",
+  "reason": "ja"
+ },
  "lists": [
   {
    "name": "判定の表",
@@ -114,5 +119,5 @@
   ],
   "names": []
  },
- "holesMax": 61
+ "holesMax": 16
 }

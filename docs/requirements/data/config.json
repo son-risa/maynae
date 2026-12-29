@@ -216,6 +216,21 @@
    "en": "README_ja.md describes allow DISCARD, MAIN, NOREVIEW and VM as a person's word, but the code reads the command or reply text. The opener column follows the code; the mismatch is in doubt."
   }
  },
+ "ND": [
+  {"id": "ST-017", "ja": "試験のための摘み。1 度に読む大きさだけを変え、写しの中身は変えない", "en": "A knob for tests: it changes only how much is read at a time, not what is written"},
+  {"id": "ST-034", "ja": "stall-watch をわざと落とす、試験のための摘み", "en": "A knob for tests that makes stall-watch crash on purpose"},
+  {"id": "ST-037", "ja": "走っている重い実行系の一覧に名を足す、試験のための摘み", "en": "A knob for tests that adds names to the list of running heavy runtimes"},
+  {"id": "ST-061", "ja": "人が入れておく前提。maynae のコードは node の版を確かめない", "en": "Something a person installs beforehand; no maynae code checks the version of node"},
+  {"id": "T-00-1", "ja": "人が Node.js を入れる段で、maynae のコードはまだ走らない", "en": "A person installs Node.js; no maynae code runs yet"},
+  {"id": "T-00-2", "ja": "Claude Code の命令で入れる段で、maynae のコードはまだ走らない", "en": "This step uses Claude Code's own commands; no maynae code runs yet"},
+  {"id": "T-00-3", "ja": "人が開き直す段。hooks.json をいつ読むかは Claude Code が決める", "en": "A person restarts; Claude Code decides when hooks.json is read"},
+  {"id": "T-00-4", "ja": "人が環境変数を置く段。それぞれの効き目は設定の行に書いてある", "en": "A person sets environment variables; what each one does is in the settings rows"},
+  {"id": "T-02-1", "ja": "人が一覧の file を書く段。門の読み方は list-guard の要件詳細に書いてある", "en": "A person writes the list file; how the gate reads it is in the requirement details of list-guard"},
+  {"id": "T-02-2", "ja": "人が設定を置いて開き直す段。効き目は list-guard の要件詳細に書いてある", "en": "A person sets the variable and restarts; what it does is in the requirement details of list-guard"},
+  {"id": "T-02-4", "ja": "人が一覧を直す段。AI が書けないことは RD-137 に書いてある", "en": "A person edits the list; that an AI cannot is in RD-137"},
+  {"id": "T-03-3", "ja": "人が判定の記録を読んで数える段", "en": "A person reads the decision log and counts"}
+ ],
+ "_ND": "要件詳細を付けないと決めた行と、その理由",
  "NF": [],
  "_NF": {
   "ja": "非機能要件（NF）はまだ書いていない。links.ts はこの欄が在ることを求めるので、空で置く。0 件は「要らない」ではなく「まだ数えていない」。",

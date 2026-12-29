@@ -750,8 +750,8 @@
    "kind": "infra",
    "default": "無し",
    "effect": {
-    "ja": "試験のための摘み。走っている重い実行系の一覧を差し替える。",
-    "en": "A knob for tests. Replaces the list of running heavy runtimes."
+    "ja": "試験のための摘み。走っている重い実行系の一覧に名を足す（減らすことはできない）。",
+    "en": "A knob for tests. Adds names to the list of running heavy runtimes (it cannot remove any)."
    },
    "reader_mark": {
     "file": "packages/core/hooks/peer-guard.mts",
@@ -990,8 +990,8 @@
    "kind": "infra",
    "default": "無し",
    "effect": {
-    "ja": "秘密の置き場（.netrc など）を探す所を足す。",
-    "en": "Adds a place to look for secret stores (.netrc and so on)."
+    "ja": "curl の設定の file（.curlrc・curlrc）を探す所を足す。",
+    "en": "Adds a place to look for curl's config file (.curlrc, curlrc)."
    },
    "reader_mark": {
     "file": "packages/core/hooks/secret-guard.mts",
@@ -1230,8 +1230,8 @@
    "kind": "infra",
    "default": "Node.js 22.18 以降",
    "effect": {
-    "ja": "門は node で .mts を直に走らせる。古い node では門が落ち、落ちた門は止める。",
-    "en": "Gates run .mts files directly with node. An older node makes gates crash, and a crashed gate stops."
+    "ja": "門は node で .mts を直に走らせるので、.mts を読める版が要る。maynae は版を確かめない。",
+    "en": "Gates run .mts files directly with node, so a version that reads .mts is needed. maynae does not check the version."
    },
    "reader_mark": {
     "file": "README_ja.md",
