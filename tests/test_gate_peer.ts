@@ -75,7 +75,7 @@ writeFileSync(join(FAKE, CORE_REL), 'import { readFileSync } from "node:fs"; imp
   + 'process.stdout.write(JSON.stringify(r.fake === undefined ? undefined : f));\n');
 writeFileSync(join(FAKE, "packages", "core", "bin", "gate-presearch.ts"), 'import { readFileSync } from "node:fs";\n'
   + 'const t = readFileSync(0, "utf8");\n'
-  + 'process.stdout.write(JSON.stringify({ block: /#\\d+/u.test(t) ? "PRESEARCH\\nletter.md:2: PR #4242 の答えは a.py:3 に書いた" : "" }));\n');
+  + 'process.stdout.write(JSON.stringify({ block: /#\\d+/u.test(t) ? "PRESEARCH\\nletter.md:2: PR #4242 の答えは a.py:3 に書いた\\nletter.md:3: " + "い".repeat(150) + "\\nPRESEARCH END" : "" }));\n');
 
 //   Our own HOME, state and decision log: the gate reads ~/.claude/agents and ~/.claude/plugins (条1), so the real ~ is not shown to it.
 //   Each block below names its own folders, as the contract test did
@@ -1230,6 +1230,54 @@ test("peer-guard: **条13: 記録を探す道具が null や rc 1 の {} を返�
   const l = log13();
   assert.ok(outs.every((x) => x[2] === null && !x[1].includes("deny")) && l.split('"presearch_failed"').length - 1 >= 2 && !l.includes("hook_crashed"),
     `出力=${JSON.stringify(outs.map((x) => x[1].slice(0, 80)))} ／ 判定の記録=${l.slice(-200)}`);
+});
+//   Claude Code's auto mode may ask to send the rewritten start again: the block then comes back inside the prompt (2026-12-29) /
+//   auto mode が、書き換えた起動をもう一度打つよう求めることがある。すると塊が課題文に入って戻ってくる
+const T13R = "変更の査読\n" + T12S + "FIRST: a.py\n命題: PR #4242 の門は空の入力で止める ";
+const start13 = (prompt: string, st = "maynae:gatekeeper"): string =>
+  call({ hook_event_name: "PreToolUse", tool_name: "Agent", session_id: "T-t13", cwd: T13, tool_input: { subagent_type: st, prompt, description: "d" } }, env13);
+const again13 = once(() => {
+  const task = T13R + "あ".repeat(3900 - T13R.length);
+  const sent = String(t13(task)[2]?.prompt);
+  return { sent, plain: "<<<TASK " + task + "\nTASK>>>" };
+});
+test("peer-guard: **条13: 門が足した塊ごと打ち直された門番の起動は、塊を字数に数えずに通し、塊を足し直さない**", () => {
+  const { sent } = again13();
+  const out = start13(sent);
+  assert.ok(sent.length > 4000 && sent.endsWith("PRESEARCH END\n") && out.trim() === "", `長さ=${sent.length} ／ 出力=${out.slice(0, 200)}`);
+});
+test("peer-guard: **条13: 門が足したと控えの無い塊・字を変えた塊・後ろに文の続く塊・門番でない体に渡した塊は、課題文の字数に数えて止める**", () => {
+  const { sent, plain } = again13();
+  const outs = {
+    hand: start13(plain + "\n\nPRESEARCH\n" + "あ".repeat(200) + "\nPRESEARCH END\n"),
+    changed: start13(sent.replace("letter.md:2", "letter.md:3")),
+    after: start13(sent + "続き\n"),
+    peer: start13(sent, "maynae:peer"),
+  };
+  for (const [k, o] of Object.entries(outs)) assert.ok(o.includes("characters long (limit 4000)"), `${k}=${o.slice(0, 160)}`);
+});
+test("peer-guard: **条13: 塊を除いても 4000 字を超える課題文は、打ち直しでも止める**", () => {
+  const { sent } = again13();
+  const i = sent.indexOf("\nTASK>>>");
+  const out = start13(sent.slice(0, i) + "あ".repeat(200) + sent.slice(i));
+  const n = sent.slice(0, sent.indexOf("\n\nPRESEARCH\n")).length + 200;
+  assert.ok(n > 4000 && out.includes(`${n} characters long (limit 4000)`), `n=${n} ／ ${out.slice(0, 160)}`);
+});
+test("peer-guard: **条13: 塊に絵文字の半分が残っていても門は落ちず、そのまま戻っても U+FFFD になって戻っても、塊を数えずに通す**", () => {
+  const { plain } = again13();
+  const C = join(T13, "halfcore", "packages", "core", "bin");
+  mkdirSync(C, { recursive: true });
+  writeFileSync(join(C, "review-rounds.ts"), "process.exit(0);\n");
+  writeFileSync(join(C, "gate-presearch.ts"), 'process.stdout.write(JSON.stringify({ block: "PRESEARCH\\nletter.md:2: " + "x".repeat(150) + "\\ud83d\\nPRESEARCH END" }));\n');
+  const env = { ...env13, CLAUDE_PROJECT_DIR: join(T13, "halfcore") };
+  const start = (prompt: string): string => call({ hook_event_name: "PreToolUse", tool_name: "Agent", session_id: "T-t13", cwd: T13,
+    tool_input: { subagent_type: "maynae:gatekeeper", prompt, description: "d" } }, env);
+  const first = start(plain);
+  const block = "PRESEARCH\nletter.md:2: " + "x".repeat(150) + "\ud83d\nPRESEARCH END";
+  const same = start(plain + "\n\n" + block + "\n");
+  const fffd = start(plain + "\n\n" + block.replace("\ud83d", "\uFFFD") + "\n");
+  assert.ok(first.includes("updatedInput") && same.trim() === "" && fffd.trim() === "",
+    `1 回目=${first.slice(0, 80)} ／ そのまま=${same.slice(0, 200)} ／ U+FFFD=${fffd.slice(0, 200)}`);
 });
 
 // ---- written in TS from the start / はじめから TS で書いた検査 ----

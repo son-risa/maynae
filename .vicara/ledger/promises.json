@@ -5022,5 +5022,22 @@
    "subject": "a message sent while a turn runs is recorded as a string or as a list of blocks; an allow in a list was not read, so the gate kept stopping what the person had allowed"
   },
   "check": "ターンの読み方: 途中に送った利用者の発言が塊の並びで書かれていても、文の塊を読む。自動の知らせとほかの会話の並びは数えない"
+ },
+ "PRM-589": {
+  "text": "変更の査読で門番を起こすとき、門が課題文の終わりに足した記録の塊は、同じ起動が打ち直されても 4000 字の数えに入れず、足し直さない。門が足したと控えの無い塊・字の違う塊・後ろに文の続く塊は、課題文として数える",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "05cd6fb",
+   "date": "2026-12-29",
+   "subject": "auto mode asked to send the rewritten gatekeeper start again; the gate counted the block it had added itself and stopped the start as longer than 4000 characters"
+  },
+  "check": "peer-guard: **条13: 門が足した塊ごと打ち直された門番の起動は、塊を字数に数えずに通し、塊を足し直さない**"
  }
 }

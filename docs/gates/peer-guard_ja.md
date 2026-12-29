@@ -23,9 +23,9 @@
 - **止める**（`relay_truncated`）: `clusterer` の課題文に、同じ課題で返ってきた体の本文の尾（空白を除いた末尾 60 字）が無いとき。要約でなく本文を渡してください。
 - **止める**（`foreign_material`）: 課題文の `<<<FOUND hash=…` の札が、この課題のハッシュと違うとき。
 - `gatekeeper` の起動で: 読めない `FOLLOWS:` の行があれば**止めます**（`round_malformed`）。
-- 変更の査読（`SCOPE:` か `FOLLOWS:` の行がある）で: 1〜10 個の file を名指す `FIRST:` の行が無い（`task_no_first`）・diff を貼っている（`task_diff_pasted`）・課題文が `MAYNAE_TASK_MAX_CHARS` 字より長い（`task_too_long`）ときに**止めます**。
+- 変更の査読（`SCOPE:` か `FOLLOWS:` の行がある）で: 1〜10 個の file を名指す `FIRST:` の行が無い（`task_no_first`）・diff を貼っている（`task_diff_pasted`）・課題文が `MAYNAE_TASK_MAX_CHARS` 字より長い（`task_too_long`。この門が門番の課題文に足した塊は数えません）ときに**止めます**。
 - 査読の巡（`gatekeeper` の課題文に `FOLLOWS: <記録の鍵>`）。巡を数える道具が設定されているときだけ（設定の節を見てください）、前の巡の記録をその道具に通します。助言が「続けてよい」でない（`round_advice`）・記録に問題がある（`round_problems`）・記録が無い（`round_no_record`）・記録の commit がこの木に無い（`round_other_tree`）・道具が落ちた（`round_crash`）ときに**止めます**。`CAUSE: ci` と書いた巡は、指摘 0 で閉じた巡のあとで、その commit か後の commit の CI が失敗だと `gh` で確かめられたときだけ通します（`round_cause_ci`。確かめられなければ `round_cause_unverified`）。道具が無いときは止めず、`round_core_missing` と記録します。
-- 門番が走る前に、巡を数える道具の隣の手伝いが記録を探し、課題文の後ろに足すことがあります（止めません。`presearch_*`）。
+- 門番が走る前に、巡を数える道具の隣の手伝いが記録を探し、課題文の後ろに足すことがあります（止めません。`presearch_*`）。その塊が終わりに付いたまま同じ起動が打ち直されたとき（Claude Code の auto mode が求めることがあります）は、塊を字数に数えず、足し直しもしません。自分の足した塊かどうかは、状態の置き場の控えで見分けます。手で書いた塊・字を変えた塊・後ろに文の続く塊は、課題文として数えます。
 - `agents/*.md` の `cost_kt` が `MAYNAE_GATE_COST_KT`（100）より小さい体は、ここで通ります（`cheap`）。配っている体では、門番が要るのは `peer`（200）だけです。
 - 費用の高い体は: 課題文が `<<<TASK … TASK>>>` で挟まれていない（`no_marker`）・そのハッシュの門番の判定が無い（`no_verdict`）・最後の判定か、`MAYNAE_GATE_TTL_SEC` の期限内の判定のどれか 1 つが `LAUNCH` でない（`no_launch`。後から `LAUNCH` が出ても消えません）・判定が全部 `MAYNAE_GATE_TTL_SEC` より古い（`stale`）・新しい `LAUNCH` が 2 つ無い（`need_second`）・この課題ですでに 2 体を起こした（`over_bodies`）ときに**止めます**。課題文を 1 字でも変えると、ハッシュが変わります。
 
