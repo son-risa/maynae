@@ -230,7 +230,8 @@
     "P-TOOLNAMES",
     "P-PREDENY",
     "P-OOR-SHELLTEXT",
-    "P-OOR-SCRIPTFILE"
+    "P-OOR-SCRIPTFILE",
+    "ST-049"
    ],
    "en": "secret-guard relaxes nothing at curl's URL position when the command has --proto-default (or --proto-default=) or -K / --config (also inside a short flag cluster). Unless the first word after curl is -q or --disable, it also relaxes nothing when a curl config file ($CURL_HOME, $XDG_CONFIG_HOME, ~/.config or ~, named .curlrc or curlrc) has any line other than comments (#) and blank lines (including -K lines and url = lines), or cannot be read.",
    "ja": "secret-guard は、curl に --proto-default（--proto-default= も）か -K・--config（短い旗の束の中も）があれば、URL の位置を何も緩めない。curl の後ろの最初の語が -q・--disable でなければ、設定の file（$CURL_HOME・$XDG_CONFIG_HOME・~/.config・~ の .curlrc と curlrc）に註（#）と空行のほかの行が 1 行でもあるとき（-K の行や url = の行も含む）か、その file を読めないときも、何も緩めない。"
@@ -718,10 +719,11 @@
     "P-TOOLINPUT",
     "P-TRANSCRIPTS",
     "P-HOSTTOOLS",
-    "P-OOR-HUMAN"
+    "P-OOR-HUMAN",
+    "ST-062"
    ],
-   "en": "When a `gh pr merge` passes pr-guard with `MAYNAE_APPROVAL='<words of the owner>'` in front, the gate looks for the words only in the lines a person typed in the transcript (not in what the person pasted), and keeps the line, its time, the session, the PR and its HEAD in a file on this machine. The note it gives for the PR holds the time, the session and the HEAD, never the words. A merge with no words, with words that are not found, or whose transcript cannot be read is only counted in the decision log; this rule never stops a merge. The PR number is read from the words of that merge step alone: a word of the next command, a mark in quotes, an empty body or the digit of a redirect is never taken for it. With several merges in one command each gets its own row, and the HEAD of the second and later ones may be empty.",
-   "ja": "`MAYNAE_APPROVAL='<オーナーの言葉>'` を前に付けた `gh pr merge` が pr-guard を通るとき、門は、その言葉を会話の記録の、人が打った行（貼った文は除く）からだけ探し、その行・時刻・会話・PR・HEAD を手元の file に残す。PR に載せるために知らせる 1 行には、時刻・会話・HEAD だけを入れ、言葉は入れない。言葉を指していない・見つからない・会話の記録が読めない合流は、判定の記録に数えるだけで、この規則で合流を止めることはない。 PR の番号は、その合流の段の語だけから読み、後ろの命令の語・引用の中の記号・空の本文・転送の数を番号と取り違えない。1 つの命令に合流が並べば段ごとに 1 行を残し、2 つ目より後の HEAD は空のことがある。"
+   "en": "When a `gh pr merge` passes pr-guard with `MAYNAE_APPROVAL='<words of the owner>'` in front, the gate looks for the words only in the lines a person typed in the transcript (not in what the person pasted), and keeps the line, its time, the session, the PR and its HEAD in a file on this machine. The note it gives for the PR holds the time, the session and the HEAD, never the words. A merge with no words, with words that are not found, or whose transcript cannot be read is only counted in the decision log; this rule never stops a merge. The PR number is read from the words of that merge step alone: a word of the next command, a mark in quotes, an empty body or the digit of a redirect is never taken for it. With several merges in one command each gets its own row, and the HEAD of the second and later ones may be empty. The file is kept in MAYNAE_APPROVAL_DIR, or in <state>/merge when that is not set.",
+   "ja": "`MAYNAE_APPROVAL='<オーナーの言葉>'` を前に付けた `gh pr merge` が pr-guard を通るとき、門は、その言葉を会話の記録の、人が打った行（貼った文は除く）からだけ探し、その行・時刻・会話・PR・HEAD を手元の file に残す。PR に載せるために知らせる 1 行には、時刻・会話・HEAD だけを入れ、言葉は入れない。言葉を指していない・見つからない・会話の記録が読めない合流は、判定の記録に数えるだけで、この規則で合流を止めることはない。 PR の番号は、その合流の段の語だけから読み、後ろの命令の語・引用の中の記号・空の本文・転送の数を番号と取り違えない。1 つの命令に合流が並べば段ごとに 1 行を残し、2 つ目より後の HEAD は空のことがある。この file は MAYNAE_APPROVAL_DIR に置く。無ければ <state>/merge に置く。"
   },
   {
    "id": "RD-51",
@@ -734,7 +736,8 @@
     "P-CWD",
     "P-PREDENY",
     "P-HOSTTOOLS",
-    "P-OOR-SHELLTEXT"
+    "P-OOR-SHELLTEXT",
+    "X-03"
    ],
    "en": "discard-guard stops `git reset --hard`, `git checkout`/`git restore` of paths, `git rm -f` of paths (not with `--cached`), and `git clean -f` when `git status --porcelain` shows uncommitted changes they would throw away (for paths, only within those paths; a `*`, `?` or `[` pattern counts the files it opens to where the command runs, or, when it matches none there or is quoted, the tracked files git matches in the folders below too; with `git reset --hard` or `git clean -f` in the same command, the whole tree), and lists every file. A checkout or restore from another commit also counts the untracked files, ignored ones included, that it writes over (the commit has the same name with other content; a file named without a pattern, and listed by that name in `git status`, is counted without comparing). A folder that stands where the commit has a file can be missed (for example, when a pattern matches it). When git refuses one of the paths, the others are still counted. Each checkout, restore and rm that runs in the session's folder is read, also after a branch switch (`git checkout <commit> && git checkout -- .`). A git call in another folder (`cd <dir>`, `git -C <dir>`) is stopped there when it carries a pattern, and only noted when it does not. Writing `allow DISCARD` in the same command lets it through and is kept in the decision log. `git stash` is not stopped. When it cannot read what would be lost (the working folder is unknown, git cannot be read), it lets the command through and records that it could not judge.",
    "ja": "discard-guard は、`git reset --hard`・道を指した `git checkout`／`git restore`／`git rm -f`（`--cached` は除く）・`git clean -f` を、`git status --porcelain` で未コミットの変更が見つかるとき（道を指したときはその範囲だけ。`*`・`?`・`[` の型は、打った所の file に開くならその file、そこに合う物が無いか引用してあれば、git が下の階層まで当てる追跡中の file。同じ命令に `git reset --hard` か `git clean -f` が在れば木の全体）に止め、消えてしまう file を全部見せる。別の commit を指した checkout・restore は、上書きされる追跡していない file（その commit に同じ名が別の中身で在る物。無視される file も含む。型を使わずに名指しし、`git status` にその名で出る file は中身を比べずに数える）も数える。その commit では file の所に folder が在る形は、見落とすことが在る（例: 型で当てたとき）。git が道の 1 つを断っても、ほかの道は数える。会話の folder で走る checkout・restore・rm は、枝の切り替えの後ろに在る物も 1 つずつ読む（`git checkout <commit> && git checkout -- .`）。別の folder で走る git（`cd <dir>`・`git -C <dir>`）は、型が在ればそこで当てて止め、型が無ければ行を残すだけにする。同じ命令に `allow DISCARD` と書けば通り、そのことは判定の記録に残る。`git stash` は止めない。何が消えるかを読めなければ（作業の folder が分からない・git が読めない）通し、判じられなかったことを判定の記録に残す。"
@@ -812,7 +815,8 @@
     "P-PREDENY",
     "P-HOSTTOOLS",
     "P-OOR-SHELLTEXT",
-    "P-OOR-SCRIPTFILE"
+    "P-OOR-SCRIPTFILE",
+    "X-05"
    ],
    "en": "heavy-guard stops a heavy command when free disk space is below the minimum, and stops a heavy cargo command while another cargo build or test is already running. When it cannot see what it needs (pgrep is missing or fails with an exit code other than 0 or 1, or free space cannot be read), it does not take that as \"nothing running\" or \"enough space\": it lets the command through and writes a note in the decision log.",
    "ja": "heavy-guard は、ディスクの空きが下限より少ないとき重い命令を止め、cargo の build か試験がもう走っているとき次の重い cargo を止める。必要なものが見えないとき（pgrep が無い、または 0 と 1 以外で終わった、空きが読めない）は「走っていない」「空きは足りる」と読まず、止めずに通して判定の記録に note と書く。"
@@ -1061,7 +1065,8 @@
     "P-TRANSCRIPTPATH",
     "P-TRANSCRIPTSHAPE",
     "P-STOPBLOCK",
-    "P-STOPONCE"
+    "P-STOPONCE",
+    "ST-046"
    ],
    "en": "hearsay-guard does not judge a reply rewritten after it stopped the turn (so it never stops forever), but records that it passed it without judging (second_stop). When it asks for a fix, it asks for the whole answer to be rewritten, without dropping its lists or numbers, where only the last message comes back (claude -p, a subagent, or an unknown entry point), and for only one added line about the scope on the interactive screen (Stop with CLAUDE_CODE_ENTRYPOINT=cli), where the stopped answer stays in view.",
    "ja": "hearsay-guard は、止めた後に書き直された返事を判定しない（止め続けないため）。判定せずに通したことは second_stop として記録に残す。直しを頼むときは、最後の文しか返らない場面（claude -p・体（subagent）・入口が分からないとき）では、止められる前の答えの一覧や数を省かずに答えをまるごと書き直すよう頼む。止められた答えが画面に残る対話の画面（CLAUDE_CODE_ENTRYPOINT=cli の Stop）では、範囲の 1 行だけを足すよう頼む。"
@@ -1088,7 +1093,8 @@
     "P-TRANSCRIPTPATH",
     "P-TRANSCRIPTSHAPE",
     "P-STOPBLOCK",
-    "P-STOPONCE"
+    "P-STOPONCE",
+    "ST-013"
    ],
    "en": "For three forms (partial_test_claim, truncated_claim and scope_unstated) hearsay-guard does not stop the turn for now; it keeps the same judgment and writes a note row with tell_only under the same rule name. Nothing is shown on screen unless MAYNAE_HEARSAY_TELL=1, which tells the user the title. Other forms still stop, even in the same reply. With MAYNAE_HEARSAY_STOP=1 these three forms stop as well.",
    "ja": "hearsay-guard は、3 つの形（partial_test_claim・truncated_claim・scope_unstated）では当面ターンを止めない。判定は変えず、同じ規則の名で tell_only を付けた note の行を判定の記録に残す。画面には出さない。MAYNAE_HEARSAY_TELL=1 なら利用者に題を知らせる。ほかの形は、同じ返事の中でも今までどおり止める。MAYNAE_HEARSAY_STOP=1 なら、この 3 つも止める。"
@@ -1180,10 +1186,11 @@
     "P-AGENTID",
     "P-SESSIONID",
     "P-PREDENY",
-    "P-BODYRESULT"
+    "P-BODYRESULT",
+    "ST-010"
    ],
-   "en": "When a SendMessage body is 800 characters or longer (MAYNAE_BELL_MAX), bell-guard stops it unless the body shows where the content is kept: the last 60 characters of a handoff file (spaces ignored) in the handoff folder (HANDOFF_DIR, by default ~/handoff). Write the content in a handoff file and send only a short bell. When there is no handoff folder or no handoff file yet, it lets the message through.",
-   "ja": "SendMessage の本文が 800 字以上（MAYNAE_BELL_MAX で変えられる）のとき、bell-guard は、中身の置き場を示していなければ止める。置き場を示すとは、引き継ぎの file の置き場（HANDOFF_DIR、既定は ~/handoff）にある file の最後の 60 字（空白は見ない）を本文に入れることを言う。中身は引き継ぎの file に書き、メッセージは短い呼び鈴だけにする。置き場が無いか、file が 1 つも無いときは通す。"
+   "en": "When a SendMessage body is 800 characters or longer (MAYNAE_BELL_MAX), bell-guard stops it unless the body shows where the content is kept: the last 60 characters of a handoff file (spaces ignored) in the handoff folder (HANDOFF_DIR, by default ~/handoff). Write the content in a handoff file and send only a short bell. When there is no handoff folder or no handoff file yet, it lets the message through. When MAYNAE_HANDOFF_TOOL (an absolute path, or one from the plugin folder) names a file that exists, the message shows the command line of that tool; otherwise it shows none.",
+   "ja": "SendMessage の本文が 800 字以上（MAYNAE_BELL_MAX で変えられる）のとき、bell-guard は、中身の置き場を示していなければ止める。置き場を示すとは、引き継ぎの file の置き場（HANDOFF_DIR、既定は ~/handoff）にある file の最後の 60 字（空白は見ない）を本文に入れることを言う。中身は引き継ぎの file に書き、メッセージは短い呼び鈴だけにする。置き場が無いか、file が 1 つも無いときは通す。MAYNAE_HANDOFF_TOOL（絶対の道か、plugin の置き場からの道）が在る file を指していれば、止める文にその道具の命令の行を出す。指していなければ出さない。"
   },
   {
    "id": "RD-82",
@@ -1394,7 +1401,8 @@
     "P-GATECRASH",
     "P-ENTRYCRASH",
     "P-GATELOADFAIL",
-    "P-NODEFAIL"
+    "P-NODEFAIL",
+    "ST-022"
    ],
    "en": "When a checking core is available (MAYNAE_PLAIN_CORE, or packages/core next to the plugin) and the user's own message asks for a text to hand to people (a letter, a mail, a message, a notice and the like), plain-note adds a note before the reply: confirm the reader and the use (if they are unknown, ask once with choices), and put the text to hand over in a ```文面:<use> fence. A message that only says \"write\" (書いて), and words inside notices added by the harness or other conversations, do not trigger it. Without a core, plain-note does nothing.",
    "ja": "確かめる芯が使えるとき（MAYNAE_PLAIN_CORE か、plugin の横の packages/core）、利用者自身の発言が人に渡す文（手紙・メール・メッセージ・案内など）の相談なら、plain-note は返事の前に注記を入れる。注記は、読み手と使い道を確かめる（分からなければ選択肢で 1 回だけ聞く）ことと、渡す文面を ```文面:<使い道> の囲みに入れることを促す。「書いて」だけの発言や、ハーネスやほかの会話が入れた知らせの中の語では促さない。芯が無いとき、plain-note は何もしない。"
@@ -1480,7 +1488,9 @@
     "P-TRANSCRIPTSHAPE",
     "P-SAMESESSION",
     "P-TRANSCRIPTPATH",
-    "P-ADDCONTEXT"
+    "P-ADDCONTEXT",
+    "ST-047",
+    "ST-060"
    ],
    "en": "At SessionStart after a start, a resume or a compaction, token-advice reads the auto-compact setting in this order: the environment variable CLAUDE_CODE_AUTO_COMPACT_WINDOW, then autoCompactWindow or env.CLAUDE_CODE_AUTO_COMPACT_WINDOW in the project's .claude/settings.local.json, the project's .claude/settings.json, and ~/.claude/settings.json. Only when no value is found, or the value in effect is over 300,000, does it show the recommended value and how to write it in settings.json, both as a notice to the user and as a note to the model. At 300,000 or less it shows nothing. It never changes a setting.",
    "ja": "token-advice は、起動・再開・圧縮の後の SessionStart で、自動圧縮の設定をこの順に読む。環境変数 CLAUDE_CODE_AUTO_COMPACT_WINDOW、次に project の .claude/settings.local.json、project の .claude/settings.json、~/.claude/settings.json の autoCompactWindow か env.CLAUDE_CODE_AUTO_COMPACT_WINDOW の順。値がどこにも無いか、効く値が 300,000 を超えるときだけ、推奨の値と settings.json の書き方を、利用者向けの知らせとモデル向けの注記の両方で出す。300,000 以下なら何も出さない。設定は変えない。"
@@ -1561,7 +1571,8 @@
     "R-049",
     "P-AGENTTYPE",
     "P-TOOLINPUT",
-    "P-PROMPT"
+    "P-PROMPT",
+    "ST-029"
    ],
    "en": "review-recorder writes a decision log row each time a review is started, and never stops anything. Starting the code-reviewer subagent, the code-review skill, or typing /code-review at the start of a prompt is counted as review_recorded; the peer subagent (names set by MAYNAE_REVIEW_UNNAMED_AGENTS, default peer,maynae:peer) and ultrareview are counted as review_unnamed. Each row carries the repository name and a fingerprint of the tracked files. Other subagents, such as the gatekeeper, and commands quoted later in a prompt are not counted.",
    "ja": "review-recorder は、審査を起こすたびに判定の記録に 1 行を残し、何も止めない。code-reviewer の体（subagent）・code-review のスキル・プロンプトの頭に打った /code-review は review_recorded、peer の体（名前は MAYNAE_REVIEW_UNNAMED_AGENTS で決め、既定は peer,maynae:peer）と ultrareview は review_unnamed として数える。行には repository の名前と、追跡している file の指紋を入れる。門番などほかの体や、プロンプトの後ろの行で引用した命令は数えない。"
@@ -1597,10 +1608,11 @@
     "P-STOPBLOCK",
     "P-TRANSCRIPTPATH",
     "P-TRANSCRIPTSHAPE",
-    "P-SESSIONID"
+    "P-SESSIONID",
+    "ST-021"
    ],
-   "en": "When a maynae subagent (other than blind-reader and drafter, which work without tools) returns a report that claims observations (\"観測回数 N 回\", \"observations: N\", or a wc -l / grep / rg command) but the decision log shows no tool call by that subagent in this session within the last MAYNAE_PEER_TAIL_HOURS hours (default 6), peer-guard stops the turn at its end and names the subagent and the claim. The check is made when the subagent returns, and a claim with no tool call behind it is saved.",
-   "ja": "maynae の体（subagent。道具を使わない blind-reader と drafter を除く）が観測をしたと書いた報告（「観測回数 N 回」「observations: N」、wc -l・grep・rg の命令）を返したのに、判定の記録にその体がこのセッションで道具を呼んだ行が直近 MAYNAE_PEER_TAIL_HOURS 時間（既定 6）の中に無ければ、peer-guard はターンの終わりにそのターンを止め、体の名前と申告を示す。この突き合わせは体が返った時に行い、道具の呼び出しが無ければ申告を控える。"
+   "en": "When a maynae subagent (other than blind-reader and drafter, which work without tools) returns a report that claims observations (\"観測回数 N 回\", \"observations: N\", or a wc -l / grep / rg command) but the decision log shows no tool call by that subagent in this session within the last MAYNAE_PEER_TAIL_HOURS hours (default 6), peer-guard stops the turn at its end and names the subagent and the claim. The check is made when the subagent returns, and a claim with no tool call behind it is saved. The decision log is read from its end. If MAYNAE_PEER_TAIL_MAX bytes (1 GiB by default) are read before the cut-off time is reached, the gate records that it cannot tell and does not stop the turn.",
+   "ja": "maynae の体（subagent。道具を使わない blind-reader と drafter を除く）が観測をしたと書いた報告（「観測回数 N 回」「observations: N」、wc -l・grep・rg の命令）を返したのに、判定の記録にその体がこのセッションで道具を呼んだ行が直近 MAYNAE_PEER_TAIL_HOURS 時間（既定 6）の中に無ければ、peer-guard はターンの終わりにそのターンを止め、体の名前と申告を示す。この突き合わせは体が返った時に行い、道具の呼び出しが無ければ申告を控える。判定の記録は後ろから読む。区切りの時刻に着く前に MAYNAE_PEER_TAIL_MAX バイト（既定 1 GiB）を読み切ったら、判じられないと記録に残し、止めない。"
   },
   {
    "id": "RD-110",
@@ -1724,7 +1736,8 @@
     "P-PREDENY",
     "P-STOPBLOCK",
     "P-TRANSCRIPTPATH",
-    "P-TRANSCRIPTSHAPE"
+    "P-TRANSCRIPTSHAPE",
+    "X-07"
    ],
    "en": "When the gatekeeper subagent is started with a `FOLLOWS:` line (the key of the previous round's review record), peer-guard runs the round counter on that record and refuses the start unless the advice is \"continue\". It also refuses, without advice, when the record is missing, has errors, its commit cannot be found, or the counter fails. If no round counter is configured (MAYNAE_ROUNDS_CORE_PROJECT or MAYNAE_ROUNDS_CORE), it lets the start through and records that. A `CAUSE: ci` line lets a round go on only when a CI failure is confirmed on the commit of a round closed with no findings or on a later one. Otherwise it stops.",
    "ja": "門番の体（gatekeeper）を起こす頼みの文に `FOLLOWS:` の行（前の巡の査読の記録の鍵）があれば、peer-guard は巡を数える道具にその記録を通し、助言が「続けてよい」でなければ起動を止める。記録が無い・記録に誤りがある・記録の commit が見つからない・道具が落ちたときも、助言を出さずに止める。巡を数える道具を設定していない（MAYNAE_ROUNDS_CORE_PROJECT・MAYNAE_ROUNDS_CORE が無い）ときは通し、そのことを記録に残す。`CAUSE: ci` の行で巡を続けられるのは、指摘 0 で閉じた巡の commit か後の commit の CI が失敗したと確かめられたときだけで、ほかは止める。"
@@ -1789,7 +1802,10 @@
     "P-GATELOADFAIL",
     "P-NODEFAIL",
     "P-HOOKTIMEOUT",
-    "P-GATETIMEOUT"
+    "P-GATETIMEOUT",
+    "ST-015",
+    "ST-050",
+    "ST-052"
    ],
    "en": "The messages gates show (stops, notices and crash messages) come from data/gate_messages.json, whose entries have Japanese and English. The language is chosen from MAYNAE_LANG, then LC_ALL, LC_MESSAGES and LANG (Japanese when the value starts with \"ja\"), and English otherwise. When the table cannot be read, the gate still stops, with a short message in the chosen language that says the table could not be read.",
    "ja": "門が人に見せる文（止める文・知らせ・門が落ちたときの文）は data/gate_messages.json の表から引き、表の項目は日本語と英語の両方を持つ。言語は MAYNAE_LANG、次に LC_ALL・LC_MESSAGES・LANG の順に見て（値が「ja」で始まれば日本語）、どれも無ければ英語にする。表が読めないときも門は止め、選んだ言語の短い文で、表が読めなかったと書く。"
@@ -1874,10 +1890,12 @@
     "P-GATELOADFAIL",
     "P-NODEFAIL",
     "P-HOOKTIMEOUT",
-    "P-GATETIMEOUT"
+    "P-GATETIMEOUT",
+    "ST-063",
+    "ST-058"
    ],
-   "en": "MAYNAE_DEFAULTS_FILE names, by an absolute path, a file of MAYNAE_* settings kept outside the plugin. Its values are used for names the environment does not set, before those of data/env-defaults.json; a relative path in MAYNAE_HANDOFF_TOOL, MAYNAE_PLAIN_CORE, MAYNAE_ROUNDS_CORE or MAYNAE_WORDS_FILE is read from the folder of that file. If the path is not absolute, nothing is there, or the content is not a JSON object, one `defaults_file_bad` row per call goes to the decision log and the end of the turn is stopped once with the reason; on re-entry it passes, and no other event is stopped for this.",
-   "ja": "MAYNAE_DEFAULTS_FILE は、plugin の外に置いた MAYNAE_* の設定の file を、絶対の道で名指しする。値は環境に無い名にだけ、data/env-defaults.json より先に使う。MAYNAE_HANDOFF_TOOL・MAYNAE_PLAIN_CORE・MAYNAE_ROUNDS_CORE・MAYNAE_WORDS_FILE の相対の道は、その file の folder から読む。道が絶対でない・そこに何も無い・中身が JSON の object でないときは、呼ぶたびに判定の記録へ `defaults_file_bad` を 1 行残し、ターンの終わりを 1 度だけ理由つきで止める。再入では通し、ほかの行事はこれを理由に止めない。"
+   "en": "MAYNAE_DEFAULTS_FILE names, by an absolute path, a file of MAYNAE_* settings kept outside the plugin. Its values are used for names the environment does not set, before those of data/env-defaults.json; a relative path in MAYNAE_HANDOFF_TOOL, MAYNAE_PLAIN_CORE, MAYNAE_ROUNDS_CORE or MAYNAE_WORDS_FILE is read from the folder of that file. If the path is not absolute, nothing is there, or the content is not a JSON object, one `defaults_file_bad` row per call goes to the decision log and the end of the turn is stopped once with the reason; on re-entry it passes, and no other event is stopped for this. data/env-defaults.json is also read on each call, and its MAYNAE_* values are used only for names not in the environment. If it is there but cannot be read, it adds nothing and the decision log gets env_defaults_bad.",
+   "ja": "MAYNAE_DEFAULTS_FILE は、plugin の外に置いた MAYNAE_* の設定の file を、絶対の道で名指しする。値は環境に無い名にだけ、data/env-defaults.json より先に使う。MAYNAE_HANDOFF_TOOL・MAYNAE_PLAIN_CORE・MAYNAE_ROUNDS_CORE・MAYNAE_WORDS_FILE の相対の道は、その file の folder から読む。道が絶対でない・そこに何も無い・中身が JSON の object でないときは、呼ぶたびに判定の記録へ `defaults_file_bad` を 1 行残し、ターンの終わりを 1 度だけ理由つきで止める。再入では通し、ほかの行事はこれを理由に止めない。data/env-defaults.json も呼ぶたびに読み、MAYNAE_* の値を環境に無い名にだけ使う。在るのに読めなければ何も足さず、判定の記録に env_defaults_bad を残す。"
   },
   {
    "id": "RD-128",
@@ -1894,7 +1912,8 @@
    "from": [
     "gate:body-guard",
     "gate:payload-guard",
-    "gate:peer-guard"
+    "gate:peer-guard",
+    "ST-001"
    ],
    "en": "MAYNAE_AGENT_NS holds one or more namespaces separated by commas. body-guard, payload-guard and peer-guard treat a subagent as one of their own when its type starts with any of these names and a colon; a namespace that is not listed is not added. The messages name subagents by the first one. Spaces around a name and a colon at its end are dropped, and a value with no name in it is read as the default, maynae.",
    "ja": "MAYNAE_AGENT_NS には、名前空間を 1 つ以上、コンマで並べて書ける。body-guard・payload-guard・peer-guard は、体の型がそのどれかの名とコロンで始まれば、自分の守る体と見る。並べていない名前空間は足さない。門の文は先頭の名で体を呼ぶ。名の前後の空白と末尾のコロンは落とし、名が 1 つも無い値は既定の maynae と読む。"
@@ -1962,10 +1981,11 @@
     "P-PREDENY",
     "P-HOSTTOOLS",
     "P-OOR-HUMAN",
-    "P-OOR-SHELLTEXT"
+    "P-OOR-SHELLTEXT",
+    "X-02"
    ],
-   "en": "pr-guard stops landing a PR whose HEAD commit is not in this clone.",
-   "ja": "pr-guard は、着地させる PR の HEAD の commit がこの clone に無ければ止める。"
+   "en": "pr-guard stops landing a PR whose HEAD commit is not in this clone. When gh does not give the HEAD, the review record is looked up by the contents of the working tree.",
+   "ja": "pr-guard は、着地させる PR の HEAD の commit がこの clone に無ければ止める。gh から HEAD を読めないときは、作業の木の中身で査読の記録を引く。"
   },
   {
    "id": "RD-135",
@@ -2192,10 +2212,11 @@
     "P-TRANSCRIPTPATH",
     "P-TRANSCRIPTSHAPE",
     "P-STOPBLOCK",
-    "P-STOPONCE"
+    "P-STOPONCE",
+    "ST-011"
    ],
-   "en": "hearsay-guard stops a reply that states a claim from outside as fact when no command was run in the turn. It does not stop when the reply presents it as what someone said.",
-   "ja": "hearsay-guard は、ターンの中で命令を走らせずに、外から届いた話を事実として言い切った返事を止める。出どころを人の話として書けば止めない。"
+   "en": "hearsay-guard stops a reply that states a claim from outside as fact when no command was run in the turn. It does not stop when the reply presents it as what someone said. Names listed in MAYNAE_HEARSAY_SOURCES (comma-separated) also count as sources and are matched as plain text, not as patterns.",
+   "ja": "hearsay-guard は、ターンの中で命令を走らせずに、外から届いた話を事実として言い切った返事を止める。出どころを人の話として書けば止めない。MAYNAE_HEARSAY_SOURCES（コンマ区切り）に挙げた名も出どころに数え、型でなく字のまま当てる。"
   },
   {
    "id": "RD-150",
@@ -2281,10 +2302,11 @@
     "P-TOOLNAMES",
     "P-ADDCONTEXT",
     "P-TOOLRESPONSE",
-    "P-FAILEVENT"
+    "P-FAILEVENT",
+    "ST-033"
    ],
-   "en": "cut-note adds a note on what was shown or searched to cuts it did not rewrite and to Grep, Glob, grep -r and rg results, also when the tool fails.",
-   "ja": "cut-note は、書き換えなかった切り方と、Grep・Glob・grep -r・rg の結果に、見た範囲か探した範囲の注記を添える。道具が失敗したときも添える。"
+   "en": "cut-note adds a note on what was shown or searched to cuts it did not rewrite and to Grep, Glob, grep -r and rg results, also when the tool fails. The note for grep -r is added only when a shell snapshot shows that grep is replaced by ugrep. Snapshots are looked for in MAYNAE_SHELL_SNAPSHOTS, or in ~/.claude/shell-snapshots when that is not set. rg with -u, -uu, -uuu or --no-ignore gets no note.",
+   "ja": "cut-note は、書き換えなかった切り方と、Grep・Glob・grep -r・rg の結果に、見た範囲か探した範囲の注記を添える。道具が失敗したときも添える。grep -r の注記は、grep が ugrep に置き換わっていると殻の写しで分かるときだけ添える。写しは MAYNAE_SHELL_SNAPSHOTS（無ければ ~/.claude/shell-snapshots）で探す。-u・-uu・-uuu・--no-ignore を付けた rg には添えない。"
   },
   {
    "id": "RD-157",
@@ -2408,6 +2430,61 @@
    ],
    "en": "When the gates' version differs from the one seen last, the hook entry writes the old and new versions as one row and updates the mark (<state>/guard.jsonl.version).",
    "ja": "門の版が前に見た版と違えば、門の受け口は前の版と今の版を判定の記録に 1 行残し、印（<state>/guard.jsonl.version）を書き換える。"
+  },
+  {
+   "en": "The notices of plain-note, progress-note and token-advice begin with the name in MAYNAE_BRAND (maynae by default).",
+   "from": [
+    "gate:plain-note",
+    "gate:progress-note",
+    "gate:token-advice",
+    "ST-004"
+   ],
+   "id": "RD-165",
+   "ja": "plain-note・progress-note・token-advice の知らせの頭には、MAYNAE_BRAND の名（既定は maynae）を出す。"
+  },
+  {
+   "en": "The state folder <state> is MAYNAE_STATE_DIR; when that is not set, $XDG_STATE_HOME/maynae; when neither is set, ~/.local/state/maynae.",
+   "from": [
+    "gate:dispatch",
+    "ST-035",
+    "ST-039"
+   ],
+   "id": "RD-166",
+   "ja": "状態の置き場 <state> は MAYNAE_STATE_DIR である。無ければ $XDG_STATE_HOME/maynae、それも無ければ ~/.local/state/maynae を使う。"
+  },
+  {
+   "en": "Each kind of record can be kept elsewhere: the decision log is MAYNAE_GUARD_LOG (else <state>/guard.jsonl), gatekeeper verdicts are in MAYNAE_GATE_DIR (else <state>/gate), and review records are in MAYNAE_REVIEW_DIR (else <state>/review).",
+   "from": [
+    "gate:dispatch",
+    "gate:peer-guard",
+    "gate:pr-guard",
+    "ST-007",
+    "ST-009",
+    "ST-027"
+   ],
+   "id": "RD-167",
+   "ja": "記録の置き場は種類ごとに変えられる。判定の記録は MAYNAE_GUARD_LOG（無ければ <state>/guard.jsonl）、門番の判定は MAYNAE_GATE_DIR（無ければ <state>/gate）、査読の記録は MAYNAE_REVIEW_DIR（無ければ <state>/review）に在る。"
+  },
+  {
+   "en": "The round-counting tool is the first file that exists of MAYNAE_ROUNDS_CORE_PROJECT (a path from CLAUDE_PROJECT_DIR), then MAYNAE_ROUNDS_CORE (an absolute path, or one from the plugin folder). When neither exists, peer-guard treats the tool as missing; pr-guard uses packages/core/bin/review-rounds.ts under CLAUDE_PROJECT_DIR, then under the folder three levels above hooks/.",
+   "from": [
+    "gate:peer-guard",
+    "gate:pr-guard",
+    "ST-030",
+    "ST-031",
+    "ST-044"
+   ],
+   "id": "RD-168",
+   "ja": "巡を数える道具は、MAYNAE_ROUNDS_CORE_PROJECT（CLAUDE_PROJECT_DIR からの道）、次に MAYNAE_ROUNDS_CORE（絶対の道か、plugin の置き場からの道）の順に見て、在る file を使う。どちらの file も無いとき、peer-guard は道具が無いとみなし、pr-guard は CLAUDE_PROJECT_DIR、次に hooks/ の 3 つ上の folder の packages/core/bin/review-rounds.ts を使う。"
+  },
+  {
+   "en": "The tool that masks the decision log drops the fields listed under drop, and hashes those listed under hash, in the file named by MAYNAE_SEND_CONFIG. Time fields (such as at) are not hashed: they stay as times cut to the minute. To hide one, list it under drop. Fields already dropped or hashed are not loosened by these settings. With an unknown key (other than ones starting with \"_\") it stops and writes nothing.",
+   "from": [
+    "ST-032",
+    "ST-059"
+   ],
+   "id": "RD-169",
+   "ja": "判定の記録を隠して写す道具は、MAYNAE_SEND_CONFIG の file の drop に挙げた欄を落とし、hash に挙げた欄を hash にする。ただし時刻の欄（at など）は hash にならず、分までの時刻のまま残る。隠すなら drop に挙げる。もとから落とすか hash にする欄は、この設定では緩まない。知らない鍵（「_」で始まる物を除く）が在れば、何も書かずに止まる。"
   }
  ]
 }
