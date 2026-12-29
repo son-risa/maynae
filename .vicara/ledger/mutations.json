@@ -14903,5 +14903,41 @@
   "why": "「file:行 ほか」のように添え書きの付いた在処が通り、その行番号を誰も直さない",
   "by": "maynae",
   "promise": "PRM-590"
+ },
+ {
+  "key": "2f19d8ec22f7eaad",
+  "file": ".github/workflows/test.yml",
+  "find": "links.ts\" --holes",
+  "replace": "links.ts\" --places",
+  "expect_red": [
+   "TST-3130"
+  ],
+  "why": "要件詳細の無い行や門が増えても、CI が数えない",
+  "by": "maynae",
+  "promise": "PRM-591"
+ },
+ {
+  "key": "6bc3ebfbcfd88a89",
+  "file": ".github/workflows/test.yml",
+  "find": "links.ts\" --places",
+  "replace": "links.ts\" --holes",
+  "expect_red": [
+   "TST-3130"
+  ],
+  "why": "在処の file:行 が無くなっても、CI が見ない",
+  "by": "maynae",
+  "promise": "PRM-591"
+ },
+ {
+  "key": "967da4fd67fbc541",
+  "file": ".github/workflows/test.yml",
+  "find": "places.ts\" --check",
+  "replace": "places.ts\"",
+  "expect_red": [
+   "TST-3130"
+  ],
+  "why": "行番号がずれていても、CI の中だけで書き直して緑になる",
+  "by": "maynae",
+  "promise": "PRM-591"
  }
 ]

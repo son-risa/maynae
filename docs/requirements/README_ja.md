@@ -38,9 +38,9 @@ PR のたびに、CI は変異試験も当てます。当てるのは、その P
 No-Change: <門か shared> <promise|requirement|page|all>: <理由>
 ```
 
-表の在処（`at`・`reg`・`reader` などの「file:行」）は、隣の目印から作ります。目印（`at_mark` など）は、file の名と、その file にちょうど 1 回だけ在る字です。コードのその字を変えると試験が赤になります。目印を今の字に直し、req-tools の `places.ts --config docs/requirements/data/links.json --root .` を走らせると、行番号が書き直されます。番号が今の物かどうかは、試験ではなく `places.ts --check` が見ます。文の中（`why`・`doubt`）の行番号は書いたときに読んだ所で、何も確かめません。
+表の在処（`at`・`reg`・`reader` などの「file:行」）は、隣の目印から作ります。目印（`at_mark` など）は、file の名と、その file にちょうど 1 回だけ在る字です。コードのその字を変えると試験が赤になります。目印を今の字に直し、req-tools の `places.ts --config docs/requirements/data/links.json --root .` を走らせると、行番号が書き直されます。番号が今の物かどうかは、試験ではなく、CI が走らせる `places.ts --check` が見ます。目印の行が動く変更をしたら、同じ PR で `places.ts` を走らせ直します。字下げ（1 字）と末尾の改行が `places.ts` の書き方と違うときも赤です。文の中（`why`・`doubt`）の行番号は書いたときに読んだ所で、何も確かめません。
 
-`data/links.json` は、req-tools の `links.ts` の設定です。`links.ts` は、どの要件詳細の `from` にも名の無い行（穴）を数えます。`holesMax` は今の穴の数です。穴を埋めたら下げ、上げません。判定の行の番号（`R-`）を `from` に書くのは、その要件詳細が条件と門の動きの両方を言っているときだけです。同じ門・同じ話題というだけでは書きません。
+`data/links.json` は、req-tools の `links.ts` の設定です。`links.ts` は、穴を数えます。穴とは、どの要件詳細の `from` にも、その行の名も、その行が結ぶ判定の行の名も無い行と、行のどれにも要件詳細の無い門です（同じ行と門が、両方で数えられることもあります）。`holesMax` は今の穴の数です。穴を埋めたら下げ、上げません。CI は `links.ts --holes` を走らせ、穴がこの数より増えたら赤にします。`links.ts --places` も走らせ、在処の行が無ければ赤にします。判定の行の番号（`R-`）を `from` に書くのは、その要件詳細が条件と門の動きの両方を言っているときだけです。同じ門・同じ話題というだけでは書きません。
 
 ## この表が言わないこと
 
