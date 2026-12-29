@@ -14795,5 +14795,77 @@
   "why": "ターンの途中に送った許しの一言が塊の並びで記録されると読まれず、人が許しても門が止め続ける",
   "by": "maynae",
   "promise": "PRM-588"
+ },
+ {
+  "key": "68f73aeb62f2bd2e",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "      const chars = cpLen(ownless ?? ptext);\n",
+  "replace": "      const chars = cpLen(ptext);\n",
+  "expect_red": [
+   "TST-3125"
+  ],
+  "why": "門が自分で足した塊を頼んだ人の文と数え、打ち直した門番の起動が長すぎると止まる",
+  "by": "maynae",
+  "promise": "PRM-589"
+ },
+ {
+  "key": "6054c14a14785507",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "bare(st) === GATE && ownless === null) {",
+  "replace": "bare(st) === GATE) {",
+  "expect_red": [
+   "TST-3125"
+  ],
+  "why": "打ち直しのたびに塊を足し直し、書き換えがまた出て、起動がもう一度打ち直しになる",
+  "by": "maynae",
+  "promise": "PRM-589"
+ },
+ {
+  "key": "fe4ca42085c7563c",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": " || !pyIsfile(blockNote(t.slice(i + 2)))) return null;",
+  "replace": ") return null;",
+  "expect_red": [
+   "TST-3126"
+  ],
+  "why": "塊の形をまねて書いた長い文が、数えられずに上限を抜ける",
+  "by": "maynae",
+  "promise": "PRM-589"
+ },
+ {
+  "key": "6de37434b571dec4",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "  const ownless = bare(st) === GATE ? withoutOwnBlock(ptext) : null;",
+  "replace": "  const ownless = withoutOwnBlock(ptext);",
+  "expect_red": [
+   "TST-3126"
+  ],
+  "why": "門番でない体の起動でも塊が数えられず、長い課題文が上限を抜ける",
+  "by": "maynae",
+  "promise": "PRM-589"
+ },
+ {
+  "key": "b9efe9219e366ec2",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "  return t.slice(0, i);\n",
+  "replace": "  return \"\";\n",
+  "expect_red": [
+   "TST-3127"
+  ],
+  "why": "塊が付いていれば課題文そのものも数えず、4000 字を超える課題文が通る",
+  "by": "maynae",
+  "promise": "PRM-589"
+ },
+ {
+  "key": "24010d5f2ffa9ff2",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "const blockNote = (block: string): string => join(C.GATE_DIR, sha16(block.replace(/\\p{Cs}/gu, \"\\uFFFD\")) + \".presearch\");\n",
+  "replace": "const blockNote = (block: string): string => join(C.GATE_DIR, sha16(block) + \".presearch\");\n",
+  "expect_red": [
+   "TST-3128"
+  ],
+  "why": "塊に絵文字の半分が残ると、控えの名を作るところで門が落ち、打ち直した門番の起動が止まる",
+  "by": "maynae",
+  "promise": "PRM-589"
  }
 ]

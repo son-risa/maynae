@@ -517,6 +517,27 @@ export function presearch(prompt: string, cwd: unknown): [string, unknown] {
   return ["added", out];
 }
 
+//   A hit line is cut at 160 characters, which can leave half an emoji: it cannot be hashed, and may come back as U+FFFD /
+//   当たった行は 160 字で切るので、絵文字の半分が残りうる。そのままではハッシュを作れず、U+FFFD になって戻ることもある
+const blockNote = (block: string): string => join(C.GATE_DIR, sha16(block.replace(/\p{Cs}/gu, "\uFFFD")) + ".presearch");
+/** Keep a note of the block 条13 adds, so that the same start sent again can be told from a long task (2026-12-29) /
+ *  条13 が足した塊の控えを残す。同じ起動が打ち直されたとき、長い課題文と見分けるため */
+function noteBlock(block: string): void {
+  try {
+    mkdirSync(C.GATE_DIR, { recursive: true });
+    writeFileSync(blockNote(block), stamp() + "\n");
+  } catch { /* without the note the block is counted, as before / 控えが無ければ、前と同じく塊も数える */ }
+}
+/** The prompt without the block this gate added at its end, or null when it does not end with one. **Only a block with a note counts**:
+ *  a block written by hand, changed by one character or followed by more text is part of the task /
+ *  この門が終わりに足した塊を除いた課題文（無ければ null）。**控えの在る塊だけ**。手で書いた塊・1 字でも違う塊・後ろに文の続く塊は課題文に数える */
+export function withoutOwnBlock(prompt: string): string | null {
+  const t = prompt.replace(/\n+$/u, "");
+  const i = t.lastIndexOf("\n\nPRESEARCH\n");
+  if (i < 0 || !t.endsWith("\nPRESEARCH END") || !pyIsfile(blockNote(t.slice(i + 2)))) return null;
+  return t.slice(0, i);
+}
+
 function adviceIn(out: unknown): boolean {
   if (isDict(out)) return Object.hasOwn(out, "advice");
   if (Array.isArray(out) || typeof out === "string") return out.includes("advice");
@@ -1203,6 +1224,7 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
       return;
     }
   }
+  const ownless = bare(st) === GATE ? withoutOwnBlock(ptext) : null;
   if (bare(st) !== MERGE && SCOPE_LINE.test(ptext)) {
     const first = [...ptext.matchAll(FIRST_LINE)].flatMap((ln) => ln[1].replaceAll("`", "").split(new RegExp(`[,、${PY_WS}]+`, "u")))
       .filter((x) => x.includes(".") || x.includes("/"));
@@ -1218,9 +1240,13 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
       return;
     }
     if (cpLen(ptext) > C.TASK_MAX_CHARS) {
-      record(d, "deny", "task_too_long", { chars: cpLen(ptext), max: C.TASK_MAX_CHARS }, ti, st);
-      deny(text("peer-guard.task_too_long", { n: cpLen(ptext), max: C.TASK_MAX_CHARS }));
-      return;
+      //   The block 条13 added is not the requester's text (a start sent again carries it) / 条13 が足した塊は、頼んだ人の文ではない
+      const chars = cpLen(ownless ?? ptext);
+      if (chars > C.TASK_MAX_CHARS) {
+        record(d, "deny", "task_too_long", { chars, max: C.TASK_MAX_CHARS }, ti, st);
+        deny(text("peer-guard.task_too_long", { n: chars, max: C.TASK_MAX_CHARS }));
+        return;
+      }
     }
   }
 
@@ -1300,7 +1326,7 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
   const cost = bodyCost(pluginRoot(), bare(st));
   if (bare(st) === GATE && !(cost !== null && cost < C.GATE_COST_KT)) {
     record(d, "note", "presearch_failed", { why: "not_cheap", detail: cost }, ti, st);
-  } else if (bare(st) === GATE) {
+  } else if (bare(st) === GATE && ownless === null) {   // a block already there is not added twice / 既に在る塊は足し直さない
     ps = presearch(ptext, pyGet(d, "cwd"));
     if (ps[0] === "added") {
       const o = ps[1] as Payload;
@@ -1316,6 +1342,7 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
   if (cost !== null && cost < C.GATE_COST_KT) {
     record(d, "pass", "cheap", { cost_kt: cost, task_hash: taskH, material: found.length }, ti, st);
     if (ps && ps[0] === "added") {
+      noteBlock(String((ps[1] as Payload).block));
       emit({ rewrite: { event: "PreToolUse", input: {
         ...ti, prompt: ptext.replace(/\n+$/u, "") + "\n\n" + (ps[1] as Payload).block + "\n" } } });
     }
