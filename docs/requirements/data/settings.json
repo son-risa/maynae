@@ -13,6 +13,10 @@
     "ja": "体を呼ぶときの名前の頭（maynae:peer の maynae）を決める。門の文が案内する体の名と、査読の体を見分ける名に効く。コンマで並べると、どの名の体も守り、門の文は先頭の名を使う。",
     "en": "Sets the prefix of subagent names (the maynae in maynae:peer). It changes the names the gates' messages point to and the names used to recognise review subagents. With several names separated by commas, the subagents of each are guarded and the messages use the first."
    },
+   "reader_mark": {
+    "file": "packages/core/hooks/payload-guard.mts",
+    "find": "const inNs = (who: string): boolean => nsList(process.env.MAYNAE_AGENT_NS || \"maynae\")"
+   },
    "reader": "packages/core/hooks/payload-guard.mts:100",
    "parent": null
   },
@@ -28,6 +32,10 @@
    "effect": {
     "ja": "tools: を宣言した体を探す置き場を足す。足せるだけで、減らせない。",
     "en": "Adds folders to search for subagents that declare tools:. Folders can only be added, not removed."
+   },
+   "reader_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "export const DECL_ROOTS_ENV = \"MAYNAE_AGENT_ROOTS\";"
    },
    "reader": "packages/core/hooks/peer-guard.mts:369",
    "parent": null
@@ -45,6 +53,10 @@
     "ja": "SendMessage の本文がこの字数以上なら、便の尾が無いと止める。",
     "en": "A SendMessage body at or over this many characters is stopped unless it carries a letter's tail."
    },
+   "reader_mark": {
+    "file": "packages/core/hooks/bell-guard.mts",
+    "find": "export const N = pyInt(process.env.MAYNAE_BELL_MAX || \"800\");"
+   },
    "reader": "packages/core/hooks/bell-guard.mts:95",
    "parent": null
   },
@@ -60,6 +72,10 @@
    "effect": {
     "ja": "知らせの文の頭に付ける製品の名を決める。",
     "en": "Sets the product name shown at the head of notices."
+   },
+   "reader_mark": {
+    "file": "packages/core/hooks/lib/gate.mts",
+    "find": "export function brand(env: Env = process.env): string {"
    },
    "reader": "packages/core/hooks/lib/gate.mts:152",
    "parent": null
@@ -77,6 +93,10 @@
     "ja": "「この repo は maynae を使う」と宣言する file の名を足す（カンマ区切り）。幹の commit を止めるかどうかに効く。",
     "en": "Adds file names that declare \"this repo uses maynae\" (comma-separated). It decides whether commits on the trunk are stopped."
    },
+   "reader_mark": {
+    "file": "packages/core/hooks/branch-guard.mts",
+    "find": "const configNames = (): string[] => [\"maynae.json\", ...(process.env.MAYNAE_CONFIG_NAMES ?? \"\").split(\",\").map((s) => s.trim())"
+   },
    "reader": "packages/core/hooks/branch-guard.mts:114",
    "parent": null
   },
@@ -92,6 +112,10 @@
    "effect": {
     "ja": "門番に掛けるかどうかを、体の費用（千トークン）で切る線。",
     "en": "The cost line (thousand tokens) above which a subagent must go through the gatekeeper."
+   },
+   "reader_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "const GATE_COST_KT = envInt(\"MAYNAE_GATE_COST_KT\", 100);"
    },
    "reader": "packages/core/hooks/peer-guard.mts:209",
    "parent": null
@@ -109,6 +133,10 @@
     "ja": "門番の判定を置く folder を決める。",
     "en": "Sets the folder where gatekeeper verdicts are kept."
    },
+   "reader_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "const GATE_DIR = process.env.MAYNAE_GATE_DIR ?? join(state, \"gate\");"
+   },
    "reader": "packages/core/hooks/peer-guard.mts:202",
    "parent": null
   },
@@ -124,6 +152,10 @@
    "effect": {
     "ja": "門番の判定を古いとみなすまでの秒。",
     "en": "Seconds after which a gatekeeper verdict counts as old."
+   },
+   "reader_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "const GATE_TTL = envInt(\"MAYNAE_GATE_TTL_SEC\", 6 * 3600);"
    },
    "reader": "packages/core/hooks/peer-guard.mts:204",
    "parent": null
@@ -141,6 +173,10 @@
     "ja": "判定の記録の file の道を決める。",
     "en": "Sets the path of the decision log file."
    },
+   "reader_mark": {
+    "file": "adapters/claude-code/hooks/dispatch.mts",
+    "find": "const LOG = process.env.MAYNAE_GUARD_LOG ?? join(STATE, \"guard.jsonl\");"
+   },
    "reader": "adapters/claude-code/hooks/dispatch.mts:93",
    "parent": null
   },
@@ -156,6 +192,10 @@
    "effect": {
     "ja": "止める文で案内する便の道具の道。無ければ案内しない。",
     "en": "The path of a letter tool named in stop messages. Without it, no tool is named."
+   },
+   "reader_mark": {
+    "file": "packages/core/hooks/bell-guard.mts",
+    "find": "if (!env.MAYNAE_HANDOFF_TOOL) return null;"
    },
    "reader": "packages/core/hooks/bell-guard.mts:286",
    "parent": null
@@ -173,6 +213,10 @@
     "ja": "外から届いた話とみなす出どころの名を足す（カンマ区切り）。",
     "en": "Adds names of outside sources (comma-separated) whose claims count as hearsay."
    },
+   "reader_mark": {
+    "file": "packages/core/hooks/hearsay-guard.mts",
+    "find": "const reEscape = (s: string): string => s.replace(/[.*+?^${}()|[\\]\\\\]/gu, \"\\\\$&\");"
+   },
    "reader": "packages/core/hooks/hearsay-guard.mts:134",
    "parent": null
   },
@@ -189,7 +233,11 @@
     "ja": "\"1\" のとき、範囲の断りの 3 つの規則（一部の試験・切った出力・探した所の無い「無い」）も止める。",
     "en": "With \"1\", the three scope rules (partial tests, cut output, \"none\" without where) also stop."
    },
-   "reader": "packages/core/hooks/hearsay-guard.mts:575",
+   "reader_mark": {
+    "file": "packages/core/hooks/hearsay-guard.mts",
+    "find": "function stopOrTell(d: Payload, rule: string, extra: Record<string, unknown>, reason: string): boolean {"
+   },
+   "reader": "packages/core/hooks/hearsay-guard.mts:577",
    "parent": null
   },
   {
@@ -205,7 +253,11 @@
     "ja": "\"1\" のとき、知らせるだけの題を画面にも出す。",
     "en": "With \"1\", tell-only notices are also shown on screen."
    },
-   "reader": "packages/core/hooks/hearsay-guard.mts:746",
+   "reader_mark": {
+    "file": "packages/core/hooks/hearsay-guard.mts",
+    "find": "if (process.env.MAYNAE_HEARSAY_TELL === \"1\") emit("
+   },
+   "reader": "packages/core/hooks/hearsay-guard.mts:758",
    "parent": null
   },
   {
@@ -220,6 +272,10 @@
    "effect": {
     "ja": "重い命令を止めるディスクの空きの下限。",
     "en": "The minimum free disk space below which heavy commands are stopped."
+   },
+   "reader_mark": {
+    "file": "packages/core/hooks/heavy-guard.mts",
+    "find": "const v = env.MAYNAE_HEAVY_MIN_FREE_GB;"
    },
    "reader": "packages/core/hooks/heavy-guard.mts:203",
    "parent": null
@@ -237,7 +293,11 @@
     "ja": "門の文の言語（ja か en）を決める。",
     "en": "Sets the language of gate messages (ja or en)."
    },
-   "reader": "packages/core/hooks/lib/gate.mts:73",
+   "reader_mark": {
+    "file": "packages/core/hooks/lib/gate.mts",
+    "find": "for (const k of [\"MAYNAE_LANG\", \"LC_ALL\", \"LC_MESSAGES\", \"LANG\"]) {"
+   },
+   "reader": "packages/core/hooks/lib/gate.mts:74",
    "parent": null
   },
   {
@@ -252,6 +312,10 @@
    "effect": {
     "ja": "人が選ぶ一覧の file の道。置くと、一覧そのものへの書き込みと、一覧に無い語の書き足しを止める。",
     "en": "The path of the list file a person chooses. When set, writes to the list and new words not on the list are stopped."
+   },
+   "reader_mark": {
+    "file": "packages/core/hooks/list-guard.mts",
+    "find": "const listPath = process.env.MAYNAE_LIST || \"\";"
    },
    "reader": "packages/core/hooks/list-guard.mts:171",
    "parent": null
@@ -269,7 +333,11 @@
     "ja": "判定の記録を隠して写す道具が 1 度に読む大きさ。",
     "en": "How many bytes the log-masking tool reads at a time."
    },
-   "reader": "packages/send/mask_log.ts:312",
+   "reader_mark": {
+    "file": "packages/send/mask_log.ts",
+    "find": "const size = Math.max(1, Number(process.env.MAYNAE_MASK_CHUNK) || 1 << 20);"
+   },
+   "reader": "packages/send/mask_log.ts:319",
    "parent": null
   },
   {
@@ -284,6 +352,10 @@
    "effect": {
     "ja": "終わりの日付を置くと、その日まで、すべての門の止めを数えるだけにして通す。日付の無い値は 1 版だけ知らせる。",
     "en": "With an end date, every gate's stop is only counted and the call passes until that date. A value without a date is noted for one version only."
+   },
+   "reader_mark": {
+    "file": "adapters/claude-code/hooks/dispatch.mts",
+    "find": "export function observeMode(v: string | undefined = process.env.MAYNAE_OBSERVE, day: string = today(), ver: string | null | undefined = undefined): string {"
    },
    "reader": "adapters/claude-code/hooks/dispatch.mts:122",
    "parent": null
@@ -301,6 +373,10 @@
     "ja": "名指した門だけを、終わりの日付まで数えるだけにする。",
     "en": "Only the named gates are count-only until the end date."
    },
+   "reader_mark": {
+    "file": "adapters/claude-code/hooks/dispatch.mts",
+    "find": "export function observeGates(v: string | undefined = process.env.MAYNAE_OBSERVE_GATES, day: string = today()): { mode: \"off\" | \"on\" | \"expired\" | \"bad\"; gates: Set<string> } {"
+   },
    "reader": "adapters/claude-code/hooks/dispatch.mts:142",
    "parent": null
   },
@@ -316,6 +392,10 @@
    "effect": {
     "ja": "判定の記録を遡って読む時間の幅（体の道具の数を数えるとき）。",
     "en": "How many hours back the decision log is read (when counting a subagent's tool calls)."
+   },
+   "reader_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "const TAIL_HOURS = pyFloat(process.env.MAYNAE_PEER_TAIL_HOURS ?? \"6\");"
    },
    "reader": "packages/core/hooks/peer-guard.mts:200",
    "parent": null
@@ -333,6 +413,10 @@
     "ja": "判定の記録を遡って読む大きさの上限。",
     "en": "The maximum size of the decision log read backwards."
    },
+   "reader_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "const TAIL_MAX = pyInt(process.env.MAYNAE_PEER_TAIL_MAX ?? String(1024 * 1024 * 1024));"
+   },
    "reader": "packages/core/hooks/peer-guard.mts:201",
    "parent": null
   },
@@ -348,6 +432,10 @@
    "effect": {
     "ja": "書き方を調べる芯の道。無いと plain-note は何もしない。",
     "en": "The path of the core that checks writing. Without it, plain-note does nothing."
+   },
+   "reader_mark": {
+    "file": "packages/core/hooks/plain-note.mts",
+    "find": "const p = resolve(dirname(HERE), env.MAYNAE_PLAIN_CORE || join(\"..\", \"..\", CORE_REL));"
    },
    "reader": "packages/core/hooks/plain-note.mts:91",
    "parent": null
@@ -365,7 +453,11 @@
     "ja": "取り込み済みの枝かを判じるときに見るマージの数。",
     "en": "How many merges are looked at to tell whether a branch is already merged."
    },
-   "reader": "packages/core/hooks/push-guard.mts:710",
+   "reader_mark": {
+    "file": "packages/core/hooks/push-guard.mts",
+    "find": "return pyInt(process.env.MAYNAE_PUSH_LOOKBACK || \"200\");"
+   },
+   "reader": "packages/core/hooks/push-guard.mts:1085",
    "parent": null
   },
   {
@@ -381,7 +473,11 @@
     "ja": "\"ja\" のとき、返事と道具の合間の文と道具の説明が日本語かを見る。",
     "en": "With \"ja\", the reply, text between tools and tool descriptions are checked for Japanese."
    },
-   "reader": "packages/core/hooks/lang-guard.mts:422",
+   "reader_mark": {
+    "file": "packages/core/hooks/lang-guard.mts",
+    "find": "if ((process.env.MAYNAE_REPLY_LANG ?? \"\") !== \"ja\") {"
+   },
+   "reader": "packages/core/hooks/lang-guard.mts:428",
    "parent": null
   },
   {
@@ -397,7 +493,11 @@
     "ja": "終わりの日付を置くと、その日まで言語の門は数えるだけにする。",
     "en": "With an end date, the language gate only counts until that date."
    },
-   "reader": "packages/core/hooks/lang-guard.mts:473",
+   "reader_mark": {
+    "file": "packages/core/hooks/lang-guard.mts",
+    "find": "const knob = process.env.MAYNAE_REPLY_LANG_OBSERVE;"
+   },
+   "reader": "packages/core/hooks/lang-guard.mts:471",
    "parent": null
   },
   {
@@ -413,7 +513,11 @@
     "ja": "repo の設定に review.required が無いときの、査読を求めるかの既定。",
     "en": "Whether review is required when the repo settings have no review.required."
    },
-   "reader": "packages/core/hooks/pr-guard.mts:429",
+   "reader_mark": {
+    "file": "packages/core/hooks/pr-guard.mts",
+    "find": "const dv = process.env.MAYNAE_REVIEW_DEFAULT;"
+   },
+   "reader": "packages/core/hooks/pr-guard.mts:526",
    "parent": null
   },
   {
@@ -428,6 +532,10 @@
    "effect": {
     "ja": "査読の記録の置き場を決める。",
     "en": "Sets the folder of review records."
+   },
+   "reader_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "const REVIEW_DIR = process.env.MAYNAE_REVIEW_DIR ?? join(state, \"review\");"
    },
    "reader": "packages/core/hooks/peer-guard.mts:206",
    "parent": null
@@ -445,6 +553,10 @@
     "ja": "合流を許したオーナーの言葉を残す置き場を決める。",
     "en": "Sets the folder where the owner's words that allowed a merge are kept."
    },
+   "reader_mark": {
+    "file": "packages/core/hooks/pr-guard.mts",
+    "find": "const approvalDir = (): string => process.env.MAYNAE_APPROVAL_DIR ?? join(stateDir(), \"merge\");"
+   },
    "reader": "packages/core/hooks/pr-guard.mts:719",
    "parent": null
   },
@@ -461,7 +573,11 @@
     "ja": "査読を求めるかを決める。repo の設定より勝つ。",
     "en": "Decides whether review is required. It wins over the repo settings."
    },
-   "reader": "packages/core/hooks/pr-guard.mts:423",
+   "reader_mark": {
+    "file": "packages/core/hooks/pr-guard.mts",
+    "find": "const e = process.env.MAYNAE_REVIEW_REQUIRED;"
+   },
+   "reader": "packages/core/hooks/pr-guard.mts:520",
    "parent": null
   },
   {
@@ -476,6 +592,10 @@
    "effect": {
     "ja": "査読として数える体の名（カンマ区切り）。",
     "en": "Names of subagents counted as reviews (comma-separated)."
+   },
+   "reader_mark": {
+    "file": "packages/core/hooks/review-recorder.mts",
+    "find": "(process.env.MAYNAE_REVIEW_UNNAMED_AGENTS || \"peer,maynae:peer\").split(\",\").map((s) => s.trim()).filter((s) => s !== \"\");"
    },
    "reader": "packages/core/hooks/review-recorder.mts:87",
    "parent": null
@@ -493,6 +613,10 @@
     "ja": "巡を数える道具の道。",
     "en": "The path of the round-counting tool."
    },
+   "reader_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "const own = env.MAYNAE_ROUNDS_CORE || \"\";"
+   },
    "reader": "packages/core/hooks/peer-guard.mts:476",
    "parent": null
   },
@@ -508,6 +632,10 @@
    "effect": {
     "ja": "巡を数える道具の道を、project の folder（CLAUDE_PROJECT_DIR）からの相対で指す。",
     "en": "Points to the round-counting tool relative to the project folder (CLAUDE_PROJECT_DIR)."
+   },
+   "reader_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "const proj = env.CLAUDE_PROJECT_DIR || \"\", rel = env.MAYNAE_ROUNDS_CORE_PROJECT || \"\";"
    },
    "reader": "packages/core/hooks/peer-guard.mts:474",
    "parent": null
@@ -525,7 +653,11 @@
     "ja": "判定の記録を隠して写す道具の設定 file の道。",
     "en": "The settings file of the log-masking tool."
    },
-   "reader": "packages/send/mask_log.ts:378",
+   "reader_mark": {
+    "file": "packages/send/mask_log.ts",
+    "find": "return process.env.MAYNAE_SEND_CONFIG || pyJoin(process.env.XDG_CONFIG_HOME || expandUser(\"/.config\"), \"maynae\", \"send.json\");"
+   },
+   "reader": "packages/send/mask_log.ts:385",
    "parent": null
   },
   {
@@ -540,6 +672,10 @@
    "effect": {
     "ja": "Claude Code が残す殻の写しの置き場。grep が置き換えられているかを見るのに使う。",
     "en": "Where Claude Code keeps shell snapshots. Used to see whether grep has been replaced."
+   },
+   "reader_mark": {
+    "file": "packages/core/hooks/cut-note.mts",
+    "find": "const d = process.env.MAYNAE_SHELL_SNAPSHOTS || join(process.env.HOME || homedir(), \".claude\", \"shell-snapshots\");"
    },
    "reader": "packages/core/hooks/cut-note.mts:306",
    "parent": null
@@ -557,6 +693,10 @@
     "ja": "試験のための摘み。\"1\" のとき stall-watch がわざと落ちる。",
     "en": "A knob for tests. With \"1\", stall-watch crashes on purpose."
    },
+   "reader_mark": {
+    "file": "packages/core/hooks/stall-watch.mts",
+    "find": "if (process.env.MAYNAE_STALL_TEST_THROW === \"1\") throw new Error(\"test throw\");"
+   },
    "reader": "packages/core/hooks/stall-watch.mts:156",
    "parent": null
   },
@@ -572,6 +712,10 @@
    "effect": {
     "ja": "状態の置き場（<state>）を決める。判定の記録と門の帳面はすべてここに置く。",
     "en": "Sets the state folder (<state>). The decision log and all gate notebooks live here."
+   },
+   "reader_mark": {
+    "file": "adapters/claude-code/hooks/dispatch.mts",
+    "find": "const STATE = process.env.MAYNAE_STATE_DIR || join(process.env.XDG_STATE_HOME || join(homedir(), \".local\", \"state\"), \"maynae\");"
    },
    "reader": "adapters/claude-code/hooks/dispatch.mts:92",
    "parent": null
@@ -589,6 +733,10 @@
     "ja": "変更の査読の課題文の字数の上限。",
     "en": "The character limit of a change-review task."
    },
+   "reader_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "const TASK_MAX_CHARS = envInt(\"MAYNAE_TASK_MAX_CHARS\", 4000);"
+   },
    "reader": "packages/core/hooks/peer-guard.mts:205",
    "parent": null
   },
@@ -605,7 +753,11 @@
     "ja": "試験のための摘み。走っている重い実行系の一覧を差し替える。",
     "en": "A knob for tests. Replaces the list of running heavy runtimes."
    },
-   "reader": "packages/core/hooks/peer-guard.mts:844",
+   "reader_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "for (const x0 of (process.env.MAYNAE_VM_FAKE || \"\").split(\",\")) {"
+   },
+   "reader": "packages/core/hooks/peer-guard.mts:893",
    "parent": null
   },
   {
@@ -620,6 +772,10 @@
    "effect": {
     "ja": "製品が全部の会話に渡す語の file。指したのに読めないと、伝聞と意図の門は判じずに止める。",
     "en": "A words file a product hands to every session. If set but unreadable, the hearsay and intent gates stop without judging."
+   },
+   "reader_mark": {
+    "file": "packages/core/hooks/lib/repo-words.mts",
+    "find": "const raw = process.env.MAYNAE_WORDS_FILE;"
    },
    "reader": "packages/core/hooks/lib/repo-words.mts:82",
    "parent": null
@@ -637,6 +793,10 @@
     "ja": "MAYNAE_STATE_DIR が無いとき、状態の置き場の親になる。",
     "en": "The parent of the state folder when MAYNAE_STATE_DIR is unset."
    },
+   "reader_mark": {
+    "file": "adapters/claude-code/hooks/dispatch.mts",
+    "find": "const STATE = process.env.MAYNAE_STATE_DIR || join(process.env.XDG_STATE_HOME || join(homedir(), \".local\", \"state\"), \"maynae\");"
+   },
    "reader": "adapters/claude-code/hooks/dispatch.mts:92",
    "parent": null
   },
@@ -653,7 +813,11 @@
     "ja": "隠して写す道具の設定 file と、秘密の置き場を探す所に効く。",
     "en": "Used for the masking tool's settings file and when looking for secret stores."
    },
-   "reader": "packages/core/hooks/secret-guard.mts:1008",
+   "reader_mark": {
+    "file": "packages/core/hooks/secret-guard.mts",
+    "find": "function curlrcOpens(): boolean {"
+   },
+   "reader": "packages/core/hooks/secret-guard.mts:1129",
    "parent": null
   },
   {
@@ -669,7 +833,11 @@
     "ja": "便の置き場。鈴の門と圧縮の書き置きが読む。",
     "en": "The letters folder read by the bell gate and the compaction note."
    },
-   "reader": "packages/core/hooks/compact-note.mts:333",
+   "reader_mark": {
+    "file": "packages/core/hooks/compact-note.mts",
+    "find": "[users, edits, handoffs] = gather(tp, process.env.HANDOFF_DIR || (home() === \"/\" ? \"/handoff\" : home() + \"/handoff\"));"
+   },
+   "reader": "packages/core/hooks/compact-note.mts:322",
    "parent": null
   },
   {
@@ -684,6 +852,10 @@
    "effect": {
     "ja": "node の翻訳の控えの置き場。",
     "en": "Where node keeps its compile cache."
+   },
+   "reader_mark": {
+    "file": "adapters/claude-code/hooks/dispatch.mts",
+    "find": "const COMPILE_CACHE = process.env.NODE_COMPILE_CACHE || join(dirname(LOG), \"node-compile-cache\");"
    },
    "reader": "adapters/claude-code/hooks/dispatch.mts:95",
    "parent": null
@@ -701,6 +873,10 @@
     "ja": "plugin の根。語の file の相対の道と agents/ を読むのに使う。",
     "en": "The plugin root, used for relative word-file paths and agents/."
    },
+   "reader_mark": {
+    "file": "packages/core/hooks/payload-guard.mts",
+    "find": "const pluginRoot = (): string => process.env.CLAUDE_PLUGIN_ROOT || dirname(dirname(fileURLToPath(import.meta.url)));"
+   },
    "reader": "packages/core/hooks/payload-guard.mts:351",
    "parent": null
   },
@@ -716,6 +892,10 @@
    "effect": {
     "ja": "project の folder。巡を数える道具の道に使う。",
     "en": "The project folder, used to find the round-counting tool."
+   },
+   "reader_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "const proj = env.CLAUDE_PROJECT_DIR || \"\", rel = env.MAYNAE_ROUNDS_CORE_PROJECT || \"\";"
    },
    "reader": "packages/core/hooks/peer-guard.mts:474",
    "parent": null
@@ -733,6 +913,10 @@
     "ja": "会話の記録の置き場（projects/）を足す。",
     "en": "Adds the transcript folder (projects/) to watch."
    },
+   "reader_mark": {
+    "file": "packages/core/hooks/transcript-guard.mts",
+    "find": "if (env.CLAUDE_CONFIG_DIR) add(join(env.CLAUDE_CONFIG_DIR, \"projects\"));"
+   },
    "reader": "packages/core/hooks/transcript-guard.mts:53",
    "parent": null
   },
@@ -748,6 +932,10 @@
    "effect": {
     "ja": "\"cli\" のときだけ、止めた後の書き直しを 1 行で頼む（ほかは答えをまるごと）。",
     "en": "Only with \"cli\" is a one-line rewrite asked after a stop (otherwise the whole answer)."
+   },
+   "reader_mark": {
+    "file": "packages/core/hooks/hearsay-guard.mts",
+    "find": "if (env.CLAUDE_CODE_ENTRYPOINT === \"cli\") return \"line\";"
    },
    "reader": "packages/core/hooks/hearsay-guard.mts:84",
    "parent": null
@@ -765,7 +953,11 @@
     "ja": "自動圧縮の窓。勧めるかどうかを判じるときに読む。",
     "en": "The auto-compact window, read to decide whether to give advice."
    },
-   "reader": "packages/core/hooks/token-advice.mts:90",
+   "reader_mark": {
+    "file": "packages/core/hooks/token-advice.mts",
+    "find": "const ENV_KEY = \"CLAUDE_CODE_AUTO_COMPACT_WINDOW\";"
+   },
+   "reader": "packages/core/hooks/token-advice.mts:89",
    "parent": null
   },
   {
@@ -781,7 +973,11 @@
     "ja": "gh が向かうホスト。遠隔の名を比べるのに使う。",
     "en": "The host gh talks to, used to compare remote names."
    },
-   "reader": "packages/core/hooks/push-guard.mts:349",
+   "reader_mark": {
+    "file": "packages/core/hooks/push-guard.mts",
+    "find": "const DEFAULT_HOST = (process.env.GH_HOST || \"github.com\").toLowerCase();"
+   },
+   "reader": "packages/core/hooks/push-guard.mts:449",
    "parent": null
   },
   {
@@ -797,7 +993,11 @@
     "ja": "秘密の置き場（.netrc など）を探す所を足す。",
     "en": "Adds a place to look for secret stores (.netrc and so on)."
    },
-   "reader": "packages/core/hooks/secret-guard.mts:1008",
+   "reader_mark": {
+    "file": "packages/core/hooks/secret-guard.mts",
+    "find": "function curlrcOpens(): boolean {"
+   },
+   "reader": "packages/core/hooks/secret-guard.mts:1129",
    "parent": null
   },
   {
@@ -813,7 +1013,11 @@
     "ja": "MAYNAE_LANG が無いとき、門の文の言語を決める。",
     "en": "Sets the gate message language when MAYNAE_LANG is unset."
    },
-   "reader": "packages/core/hooks/lib/gate.mts:73",
+   "reader_mark": {
+    "file": "packages/core/hooks/lib/gate.mts",
+    "find": "for (const k of [\"MAYNAE_LANG\", \"LC_ALL\", \"LC_MESSAGES\", \"LANG\"]) {"
+   },
+   "reader": "packages/core/hooks/lib/gate.mts:74",
    "parent": null
   },
   {
@@ -829,7 +1033,11 @@
     "ja": "同上（LC_ALL の次）。",
     "en": "Same (after LC_ALL)."
    },
-   "reader": "packages/core/hooks/lib/gate.mts:73",
+   "reader_mark": {
+    "file": "packages/core/hooks/lib/gate.mts",
+    "find": "for (const k of [\"MAYNAE_LANG\", \"LC_ALL\", \"LC_MESSAGES\", \"LANG\"]) {"
+   },
+   "reader": "packages/core/hooks/lib/gate.mts:74",
    "parent": null
   },
   {
@@ -845,7 +1053,11 @@
     "ja": "同上（LC_MESSAGES の次）。",
     "en": "Same (after LC_MESSAGES)."
    },
-   "reader": "packages/core/hooks/lib/gate.mts:73",
+   "reader_mark": {
+    "file": "packages/core/hooks/lib/gate.mts",
+    "find": "for (const k of [\"MAYNAE_LANG\", \"LC_ALL\", \"LC_MESSAGES\", \"LANG\"]) {"
+   },
+   "reader": "packages/core/hooks/lib/gate.mts:74",
    "parent": null
   },
   {
@@ -861,7 +1073,11 @@
     "ja": "repo の根の maynae.json に \"ci\" の鍵が在ると、手元で CI と同じ検査を通した印が無い push を止める。",
     "en": "With a \"ci\" key in maynae.json at the repo root, a push without the mark of passing local checks is stopped."
    },
-   "reader": "packages/core/hooks/push-guard.mts:975",
+   "reader_mark": {
+    "file": "packages/core/hooks/push-guard.mts",
+    "find": "const hasCi = Object.hasOwn(cfg, \"ci\");"
+   },
+   "reader": "packages/core/hooks/push-guard.mts:1440",
    "parent": null
   },
   {
@@ -876,6 +1092,10 @@
    "effect": {
     "ja": "repo の根に在ると、main・master の上の commit を止める。",
     "en": "When at the repo root, commits on main or master are stopped."
+   },
+   "reader_mark": {
+    "file": "packages/core/hooks/branch-guard.mts",
+    "find": "const mine = !!top && configNames().some((n) => isFile(pyJoin(top, n)));"
    },
    "reader": "packages/core/hooks/branch-guard.mts:373",
    "parent": null
@@ -893,7 +1113,11 @@
     "ja": "査読を求めるかを repo ごとに決める。",
     "en": "Decides per repo whether review is required."
    },
-   "reader": "packages/core/hooks/pr-guard.mts:422",
+   "reader_mark": {
+    "file": "packages/core/hooks/pr-guard.mts",
+    "find": "export function reviewRequired(top: string): boolean {"
+   },
+   "reader": "packages/core/hooks/pr-guard.mts:519",
    "parent": null
   },
   {
@@ -909,7 +1133,11 @@
     "ja": "repo が門に渡す語（intent_control・count_nouns）。読めないと伝聞と意図の門は止める。",
     "en": "Words a repo hands to the gates (intent_control, count_nouns). If unreadable, the hearsay and intent gates stop."
    },
-   "reader": "packages/core/hooks/lib/repo-words.mts:5",
+   "reader_mark": {
+    "file": "packages/core/hooks/lib/repo-words.mts",
+    "find": "try { j = JSON.parse(readFileSync(p, \"utf-8\")); }"
+   },
+   "reader": "packages/core/hooks/lib/repo-words.mts:52",
    "parent": null
   },
   {
@@ -924,6 +1152,10 @@
    "effect": {
     "ja": "見張る語の形（watch）と、書いてよい語の一覧（items）。人だけが直す。",
     "en": "The pattern of watched words (watch) and the allowed words (items). Only a person edits it."
+   },
+   "reader_mark": {
+    "file": "packages/core/hooks/list-guard.mts",
+    "find": "export function parseList(raw: string): List {"
    },
    "reader": "packages/core/hooks/list-guard.mts:71",
    "parent": null
@@ -941,6 +1173,10 @@
     "ja": "MAYNAE_* の既定。環境に無いときだけ置く。呼ぶたびに読むので開き直しが要らない。",
     "en": "Defaults for MAYNAE_* variables, used only when not in the environment. Read on each call, so no restart is needed."
    },
+   "reader_mark": {
+    "file": "adapters/claude-code/hooks/dispatch.mts",
+    "find": "for (const [k, x] of Object.entries(v)) {"
+   },
    "reader": "adapters/claude-code/hooks/dispatch.mts:54",
    "parent": null
   },
@@ -957,7 +1193,11 @@
     "ja": "判定の記録を隠して写すときに、落とす欄と hash にする欄。",
     "en": "Which fields are dropped and which are hashed when the log is masked."
    },
-   "reader": "packages/send/mask_log.ts:378",
+   "reader_mark": {
+    "file": "packages/send/mask_log.ts",
+    "find": "if (!fs.existsSync(path)) return [fields, { drop: [], hash: [] }];"
+   },
+   "reader": "packages/send/mask_log.ts:426",
    "parent": null
   },
   {
@@ -973,7 +1213,11 @@
     "ja": "Claude Code の自動圧縮の窓。token-advice が読み、勧める。",
     "en": "Claude Code's auto-compact window. token-advice reads it and gives advice."
    },
-   "reader": "packages/core/hooks/token-advice.mts:126",
+   "reader_mark": {
+    "file": "packages/core/hooks/token-advice.mts",
+    "find": "n = int(s.autoCompactWindow);"
+   },
+   "reader": "packages/core/hooks/token-advice.mts:133",
    "parent": null
   },
   {
@@ -989,7 +1233,11 @@
     "ja": "門は node で .mts を直に走らせる。古い node では門が落ち、落ちた門は止める。",
     "en": "Gates run .mts files directly with node. An older node makes gates crash, and a crashed gate stops."
    },
-   "reader": "README_ja.md:60",
+   "reader_mark": {
+    "file": "README_ja.md",
+    "find": "`.ts`・`.mts` を直に動かせる Node.js 22.18 以降です。依存も、組み立ての手順もありません。"
+   },
+   "reader": "README_ja.md:81",
    "parent": null
   },
   {
@@ -1004,6 +1252,10 @@
    "effect": {
     "ja": "MAYNAE_* の設定を書いた file を絶対の道で名指しする。data/env-defaults.json に勝ち、環境には負ける。使えない file なら、ターンの終わりを 1 度止めて知らせる。",
     "en": "Names a file of MAYNAE_* settings by an absolute path. It wins over data/env-defaults.json and loses to the environment. If the file cannot be used, the end of the turn is stopped once and says so."
+   },
+   "reader_mark": {
+    "file": "adapters/claude-code/hooks/dispatch.mts",
+    "find": "const p = env.MAYNAE_DEFAULTS_FILE;"
    },
    "reader": "adapters/claude-code/hooks/dispatch.mts:73",
    "parent": null
@@ -1282,108 +1534,180 @@
    "n": "env:MAYNAE_BELL_MAX",
    "w": "SendMessage の本文がこの字数以上なら、便の尾が無いと止める。",
    "s": "確か",
+   "e_mark": {
+    "file": "packages/core/hooks/bell-guard.mts",
+    "find": "export const N = pyInt(process.env.MAYNAE_BELL_MAX || \"800\");"
+   },
    "e": "packages/core/hooks/bell-guard.mts:95"
   },
   "ST-005": {
    "n": "env:MAYNAE_CONFIG_NAMES",
    "w": "「この repo は maynae を使う」と宣言する file の名を足す（カンマ区切り）。幹の commit を止めるかどうかに効く。",
    "s": "確か",
+   "e_mark": {
+    "file": "packages/core/hooks/branch-guard.mts",
+    "find": "const configNames = (): string[] => [\"maynae.json\", ...(process.env.MAYNAE_CONFIG_NAMES ?? \"\").split(\",\").map((s) => s.trim())"
+   },
    "e": "packages/core/hooks/branch-guard.mts:114"
   },
   "ST-012": {
    "n": "env:MAYNAE_HEARSAY_STOP",
    "w": "\"1\" のとき、範囲の断りの 3 つの規則（一部の試験・切った出力・探した所の無い「無い」）も止める。",
    "s": "確か",
-   "e": "packages/core/hooks/hearsay-guard.mts:575"
+   "e_mark": {
+    "file": "packages/core/hooks/hearsay-guard.mts",
+    "find": "function stopOrTell(d: Payload, rule: string, extra: Record<string, unknown>, reason: string): boolean {"
+   },
+   "e": "packages/core/hooks/hearsay-guard.mts:577"
   },
   "ST-014": {
    "n": "env:MAYNAE_HEAVY_MIN_FREE_GB",
    "w": "重い命令を止めるディスクの空きの下限。",
    "s": "確か",
+   "e_mark": {
+    "file": "packages/core/hooks/heavy-guard.mts",
+    "find": "const v = env.MAYNAE_HEAVY_MIN_FREE_GB;"
+   },
    "e": "packages/core/hooks/heavy-guard.mts:203"
   },
   "ST-016": {
    "n": "env:MAYNAE_LIST",
    "w": "人が選ぶ一覧の file の道。置くと、一覧そのものへの書き込みと、一覧に無い語の書き足しを止める。",
    "s": "確か",
+   "e_mark": {
+    "file": "packages/core/hooks/list-guard.mts",
+    "find": "const listPath = process.env.MAYNAE_LIST || \"\";"
+   },
    "e": "packages/core/hooks/list-guard.mts:171"
   },
   "ST-018": {
    "n": "env:MAYNAE_OBSERVE",
    "w": "終わりの日付を置くと、その日まで、すべての門の止めを数えるだけにして通す。日付の無い値は 1 版だけ知らせる。",
    "s": "確か",
+   "e_mark": {
+    "file": "adapters/claude-code/hooks/dispatch.mts",
+    "find": "export function observeMode(v: string | undefined = process.env.MAYNAE_OBSERVE, day: string = today(), ver: string | null | undefined = undefined): string {"
+   },
    "e": "adapters/claude-code/hooks/dispatch.mts:122"
   },
   "ST-019": {
    "n": "env:MAYNAE_OBSERVE_GATES",
    "w": "名指した門だけを、終わりの日付まで数えるだけにする。",
    "s": "確か",
+   "e_mark": {
+    "file": "adapters/claude-code/hooks/dispatch.mts",
+    "find": "export function observeGates(v: string | undefined = process.env.MAYNAE_OBSERVE_GATES, day: string = today()): { mode: \"off\" | \"on\" | \"expired\" | \"bad\"; gates: Set<string> } {"
+   },
    "e": "adapters/claude-code/hooks/dispatch.mts:142"
   },
   "ST-024": {
    "n": "env:MAYNAE_REPLY_LANG",
    "w": "\"ja\" のとき、返事と道具の合間の文と道具の説明が日本語かを見る。",
    "s": "確か",
-   "e": "packages/core/hooks/lang-guard.mts:422"
+   "e_mark": {
+    "file": "packages/core/hooks/lang-guard.mts",
+    "find": "if ((process.env.MAYNAE_REPLY_LANG ?? \"\") !== \"ja\") {"
+   },
+   "e": "packages/core/hooks/lang-guard.mts:428"
   },
   "ST-025": {
    "n": "env:MAYNAE_REPLY_LANG_OBSERVE",
    "w": "終わりの日付を置くと、その日まで言語の門は数えるだけにする。",
    "s": "確か",
-   "e": "packages/core/hooks/lang-guard.mts:473"
+   "e_mark": {
+    "file": "packages/core/hooks/lang-guard.mts",
+    "find": "const knob = process.env.MAYNAE_REPLY_LANG_OBSERVE;"
+   },
+   "e": "packages/core/hooks/lang-guard.mts:471"
   },
   "ST-026": {
    "n": "env:MAYNAE_REVIEW_DEFAULT",
    "w": "repo の設定に review.required が無いときの、査読を求めるかの既定。",
    "s": "確か",
-   "e": "packages/core/hooks/pr-guard.mts:429"
+   "e_mark": {
+    "file": "packages/core/hooks/pr-guard.mts",
+    "find": "const dv = process.env.MAYNAE_REVIEW_DEFAULT;"
+   },
+   "e": "packages/core/hooks/pr-guard.mts:526"
   },
   "ST-028": {
    "n": "env:MAYNAE_REVIEW_REQUIRED",
    "w": "査読を求めるかを決める。repo の設定より勝つ。",
    "s": "確か",
-   "e": "packages/core/hooks/pr-guard.mts:423"
+   "e_mark": {
+    "file": "packages/core/hooks/pr-guard.mts",
+    "find": "const e = process.env.MAYNAE_REVIEW_REQUIRED;"
+   },
+   "e": "packages/core/hooks/pr-guard.mts:520"
   },
   "ST-036": {
    "n": "env:MAYNAE_TASK_MAX_CHARS",
    "w": "変更の査読の課題文の字数の上限。",
    "s": "確か",
+   "e_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "const TASK_MAX_CHARS = envInt(\"MAYNAE_TASK_MAX_CHARS\", 4000);"
+   },
    "e": "packages/core/hooks/peer-guard.mts:205"
   },
   "ST-038": {
    "n": "env:MAYNAE_WORDS_FILE",
    "w": "製品が全部の会話に渡す語の file。指したのに読めないと、伝聞と意図の門は判じずに止める。",
    "s": "確か",
+   "e_mark": {
+    "file": "packages/core/hooks/lib/repo-words.mts",
+    "find": "const raw = process.env.MAYNAE_WORDS_FILE;"
+   },
    "e": "packages/core/hooks/lib/repo-words.mts:82"
   },
   "ST-053": {
    "n": "file:maynae.json#ci",
    "w": "repo の根の maynae.json に \"ci\" の鍵が在ると、手元で CI と同じ検査を通した印が無い push を止める。",
    "s": "確か",
-   "e": "packages/core/hooks/push-guard.mts:975"
+   "e_mark": {
+    "file": "packages/core/hooks/push-guard.mts",
+    "find": "const hasCi = Object.hasOwn(cfg, \"ci\");"
+   },
+   "e": "packages/core/hooks/push-guard.mts:1440"
   },
   "ST-054": {
    "n": "file:maynae.json",
    "w": "repo の根に在ると、main・master の上の commit を止める。",
    "s": "確か",
+   "e_mark": {
+    "file": "packages/core/hooks/branch-guard.mts",
+    "find": "const mine = !!top && configNames().some((n) => isFile(pyJoin(top, n)));"
+   },
    "e": "packages/core/hooks/branch-guard.mts:373"
   },
   "ST-055": {
    "n": "file:maynae.json#review.required",
    "w": "査読を求めるかを repo ごとに決める。",
    "s": "確か",
-   "e": "packages/core/hooks/pr-guard.mts:422"
+   "e_mark": {
+    "file": "packages/core/hooks/pr-guard.mts",
+    "find": "export function reviewRequired(top: string): boolean {"
+   },
+   "e": "packages/core/hooks/pr-guard.mts:519"
   },
   "ST-056": {
    "n": "file:gate-words.json",
    "w": "repo が門に渡す語（intent_control・count_nouns）。読めないと伝聞と意図の門は止める。",
    "s": "確か",
-   "e": "packages/core/hooks/lib/repo-words.mts:5"
+   "e_mark": {
+    "file": "packages/core/hooks/lib/repo-words.mts",
+    "find": "try { j = JSON.parse(readFileSync(p, \"utf-8\")); }"
+   },
+   "e": "packages/core/hooks/lib/repo-words.mts:52"
   },
   "ST-057": {
    "n": "file:<MAYNAE_LIST>#watch,items",
    "w": "見張る語の形（watch）と、書いてよい語の一覧（items）。人だけが直す。",
    "s": "確か",
+   "e_mark": {
+    "file": "packages/core/hooks/list-guard.mts",
+    "find": "export function parseList(raw: string): List {"
+   },
    "e": "packages/core/hooks/list-guard.mts:71"
   }
  },
@@ -1465,7 +1789,25 @@
     "env:XDG_STATE_HOME"
    ],
    "order": "MAYNAE_GUARD_LOG が勝つ。無ければ MAYNAE_STATE_DIR/guard.jsonl、さらに無ければ XDG_STATE_HOME/maynae",
-   "how": "adapters/claude-code/hooks/dispatch.mts:92-93; packages/core/hooks/lib/gate.mts:146, 173"
+   "how_mark": [
+    {
+     "file": "adapters/claude-code/hooks/dispatch.mts",
+     "find": "const STATE = process.env.MAYNAE_STATE_DIR ||"
+    },
+    {
+     "file": "adapters/claude-code/hooks/dispatch.mts",
+     "find": "const LOG = process.env.MAYNAE_GUARD_LOG ??"
+    },
+    {
+     "file": "packages/core/hooks/lib/gate.mts",
+     "find": "  return env.MAYNAE_STATE_DIR || join(env.XDG_STATE_HOME"
+    }
+   ],
+   "how": [
+    "adapters/claude-code/hooks/dispatch.mts:92",
+    "adapters/claude-code/hooks/dispatch.mts:93",
+    "packages/core/hooks/lib/gate.mts:147"
+   ]
   },
   {
    "names": [
@@ -1475,7 +1817,11 @@
     "env:LANG"
    ],
    "order": "左から順に、最初に値の在るもの。どれも無ければ英語",
-   "how": "packages/core/hooks/lib/gate.mts:72-78"
+   "how_mark": {
+    "file": "packages/core/hooks/lib/gate.mts",
+    "find": "for (const k of [\"MAYNAE_LANG\", \"LC_ALL\", \"LC_MESSAGES\", \"LANG\"])"
+   },
+   "how": "packages/core/hooks/lib/gate.mts:74"
   },
   {
    "names": [
@@ -1484,7 +1830,11 @@
     "env:MAYNAE_REVIEW_DEFAULT"
    ],
    "order": "左から順に勝つ。どれも無ければ求めない",
-   "how": "packages/core/hooks/pr-guard.mts:422-433"
+   "how_mark": {
+    "file": "packages/core/hooks/pr-guard.mts",
+    "find": "export function reviewRequired(top: string): boolean {"
+   },
+   "how": "packages/core/hooks/pr-guard.mts:519"
   },
   {
    "names": [
@@ -1493,7 +1843,25 @@
     "file:data/env-defaults.json"
    ],
    "order": "環境が勝つ。次が MAYNAE_DEFAULTS_FILE の file、最後が data/env-defaults.json。どちらの file も、まだ無い名だけを置く",
-   "how": "adapters/claude-code/hooks/dispatch.mts:49-80"
+   "how_mark": [
+    {
+     "file": "adapters/claude-code/hooks/dispatch.mts",
+     "find": "const NAMED_DEFAULTS_BAD = namedDefaults("
+    },
+    {
+     "file": "adapters/claude-code/hooks/dispatch.mts",
+     "find": "const ENV_DEFAULTS_BAD = envDefaults("
+    },
+    {
+     "file": "adapters/claude-code/hooks/dispatch.mts",
+     "find": "typeof x !== \"string\" || env[k] !== undefined) continue;"
+    }
+   ],
+   "how": [
+    "adapters/claude-code/hooks/dispatch.mts:79",
+    "adapters/claude-code/hooks/dispatch.mts:80",
+    "adapters/claude-code/hooks/dispatch.mts:55"
+   ]
   },
   {
    "names": [
@@ -1501,7 +1869,11 @@
     "file:settings.json#autoCompactWindow"
    ],
    "order": "環境が勝つ。file は project の local・project・利用者の順",
-   "how": "packages/core/hooks/token-advice.mts:126-140"
+   "how_mark": {
+    "file": "packages/core/hooks/token-advice.mts",
+    "find": "const files = [pyJoin(cwd, \".claude\", \"settings.local.json\")"
+   },
+   "how": "packages/core/hooks/token-advice.mts:126"
   },
   {
    "names": [
@@ -1509,7 +1881,11 @@
     "env:MAYNAE_ROUNDS_CORE"
    ],
    "order": "project からの道を先に見て、次に MAYNAE_ROUNDS_CORE",
-   "how": "packages/core/hooks/peer-guard.mts:473-477"
+   "how_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "export function roundsCore(env: NodeJS.ProcessEnv"
+   },
+   "how": "packages/core/hooks/peer-guard.mts:473"
   },
   {
    "names": [
@@ -1517,12 +1893,20 @@
     "env:XDG_CONFIG_HOME"
    ],
    "order": "MAYNAE_SEND_CONFIG が勝つ。無ければ XDG_CONFIG_HOME/maynae/send.json",
-   "how": "packages/send/mask_log.ts:378"
+   "how_mark": {
+    "file": "packages/send/mask_log.ts",
+    "find": "return process.env.MAYNAE_SEND_CONFIG ||"
+   },
+   "how": "packages/send/mask_log.ts:385"
   }
  ],
  "SP": [],
  "UR": [
   {
+   "at_mark": {
+    "file": "adapters/claude-code/hooks/dispatch.mts",
+    "find": "for (const [k, x] of Object.entries(v)) {"
+   },
    "at": "adapters/claude-code/hooks/dispatch.mts:54",
    "what": "data/env-defaults.json は MAYNAE_ で始まる任意の名を置く。名は実行時の file で決まるので、行にしたのは file の 1 つだけ。"
   }

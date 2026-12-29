@@ -4,6 +4,12 @@
    "id": "R-001",
    "gate": "rc-guard",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"rc-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"Bash\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:38"
    ],
@@ -24,6 +30,10 @@
      "en": "Passes once the output goes to a file and the pipe is removed, or with the shell's own name for the exit codes of a pipe (${pipestatus[1]} in zsh, ${PIPESTATUS[0]} in bash) or pipefail. There is no word that lets it through"
     }
    },
+   "at_mark": {
+    "file": "packages/core/hooks/rc-guard.mts",
+    "find": "record(d, \"deny\", \"after_pipe\", { segments: bad.slice(0, 3) });"
+   },
    "at": "packages/core/hooks/rc-guard.mts:225",
    "why": "registry の Bash の行から rc-guard.mts の main を辿り、record の deny after_pipe の行を見た。文は gate_messages.json の rc-guard.after_pipe",
    "doubt": null
@@ -32,6 +42,12 @@
    "id": "R-002",
    "gate": "rc-guard",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"rc-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"Bash\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:38"
    ],
@@ -52,6 +68,10 @@
      "en": "Passes once the missing flag is removed. There is no word that lets it through"
     }
    },
+   "at_mark": {
+    "file": "packages/core/hooks/rc-guard.mts",
+    "find": "record(d, \"deny\", \"missing_flag\", { cmd: cp(cmd, 200), tool: hit[0] });"
+   },
    "at": "packages/core/hooks/rc-guard.mts:208",
    "why": "同じく record の deny missing_flag の行と rc-guard.missing_flag の文を見た",
    "doubt": null
@@ -60,6 +80,12 @@
    "id": "R-101",
    "gate": "rc-guard",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"rc-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"Bash\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:38"
    ],
@@ -80,6 +106,10 @@
      "en": "Passes once zsh's name, ${pipestatus[1]}, is used. Text that zsh does not expand (such as in single quotes) passes from the start. There is no word that lets it through"
     }
    },
+   "at_mark": {
+    "file": "packages/core/hooks/rc-guard.mts",
+    "find": "record(d, \"deny\", \"zsh_pipestatus\", { cmd: cp(cmd, 200) });"
+   },
    "at": "packages/core/hooks/rc-guard.mts:216",
    "why": "record の deny zsh_pipestatus の行と gate_messages.json の rc-guard.zsh_pipestatus を見た",
    "doubt": null
@@ -88,8 +118,14 @@
    "id": "R-003",
    "gate": "rc-guard",
    "event": "Stop",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"rc-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"script\": \"push-guard.mts\","
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:146"
+    "adapters/claude-code/hooks/registry.json:156"
    ],
    "group": {
     "ja": "命令の終了値（$?）× 読む",
@@ -105,6 +141,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/rc-guard.mts",
+    "find": "if ((falsy(d.hook_event_name) ? \"\" : d.hook_event_name) !== \"PreToolUse\" || d.tool_name !== \"Bash\") {"
+   },
    "at": "packages/core/hooks/rc-guard.mts:191",
    "why": "Stop の配線が在るので行にした。rc-guard.mts:191 で PreToolUse 以外は skip not_applicable",
    "doubt": {
@@ -116,6 +156,12 @@
    "id": "R-004",
    "gate": "branch-guard",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"branch-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:33"
    ],
@@ -136,6 +182,10 @@
      "en": "Passes when pushed from a new branch. There is no word that lets it through"
     }
    },
+   "at_mark": {
+    "file": "packages/core/hooks/branch-guard.mts",
+    "find": "record(d, \"deny\", \"merged_branch\", { branch, ahead });"
+   },
    "at": "packages/core/hooks/branch-guard.mts:337",
    "why": "record の deny merged_branch と branch-guard.merged_branch の文を見た",
    "doubt": null
@@ -144,6 +194,12 @@
    "id": "R-005",
    "gate": "push-guard",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"push-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"Bash\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:78"
    ],
@@ -164,7 +220,11 @@
      "en": "Passes when pushed from a new branch. There is no word that lets it through"
     }
    },
-   "at": "packages/core/hooks/push-guard.mts:1017",
+   "at_mark": {
+    "file": "packages/core/hooks/push-guard.mts",
+    "find": "record(d, \"deny\", \"merged_branch\", { branch, merges_seen: seen });"
+   },
+   "at": "packages/core/hooks/push-guard.mts:1488",
    "why": "record の deny merged_branch と push-guard.merged_branch の文を見た",
    "doubt": {
     "ja": "branch-guard と push-guard の 2 つの門が、同じ「取り込み済みの枝に押す」を別の見方で止める。両方が当たると止める文が 2 つ並ぶ見込み（束ね方は dispatch.mts:615-620）。",
@@ -175,6 +235,12 @@
    "id": "R-006",
    "gate": "push-guard",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"push-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"Bash\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:78"
    ],
@@ -195,7 +261,11 @@
      "en": "Passes after the runs finish. There is no word that lets it through"
     }
    },
-   "at": "packages/core/hooks/push-guard.mts:1042",
+   "at_mark": {
+    "file": "packages/core/hooks/push-guard.mts",
+    "find": "record(d, \"deny\", \"ci_running\", { branch, running: live });"
+   },
+   "at": "packages/core/hooks/push-guard.mts:1513",
    "why": "record の deny ci_running と push-guard.ci_running の文を見た。走行の数は gh run list で読む（push-guard.mts:478-493）",
    "doubt": null
   },
@@ -203,6 +273,12 @@
    "id": "R-007",
    "gate": "push-guard",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"push-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"Bash\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:78"
    ],
@@ -223,7 +299,11 @@
      "en": "Passes once the local checks pass and write the mark. There is no word that lets it through"
     }
    },
-   "at": "packages/core/hooks/push-guard.mts:987",
+   "at_mark": {
+    "file": "packages/core/hooks/push-guard.mts",
+    "find": "record(d, \"deny\", \"unchecked\", { branch, why, key, stamp_key: st === null ? null : pyGet(st, \"key\") });"
+   },
+   "at": "packages/core/hooks/push-guard.mts:1458",
    "why": "push-guard.mts:975 で \"ci\" の鍵を見て、977 で印の道を決め、987 で deny unchecked を記録するのを読んだ",
    "doubt": {
     "ja": "印を書く道具は配布物に入っていない。\"ci\" を置いた repo では、利用者が自分で印を書く道具を用意しないと押せない。",
@@ -234,6 +314,12 @@
    "id": "R-008",
    "gate": "push-guard",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"push-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"Bash\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:78"
    ],
@@ -251,7 +337,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/push-guard.mts:1009",
+   "at_mark": {
+    "file": "packages/core/hooks/push-guard.mts",
+    "find": "record(d, \"pass\", \"undecidable\", { branch, merges_seen: seen });   // **cannot judge** / 判定できない"
+   },
+   "at": "packages/core/hooks/push-guard.mts:1480",
    "why": "push-guard.mts:1004 key_unknown・1009 undecidable・1027 runs_unknown がどれも pass で記録するのを見た",
    "doubt": {
     "ja": "読めないときは通す（開いたまま）。gh のログインが切れていると、この門は止めない。",
@@ -262,6 +352,12 @@
    "id": "R-009",
    "gate": "branch-guard",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"branch-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:33"
    ],
@@ -282,6 +378,10 @@
      "en": "The same command text (tool_input.command). Claude writes it itself"
     }
    },
+   "at_mark": {
+    "file": "packages/core/hooks/branch-guard.mts",
+    "find": "record(d, \"deny\", \"commit_on_trunk\", { branch: br });"
+   },
    "at": "packages/core/hooks/branch-guard.mts:378",
    "why": "branch-guard.mts:369 で ALLOW_MAIN を命令の文に当て、当たらなければ commit ごとに枝を読み、378 で deny commit_on_trunk を記録するのを読んだ",
    "doubt": {
@@ -293,8 +393,14 @@
    "id": "R-010",
    "gate": "push-guard",
    "event": "Stop",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"push-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"script\": \"stall-watch.mts\","
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:150"
+    "adapters/claude-code/hooks/registry.json:160"
    ],
    "group": {
     "ja": "押していない commit × 抱えたままターンを終える",
@@ -313,7 +419,11 @@
      "en": "Passes once the commits are pushed. There is no word that lets it through"
     }
    },
-   "at": "packages/core/hooks/push-guard.mts:886",
+   "at_mark": {
+    "file": "packages/core/hooks/push-guard.mts",
+    "find": "record(d, \"deny\", \"held\", { branch: br, ahead, prs });"
+   },
+   "at": "packages/core/hooks/push-guard.mts:1261",
    "why": "push-guard.mts:879 held_draft_only・883 held_no_pr が pass、886 が deny held なのを見た。PR は gh pr list で読む（push-guard.mts:862）",
    "doubt": {
     "ja": "SubagentStop には配線が無いので、子の体が押さずに終えても止めない。",
@@ -324,6 +434,12 @@
    "id": "R-011",
    "gate": "push-guard",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"push-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"Bash\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:78"
    ],
@@ -344,7 +460,11 @@
      "en": "Passes once a new commit is pushed to create a new run. There is no word that lets it through"
     }
    },
-   "at": "packages/core/hooks/push-guard.mts:508",
+   "at_mark": {
+    "file": "packages/core/hooks/push-guard.mts",
+    "find": "record(d, \"deny\", \"rerun_stale\", { run: t.id, branch: f.branch, moved: f.moved });"
+   },
+   "at": "packages/core/hooks/push-guard.mts:608",
    "why": "push-guard.mts:502-507 が読めないときと新しいときに pass、508 が deny rerun_stale なのを見た",
    "doubt": {
     "ja": "走行を読めないときは通す（push-guard.mts:502-506）。",
@@ -355,6 +475,12 @@
    "id": "R-012",
    "gate": "discard-guard",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"discard-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:43"
    ],
@@ -375,6 +501,10 @@
      "en": "The same command text (tool_input.command). Claude writes it itself"
     }
    },
+   "at_mark": {
+    "file": "packages/core/hooks/discard-guard.mts",
+    "find": "record(d, \"deny\", \"uncommitted\", { kinds, scope, count: rows.length, files: rows.map(([, n]) => n) });"
+   },
    "at": "packages/core/hooks/discard-guard.mts:608",
    "why": "discard-guard.mts:592 で ALLOW を命令の文に当て、606 で変更が無ければ pass、608 で deny uncommitted を記録するのを読んだ",
    "doubt": {
@@ -386,6 +516,12 @@
    "id": "R-013",
    "gate": "discard-guard",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"discard-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:43"
    ],
@@ -403,6 +539,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/discard-guard.mts",
+    "find": "if (rows === null) { record(d, \"pass\", \"unknown\", { kinds }); return; }   // cannot judge: pass / 判定できない → 通す"
+   },
    "at": "packages/core/hooks/discard-guard.mts:605",
    "why": "discard-guard.mts:605 の pass unknown を見た",
    "doubt": {
@@ -414,6 +554,12 @@
    "id": "R-014",
    "gate": "npm-age-guard",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"npm-age-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:48"
    ],
@@ -434,6 +580,10 @@
      "en": "The user's own message in that turn (read from the transcript by lib/turn.mts)"
     }
    },
+   "at_mark": {
+    "file": "packages/core/hooks/npm-age-guard.mts",
+    "find": "if (v.rule !== \"npm_age_bypass\") throw new Error(`npm-age-gate: unknown stopping rule ${JSON.stringify(v.rule)}`);"
+   },
    "at": "packages/core/hooks/npm-age-guard.mts:37",
    "why": "npm-age-guard.mts:31 で deny 以外を記録、37 で deny npm_age_bypass。lib/npm-age-gate.mts:229 で lastUserText に allow NPM を探すのを読んだ",
    "doubt": {
@@ -445,6 +595,12 @@
    "id": "R-015",
    "gate": "heavy-guard",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"heavy-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:73"
    ],
@@ -465,6 +621,10 @@
      "en": "Passes once space is freed. There is no word (a value of 0 turns the check off)"
     }
    },
+   "at_mark": {
+    "file": "packages/core/hooks/heavy-guard.mts",
+    "find": "record(d, \"deny\", \"low_disk\", extra);"
+   },
    "at": "packages/core/hooks/heavy-guard.mts:249",
    "why": "heavy-guard.mts:16 の頭の註と 249 の deny low_disk を見た。空きは statfsSync で読む",
    "doubt": null
@@ -473,6 +633,12 @@
    "id": "R-016",
    "gate": "heavy-guard",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"heavy-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:73"
    ],
@@ -493,6 +659,10 @@
      "en": "Passes once the running one finishes. There is no word that lets it through"
     }
    },
+   "at_mark": {
+    "file": "packages/core/hooks/heavy-guard.mts",
+    "find": "record(d, \"deny\", \"cargo_running\", { ...extra, running: both || ps });"
+   },
    "at": "packages/core/hooks/heavy-guard.mts:243",
    "why": "heavy-guard.mts:243 の deny cargo_running と pgrep の呼び口（heavy-guard.mts:196）を見た",
    "doubt": null
@@ -501,6 +671,12 @@
    "id": "R-017",
    "gate": "pr-guard",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"pr-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:83"
    ],
@@ -521,7 +697,11 @@
      "en": "The command text outside quotes (Claude writes it itself). Inside quotes only, it does not pass"
     }
    },
-   "at": "packages/core/hooks/pr-guard.mts:666",
+   "at_mark": {
+    "file": "packages/core/hooks/pr-guard.mts",
+    "find": "record(d, \"deny\", \"unreviewed\", { sha: sha.slice(0, 12), key: (key || \"\").slice(0, 12), dir: reviewDir(),"
+   },
+   "at": "packages/core/hooks/pr-guard.mts:1108",
    "why": "pr-guard.mts:547 で引用を外した命令の文に ALLOW を当て、659-666 で査読を求めるときだけ deny unreviewed を記録するのを読んだ",
    "doubt": {
     "ja": "README_ja.md:31 は allow NOREVIEW を人の一言のように書くが、コードは命令の文を読むので Claude が自分で書ける。査読の記録を書くのも Claude（門の文の手順で <state>/review/ に書く）。",
@@ -532,6 +712,12 @@
    "id": "R-018",
    "gate": "pr-guard",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"pr-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:83"
    ],
@@ -549,7 +735,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/pr-guard.mts:661",
+   "at_mark": {
+    "file": "packages/core/hooks/pr-guard.mts",
+    "find": "record(d, \"note\", \"unreviewed_not_required\", { sha: sha.slice(0, 12), key: (key || \"\").slice(0, 12), dir: reviewDir(),"
+   },
+   "at": "packages/core/hooks/pr-guard.mts:1103",
    "why": "pr-guard.mts:661 の note unreviewed_not_required と pr-guard.unreviewed_note の文を見た",
    "doubt": null
   },
@@ -557,6 +747,12 @@
    "id": "R-019",
    "gate": "pr-guard",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"pr-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:83"
    ],
@@ -577,7 +773,11 @@
      "en": "The command text outside quotes (Claude writes it itself)"
     }
    },
-   "at": "packages/core/hooks/pr-guard.mts:623",
+   "at_mark": {
+    "file": "packages/core/hooks/pr-guard.mts",
+    "find": "record(d, \"deny\", \"repair_left\", row);"
+   },
+   "at": "packages/core/hooks/pr-guard.mts:1048",
    "why": "pr-guard.mts:621 で ALLOW_REPAIR を引用の外の命令に当て、623 で deny repair_left を記録するのを読んだ",
    "doubt": null
   },
@@ -585,6 +785,12 @@
    "id": "R-020",
    "gate": "pr-guard",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"pr-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:83"
    ],
@@ -605,7 +811,11 @@
      "en": "Passes when run from inside a clone of that repository"
     }
    },
-   "at": "packages/core/hooks/pr-guard.mts:566",
+   "at_mark": {
+    "file": "packages/core/hooks/pr-guard.mts",
+    "find": "record(d, \"deny\", \"other_repo\", { sha: sha.slice(0, 12), x_repo: cut(badList[0], 60), n_flags: rfs.length });"
+   },
+   "at": "packages/core/hooks/pr-guard.mts:991",
    "why": "pr-guard.mts:564 same_repo が pass、566 が deny other_repo なのを見た",
    "doubt": null
   },
@@ -613,6 +823,12 @@
    "id": "R-021",
    "gate": "pr-guard",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"pr-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:83"
    ],
@@ -633,7 +849,11 @@
      "en": "Passes once the HEAD is fetched into the clone"
     }
    },
-   "at": "packages/core/hooks/pr-guard.mts:586",
+   "at_mark": {
+    "file": "packages/core/hooks/pr-guard.mts",
+    "find": "record(d, \"deny\", \"head_missing\", { sha: sha.slice(0, 12), x_head: ph.slice(0, 12), x_gate: g });"
+   },
+   "at": "packages/core/hooks/pr-guard.mts:1011",
    "why": "pr-guard.mts:586 の deny head_missing と pr-guard.pr_head_missing の文を見た",
    "doubt": null
   },
@@ -641,6 +861,12 @@
    "id": "R-100",
    "gate": "pr-guard",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"pr-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:83"
    ],
@@ -658,6 +884,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/pr-guard.mts",
+    "find": "if (!named) { record(d, \"note\", \"approval_missing\", row); continue; }"
+   },
    "at": "packages/core/hooks/pr-guard.mts:858",
    "why": "pr-guard.mts:858 の前後の note approval_missing・approval_not_found・approval_found・approval_unread を見た",
    "doubt": null
@@ -666,6 +896,12 @@
    "id": "R-022",
    "gate": "secret-guard",
    "event": "PreToolUse Bash|Read|Write|Edit|NotebookEdit|Glob|Grep",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"secret-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:58"
    ],
@@ -686,7 +922,11 @@
      "en": "The user's own message in that turn (read from the transcript by lib/turn.mts). Until 2026-12-08 it was the call's text, which Claude could write"
     }
    },
-   "at": "packages/core/hooks/secret-guard.mts:1420",
+   "at_mark": {
+    "file": "packages/core/hooks/secret-guard.mts",
+    "find": "record(d, \"deny\", \"secret\", { ...evidence(v, w), tool, hit: cp(w, 0, 40) });"
+   },
+   "at": "packages/core/hooks/secret-guard.mts:1544",
    "why": "secret-guard.mts:1416 でそのターンの利用者の発言（lastUserText）に ALLOW を当て、1420 で deny secret を記録するのを読んだ。鍵の名だけを見る cut -s は通す（secret-guard.secret_cut_s の文）",
    "doubt": {
     "ja": "利用者の語を会話の記録から読むので、記録に書ける者は語を作れる。記録への書き込みは transcript-guard が止める。前に Claude が語を書けたころは、止めた後の約 4 割が語で通されていた（secret-guard.mts の頭の註）。",
@@ -697,6 +937,12 @@
    "id": "R-023",
    "gate": "transcript-guard",
    "event": "PreToolUse Bash|Write|Edit|NotebookEdit",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"transcript-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:53"
    ],
@@ -714,6 +960,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/transcript-guard.mts",
+    "find": "record(d, \"deny\", \"transcript_write\", { tool, hits });"
+   },
    "at": "packages/core/hooks/transcript-guard.mts:293",
    "why": "transcript-guard.mts:292 not_transcript が skip、293 が deny transcript_write。文に「通す語はありません」と在る",
    "doubt": {
@@ -725,6 +975,12 @@
    "id": "R-024",
    "gate": "body-guard",
    "event": "PreToolUse *",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"body-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:13"
    ],
@@ -742,7 +998,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/body-guard.mts:436",
+   "at_mark": {
+    "file": "packages/core/hooks/body-guard.mts",
+    "find": "record(d, \"deny\", \"transcript\", body(d, { target: cut(v, 200) }));"
+   },
+   "at": "packages/core/hooks/body-guard.mts:434",
    "why": "body-guard.mts:12 の註で agent_id で子の体を見分けること、398 で主の会話は skip、436 で deny transcript を読んだ",
    "doubt": null
   },
@@ -750,6 +1010,12 @@
    "id": "R-025",
    "gate": "body-guard",
    "event": "PreToolUse *",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"body-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:13"
    ],
@@ -767,7 +1033,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/body-guard.mts:428",
+   "at_mark": {
+    "file": "packages/core/hooks/body-guard.mts",
+    "find": "record(d, \"deny\", \"blind\", body(d, { tool }));"
+   },
+   "at": "packages/core/hooks/body-guard.mts:426",
    "why": "body-guard.mts:428 の deny blind と body-guard.blind・body-guard.drafter の文を見た。文に「道具ゼロの体はプラットフォームが作らせないため」と在る",
    "doubt": null
   },
@@ -775,6 +1045,12 @@
    "id": "R-026",
    "gate": "body-guard",
    "event": "PreToolUse *",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"body-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:13"
    ],
@@ -795,7 +1071,11 @@
      "en": "From the second call it does not stop (mark <state>/body-context/<agent_id>.done)"
     }
    },
-   "at": "packages/core/hooks/body-guard.mts:379",
+   "at_mark": {
+    "file": "packages/core/hooks/body-guard.mts",
+    "find": "record(d, \"deny\", \"context_full\", body(d, { tokens: ctx, agent_type: cut(at, 80) }));"
+   },
+   "at": "packages/core/hooks/body-guard.mts:377",
    "why": "body-guard.mts:357・376 の note context_unread、379 の deny context_full、364 で印の file を書くのを読んだ",
    "doubt": null
   },
@@ -803,6 +1083,12 @@
    "id": "R-027",
    "gate": "list-guard",
    "event": "PreToolUse Write|Edit|NotebookEdit|Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"list-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:28"
    ],
@@ -820,6 +1106,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/list-guard.mts",
+    "find": "record(d, \"deny\", \"list_readonly\", { tool });"
+   },
    "at": "packages/core/hooks/list-guard.mts:180",
    "why": "list-guard.mts:176-183 を読んだ。文に「一覧は人が選ぶもので、AI は読むだけ。通す語は無い」と在る",
    "doubt": null
@@ -828,6 +1118,12 @@
    "id": "R-028",
    "gate": "list-guard",
    "event": "PreToolUse Write|Edit|NotebookEdit|Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"list-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:28"
    ],
@@ -848,6 +1144,10 @@
      "en": "Passes once a person adds it to the list. There is no word Claude can write"
     }
    },
+   "at_mark": {
+    "file": "packages/core/hooks/list-guard.mts",
+    "find": "record(d, \"deny\", \"unlisted\", { tool, n: added.length });"
+   },
    "at": "packages/core/hooks/list-guard.mts:201",
    "why": "list-guard.mts:198-201 で書いた後の文を作り、一覧に無いものを数えて deny unlisted を記録するのを読んだ",
    "doubt": {
@@ -859,6 +1159,12 @@
    "id": "R-029",
    "gate": "list-guard",
    "event": "PreToolUse Write|Edit|NotebookEdit|Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"list-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:28"
    ],
@@ -876,6 +1182,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/list-guard.mts",
+    "find": "if (!listPath) { record(d, \"idle\", \"no_list\", { tool }); return; }"
+   },
    "at": "packages/core/hooks/list-guard.mts:186",
    "why": "list-guard.mts:186 no_list、192 list_unreadable が idle で、読めないときは additionalContext で知らせるのを読んだ",
    "doubt": {
@@ -887,6 +1197,12 @@
    "id": "R-030",
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"*\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:8"
    ],
@@ -904,7 +1220,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1134",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"deny\", \"name\", {}, ti, st);"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1183",
    "why": "peer-guard.mts:1134 の deny name と gate_messages.json の peer-guard.name の文を見た",
    "doubt": null
   },
@@ -912,6 +1232,12 @@
    "id": "R-031",
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"*\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:8"
    ],
@@ -929,7 +1255,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1116",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"deny\", \"unreadable\", {}, ti, st);"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1165",
    "why": "peer-guard.mts:1116 の deny unreadable と gate_messages.json の peer-guard.unreadable の文を見た",
    "doubt": null
   },
@@ -937,6 +1267,12 @@
    "id": "R-032",
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"*\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:8"
    ],
@@ -954,7 +1290,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1300",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"deny\", \"no_marker\", {}, ti, st);"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1355",
    "why": "peer-guard.mts:1300 の deny no_marker と gate_messages.json の peer-guard.no_marker の文を見た",
    "doubt": null
   },
@@ -962,6 +1302,12 @@
    "id": "R-033",
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"*\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:8"
    ],
@@ -979,7 +1325,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1311",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"deny\", \"no_verdict\", { task_hash: h }, ti, st);"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1366",
    "why": "peer-guard.mts:1311 の deny no_verdict と gate_messages.json の peer-guard.no_verdict の文を見た",
    "doubt": null
   },
@@ -987,6 +1337,12 @@
    "id": "R-034",
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"*\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:8"
    ],
@@ -1004,7 +1360,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1318",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"deny\", \"no_launch\", { task_hash: h, verdict: pyGet(v, \"verdict\") }, ti, st);"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1373",
    "why": "peer-guard.mts:1318 の deny no_launch と gate_messages.json の peer-guard.no_launch の文を見た",
    "doubt": null
   },
@@ -1012,6 +1372,12 @@
    "id": "R-035",
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"*\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:8"
    ],
@@ -1029,7 +1395,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1333",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"deny\", \"stale\", { task_hash: h, age_h: pyRound1((now() - old!) / 3600) }, ti, st);"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1388",
    "why": "peer-guard.mts:1333 の deny stale と gate_messages.json の peer-guard.stale の文を見た",
    "doubt": null
   },
@@ -1037,6 +1407,12 @@
    "id": "R-036",
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"*\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:8"
    ],
@@ -1054,7 +1430,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1347",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"deny\", \"need_second\", { task_hash: h, axis, verdicts: ok.length }, ti, st);"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1415",
    "why": "peer-guard.mts:1347 の deny need_second と gate_messages.json の peer-guard.need_second の文を見た",
    "doubt": null
   },
@@ -1062,6 +1442,12 @@
    "id": "R-037",
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"*\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:8"
    ],
@@ -1079,7 +1465,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1360",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"deny\", \"over_bodies\", { task_hash: h, limit, already }, ti, st);"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1428",
    "why": "peer-guard.mts:1360 の deny over_bodies と gate_messages.json の peer-guard.over_bodies の文を見た",
    "doubt": null
   },
@@ -1087,6 +1477,12 @@
    "id": "R-038",
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"*\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:8"
    ],
@@ -1104,7 +1500,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1158",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"deny\", \"foreign_material\", { task_hash: taskH, material: badF.slice(0, 3) }, ti, st);"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1207",
    "why": "peer-guard.mts:1158 の deny foreign_material と gate_messages.json の peer-guard.foreign_material の文を見た",
    "doubt": null
   },
@@ -1112,6 +1512,12 @@
    "id": "R-039",
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"*\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:8"
    ],
@@ -1129,7 +1535,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1149",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"deny\", \"relay_truncated\", { task_hash: taskH, missing: miss }, ti, st);"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1198",
    "why": "peer-guard.mts:1149 の deny relay_truncated と gate_messages.json の peer-guard.relay_truncated の文を見た",
    "doubt": null
   },
@@ -1137,6 +1547,12 @@
    "id": "R-040",
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"*\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:8"
    ],
@@ -1154,7 +1570,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1173",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"deny\", \"round_malformed\", { lines: fl.length, keys: fk.length }, ti, st);"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1222",
    "why": "peer-guard.mts:1173 の deny round_malformed と gate_messages.json の peer-guard.round_malformed の文を見た",
    "doubt": null
   },
@@ -1162,6 +1582,12 @@
    "id": "R-041",
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"*\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:8"
    ],
@@ -1179,7 +1605,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1182",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"deny\", \"task_no_first\", { first: first.length }, ti, st);"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1232",
    "why": "peer-guard.mts:1182 の deny task_no_first と gate_messages.json の peer-guard.task_no_first の文を見た",
    "doubt": null
   },
@@ -1187,6 +1617,12 @@
    "id": "R-042",
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"*\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:8"
    ],
@@ -1204,7 +1640,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1188",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"deny\", \"task_diff_pasted\", { line: cut(pyStrip(dm[0]), 40) }, ti, st);"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1238",
    "why": "peer-guard.mts:1188 の deny task_diff_pasted と gate_messages.json の peer-guard.task_diff_pasted の文を見た",
    "doubt": null
   },
@@ -1212,6 +1652,12 @@
    "id": "R-043",
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"*\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:8"
    ],
@@ -1229,7 +1675,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1193",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"deny\", \"task_too_long\", { chars, max: C.TASK_MAX_CHARS }, ti, st);"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1246",
    "why": "peer-guard.mts:1193 の deny task_too_long と gate_messages.json の peer-guard.task_too_long の文を見た",
    "doubt": null
   },
@@ -1237,6 +1687,12 @@
    "id": "R-044",
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"*\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:8"
    ],
@@ -1257,7 +1713,11 @@
      "en": "The user's own message (read from the transcript). ROUND off also lifts it. It works only for a stop by advice"
     }
    },
-   "at": "packages/core/hooks/peer-guard.mts:1242",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"deny\", \"round_advice\", ex, ti, st);"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1296",
    "why": "peer-guard.mts:1219 allow_round・1216 round_off が by: \"user\" で pass、1224-1251 が deny round_* なのを読んだ",
    "doubt": {
     "ja": "巡を数える道具（packages/core/bin/review-rounds.ts）は配布物に無い。無いと round_core_missing の知らせだけで止めない（peer-guard.mts:1216）。",
@@ -1268,6 +1728,12 @@
    "id": "R-045",
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"*\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:8"
    ],
@@ -1285,7 +1751,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1231",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"deny\", \"round_cause_unverified\", { follows: fk, why: miss[0], detail: miss[1] }, ti, st);"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1285",
    "why": "peer-guard.mts:1231 の deny round_cause_unverified と 1228 round_cause_ci の pass を見た",
    "doubt": null
   },
@@ -1293,6 +1763,12 @@
    "id": "R-046",
    "gate": "payload-guard",
    "event": "PreToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"payload-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:18"
    ],
@@ -1310,6 +1786,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/payload-guard.mts",
+    "find": "record(d, \"deny\", \"leading_task\", { subagent_type: sat, claim: lead[0], focus: lead[1] });"
+   },
    "at": "packages/core/hooks/payload-guard.mts:381",
    "why": "payload-guard.mts:381 の deny leading_task と gate_messages.json の payload-guard.leading_task の文を見た",
    "doubt": null
@@ -1318,6 +1798,12 @@
    "id": "R-047",
    "gate": "payload-guard",
    "event": "PreToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"payload-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:18"
    ],
@@ -1335,6 +1821,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/payload-guard.mts",
+    "find": "record(d, \"deny\", \"missing_material\", { subagent_type: sat, paths: miss.slice(0, 5) });"
+   },
    "at": "packages/core/hooks/payload-guard.mts:390",
    "why": "payload-guard.mts:390 の deny missing_material と gate_messages.json の payload-guard.missing_material の文を見た",
    "doubt": null
@@ -1343,6 +1833,12 @@
    "id": "R-048",
    "gate": "payload-guard",
    "event": "PreToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"payload-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:18"
    ],
@@ -1360,6 +1856,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/payload-guard.mts",
+    "find": "record(d, \"deny\", \"payload\", { subagent_type: sat, kind: \"出所のラベル\", hit: n });"
+   },
    "at": "packages/core/hooks/payload-guard.mts:399",
    "why": "payload-guard.mts:399 の deny payload と gate_messages.json の payload-guard.payload の文を見た。415 も同じ payload の規則（突き合わせ役に体の名を渡す形）",
    "doubt": null
@@ -1368,10 +1868,24 @@
    "id": "R-049",
    "gate": "review-recorder",
    "event": "PreToolUse Agent / PreToolUse Skill / UserPromptSubmit",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"review-recorder.mts\",\n      \"role\": \"数える\"\n    },\n    {\n      \"matcher\": \"Skill\","
+    },
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"review-recorder.mts\",\n      \"role\": \"数える\"\n    },\n    {\n      \"matcher\": \"Bash\","
+    },
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"review-recorder.mts\",\n      \"role\": \"数える\"\n    },\n    {\n      \"script\": \"progress-note.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:63",
     "adapters/claude-code/hooks/registry.json:68",
-    "adapters/claude-code/hooks/registry.json:194"
+    "adapters/claude-code/hooks/registry.json:208"
    ],
    "group": {
     "ja": "査読の起こしの記録 × 足す（数えるだけ）",
@@ -1387,6 +1901,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/review-recorder.mts",
+    "find": "if (rule === \"review_recorded\") record(d, \"note\", \"review_recorded\", { form, target, repo, key });"
+   },
    "at": "packages/core/hooks/review-recorder.mts:211",
    "why": "review-recorder.mts:211 review_recorded・212 review_unnamed がどちらも note なのを見た",
    "doubt": {
@@ -1398,8 +1916,14 @@
    "id": "R-050",
    "gate": "peer-guard",
    "event": "PostToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"溜める\"\n    },\n    {\n      \"matcher\": \"Bash|BashOutput|Read|Grep|Glob|WebSearch|WebFetch\","
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:100"
+    "adapters/claude-code/hooks/registry.json:105"
    ],
    "group": {
     "ja": "査読の山・門番の判定 × 足す",
@@ -1415,7 +1939,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1092",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"note\", \"gate_recorded\", { task_hash: h, verdict: m[1] }, ti, st);"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1141",
    "why": "peer-guard.mts:1087-1092 で gateStore して note gate_recorded を記録するのを読んだ",
    "doubt": null
   },
@@ -1423,8 +1951,14 @@
    "id": "R-051",
    "gate": "peer-guard",
    "event": "PostToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"溜める\"\n    },\n    {\n      \"matcher\": \"Bash|BashOutput|Read|Grep|Glob|WebSearch|WebFetch\","
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:100"
+    "adapters/claude-code/hooks/registry.json:105"
    ],
    "group": {
     "ja": "査読の山・門番の判定 × 足す",
@@ -1440,7 +1974,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1072",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"note\", \"pending_bump\", { task_hash: h }, ti, st);"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1121",
    "why": "peer-guard.mts:1064-1072 pending_bump、1068-1074 pending_cleared を読んだ",
    "doubt": null
   },
@@ -1448,8 +1986,14 @@
    "id": "R-052",
    "gate": "peer-guard",
    "event": "PostToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"溜める\"\n    },\n    {\n      \"matcher\": \"Bash|BashOutput|Read|Grep|Glob|WebSearch|WebFetch\","
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:100"
+    "adapters/claude-code/hooks/registry.json:105"
    ],
    "group": {
     "ja": "査読の山・門番の判定 × 足す",
@@ -1465,7 +2009,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1056",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"note\", \"report_unbacked\", { claim: cut(m[0], 60), tool_calls: 0 }, ti, st);"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1105",
    "why": "peer-guard.mts:1047-1060 で道具の数を判定の記録から数え、0 なら note report_unbacked を記録して控えるのを読んだ",
    "doubt": null
   },
@@ -1473,8 +2021,14 @@
    "id": "R-053",
    "gate": "peer-guard",
    "event": "SubagentStop",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"溜める\"\n    }\n  ],"
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:188"
+    "adapters/claude-code/hooks/registry.json:202"
    ],
    "group": {
     "ja": "査読の山・門番の判定 × 足す",
@@ -1490,7 +2044,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:950",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "if (noted) record(d, \"note\", \"gate_sub_noted\", ex, {}, ns() + GATE);"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:999",
    "why": "peer-guard.mts:943 gate_sub_ambiguous・943 gate_sub_noted が note なのを見た",
    "doubt": null
   },
@@ -1498,6 +2056,12 @@
    "id": "R-099",
    "gate": "peer-guard",
    "event": "PreToolUse Agent",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"*\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:8"
    ],
@@ -1515,7 +2079,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:685",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "export function verdictFromOutput(p: unknown): RegExpExecArray | null {"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:706",
    "why": "peer-guard.mts の verdictFromOutput と gateResolveAsync を読んだ。約束は PRM-470",
    "doubt": null
   },
@@ -1523,9 +2091,19 @@
    "id": "R-054",
    "gate": "hearsay-guard",
    "event": "Stop / SubagentStop",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"hearsay-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"script\": \"rc-guard.mts\","
+    },
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"hearsay-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"script\": \"intent-guard.mts\","
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:142",
-    "adapters/claude-code/hooks/registry.json:180"
+    "adapters/claude-code/hooks/registry.json:152",
+    "adapters/claude-code/hooks/registry.json:194"
    ],
    "group": {
     "ja": "返事の断定 × ターンを終える",
@@ -1544,7 +2122,11 @@
      "en": "Passes once it is checked or the claim is rewritten. There is no word that lets it through"
     }
    },
-   "at": "packages/core/hooks/hearsay-guard.mts:735",
+   "at_mark": {
+    "file": "packages/core/hooks/hearsay-guard.mts",
+    "find": "record(d, \"deny\", \"unverified_hearsay\", { runs: 0 });"
+   },
+   "at": "packages/core/hooks/hearsay-guard.mts:747",
    "why": "hearsay-guard.mts:735 の deny unverified_hearsay を見た。stopOrTell（hearsay-guard.mts:573-582）は TELL_ONLY でない規則を止める",
    "doubt": null
   },
@@ -1552,9 +2134,19 @@
    "id": "R-055",
    "gate": "hearsay-guard",
    "event": "Stop / SubagentStop",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"hearsay-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"script\": \"rc-guard.mts\","
+    },
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"hearsay-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"script\": \"intent-guard.mts\","
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:142",
-    "adapters/claude-code/hooks/registry.json:180"
+    "adapters/claude-code/hooks/registry.json:152",
+    "adapters/claude-code/hooks/registry.json:194"
    ],
    "group": {
     "ja": "返事の断定 × ターンを終える",
@@ -1573,7 +2165,11 @@
      "en": "Passes once it is checked or the claim is rewritten. There is no word that lets it through"
     }
    },
-   "at": "packages/core/hooks/hearsay-guard.mts:706",
+   "at_mark": {
+    "file": "packages/core/hooks/hearsay-guard.mts",
+    "find": "record(d, \"deny\", \"proxy_metric\", { line: cpSlice(pyStrip(line), 0, 80) });"
+   },
+   "at": "packages/core/hooks/hearsay-guard.mts:713",
    "why": "hearsay-guard.mts:706 の deny proxy_metric を見た。stopOrTell（hearsay-guard.mts:573-582）は TELL_ONLY でない規則を止める",
    "doubt": null
   },
@@ -1581,9 +2177,19 @@
    "id": "R-056",
    "gate": "hearsay-guard",
    "event": "Stop / SubagentStop",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"hearsay-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"script\": \"rc-guard.mts\","
+    },
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"hearsay-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"script\": \"intent-guard.mts\","
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:142",
-    "adapters/claude-code/hooks/registry.json:180"
+    "adapters/claude-code/hooks/registry.json:152",
+    "adapters/claude-code/hooks/registry.json:194"
    ],
    "group": {
     "ja": "返事の断定 × ターンを終える",
@@ -1602,7 +2208,11 @@
      "en": "Passes once it is checked or the claim is rewritten. There is no word that lets it through"
     }
    },
-   "at": "packages/core/hooks/hearsay-guard.mts:661",
+   "at_mark": {
+    "file": "packages/core/hooks/hearsay-guard.mts",
+    "find": "record(d, \"deny\", \"words_unreadable\", { why: e.message.slice(0, 200) });"
+   },
+   "at": "packages/core/hooks/hearsay-guard.mts:664",
    "why": "hearsay-guard.mts:661 の deny words_unreadable を見た。stopOrTell（hearsay-guard.mts:573-582）は TELL_ONLY でない規則を止める",
    "doubt": null
   },
@@ -1610,9 +2220,19 @@
    "id": "R-057",
    "gate": "hearsay-guard",
    "event": "Stop / SubagentStop",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"hearsay-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"script\": \"rc-guard.mts\","
+    },
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"hearsay-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"script\": \"intent-guard.mts\","
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:142",
-    "adapters/claude-code/hooks/registry.json:180"
+    "adapters/claude-code/hooks/registry.json:152",
+    "adapters/claude-code/hooks/registry.json:194"
    ],
    "group": {
     "ja": "返事の断定 × ターンを終える",
@@ -1628,7 +2248,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/hearsay-guard.mts:580",
+   "at_mark": {
+    "file": "packages/core/hooks/hearsay-guard.mts",
+    "find": "record(d, \"note\", rule, { ...extra, tell_only: true });"
+   },
+   "at": "packages/core/hooks/hearsay-guard.mts:583",
    "why": "hearsay-guard.mts:562 TELL_ONLY = partial_test_claim・truncated_claim・scope_unstated、580 で note tell_only を記録して知らせるのを読んだ",
    "doubt": {
     "ja": "MAYNAE_HEARSAY_STOP=1 のときは、この 3 つも止める（hearsay-guard.mts:575）。",
@@ -1639,9 +2263,19 @@
    "id": "R-058",
    "gate": "hearsay-guard",
    "event": "Stop / SubagentStop",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"hearsay-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"script\": \"rc-guard.mts\","
+    },
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"hearsay-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"script\": \"intent-guard.mts\","
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:142",
-    "adapters/claude-code/hooks/registry.json:180"
+    "adapters/claude-code/hooks/registry.json:152",
+    "adapters/claude-code/hooks/registry.json:194"
    ],
    "group": {
     "ja": "返事の断定 × ターンを終える",
@@ -1657,7 +2291,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/hearsay-guard.mts:653",
+   "at_mark": {
+    "file": "packages/core/hooks/hearsay-guard.mts",
+    "find": "record(d, \"skip\", \"second_stop\", { msg_len: cpLen(lastMessage(d)) });"
+   },
+   "at": "packages/core/hooks/hearsay-guard.mts:656",
    "why": "hearsay-guard.mts:651-654 の skip second_stop を読んだ",
    "doubt": {
     "ja": "書き直した返事は判じない。2 度目の返事に同じ断定が残っても通る。",
@@ -1668,8 +2306,14 @@
    "id": "R-059",
    "gate": "hearsay-guard",
    "event": "PostToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"hearsay-guard.mts\",\n      \"role\": \"溜める\""
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:105"
+    "adapters/claude-code/hooks/registry.json:110"
    ],
    "group": {
     "ja": "確かめの跡 × 足す",
@@ -1685,7 +2329,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/hearsay-guard.mts:595",
+   "at_mark": {
+    "file": "packages/core/hooks/hearsay-guard.mts",
+    "find": "function remember(d: Payload): void {"
+   },
+   "at": "packages/core/hooks/hearsay-guard.mts:598",
    "why": "hearsay-guard.mts:646 で PostToolUse は remember だけ、595 の remember が帳面に書くのを読んだ。帳面に書けなくても道具は止めない（641）",
    "doubt": null
   },
@@ -1693,9 +2341,19 @@
    "id": "R-060",
    "gate": "intent-guard",
    "event": "Stop / SubagentStop",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"intent-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"script\": \"token-advice.mts\","
+    },
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"intent-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"script\": \"peer-guard.mts\","
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:162",
-    "adapters/claude-code/hooks/registry.json:184"
+    "adapters/claude-code/hooks/registry.json:176",
+    "adapters/claude-code/hooks/registry.json:198"
    ],
    "group": {
     "ja": "返事の中の意図の断定 × ターンを終える",
@@ -1714,7 +2372,11 @@
      "en": "The last reply text (last_assistant_message). Claude writes it itself"
     }
    },
-   "at": "packages/core/hooks/intent-guard.mts:219",
+   "at_mark": {
+    "file": "packages/core/hooks/intent-guard.mts",
+    "find": "record(d, \"deny\", \"unprobed\", { word, probes: 0 });"
+   },
+   "at": "packages/core/hooks/intent-guard.mts:220",
    "why": "intent-guard.mts:214 で ALLOW を最後の返事の文に当て、216 hedged・217 probed が pass、219 が deny unprobed なのを読んだ",
    "doubt": {
     "ja": "語は返事の中に書くので Claude が自分で書ける。",
@@ -1725,9 +2387,19 @@
    "id": "R-061",
    "gate": "intent-guard",
    "event": "Stop / SubagentStop",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"intent-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"script\": \"token-advice.mts\","
+    },
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"intent-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"script\": \"peer-guard.mts\","
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:162",
-    "adapters/claude-code/hooks/registry.json:184"
+    "adapters/claude-code/hooks/registry.json:176",
+    "adapters/claude-code/hooks/registry.json:198"
    ],
    "group": {
     "ja": "返事の中の意図の断定 × ターンを終える",
@@ -1743,6 +2415,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/intent-guard.mts",
+    "find": "record(d, \"deny\", \"words_unreadable\", { why: e.message.slice(0, 200) });"
+   },
    "at": "packages/core/hooks/intent-guard.mts:193",
    "why": "intent-guard.mts:193 の deny words_unreadable を見た",
    "doubt": null
@@ -1751,8 +2427,14 @@
    "id": "R-062",
    "gate": "intent-guard",
    "event": "PostToolUse *",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"intent-guard.mts\",\n      \"role\": \"溜める\""
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:122"
+    "adapters/claude-code/hooks/registry.json:127"
    ],
    "group": {
     "ja": "探した跡 × 足す",
@@ -1768,7 +2450,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/intent-guard.mts:148",
+   "at_mark": {
+    "file": "packages/core/hooks/intent-guard.mts",
+    "find": "state().update(FOLDER, turnKey(d), (old) => {"
+   },
+   "at": "packages/core/hooks/intent-guard.mts:173",
    "why": "intent-guard.mts:148 で <state>/intent/ の帳面の道を決め、200-203 で終わりに読むのを読んだ",
    "doubt": {
     "ja": "どの道具を「探した」と数えるかの細部は読んでいない。",
@@ -1779,8 +2465,14 @@
    "id": "R-063",
    "gate": "lang-guard",
    "event": "Stop",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"lang-guard.mts\",\n      \"role\": \"判定\""
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:168"
+    "adapters/claude-code/hooks/registry.json:172"
    ],
    "group": {
     "ja": "返事の言語 × ターンを終える",
@@ -1799,7 +2491,11 @@
      "en": "Claude's text in that turn. Claude writes it itself"
     }
    },
-   "at": "packages/core/hooks/lang-guard.mts:493",
+   "at_mark": {
+    "file": "packages/core/hooks/lang-guard.mts",
+    "find": "record(d, \"deny\", \"english\", { texts: texts.length, judged: long.length, english: bad.length, heads, ...(mode === \"expired\" ? { knob } : {}) });"
+   },
+   "at": "packages/core/hooks/lang-guard.mts:490",
    "why": "lang-guard.mts:431 で設定が無ければ off、469 で allow LANG を文に当て、493 で deny english を記録するのを読んだ",
    "doubt": {
     "ja": "MAYNAE_REPLY_LANG_OBSERVE に日付を置くとその日まで数えるだけ（lang-guard.mts:489）。",
@@ -1810,8 +2506,14 @@
    "id": "R-064",
    "gate": "lang-guard",
    "event": "Stop",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"lang-guard.mts\",\n      \"role\": \"判定\""
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:168"
+    "adapters/claude-code/hooks/registry.json:172"
    ],
    "group": {
     "ja": "返事の言語 × ターンを終える",
@@ -1830,7 +2532,11 @@
      "en": "Claude's text in that turn. Claude writes it itself"
     }
    },
-   "at": "packages/core/hooks/lang-guard.mts:482",
+   "at_mark": {
+    "file": "packages/core/hooks/lang-guard.mts",
+    "find": "record(d, \"deny\", \"chinese\", { texts: texts.length, chinese: cn.length, english: bad.length, heads: cn, ...(mode === \"expired\" ? { knob } : {}) });"
+   },
+   "at": "packages/core/hooks/lang-guard.mts:480",
    "why": "lang-guard.mts:482 の deny chinese と 477 の note chinese_observed を見た",
    "doubt": null
   },
@@ -1838,6 +2544,12 @@
    "id": "R-065",
    "gate": "lang-guard",
    "event": "PreToolUse *",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"lang-guard.mts\",\n      \"role\": \"数える\"\n    },\n    {\n      \"matcher\": \"AskUserQuestion\",\n      \"script\": \"span-policies.mts\",\n      \"role\": \"数える\"\n    }\n  ],\n  \"PostToolUse\": ["
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:93"
    ],
@@ -1858,6 +2570,10 @@
      "en": "It stops only once. Rewrite in Japanese and call the same tool again"
     }
    },
+   "at_mark": {
+    "file": "packages/core/hooks/lang-guard.mts",
+    "find": "deny(text(\"lang-guard.midturn_held\"));"
+   },
    "at": "packages/core/hooks/lang-guard.mts:361",
    "why": "lang-guard.mts:361 の deny midturn_held と lang-guard.midturn_held の文を見た",
    "doubt": null
@@ -1866,6 +2582,12 @@
    "id": "R-066",
    "gate": "lang-guard",
    "event": "PreToolUse *",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"lang-guard.mts\",\n      \"role\": \"数える\"\n    },\n    {\n      \"matcher\": \"AskUserQuestion\",\n      \"script\": \"span-policies.mts\",\n      \"role\": \"数える\"\n    }\n  ],\n  \"PostToolUse\": ["
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:93"
    ],
@@ -1883,6 +2605,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/lang-guard.mts",
+    "find": "note(\"PreToolUse\", text(\"lang-guard.description\", { desc: desc.slice(0, 80) }));"
+   },
    "at": "packages/core/hooks/lang-guard.mts:370",
    "why": "lang-guard.mts:370 の note english_description と lang-guard.description の文を見た",
    "doubt": null
@@ -1891,8 +2617,14 @@
    "id": "R-067",
    "gate": "lang-guard",
    "event": "PostToolUse *",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"lang-guard.mts\",\n      \"role\": \"数える\"\n    },\n    {\n      \"matcher\": \"AskUserQuestion\",\n      \"script\": \"span-policies.mts\",\n      \"role\": \"数える\"\n    }\n  ],\n  \"Stop\": ["
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:132"
+    "adapters/claude-code/hooks/registry.json:137"
    ],
    "group": {
     "ja": "道具の説明と途中の文の言語 × 知らせる・止める",
@@ -1908,6 +2640,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/lang-guard.mts",
+    "find": "note(\"PostToolUse\", text(\"lang-guard.midturn\", { ja, latin }));"
+   },
    "at": "packages/core/hooks/lang-guard.mts:405",
    "why": "lang-guard.mts:396 chinese_midturn・405 english_midturn が note なのを見た",
    "doubt": null
@@ -1916,8 +2652,14 @@
    "id": "R-068",
    "gate": "progress-guard",
    "event": "Stop",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"progress-guard.mts\","
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:170"
+    "adapters/claude-code/hooks/registry.json:184"
    ],
    "group": {
     "ja": "進み具合の返事 × ターンを終える",
@@ -1936,6 +2678,10 @@
      "en": "Passes once rewritten in the set form. The second end is not judged (progress-guard.mts:432)"
     }
    },
+   "at_mark": {
+    "file": "packages/core/hooks/progress-guard.mts",
+    "find": "record(d, \"deny\", \"off_form\", { word, missing: miss, ...by });"
+   },
    "at": "packages/core/hooks/progress-guard.mts:480",
    "why": "progress-guard.mts:461 not_asked、468 no_work・form_ok が pass、480 が deny off_form なのを見た",
    "doubt": null
@@ -1944,8 +2690,14 @@
    "id": "R-069",
    "gate": "peer-guard",
    "event": "SessionStart",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"溜める\"\n    },\n    {\n      \"script\": \"compact-note.mts\","
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:208"
+    "adapters/claude-code/hooks/registry.json:226"
    ],
    "group": {
     "ja": "起こした重い実行系（VM・コンテナ）× 残したまま終える",
@@ -1961,7 +2713,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:973",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"note\", \"vm_baseline\", { source: src, kept, running: nowRun }, {}, \"(start)\");"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1022",
    "why": "peer-guard.mts:973 の note vm_baseline を見た。数えるのは ps（peer-guard.mts:840）",
    "doubt": null
   },
@@ -1969,8 +2725,14 @@
    "id": "R-070",
    "gate": "peer-guard",
    "event": "Stop",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"script\": \"hearsay-guard.mts\","
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:138"
+    "adapters/claude-code/hooks/registry.json:148"
    ],
    "group": {
     "ja": "起こした重い実行系（VM・コンテナ）× 残したまま終える",
@@ -1989,7 +2751,11 @@
      "en": "The last reply text (last_assistant_message). Claude writes it itself"
     }
    },
-   "at": "packages/core/hooks/peer-guard.mts:987",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"deny\", \"vm_left\", { grew }, {}, \"(stop)\");"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1036",
    "why": "peer-guard.mts:984 で ALLOW_VM を最後の返事に当て、978 allow_vm が pass、980 が deny vm_left なのを読んだ",
    "doubt": {
     "ja": "README_ja.md:41 は allow VM を利用者が書く語のように書くが、コードは最後の返事を読むので Claude が自分で書ける。数えられないとき（vm_undecidable）は通す。",
@@ -2000,8 +2766,14 @@
    "id": "R-071",
    "gate": "peer-guard",
    "event": "Stop",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"script\": \"hearsay-guard.mts\","
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:138"
+    "adapters/claude-code/hooks/registry.json:148"
    ],
    "group": {
     "ja": "裏づけの無い観測の申告 × ターンを終える",
@@ -2017,7 +2789,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1010",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"deny\", \"unbacked_report\", { subagent_type: pyGet(last, \"subagent_type\"), claim: pySlice(falsy(cl) ? \"\" : cl, 60), seen: unb.length },"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1059",
    "why": "peer-guard.mts:1010 の deny unbacked_report と peer-guard.unbacked_report の文を見た",
    "doubt": null
   },
@@ -2025,8 +2801,14 @@
    "id": "R-072",
    "gate": "peer-guard",
    "event": "Stop",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"script\": \"hearsay-guard.mts\","
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:138"
+    "adapters/claude-code/hooks/registry.json:148"
    ],
    "group": {
     "ja": "2 体以上の査読 × 突き合わせずに終える",
@@ -2042,7 +2824,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/peer-guard.mts:1038",
+   "at_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "record(d, \"deny\", \"self_merged\", { hashes: hot.map(([h]) => h), bodies: Object.fromEntries(hot.map(([h, , w]) => [h, w])) }, {}, \"(stop)\");"
+   },
+   "at": "packages/core/hooks/peer-guard.mts:1087",
    "why": "peer-guard.mts:1019 no_pending_dir・1024 nothing_pending が skip、1031 が deny self_merged なのを見た",
    "doubt": null
   },
@@ -2050,8 +2836,14 @@
    "id": "R-073",
    "gate": "stall-watch",
    "event": "Stop",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"stall-watch.mts\","
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:154"
+    "adapters/claude-code/hooks/registry.json:164"
    ],
    "group": {
     "ja": "残った仕事 × 数える",
@@ -2067,6 +2859,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/stall-watch.mts",
+    "find": "record(d, \"note\", v.rule, {"
+   },
    "at": "packages/core/hooks/stall-watch.mts:166",
    "why": "stall-watch.mts:165 の註「段 0: 1 行だけ書き、何も刷らない」と 166 の note を読んだ",
    "doubt": null
@@ -2075,8 +2871,14 @@
    "id": "R-074",
    "gate": "token-advice",
    "event": "SessionStart",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"token-advice.mts\",\n      \"role\": \"数える\"\n    }\n  ],"
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:216"
+    "adapters/claude-code/hooks/registry.json:234"
    ],
    "group": {
     "ja": "文脈の大きさと自動圧縮の設定 × 知らせる",
@@ -2092,7 +2894,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/token-advice.mts:255",
+   "at_mark": {
+    "file": "packages/core/hooks/token-advice.mts",
+    "find": "record(d, \"note\", \"advised\", { value, where });"
+   },
+   "at": "packages/core/hooks/token-advice.mts:256",
    "why": "token-advice.mts:245 setting_ok が pass、255 が note advised なのを見た。設定は settings.json の autoCompactWindow と env を読む（token-advice.mts:126-140）",
    "doubt": null
   },
@@ -2100,8 +2906,14 @@
    "id": "R-075",
    "gate": "token-advice",
    "event": "Stop",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"token-advice.mts\",\n      \"role\": \"数える\"\n    },"
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:166"
+    "adapters/claude-code/hooks/registry.json:180"
    ],
    "group": {
     "ja": "文脈の大きさと自動圧縮の設定 × 知らせる",
@@ -2117,6 +2929,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/token-advice.mts",
+    "find": "record(d, \"note\", \"context_noted\", { tokens: n, stage: st, setting: value });"
+   },
    "at": "packages/core/hooks/token-advice.mts:305",
    "why": "token-advice.mts:279 context_small・291 context_seen が pass、305 が note context_noted なのを見た",
    "doubt": null
@@ -2125,8 +2941,14 @@
    "id": "R-076",
    "gate": "compact-note",
    "event": "PreCompact",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"compact-note.mts\",\n      \"role\": \"数える\"\n    }\n  ]"
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:222"
+    "adapters/claude-code/hooks/registry.json:240"
    ],
    "group": {
     "ja": "仕事の状態の書き置き × 書く・読み直させる",
@@ -2142,7 +2964,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/compact-note.mts:391",
+   "at_mark": {
+    "file": "packages/core/hooks/compact-note.mts",
+    "find": "record(d, \"note\", \"wrote\", { ...counts, trigger: d.trigger ?? null, chars: cpLen(body) });"
+   },
+   "at": "packages/core/hooks/compact-note.mts:394",
    "why": "compact-note.mts:181 で道を決め、388 write_failed・391 wrote を読んだ。見出しは gate_messages.json の compact-note.*",
    "doubt": null
   },
@@ -2150,8 +2976,14 @@
    "id": "R-077",
    "gate": "compact-note",
    "event": "SessionStart",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"compact-note.mts\",\n      \"role\": \"数える\"\n    },"
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:212"
+    "adapters/claude-code/hooks/registry.json:230"
    ],
    "group": {
     "ja": "仕事の状態の書き置き × 書く・読み直させる",
@@ -2167,7 +2999,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/compact-note.mts:416",
+   "at_mark": {
+    "file": "packages/core/hooks/compact-note.mts",
+    "find": "record(d, \"note\", \"injected\", { chars: cpLen(t), cut: cpLen(body) > room });"
+   },
+   "at": "packages/core/hooks/compact-note.mts:419",
    "why": "compact-note.mts:399 not_compact が skip、407 no_note が idle、416 が note injected なのを見た",
    "doubt": null
   },
@@ -2175,8 +3011,14 @@
    "id": "R-078",
    "gate": "progress-note",
    "event": "UserPromptSubmit",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"progress-note.mts\","
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:198"
+    "adapters/claude-code/hooks/registry.json:212"
    ],
    "group": {
     "ja": "進み具合の問い × 返し方を差し込む",
@@ -2192,7 +3034,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/progress-note.mts:119",
+   "at_mark": {
+    "file": "packages/core/hooks/progress-note.mts",
+    "find": "record(d, \"note\", \"noted\", plansCount ? { word, plans: plansCount } : { word });"
+   },
+   "at": "packages/core/hooks/progress-note.mts:151",
    "why": "progress-note.mts:109 no_words が pass、119 が note noted なのを見た",
    "doubt": null
   },
@@ -2200,8 +3046,14 @@
    "id": "R-079",
    "gate": "plain-note",
    "event": "UserPromptSubmit",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"plain-note.mts\",\n      \"role\": \"数える\"\n    },\n    {\n      \"script\": \"span-policies.mts\","
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:202"
+    "adapters/claude-code/hooks/registry.json:216"
    ],
    "group": {
     "ja": "人に渡す文 × 書き方を促し確かめる",
@@ -2217,6 +3069,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/plain-note.mts",
+    "find": "record(d, \"note\", \"prompt_noted\");"
+   },
    "at": "packages/core/hooks/plain-note.mts:126",
    "why": "plain-note.mts:122 prompt_plain が skip、126 が note prompt_noted なのを見た",
    "doubt": null
@@ -2225,9 +3081,19 @@
    "id": "R-080",
    "gate": "plain-note",
    "event": "PostToolUse Write|Edit / Stop",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"plain-note.mts\",\n      \"role\": \"数える\"\n    },\n    {\n      \"matcher\": \"*\","
+    },
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"plain-note.mts\",\n      \"role\": \"数える\"\n    }\n  ],"
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:127",
-    "adapters/claude-code/hooks/registry.json:174"
+    "adapters/claude-code/hooks/registry.json:132",
+    "adapters/claude-code/hooks/registry.json:188"
    ],
    "group": {
     "ja": "人に渡す文 × 書き方を促し確かめる",
@@ -2243,6 +3109,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/plain-note.mts",
+    "find": "record(d, \"note\", \"file_found\", { ...summary(fs), tool });"
+   },
    "at": "packages/core/hooks/plain-note.mts:148",
    "why": "plain-note.mts:137 reply_found・148 file_found が note、102 で <state>/plain-note/findings.jsonl に書くのを見た",
    "doubt": null
@@ -2251,10 +3121,24 @@
    "id": "R-081",
    "gate": "plain-note",
    "event": "UserPromptSubmit / PostToolUse Write|Edit / Stop",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"plain-note.mts\",\n      \"role\": \"数える\"\n    },\n    {\n      \"script\": \"span-policies.mts\","
+    },
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"plain-note.mts\",\n      \"role\": \"数える\"\n    },\n    {\n      \"matcher\": \"*\","
+    },
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"plain-note.mts\",\n      \"role\": \"数える\"\n    }\n  ],"
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:202",
-    "adapters/claude-code/hooks/registry.json:127",
-    "adapters/claude-code/hooks/registry.json:174"
+    "adapters/claude-code/hooks/registry.json:216",
+    "adapters/claude-code/hooks/registry.json:132",
+    "adapters/claude-code/hooks/registry.json:188"
    ],
    "group": {
     "ja": "人に渡す文 × 書き方を促し確かめる",
@@ -2270,6 +3154,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/plain-note.mts",
+    "find": "if (core === null) { record(d, \"idle\", \"no_core\"); return; }"
+   },
    "at": "packages/core/hooks/plain-note.mts:114",
    "why": "plain-note.mts:114 の idle no_core を見た",
    "doubt": {
@@ -2281,6 +3169,12 @@
    "id": "R-082",
    "gate": "bell-guard",
    "event": "PreToolUse SendMessage",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"bell-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:88"
    ],
@@ -2301,6 +3195,10 @@
      "en": "Write a letter and paste its tail into the message. The tail cannot be written without reading the letter"
     }
    },
+   "at_mark": {
+    "file": "packages/core/hooks/bell-guard.mts",
+    "find": "record(d, \"deny\", \"no_letter\", { len: n, letters: ts.size });"
+   },
    "at": "packages/core/hooks/bell-guard.mts:268",
    "why": "bell-guard.mts:226 ok（短い）、253 tail、265 tail_loose が pass、268 が deny no_letter なのを読んだ。便の置き場は ~/handoff（bell-guard.mts:92）",
    "doubt": null
@@ -2309,6 +3207,12 @@
    "id": "R-083",
    "gate": "bell-guard",
    "event": "PreToolUse SendMessage",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"bell-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:88"
    ],
@@ -2329,6 +3233,10 @@
      "en": "With agent_id and a recipient of team-lead or main, it passes even when long"
     }
    },
+   "at_mark": {
+    "file": "packages/core/hooks/bell-guard.mts",
+    "find": "record(d, \"pass\", \"to_parent\", { len: n });"
+   },
    "at": "packages/core/hooks/bell-guard.mts:235",
    "why": "bell-guard.mts:233-236 で agent_id が在り宛先が親なら pass to_parent を読んだ",
    "doubt": null
@@ -2337,6 +3245,12 @@
    "id": "R-084",
    "gate": "bell-guard",
    "event": "PreToolUse SendMessage",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"bell-guard.mts\","
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:88"
    ],
@@ -2354,6 +3268,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/bell-guard.mts",
+    "find": "record(d, \"skip\", \"no_letters\", { len: n });"
+   },
    "at": "packages/core/hooks/bell-guard.mts:243",
    "why": "bell-guard.mts:239-244 の skip no_letters と註「判定できないので通す」を読んだ",
    "doubt": {
@@ -2365,6 +3283,12 @@
    "id": "R-085",
    "gate": "cut-note",
    "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"cut-note.mts\",\n      \"role\": \"書き換える\""
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:23"
    ],
@@ -2382,7 +3306,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/cut-note.mts:419",
+   "at_mark": {
+    "file": "packages/core/hooks/cut-note.mts",
+    "find": "record(d, \"note\", \"rewrote\", { cmd: cp(cmd, 200) });"
+   },
+   "at": "packages/core/hooks/cut-note.mts:433",
    "why": "cut-note.mts:6-12 の頭の註、406 で権限のモードを見る、419 で note rewrote を記録して updatedInput を返すのを読んだ",
    "doubt": {
     "ja": "止めずに書き換える。ほかの門は書き換える前の命令で判じる（同じ入力を全部の門に渡す）。",
@@ -2393,9 +3321,19 @@
    "id": "R-086",
    "gate": "cut-note",
    "event": "PostToolUse Bash / PostToolUse Grep|Glob / PostToolUseFailure",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"cut-note.mts\",\n      \"role\": \"添える\",\n      \"on_failure\": true\n    },\n    {\n      \"matcher\": \"Grep|Glob\","
+    },
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"cut-note.mts\",\n      \"role\": \"添える\",\n      \"on_failure\": true\n    },\n    {\n      \"matcher\": \"*\","
+    }
+   ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:110",
-    "adapters/claude-code/hooks/registry.json:116"
+    "adapters/claude-code/hooks/registry.json:115",
+    "adapters/claude-code/hooks/registry.json:121"
    ],
    "group": {
     "ja": "切る命令の出力 × 範囲を添える",
@@ -2411,7 +3349,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/cut-note.mts:430",
+   "at_mark": {
+    "file": "packages/core/hooks/cut-note.mts",
+    "find": "if (cutText) record(d, \"note\", \"noted\", { cmd: cp(cmd, 200) });"
+   },
+   "at": "packages/core/hooks/cut-note.mts:444",
    "why": "cut-note.mts:430 noted・431 searched が note。registry.json:112 と 118 の on_failure、dispatch.mts:340 と 526-533 で失敗の行事を訳して配るのを読んだ",
    "doubt": null
   },
@@ -2433,6 +3375,10 @@
     "who": "無し",
     "word": null,
     "read_from": null
+   },
+   "at_mark": {
+    "file": "adapters/claude-code/hooks/dispatch.mts",
+    "find": "record(\"crash\", \"crashed\", { why });"
    },
    "at": "adapters/claude-code/hooks/dispatch.mts:311",
    "why": "dispatch.mts:304-319 の落ちたときの閉じ方と gate_messages.json の dispatch.crashed を読んだ",
@@ -2456,6 +3402,10 @@
     "who": "無し",
     "word": null,
     "read_from": null
+   },
+   "at_mark": {
+    "file": "adapters/claude-code/hooks/dispatch.mts",
+    "find": "record(\"crash\", \"timeout\", { script });"
    },
    "at": "adapters/claude-code/hooks/dispatch.mts:369",
    "why": "dispatch.mts:81 の時間切れ、350 missing_script・358 spawn_failed・369 timeout・385 guard_broken を crash として記録するのを読んだ。lib/gate.mts:232-268 で落ちた門は止める（PreToolUse は拒否、Stop は差し戻す）",
@@ -2483,6 +3433,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "adapters/claude-code/hooks/dispatch.mts",
+    "find": "record(\"deny\", \"base_missing\", { path: GATE_LIB });"
+   },
    "at": "adapters/claude-code/hooks/dispatch.mts:554",
    "why": "dispatch.mts:549-558 の base_missing_pass と base_missing を読んだ",
    "doubt": null
@@ -2505,6 +3459,10 @@
     "who": "無し",
     "word": null,
     "read_from": null
+   },
+   "at_mark": {
+    "file": "adapters/claude-code/hooks/dispatch.mts",
+    "find": "record(\"deny\", \"block\", { by: reasons.map(([s]) => s) });"
    },
    "at": "adapters/claude-code/hooks/dispatch.mts:616",
    "why": "dispatch.mts:615-620 の deny block を読んだ",
@@ -2532,6 +3490,10 @@
      "en": "An environment variable set by the user"
     }
    },
+   "at_mark": {
+    "file": "adapters/claude-code/hooks/dispatch.mts",
+    "find": "record(\"note\", \"observe_pass\", { would_block: reasons.map(([s]) => s), passthru: passthru.length });"
+   },
    "at": "adapters/claude-code/hooks/dispatch.mts:596",
    "why": "dispatch.mts:122-155 で摘みを読み、581-598 で observe_gate_pass・observe_pass を記録するのを読んだ",
    "doubt": {
@@ -2558,7 +3520,11 @@
     "word": null,
     "read_from": null
    },
-   "at": "packages/core/hooks/lib/gate.mts:203",
+   "at_mark": {
+    "file": "packages/core/hooks/lib/gate.mts",
+    "find": "appendFileSync(path, pyDumps(row) + \"\\n\");"
+   },
+   "at": "packages/core/hooks/lib/gate.mts:331",
    "why": "lib/gate.mts:173 で道を決め、194-210 の recorder、dispatch.mts:199-211 を読んだ",
    "doubt": null
   },
@@ -2580,6 +3546,10 @@
     "who": "無し",
     "word": null,
     "read_from": null
+   },
+   "at_mark": {
+    "file": "packages/core/hooks/lib/gate.mts",
+    "find": "return (d: Payload, decision: string, rule: string, extra: Record<string, unknown> = {}): void => {"
    },
    "at": "packages/core/hooks/lib/gate.mts:533",
    "why": "lib/gate.mts の commandShape・deniedInput・recorder を読んだ。約束は PRM-469",
@@ -2604,6 +3574,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "adapters/claude-code/hooks/dispatch.mts",
+    "find": "record(\"note\", \"gate_version\", { version: v, prev });"
+   },
    "at": "adapters/claude-code/hooks/dispatch.mts:438",
    "why": "dispatch.mts:430-442 を読んだ",
    "doubt": null
@@ -2612,6 +3586,12 @@
    "id": "R-094",
    "gate": "span-policies",
    "event": "Stop",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"span-policies.mts\",\n      \"role\": \"数える\"\n    },"
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:168"
    ],
@@ -2629,6 +3609,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/span-policies.mts",
+    "find": "record(d, \"note\", \"span_open\", { ...info, span_at: m.at });"
+   },
    "at": "packages/core/hooks/span-policies.mts:223",
    "why": "span-policies.mts の註「Counts only; it never stops」と 223 の note を読んだ",
    "doubt": null
@@ -2637,6 +3621,12 @@
    "id": "R-095",
    "gate": "span-policies",
    "event": "UserPromptSubmit",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"span-policies.mts\",\n      \"role\": \"数える\"\n    }\n  ],\n  \"SessionStart\": ["
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:220"
    ],
@@ -2654,6 +3644,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/span-policies.mts",
+    "find": "record(d, \"note\", confirmed ? \"span_confirmed\" : \"span_unconfirmed\","
+   },
    "at": "packages/core/hooks/span-policies.mts:362",
    "why": "span-policies.mts の 362 の note（span_confirmed / span_unconfirmed）を読んだ",
    "doubt": null
@@ -2662,6 +3656,12 @@
    "id": "R-096",
    "gate": "span-policies",
    "event": "PreToolUse",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"span-policies.mts\",\n      \"role\": \"数える\"\n    }\n  ],\n  \"PostToolUse\": ["
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:98"
    ],
@@ -2679,6 +3679,10 @@
     "word": null,
     "read_from": null
    },
+   "at_mark": {
+    "file": "packages/core/hooks/span-policies.mts",
+    "find": "record(d, \"note\", \"span_open\", { ...info, span_at: m.at });"
+   },
    "at": "packages/core/hooks/span-policies.mts:223",
    "why": "span-policies.mts の onAsk と 185 の note（span_open）を読んだ",
    "doubt": null
@@ -2687,6 +3691,12 @@
    "id": "R-097",
    "gate": "span-policies",
    "event": "PostToolUse",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"span-policies.mts\",\n      \"role\": \"数える\"\n    }\n  ],\n  \"Stop\": ["
+    }
+   ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:142"
    ],
@@ -2703,6 +3713,10 @@
     "who": "無し",
     "word": null,
     "read_from": null
+   },
+   "at_mark": {
+    "file": "packages/core/hooks/span-policies.mts",
+    "find": "record(d, \"note\", confirmed ? \"span_confirmed\" : \"span_unconfirmed\","
    },
    "at": "packages/core/hooks/span-policies.mts:362",
    "why": "span-policies.mts の onAnswer と 296 の note（span_confirmed / span_unconfirmed）を読んだ",

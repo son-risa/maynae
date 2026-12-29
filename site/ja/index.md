@@ -60,7 +60,7 @@ description: maynae は、AI エージェントが仕事の作法を守らなか
     <article class="rh-card">
       <h3>届かない所を隠さない</h3>
       <p>門が見ていない抜け道は、門の頁の「届かない所」に書きます。門が頼っている Claude Code の性質も「前提」として 1 つずつ書きます。</p>
-      <p class="rh-gaveup"><span>あきらめたこと</span>表の行番号を確かめること。行番号は書いたときに読んだ所で、試験は行番号までは確かめません。</p>
+      <p class="rh-gaveup"><span>あきらめたこと</span>表の行番号を、直すたびに合わせること。試験は、目印の字が今も file に在ることまで見ます。番号は目印から書き直します。</p>
       <p class="rh-src"><a href="../../docs/gates/README_ja.md">docs/gates/</a></p>
     </article>
   </div>
@@ -165,7 +165,7 @@ description: maynae は、AI エージェントが仕事の作法を守らなか
       <thead><tr><th>確かめ</th><th>見ている所</th><th>見ていない所</th></tr></thead>
       <tbody>
         <tr><td>門の試験</td><td>門ごとの試験 22 本と <code>test_smoke.ts</code>: 止めるべき形で止め、通すべき形で通すこと。止めたときの文と、監査ログの行</td><td>AI の答えが正しいか。門が読むのは動きの形だけです</td></tr>
-        <tr><td>要件の表</td><td><code>test_requirements_data.ts</code>: 仕組みの表が配線から作った物と同じこと。どの門にも判定の行があること。表が名指す前提・判定・門・file が全部在ること</td><td>表の行番号</td></tr>
+        <tr><td>要件の表</td><td><code>test_requirements_data.ts</code>: 仕組みの表が配線から作った物と同じこと。どの門にも判定の行があること。表が名指す前提・判定・門・file が全部在ること。在処の目印の字が file に 1 回在ること</td><td>行番号が今の物か</td></tr>
         <tr><td>前提の表</td><td>門が頼っている Claude Code の性質 60 個。それぞれに根拠と、崩れたら何が起きるか</td><td>根拠に <code>unverified</code> とある前提は、Claude Code の文書で読んだのではなく、門の使い方から推したものです</td></tr>
         <tr><td>頁と code</td><td><code>site/doc-drift.mjs</code>: 頁を最後に直した後に、頁が説明する code に入った commit を並べます</td><td>試験ではありません。直す候補の頁を探すだけです</td></tr>
       </tbody>

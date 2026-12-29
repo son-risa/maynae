@@ -33,10 +33,18 @@
    "exits": [
     {
      "entry": "hooks.json の行事 → node dispatch.mts",
+     "at_mark": {
+      "file": "adapters/claude-code/hooks/hooks.json",
+      "find": "{\n  \"hooks\": {"
+     },
      "at": "adapters/claude-code/hooks/hooks.json:1"
     },
     {
      "entry": "registry.json の行事と道具の組",
+     "at_mark": {
+      "file": "adapters/claude-code/hooks/registry.json",
+      "find": "{\n  \"_why\": ["
+     },
      "at": "adapters/claude-code/hooks/registry.json:1"
     }
    ],
@@ -76,19 +84,35 @@
    "exits": [
     {
      "entry": "gh（汎用の呼び口）",
-     "at": "packages/core/hooks/push-guard.mts:478"
+     "at_mark": {
+      "file": "packages/core/hooks/push-guard.mts",
+      "find": "const r = pyRun([\"gh\", ...a], cwd, 8);"
+     },
+     "at": "packages/core/hooks/push-guard.mts:578"
     },
     {
      "entry": "gh run list",
-     "at": "packages/core/hooks/push-guard.mts:727"
+     "at_mark": {
+      "file": "packages/core/hooks/push-guard.mts",
+      "find": "r = pyRun([\"gh\", \"run\", \"list\", \"--branch\", branch, \"--repo\", og.join(\"/\"), \"--json\", \"status,databaseId\"], cwd, 25);"
+     },
+     "at": "packages/core/hooks/push-guard.mts:1102"
     },
     {
      "entry": "gh pr list",
-     "at": "packages/core/hooks/push-guard.mts:862"
+     "at_mark": {
+      "file": "packages/core/hooks/push-guard.mts",
+      "find": "const r = pyRun([\"gh\", \"pr\", \"list\", \"--head\", br, \"--state\", \"open\", \"--json\", \"number,isDraft\", ...rf], root as string, 15);"
+     },
+     "at": "packages/core/hooks/push-guard.mts:1237"
     },
     {
      "entry": "gh pr view",
-     "at": "packages/core/hooks/pr-guard.mts:210"
+     "at_mark": {
+      "file": "packages/core/hooks/pr-guard.mts",
+      "find": "const r = pyRun([\"gh\", \"pr\", \"view\", ...(sel ? [sel] : []), ...(repo ? [\"-R\", repo] : []), \"--json\", \"headRefOid\", \"-q\", \".headRefOid\"],"
+     },
+     "at": "packages/core/hooks/pr-guard.mts:219"
     }
    ],
    "outside": [],
@@ -122,10 +146,18 @@
    "exits": [
     {
      "entry": "git -C <dir> …",
+     "at_mark": {
+      "file": "packages/core/hooks/branch-guard.mts",
+      "find": "const r = spawnSync(\"git\", [\"-C\", cwd, ...args], { stdio: [\"ignore\", \"pipe\", \"pipe\"], timeout: 5000, maxBuffer: 1 << 30 });"
+     },
      "at": "packages/core/hooks/branch-guard.mts:309"
     },
     {
      "entry": "git -C <dir> …",
+     "at_mark": {
+      "file": "packages/core/hooks/discard-guard.mts",
+      "find": "const out = execFileSync(\"git\", [\"-C\", cwd, ...args], { stdio: [\"ignore\", \"pipe\", \"pipe\"], timeout: 5000, maxBuffer: 1 << 30 });"
+     },
      "at": "packages/core/hooks/discard-guard.mts:120"
     }
    ],
@@ -162,14 +194,26 @@
    "exits": [
     {
      "entry": "ps -A -o pid=,ppid=",
+     "at_mark": {
+      "file": "adapters/claude-code/hooks/dispatch.mts",
+      "find": "const r = spawnSync(\"ps\", [\"-A\", \"-o\", \"pid=,ppid=\"], { encoding: \"utf8\", timeout: 3000 });"
+     },
      "at": "adapters/claude-code/hooks/dispatch.mts:264"
     },
     {
      "entry": "ps -Ao comm",
-     "at": "packages/core/hooks/peer-guard.mts:840"
+     "at_mark": {
+      "file": "packages/core/hooks/peer-guard.mts",
+      "find": "out = runText([\"ps\", \"-Ao\", \"comm\"], 10).stdout || \"\";"
+     },
+     "at": "packages/core/hooks/peer-guard.mts:889"
     },
     {
      "entry": "pgrep",
+     "at_mark": {
+      "file": "packages/core/hooks/heavy-guard.mts",
+      "find": "const r = spawnSync(\"pgrep\", [flag, re], { encoding: \"utf-8\", timeout: 3000 });"
+     },
      "at": "packages/core/hooks/heavy-guard.mts:196"
     }
    ],
@@ -206,6 +250,10 @@
    "exits": [
     {
      "entry": "statfsSync",
+     "at_mark": {
+      "file": "packages/core/hooks/heavy-guard.mts",
+      "find": "try { const s = statfsSync(p); return (Number(s.bavail) * Number(s.bsize)) / 1e9; } catch { return null; }"
+     },
      "at": "packages/core/hooks/heavy-guard.mts:182"
     }
    ],
@@ -240,15 +288,27 @@
    "exits": [
     {
      "entry": "/bin/sh -c printf %s ~name",
-     "at": "packages/core/hooks/body-guard.mts:219"
+     "at_mark": {
+      "file": "packages/core/hooks/body-guard.mts",
+      "find": "const r = spawnSync(\"/bin/sh\", [\"-c\", `printf %s ~${name}`], { encoding: \"utf8\", timeout: 5000 });"
+     },
+     "at": "packages/core/hooks/body-guard.mts:218"
     },
     {
      "entry": "/bin/sh -c printf %s ~name",
+     "at_mark": {
+      "file": "packages/core/hooks/branch-guard.mts",
+      "find": "const r = spawnSync(\"/bin/sh\", [\"-c\", `printf %s ~${name}`], { encoding: \"utf8\", timeout: 5000 });"
+     },
      "at": "packages/core/hooks/branch-guard.mts:170"
     },
     {
      "entry": "/bin/sh -c printf %s ~name",
-     "at": "packages/core/hooks/push-guard.mts:290"
+     "at_mark": {
+      "file": "packages/core/hooks/push-guard.mts",
+      "find": "const r = spawnSync(\"/bin/sh\", [\"-c\", `printf %s ~${name}`], { encoding: \"utf8\", timeout: 5000 });"
+     },
+     "at": "packages/core/hooks/push-guard.mts:390"
     }
    ],
    "outside": [],
@@ -285,10 +345,18 @@
    "exits": [
     {
      "entry": "node packages/core/bin/review-rounds.ts",
-     "at": "packages/core/hooks/pr-guard.mts:339"
+     "at_mark": {
+      "file": "packages/core/hooks/pr-guard.mts",
+      "find": "const r = spawnSync(\"node\", argv.slice(1) as string[], { encoding: \"utf8\", timeout: 5000, killSignal: \"SIGKILL\", stdio: [\"ignore\", \"pipe\", \"pipe\"],"
+     },
+     "at": "packages/core/hooks/pr-guard.mts:359"
     },
     {
      "entry": "node packages/core/bin/review-rounds.ts",
+     "at_mark": {
+      "file": "packages/core/hooks/peer-guard.mts",
+      "find": "const r = spawnSync(argv[0] as string, argv.slice(1) as string[], { timeout: timeoutSec * 1000, killSignal: \"SIGKILL\", env, ...(cwd ? { cwd } : {}),"
+     },
      "at": "packages/core/hooks/peer-guard.mts:488"
     }
    ],
@@ -324,7 +392,11 @@
    "system_name": "Claude Code（行事の入力と会話の記録）",
    "object": "会話の記録（.jsonl）",
    "verb": "取得",
-   "tool": "packages/core/hooks/lib/turn.mts:23 ほか",
+   "tool_mark": {
+    "file": "packages/core/hooks/lib/turn.mts",
+    "find": "export function lastUserText(lines: string[]): string {"
+   },
+   "tool": "packages/core/hooks/lib/turn.mts:36",
    "gate": "利用者の語を読む門・残った仕事を数える門・圧縮の書き置き",
    "external_gate": "OS の file の権限",
    "destination": "<state>/compact/ に一部を写す（機密らしい発言は写さない）",
@@ -335,7 +407,7 @@
     "R-076"
    ],
    "certainty": "確か",
-   "note": ""
+   "note": "記録を読む所はほかにもある。在処は代表の 1 か所"
   },
   {
    "id": "XO-003",
@@ -343,7 +415,11 @@
    "system_name": "Claude Code（行事の入力と会話の記録）",
    "object": "道具の呼び出し",
    "verb": "止める・書き換える",
-   "tool": "packages/core/hooks/lib/gate.mts:245（deny）",
+   "tool_mark": {
+    "file": "packages/core/hooks/lib/gate.mts",
+    "find": "export function deny(reason: string): void {"
+   },
+   "tool": "packages/core/hooks/lib/gate.mts:626",
    "gate": "PreToolUse の門",
    "external_gate": "なし",
    "destination": "入らない（判定の記録に 1 行）",
@@ -360,7 +436,11 @@
    "system_name": "GitHub（gh の命令）",
    "object": "開いた PR",
    "verb": "一覧",
-   "tool": "packages/core/hooks/push-guard.mts:862",
+   "tool_mark": {
+    "file": "packages/core/hooks/push-guard.mts",
+    "find": "const r = pyRun([\"gh\", \"pr\", \"list\", \"--head\", br, \"--state\", \"open\", \"--json\", \"number,isDraft\", ...rf], root as string, 15);"
+   },
+   "tool": "packages/core/hooks/push-guard.mts:1237",
    "gate": "押さずに終えるとき",
    "external_gate": "本人の gh のログイン",
    "destination": "入らない",
@@ -376,7 +456,11 @@
    "system_name": "GitHub（gh の命令）",
    "object": "Actions の走行",
    "verb": "一覧",
-   "tool": "packages/core/hooks/push-guard.mts:727",
+   "tool_mark": {
+    "file": "packages/core/hooks/push-guard.mts",
+    "find": "r = pyRun([\"gh\", \"run\", \"list\", \"--branch\", branch, \"--repo\", og.join(\"/\"), \"--json\", \"status,databaseId\"], cwd, 25);"
+   },
+   "tool": "packages/core/hooks/push-guard.mts:1102",
    "gate": "同じ枝に押すとき・走り直すとき",
    "external_gate": "本人の gh のログイン",
    "destination": "入らない",
@@ -393,7 +477,11 @@
    "system_name": "GitHub（gh の命令）",
    "object": "PR の HEAD",
    "verb": "取得",
-   "tool": "packages/core/hooks/pr-guard.mts:210",
+   "tool_mark": {
+    "file": "packages/core/hooks/pr-guard.mts",
+    "find": "const r = pyRun([\"gh\", \"pr\", \"view\", ...(sel ? [sel] : []), ...(repo ? [\"-R\", repo] : []), \"--json\", \"headRefOid\", \"-q\", \".headRefOid\"],"
+   },
+   "tool": "packages/core/hooks/pr-guard.mts:219",
    "gate": "PR を着地させるとき",
    "external_gate": "本人の gh のログイン",
    "destination": "入らない",
@@ -410,6 +498,10 @@
    "system_name": "git（手元の repo）",
    "object": "枝・HEAD・未コミットの変更",
    "verb": "取得",
+   "tool_mark": {
+    "file": "packages/core/hooks/discard-guard.mts",
+    "find": "const out = execFileSync(\"git\", [\"-C\", cwd, ...args], { stdio: [\"ignore\", \"pipe\", \"pipe\"], timeout: 5000, maxBuffer: 1 << 30 });"
+   },
    "tool": "packages/core/hooks/discard-guard.mts:120",
    "gate": "捨てる命令・commit・push のとき",
    "external_gate": "なし",
@@ -428,6 +520,10 @@
    "system_name": "git（手元の repo）",
    "object": "遠隔追跡の参照（origin/<枝>・origin/main）",
    "verb": "取得",
+   "tool_mark": {
+    "file": "packages/core/hooks/branch-guard.mts",
+    "find": "const merged = spawnSync(\"git\", [\"-C\", cwd as string, \"merge-base\", \"--is-ancestor\", remote, \"origin/main\"], { stdio: \"ignore\" }).status === 0;"
+   },
    "tool": "packages/core/hooks/branch-guard.mts:331",
    "gate": "push のとき",
    "external_gate": "なし",
@@ -445,7 +541,11 @@
    "system_name": "OS のプロセス表（ps・pgrep）",
    "object": "走っている過程",
    "verb": "一覧",
-   "tool": "packages/core/hooks/peer-guard.mts:840",
+   "tool_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "out = runText([\"ps\", \"-Ao\", \"comm\"], 10).stdout || \"\";"
+   },
+   "tool": "packages/core/hooks/peer-guard.mts:889",
    "gate": "会話の始めと終わり・重い命令",
    "external_gate": "なし",
    "destination": "<state>/vm/ に基準を控える",
@@ -463,6 +563,10 @@
    "system_name": "OS のプロセス表（ps・pgrep）",
    "object": "受け口の子の残り",
    "verb": "削除",
+   "tool_mark": {
+    "file": "adapters/claude-code/hooks/dispatch.mts",
+    "find": "const r = spawnSync(\"ps\", [\"-A\", \"-o\", \"pid=,ppid=\"], { encoding: \"utf8\", timeout: 3000 });"
+   },
    "tool": "adapters/claude-code/hooks/dispatch.mts:264",
    "gate": "門の時間切れのあと",
    "external_gate": "なし",
@@ -479,6 +583,10 @@
    "system_name": "ディスクの空き（statfs）",
    "object": "ディスクの空き",
    "verb": "取得",
+   "tool_mark": {
+    "file": "packages/core/hooks/heavy-guard.mts",
+    "find": "try { const s = statfsSync(p); return (Number(s.bavail) * Number(s.bsize)) / 1e9; } catch { return null; }"
+   },
    "tool": "packages/core/hooks/heavy-guard.mts:182",
    "gate": "重い命令のとき",
    "external_gate": "なし",
@@ -495,7 +603,11 @@
    "system_name": "/bin/sh（~名前 の展開）",
    "object": "~名前 の家の folder",
    "verb": "取得",
-   "tool": "packages/core/hooks/body-guard.mts:219",
+   "tool_mark": {
+    "file": "packages/core/hooks/body-guard.mts",
+    "find": "const r = spawnSync(\"/bin/sh\", [\"-c\", `printf %s ~${name}`], { encoding: \"utf8\", timeout: 5000 });"
+   },
+   "tool": "packages/core/hooks/body-guard.mts:218",
    "gate": "道を読むとき",
    "external_gate": "なし",
    "destination": "入らない",
@@ -513,6 +625,10 @@
    "system_name": "巡を数える道具（node の子）",
    "object": "前の巡の助言",
    "verb": "取得",
+   "tool_mark": {
+    "file": "packages/core/hooks/peer-guard.mts",
+    "find": "const r = spawnSync(argv[0] as string, argv.slice(1) as string[], { timeout: timeoutSec * 1000, killSignal: \"SIGKILL\", env, ...(cwd ? { cwd } : {}),"
+   },
    "tool": "packages/core/hooks/peer-guard.mts:488",
    "gate": "査読の巡を続けるとき",
    "external_gate": "なし",
@@ -527,17 +643,29 @@
  "XO": {
   "not_listed": [
    {
+    "at_mark": {
+     "file": "packages/core/hooks/heavy-guard.mts",
+     "find": "const CARGO_HEAVY = new Set([\"build\", \"b\", \"test\", \"t\", \"package\", \"clippy\", \"kani\", \"run\", \"r\", \"install\", \"doc\", \"d\", \"publish\", \"mutants\", \"bench\", \"check\", \"c\", \"nextest\", \"llvm-cov\", \"miri\", \"tarpaulin\"]);"
+    },
     "at": "packages/core/hooks/heavy-guard.mts:47",
     "entry": "cargo・npm・pnpm・yarn",
     "why": "命令の文を読んで重いかを判じるだけで、呼ばない。"
    },
    {
+    "at_mark": {
+     "file": "packages/core/hooks/npm-age-guard.mts",
+     "find": "if (v.rule !== \"npm_age_bypass\") throw new Error(`npm-age-gate: unknown stopping rule ${JSON.stringify(v.rule)}`);"
+    },
     "at": "packages/core/hooks/npm-age-guard.mts:37",
     "entry": "npm",
     "why": "命令の文を読むだけで、呼ばない。"
    },
    {
-    "at": "packages/core/hooks/peer-guard.mts:840",
+    "at_mark": {
+     "file": "packages/core/hooks/peer-guard.mts",
+     "find": "export const HEAVY = [\"qemu-system\", \"vfkit\", \"colima\", \"podman\", \"OrbStack\", \"com.docker\", \"VirtualBox\", \"VBoxHeadless\"];"
+    },
+    "at": "packages/core/hooks/peer-guard.mts:882",
     "entry": "docker・VM の道具",
     "why": "ps の名を数えるだけで、呼ばない。"
    },
@@ -549,11 +677,19 @@
   ],
   "dynamic": [
    {
+    "at_mark": {
+     "file": "packages/core/hooks/bell-guard.mts",
+     "find": "const DIR = process.env.HANDOFF_DIR || join(homedir(), \"handoff\");"
+    },
     "at": "packages/core/hooks/bell-guard.mts:92",
     "system": "X-01",
     "what": "便の置き場は HANDOFF_DIR で決まる（既定 ~/handoff）。"
    },
    {
+    "at_mark": {
+     "file": "packages/core/hooks/list-guard.mts",
+     "find": "const listPath = process.env.MAYNAE_LIST || \"\";"
+    },
     "at": "packages/core/hooks/list-guard.mts:171",
     "system": "X-01",
     "what": "一覧の file の道は MAYNAE_LIST で決まる。"

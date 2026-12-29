@@ -39,7 +39,7 @@ When a gate is fixed, we also check that putting the fixed spot back turns the i
 
 ## Table checks
 
-The [requirements tables](requirements.md) are of two sorts: written by hand, and generated from the wiring. `test_requirements_data.ts` checks on every run that the tables agree with each other, with the gate pages and with the files. Line numbers in the tables are where the code was read when written; the test does not check them.
+The [requirements tables](requirements.md) are of two sorts: written by hand, and generated from the wiring. `test_requirements_data.ts` checks on every run that the tables agree with each other, with the gate pages and with the files. It also checks that the marked text of every place in the tables is in its file exactly once; it does not check that the line number is today's.
 
 ## Pages and code drifting apart
 

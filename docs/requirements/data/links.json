@@ -1,0 +1,118 @@
+{
+ "words": {
+  "promise": "要件詳細",
+  "nonfunctional": "非機能要件"
+ },
+ "data": {
+  "lists": [
+   "docs/requirements/data/rules.json",
+   "docs/requirements/data/settings.json",
+   "docs/requirements/data/external.json",
+   "docs/requirements/data/dmodel.json"
+  ],
+  "steps": "docs/requirements/data/steps.json"
+ },
+ "promises": {
+  "file": "docs/requirements/data/details.json",
+  "key": "RD",
+  "from": "from",
+  "outside": [
+   "P-",
+   "gate:"
+  ]
+ },
+ "nonfunctional": {
+  "file": "docs/requirements/data/config.json",
+  "key": "NF",
+  "manual": "manual"
+ },
+ "lists": [
+  {
+   "name": "判定の表",
+   "items": "rules[]",
+   "ops": [],
+   "places": [
+    "rules[].at",
+    "rules[].reg[]"
+   ]
+  },
+  {
+   "name": "設定項目",
+   "items": "ST[]",
+   "ops": [
+    {
+     "inverse": "GATE"
+    }
+   ],
+   "places": [
+    "ST[].reader",
+    "OV[].how"
+   ]
+  },
+  {
+   "name": "外部システム",
+   "items": "XS[]",
+   "ops": [],
+   "places": [
+    "XS[].exits[].at"
+   ]
+  },
+  {
+   "name": "外部の物×処理",
+   "items": "XOR[]",
+   "ops": [
+    {
+     "field": "a_ops"
+    }
+   ],
+   "places": [
+    "XOR[].tool"
+   ]
+  },
+  {
+   "name": "データモデル",
+   "items": "DMR[]",
+   "ops": [
+    {
+     "field": "writers"
+    },
+    {
+     "field": "readers"
+    }
+   ],
+   "places": [
+    "DMR[].at[]"
+   ],
+   "alias": "did"
+  },
+  {
+   "name": "手順",
+   "items": "TJ[].steps[]",
+   "ops": [
+    {
+     "field": "ops"
+    }
+   ],
+   "places": []
+  }
+ ],
+ "routes": {
+  "file": "docs/requirements/data/mechanisms.json",
+  "line": "^\\s*\"gate\": \"([^\"]+)\",?$",
+  "list": "判定の表",
+  "field": "",
+  "parts": [
+   "gate"
+  ]
+ },
+ "places": {
+  "extensions": [
+   "mts",
+   "ts",
+   "json",
+   "mjs"
+  ],
+  "names": []
+ },
+ "holesMax": 130
+}

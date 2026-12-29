@@ -17,8 +17,14 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/core/hooks/lib/gate.mts",
+     "find": "return env.MAYNAE_GUARD_LOG || join(stateDir(env), \"guard.jsonl\");"
+    }
+   ],
    "at": [
-    "packages/core/hooks/lib/gate.mts:173"
+    "packages/core/hooks/lib/gate.mts:309"
    ],
    "writers": [
     "R-092"
@@ -45,6 +51,12 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "adapters/claude-code/hooks/dispatch.mts",
+     "find": "const p = LOG + \".version\";"
+    }
+   ],
    "at": [
     "adapters/claude-code/hooks/dispatch.mts:434"
    ],
@@ -72,6 +84,16 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/core/hooks/peer-guard.mts",
+     "find": "UNBACKED_DIR: LOG + \".unbacked\" };"
+    },
+    {
+     "file": "packages/core/hooks/peer-guard.mts",
+     "find": "return join(C.UNBACKED_DIR, pyStr(session).replace(/[^A-Za-z0-9_.-]/gu, \"_\") + \".jsonl\");"
+    }
+   ],
    "at": [
     "packages/core/hooks/peer-guard.mts:213",
     "packages/core/hooks/peer-guard.mts:242"
@@ -100,9 +122,19 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/core/hooks/peer-guard.mts",
+     "find": "const GATE_DIR = process.env.MAYNAE_GATE_DIR ?? join(state, \"gate\");"
+    },
+    {
+     "file": "packages/core/hooks/peer-guard.mts",
+     "find": "const p = join(C.GATE_DIR, h + \".json\");"
+    }
+   ],
    "at": [
     "packages/core/hooks/peer-guard.mts:202",
-    "packages/core/hooks/peer-guard.mts:603"
+    "packages/core/hooks/peer-guard.mts:624"
    ],
    "writers": [
     "R-050",
@@ -134,8 +166,14 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/core/hooks/peer-guard.mts",
+     "find": "export const pendingPath = (d: Payload, h: string): string => join(C.PENDING, sid(d) + \"--\" + h + \".json\");"
+    }
+   ],
    "at": [
-    "packages/core/hooks/peer-guard.mts:812"
+    "packages/core/hooks/peer-guard.mts:861"
    ],
    "writers": [
     "R-051"
@@ -161,6 +199,12 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/core/hooks/peer-guard.mts",
+     "find": "export const relayPath = (h: string): string => join(C.RELAY, h + \".json\");"
+    }
+   ],
    "at": [
     "packages/core/hooks/peer-guard.mts:427"
    ],
@@ -188,6 +232,12 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/core/hooks/pr-guard.mts",
+     "find": "export const reviewDir = (): string => process.env.MAYNAE_REVIEW_DIR ?? join(stateDir(), \"review\");"
+    }
+   ],
    "at": [
     "packages/core/hooks/pr-guard.mts:69"
    ],
@@ -216,6 +266,12 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/core/hooks/pr-guard.mts",
+     "find": "const approvalDir = (): string => process.env.MAYNAE_APPROVAL_DIR ?? join(stateDir(), \"merge\");"
+    }
+   ],
    "at": [
     "packages/core/hooks/pr-guard.mts:719"
    ],
@@ -241,8 +297,14 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/core/hooks/peer-guard.mts",
+     "find": "return join(stateDir(), \"vm\", (s + \"|\" + g).replace(/[^A-Za-z0-9_-]/gu, \"_\") + \".json\");"
+    }
+   ],
    "at": [
-    "packages/core/hooks/peer-guard.mts:855"
+    "packages/core/hooks/peer-guard.mts:904"
    ],
    "writers": [
     "R-069"
@@ -268,8 +330,14 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/core/hooks/push-guard.mts",
+     "find": "const stampPath = pyExists(byKey) ? byKey : pyJoin(sd, \"ci-local.json\");"
+    }
+   ],
    "at": [
-    "packages/core/hooks/push-guard.mts:977"
+    "packages/core/hooks/push-guard.mts:1450"
    ],
    "writers": [],
    "readers": [
@@ -293,9 +361,19 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/core/hooks/hearsay-guard.mts",
+     "find": "const FOLDER = \"hearsay\";"
+    },
+    {
+     "file": "packages/core/hooks/hearsay-guard.mts",
+     "find": "export function turnKey(d: Payload): string {"
+    }
+   ],
    "at": [
-    "packages/core/hooks/hearsay-guard.mts:120",
-    "packages/core/hooks/hearsay-guard.mts:507"
+    "packages/core/hooks/hearsay-guard.mts:121",
+    "packages/core/hooks/hearsay-guard.mts:501"
    ],
    "writers": [
     "R-059"
@@ -323,8 +401,14 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/core/hooks/intent-guard.mts",
+     "find": "const FOLDER = \"intent\";"
+    }
+   ],
    "at": [
-    "packages/core/hooks/intent-guard.mts:148"
+    "packages/core/hooks/intent-guard.mts:149"
    ],
    "writers": [
     "R-062"
@@ -350,6 +434,12 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/core/hooks/lang-guard.mts",
+     "find": "function posKey(d: Payload, kind = \"\"): string {"
+    }
+   ],
    "at": [
     "packages/core/hooks/lang-guard.mts:211"
    ],
@@ -377,8 +467,14 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/core/hooks/progress-note.mts",
+     "find": "export const FOLDER = \"progress-note\";"
+    }
+   ],
    "at": [
-    "packages/core/hooks/progress-note.mts:88"
+    "packages/core/hooks/progress-note.mts:109"
    ],
    "writers": [
     "R-078"
@@ -404,6 +500,12 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/core/hooks/plain-note.mts",
+     "find": "state().append(\"plain-note\", \"findings.jsonl\","
+    }
+   ],
    "at": [
     "packages/core/hooks/plain-note.mts:102"
    ],
@@ -429,8 +531,14 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/core/hooks/compact-note.mts",
+     "find": "return sid + \".md\";"
+    }
+   ],
    "at": [
-    "packages/core/hooks/compact-note.mts:181"
+    "packages/core/hooks/compact-note.mts:172"
    ],
    "writers": [
     "R-076"
@@ -456,8 +564,14 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/core/hooks/token-advice.mts",
+     "find": "const FOLDER = \"token-advice\";"
+    }
+   ],
    "at": [
-    "packages/core/hooks/token-advice.mts:219"
+    "packages/core/hooks/token-advice.mts:221"
    ],
    "writers": [
     "R-074",
@@ -484,8 +598,14 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/core/hooks/body-guard.mts",
+     "find": "first = state().createOnce(\"body-context\", mark, \"\")"
+    }
+   ],
    "at": [
-    "packages/core/hooks/body-guard.mts:364"
+    "packages/core/hooks/body-guard.mts:370"
    ],
    "writers": [
     "R-026"
@@ -511,6 +631,12 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "adapters/claude-code/hooks/dispatch.mts",
+     "find": "const COMPILE_CACHE = process.env.NODE_COMPILE_CACHE || join(dirname(LOG), \"node-compile-cache\");"
+    }
+   ],
    "at": [
     "adapters/claude-code/hooks/dispatch.mts:95"
    ],
@@ -534,8 +660,14 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/core/hooks/lib/turn.mts",
+     "find": "export function lastUserText(lines: string[]): string {"
+    }
+   ],
    "at": [
-    "packages/core/hooks/lib/turn.mts:23"
+    "packages/core/hooks/lib/turn.mts:36"
    ],
    "writers": [],
    "readers": [
@@ -564,9 +696,19 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/core/hooks/bell-guard.mts",
+     "find": "const DIR = process.env.HANDOFF_DIR || join(homedir(), \"handoff\");"
+    },
+    {
+     "file": "packages/core/hooks/compact-note.mts",
+     "find": "[users, edits, handoffs] = gather(tp, process.env.HANDOFF_DIR || (home() === \"/\" ? \"/handoff\" : home() + \"/handoff\"));"
+    }
+   ],
    "at": [
     "packages/core/hooks/bell-guard.mts:92",
-    "packages/core/hooks/compact-note.mts:333"
+    "packages/core/hooks/compact-note.mts:322"
    ],
    "writers": [],
    "readers": [
@@ -591,6 +733,12 @@
    "src": [],
    "pg": [],
    "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/core/hooks/list-guard.mts",
+     "find": "const listPath = process.env.MAYNAE_LIST || \"\";"
+    }
+   ],
    "at": [
     "packages/core/hooks/list-guard.mts:171"
    ],

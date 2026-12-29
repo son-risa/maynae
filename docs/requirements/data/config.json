@@ -215,5 +215,10 @@
    "ja": "README_ja.md は allow DISCARD・allow MAIN・allow NOREVIEW・allow VM を人の一言のように書くが、コードは命令か返事の文を読む。表の opener はコードのとおりに書き、食い違いは doubt に書いた。",
    "en": "README_ja.md describes allow DISCARD, MAIN, NOREVIEW and VM as a person's word, but the code reads the command or reply text. The opener column follows the code; the mismatch is in doubt."
   }
+ },
+ "NF": [],
+ "_NF": {
+  "ja": "非機能要件（NF）はまだ書いていない。links.ts はこの欄が在ることを求めるので、空で置く。0 件は「要らない」ではなく「まだ数えていない」。",
+  "en": "Non-functional requirements (NF) are not written yet. links.ts needs the field, so it is here and empty. Zero means not counted yet, not none needed."
  }
 }

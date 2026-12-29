@@ -4,6 +4,7 @@
    "id": "RD-1",
    "from": [
     "gate:secret-guard",
+    "R-022",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-PREDENY",
@@ -381,6 +382,7 @@
    "id": "RD-30",
    "from": [
     "gate:transcript-guard",
+    "R-023",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-PREDENY",
@@ -411,6 +413,7 @@
    "id": "RD-32",
    "from": [
     "gate:transcript-guard",
+    "R-023",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-PREDENY",
@@ -442,6 +445,7 @@
    "id": "RD-34",
    "from": [
     "gate:transcript-guard",
+    "R-023",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-PREDENY",
@@ -457,6 +461,7 @@
    "id": "RD-35",
    "from": [
     "gate:transcript-guard",
+    "R-023",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-PREDENY",
@@ -472,6 +477,7 @@
    "id": "RD-36",
    "from": [
     "gate:push-guard",
+    "R-008",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-CWD",
@@ -487,6 +493,7 @@
    "id": "RD-37",
    "from": [
     "gate:push-guard",
+    "R-010",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-CWD",
@@ -504,6 +511,7 @@
    "id": "RD-38",
    "from": [
     "gate:push-guard",
+    "R-007",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-CWD",
@@ -519,6 +527,8 @@
    "id": "RD-39",
    "from": [
     "gate:push-guard",
+    "R-006",
+    "R-008",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-CWD",
@@ -639,6 +649,7 @@
    "id": "RD-47",
    "from": [
     "gate:branch-guard",
+    "R-004",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-CWD",
@@ -654,6 +665,7 @@
    "id": "RD-48",
    "from": [
     "gate:branch-guard",
+    "R-009",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-CWD",
@@ -668,6 +680,8 @@
    "id": "RD-49",
    "from": [
     "gate:pr-guard",
+    "R-017",
+    "R-018",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-CWD",
@@ -683,6 +697,7 @@
    "id": "RD-50",
    "from": [
     "gate:pr-guard",
+    "R-019",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-CWD",
@@ -698,6 +713,7 @@
    "id": "RD-124",
    "from": [
     "gate:pr-guard",
+    "R-100",
     "P-TOOLINPUT",
     "P-TRANSCRIPTS",
     "P-HOSTTOOLS",
@@ -710,6 +726,7 @@
    "id": "RD-51",
    "from": [
     "gate:discard-guard",
+    "R-012",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-CWD",
@@ -724,6 +741,8 @@
    "id": "RD-52",
    "from": [
     "gate:rc-guard",
+    "R-001",
+    "R-101",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-PREDENY",
@@ -781,6 +800,8 @@
    "id": "RD-56",
    "from": [
     "gate:heavy-guard",
+    "R-015",
+    "R-016",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-CWD",
@@ -856,6 +877,7 @@
    "id": "RD-61",
    "from": [
     "gate:npm-age-guard",
+    "R-014",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-PREDENY",
@@ -921,6 +943,7 @@
    "id": "RD-65",
    "from": [
     "gate:hearsay-guard",
+    "R-055",
     "P-LASTREPLY",
     "P-TRANSCRIPTPATH",
     "P-TRANSCRIPTSHAPE",
@@ -1029,6 +1052,7 @@
    "id": "RD-73",
    "from": [
     "gate:hearsay-guard",
+    "R-058",
     "P-LASTREPLY",
     "P-TRANSCRIPTPATH",
     "P-TRANSCRIPTSHAPE",
@@ -1055,6 +1079,7 @@
    "id": "RD-75",
    "from": [
     "gate:hearsay-guard",
+    "R-057",
     "P-LASTREPLY",
     "P-TRANSCRIPTPATH",
     "P-TRANSCRIPTSHAPE",
@@ -1068,6 +1093,7 @@
    "id": "RD-76",
    "from": [
     "gate:cut-note",
+    "R-085",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-REWRITE",
@@ -1083,6 +1109,7 @@
    "id": "RD-77",
    "from": [
     "gate:cut-note",
+    "R-085",
     "P-TOOLINPUT",
     "P-TOOLNAMES",
     "P-REWRITE",
@@ -1113,6 +1140,7 @@
    "id": "RD-79",
    "from": [
     "gate:intent-guard",
+    "R-060",
     "P-LASTREPLY",
     "P-TRANSCRIPTPATH",
     "P-TRANSCRIPTSHAPE",
@@ -1126,6 +1154,8 @@
    "id": "RD-80",
    "from": [
     "gate:lang-guard",
+    "R-063",
+    "R-064",
     "P-LASTREPLY",
     "P-TRANSCRIPTPATH",
     "P-TRANSCRIPTSHAPE",
@@ -1139,6 +1169,8 @@
    "id": "RD-81",
    "from": [
     "gate:bell-guard",
+    "R-082",
+    "R-084",
     "P-TOOLINPUT",
     "P-AGENTID",
     "P-SESSIONID",
@@ -1152,6 +1184,7 @@
    "id": "RD-82",
    "from": [
     "gate:bell-guard",
+    "R-083",
     "P-TOOLINPUT",
     "P-AGENTID",
     "P-SESSIONID",
@@ -1178,6 +1211,7 @@
    "id": "RD-84",
    "from": [
     "gate:progress-note",
+    "R-078",
     "P-PROMPT",
     "P-ADDCONTEXT",
     "P-GATECRASH",
@@ -1220,6 +1254,7 @@
    "id": "RD-87",
    "from": [
     "gate:progress-guard",
+    "R-068",
     "P-PROMPT",
     "P-LASTREPLY",
     "P-STOPBLOCK",
@@ -1268,6 +1303,7 @@
    "id": "RD-91",
    "from": [
     "gate:stall-watch",
+    "R-073",
     "P-TRANSCRIPTPATH",
     "P-TRANSCRIPTSHAPE",
     "P-LASTREPLY",
@@ -1343,6 +1379,8 @@
    "id": "RD-96",
    "from": [
     "gate:plain-note",
+    "R-079",
+    "R-081",
     "P-TRANSCRIPTWRITER",
     "P-TRANSCRIPTSHAPE",
     "P-QUEUED",
@@ -1411,6 +1449,8 @@
    "id": "RD-100",
    "from": [
     "gate:compact-note",
+    "R-076",
+    "R-077",
     "P-COMPACT",
     "P-TRANSCRIPTPATH",
     "P-TRANSCRIPTSHAPE",
@@ -1429,6 +1469,7 @@
    "id": "RD-101",
    "from": [
     "gate:token-advice",
+    "R-074",
     "P-SESSIONSOURCE",
     "P-TRANSCRIPTSHAPE",
     "P-SAMESESSION",
@@ -1442,6 +1483,7 @@
    "id": "RD-102",
    "from": [
     "gate:token-advice",
+    "R-075",
     "P-SESSIONSOURCE",
     "P-TRANSCRIPTSHAPE",
     "P-SAMESESSION",
@@ -1455,6 +1497,7 @@
    "id": "RD-103",
    "from": [
     "gate:body-guard",
+    "R-026",
     "P-AGENTID",
     "P-SESSIONID",
     "P-TRANSCRIPTPATH",
@@ -1473,6 +1516,7 @@
    "id": "RD-104",
    "from": [
     "gate:payload-guard",
+    "R-048",
     "P-AGENTTYPE",
     "P-TOOLINPUT",
     "P-PREDENY"
@@ -1484,6 +1528,7 @@
    "id": "RD-105",
    "from": [
     "gate:payload-guard",
+    "R-046",
     "P-AGENTTYPE",
     "P-TOOLINPUT",
     "P-PREDENY"
@@ -1495,6 +1540,7 @@
    "id": "RD-106",
    "from": [
     "gate:payload-guard",
+    "R-047",
     "P-AGENTTYPE",
     "P-TOOLINPUT",
     "P-PREDENY"
@@ -1506,6 +1552,7 @@
    "id": "RD-107",
    "from": [
     "gate:review-recorder",
+    "R-049",
     "P-AGENTTYPE",
     "P-TOOLINPUT",
     "P-PROMPT"
@@ -1517,6 +1564,7 @@
    "id": "RD-108",
    "from": [
     "gate:peer-guard",
+    "R-072",
     "P-AGENTTYPE",
     "P-TOOLINPUT",
     "P-BODYRESULT",
@@ -1533,6 +1581,7 @@
    "id": "RD-109",
    "from": [
     "gate:peer-guard",
+    "R-071",
     "P-AGENTTYPE",
     "P-TOOLINPUT",
     "P-BODYRESULT",
@@ -1550,6 +1599,7 @@
    "id": "RD-110",
    "from": [
     "gate:peer-guard",
+    "R-039",
     "P-AGENTTYPE",
     "P-TOOLINPUT",
     "P-BODYRESULT",
@@ -1566,6 +1616,8 @@
    "id": "RD-111",
    "from": [
     "gate:peer-guard",
+    "R-069",
+    "R-070",
     "P-AGENTTYPE",
     "P-TOOLINPUT",
     "P-BODYRESULT",
@@ -1585,6 +1637,7 @@
    "id": "RD-112",
    "from": [
     "gate:peer-guard",
+    "R-040",
     "P-AGENTTYPE",
     "P-TOOLINPUT",
     "P-BODYRESULT",
@@ -1617,6 +1670,9 @@
    "id": "RD-114",
    "from": [
     "gate:peer-guard",
+    "R-041",
+    "R-042",
+    "R-043",
     "P-AGENTTYPE",
     "P-TOOLINPUT",
     "P-BODYRESULT",
@@ -1651,6 +1707,7 @@
    "id": "RD-116",
    "from": [
     "gate:peer-guard",
+    "R-044",
     "P-AGENTTYPE",
     "P-TOOLINPUT",
     "P-BODYRESULT",
@@ -1747,6 +1804,7 @@
    "id": "RD-122",
    "from": [
     "gate:dispatch",
+    "R-098",
     "P-EVENTS",
     "P-GATECRASH",
     "P-ENTRYCRASH",
@@ -1762,6 +1820,7 @@
    "id": "RD-123",
    "from": [
     "gate:peer-guard",
+    "R-099",
     "P-AGENTTYPE",
     "P-TOOLINPUT",
     "P-BODYRESULT",

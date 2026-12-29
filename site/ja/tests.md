@@ -39,7 +39,7 @@ env -u NODE_TEST_CONTEXT node --test tests/*.ts
 
 ## 表の確かめ
 
-[要件の表](requirements.md)は、手で書いた表と配線から作る表の 2 種類です。`test_requirements_data.ts` が、表どうし・表と門の頁・表と file の食い違いを試験のたびに見ます。表の行番号は書いたときに読んだ所で、試験は行番号までは確かめません。
+[要件の表](requirements.md)は、手で書いた表と配線から作る表の 2 種類です。`test_requirements_data.ts` が、表どうし・表と門の頁・表と file の食い違いを試験のたびに見ます。表の在処に付けた目印の字が、その file にちょうど 1 回在ることも見ます。行番号が今の物かまでは確かめません。
 
 ## 頁と code のずれ
 

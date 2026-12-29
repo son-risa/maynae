@@ -5039,5 +5039,22 @@
    "subject": "auto mode asked to send the rewritten gatekeeper start again; the gate counted the block it had added itself and stopped the start as longer than 4000 characters"
   },
   "check": "peer-guard: **条13: 門が足した塊ごと打ち直された門番の起動は、塊を字数に数えずに通し、塊を足し直さない**"
+ },
+ "PRM-590": {
+  "text": "判定の表・設定・外部・データモデルの在処の欄（file:行）には、どれも目印（file と、そこに 1 回だけ在る字）が付き、目印の字は名指す file にちょうど 1 回在る。字が変わったら試験が赤になり、在処は目印から作り直す",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "requirements",
+  "spec": [
+   "D-28"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "e9edecf",
+   "date": "2026-12-29",
+   "subject": "the line numbers in the requirements tables pointed at other lines (peer-guard, hearsay-guard, body-guard); nothing turned red"
+  },
+  "check": "在処の目印: **表の在処の欄にはどれも目印が付き、目印の字は名指す file にちょうど 1 回在る**"
  }
 }

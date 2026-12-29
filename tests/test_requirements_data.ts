@@ -55,6 +55,43 @@ test("要件詳細: **from の gate: と R- と P- はすべて在る**", () => 
   assert.deepEqual(bad, []);
 });
 
+//   A place column (`at`, `reg`, `reader` and the like, "file:line") is made from the mark beside it (`<column>_mark`: the file and a
+//   text that is in it once). A line number alone goes stale without a sign; a mark that is gone or that matches twice is red here.
+//   Whether the number is today's is places.ts of req-tools (`--check`), not this test: every edit above a line would turn it red /
+//   在処の欄（at・reg・reader など、「file:行」）は、隣の目印（<欄>_mark: file と、そこに 1 回だけ在る字）から作る。行番号だけだと、
+//   ずれても誰も気づかない。目印の字が消えるか 2 回在れば、ここで赤になる。番号が今の物かは req-tools の places.ts --check が見る
+test("在処の目印: **表の在処の欄にはどれも目印が付き、目印の字は名指す file にちょうど 1 回在る**", () => {
+  const PLACE = /^[\w./-]+\.\w+:\d+$/, STARTS = /^[\w./-]+\.\w+:\d/;
+  //   Sentences may name a line; they are the record of what was read when written / 文の欄は行を名指してよい。書いたときに読んだ所の記録
+  const SENTENCE = new Set(["why", "doubt", "note", "ja", "en"]);
+  const list = (v: any): any[] => Array.isArray(v) ? v : [v];
+  const bad: string[] = [];
+  let marks = 0;
+  const walk = (x: any, where: string): void => {
+    if (Array.isArray(x)) return x.forEach((v, i) => walk(v, `${where}/${v?.id ?? i}`));
+    if (x === null || typeof x !== "object") return;
+    for (const [k, v] of Object.entries<any>(x)) {
+      if (k.endsWith("_mark")) {
+        const places = list(x[k.slice(0, -5)]);
+        if (places.length !== list(v).length) bad.push(`${where}.${k}: 在処と目印の数が違う`);
+        list(v).forEach((m, i) => {
+          marks++;
+          const path = join(ROOT, String(m.file));
+          const n = existsSync(path) && m.find ? readFileSync(path, "utf-8").split(m.find).length - 1 : 0;
+          if (n !== 1) bad.push(`${where}.${k}: ${m.file} に ${n} 回: ${String(m.find).slice(0, 60)}`);
+          if (!String(places[i]).startsWith(`${m.file}:`)) bad.push(`${where}.${k}: 在処 ${places[i]} が目印の file と違う`);
+        });
+      } else if (!SENTENCE.has(k) && list(v).some((p) => typeof p === "string" && STARTS.test(p))) {
+        if (!(`${k}_mark` in x)) bad.push(`${where}.${k}: 目印が無い`);
+        for (const p of list(v)) if (!PLACE.test(String(p))) bad.push(`${where}.${k}: 「file:行」だけでない: ${p}`);
+      } else walk(v, `${where}.${k}`);
+    }
+  };
+  for (const f of ["rules.json", "settings.json", "external.json", "dmodel.json"]) walk(json(f), f);
+  assert.ok(marks > 0, "目印が 1 つも読めない");
+  assert.deepEqual(bad, [], "字が変わったら <欄>_mark の find を今の字に直し、req-tools の places.ts で在処を作り直す");
+});
+
 test("引いた file: **表と門の頁が引く packages/・adapters/・tests/ の file はすべて在る**", () => {
   const missing: string[] = [];
   for (const [f, t] of [...dataTexts(), ...docTexts()])
