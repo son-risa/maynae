@@ -6614,5 +6614,37 @@
  "TST-3130": {
   "name": "CI: **穴（要件詳細の無い行と門）が上限を超えたか、在処が無いか、行番号が目印とずれた変更を赤にする**（req-tools の links.ts と places.ts を、版を決めて走らせる）",
   "runner": "node"
+ },
+ "TST-3131": {
+  "name": "(f8) an entry that crashes stops the events that can be stopped; a Stop entered again and the events after a tool pass / 受け口が落ちたら、止められる行事では止める。Stop の再入と道具の後は通す",
+  "runner": "node"
+ },
+ "TST-3132": {
+  "name": "(f9) a gate that is missing, fails while loading, exits non-zero or does not end in time leaves a crash row, stops nothing by itself, and the other gates still run / 門が無い・読み込みの段で落ちる・0 でない終了値・時間内に終わらないとき、crash の行を残し、それだけでは止めず、ほかの門は走る",
+  "runner": "node"
+ },
+ "TST-3133": {
+  "name": "(f10) without the shared part lib/gate.mts no gate is called: the events that can be stopped are stopped, the others pass / 土台の lib/gate.mts が無ければ門を呼ばず、止められる行事では止め、ほかは通す",
+  "runner": "node"
+ },
+ "TST-3134": {
+  "name": "(f11) MAYNAE_OBSERVE=END: until END a stop is only counted; a past END or a value without a date stops as usual and leaves a row at Stop / MAYNAE_OBSERVE=終わりの日付: その日までは止めを数えるだけ。切れた日付・日付の無い値はふつうに止め、Stop で 1 行残す",
+  "runner": "node"
+ },
+ "TST-3135": {
+  "name": "(f12) when the gates' version differs from the one seen last, one row is written and the mark is updated / 門の版が前に見た版と違えば、1 行残して印を書き換える",
+  "runner": "node"
+ },
+ "TST-3136": {
+  "name": "(f13) every gate in registry.json leaves a row in the decision log, with one of the six decision words / registry の門はどれも、判定の記録に 6 語のどれかで行を残す",
+  "runner": "node"
+ },
+ "TST-3137": {
+  "name": "(f14) rc-guard at Stop judges nothing and says so in the decision log / rc-guard は Stop では何も判じず、判じなかったことを記録に残す",
+  "runner": "node"
+ },
+ "TST-3138": {
+  "name": "(f15) discard-guard lets a discard through when git cannot tell what would be lost, and records that it could not judge / discard-guard は、何が消えるかを git から読めなければ通し、判じられなかったことを記録に残す",
+  "runner": "node"
  }
 }

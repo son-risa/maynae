@@ -269,6 +269,117 @@ test("(f7) while maynae runs in a conversation, the entry leaves a fresh mark wi
   assert.equal(go(ROOT, { hook_event_name: "PreToolUse", session_id: "smoke-6", tool_name: "Read", tool_input: { file_path: "/x" } }).stdout, "");
 }));
 
+/** A copy of the plugin whose parts a test may break, and a call to its entry / 部品を壊してよいプラグインの写しと、その受け口の呼び出し */
+function broken(s: string): { hooks: string; go: (d: Row, env?: Record<string, string>) => string; rules: () => unknown[] } {
+  const root = join(s, "plugin"), hooks = join(root, "hooks");
+  cpSync(ROOT, root, { recursive: true, filter: (p) => !p.includes("node_modules") });
+  const go = (d: Row, env: Record<string, string> = {}) => spawnSync(process.execPath, [join(hooks, "dispatch.mts")], {
+    input: JSON.stringify({ session_id: "smoke", transcript_path: join(s, "transcript.jsonl"), cwd: s, ...d }), encoding: "utf8", timeout: 60_000,
+    env: cleanEnv({ MAYNAE_STATE_DIR: s, MAYNAE_LANG: "ja", ...env }) }).stdout;
+  return { hooks, go, rules: () => decisionLog(s, "dispatch").map((r) => r.rule) };
+}
+/** A day this many days from today, as the flags write it / 今日から数えた日付（旗の書き方） */
+const dayFrom = (n: number) => { const t = new Date(Date.now() + n * 864e5); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
+const LS: Row = { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: "ls" } };
+const RC_LOST: Row = { ...LS, tool_input: { command: "make test | tail -5; echo $?" } };
+
+test("(f8) an entry that crashes stops the events that can be stopped; a Stop entered again and the events after a tool pass / 受け口が落ちたら、止められる行事では止める。Stop の再入と道具の後は通す", () => withDir((s) => {
+  const { hooks, go, rules } = broken(s);
+  writeFileSync(join(hooks, "registry.json"), "[]");
+  const says = (out: string) => out.includes("フックの受け口が落ちた");
+  const pre = go(LS);
+  assert.ok(isDeny(pre) && says(pre), pre);
+  for (const ev of ["Stop", "SubagentStop", "UserPromptSubmit"]) { const out = go({ hook_event_name: ev }); assert.ok(isBlock(out) && says(out), `${ev}: ${out}`); }
+  assert.equal(go({ hook_event_name: "Stop", stop_hook_active: true }), "");
+  assert.equal(go({ ...LS, hook_event_name: "PostToolUse" }), "");
+  assert.deepEqual(rules().filter((r) => r === "crashed").length, 6, "one row per call / 呼ぶたびに 1 行");
+  assert.equal(go(LS, { MAYNAE_OBSERVE: dayFrom(1) }), "", "nothing is stopped under the observe flag / 観測の旗の下では止めない");
+  assert.equal(rules().at(-1), "observe_crashed");
+}));
+
+test("(f9) a gate that is missing, fails while loading, exits non-zero or does not end in time leaves a crash row, stops nothing by itself, and the other gates still run / 門が無い・読み込みの段で落ちる・0 でない終了値・時間内に終わらないとき、crash の行を残し、それだけでは止めず、ほかの門は走る", () => withDir((s) => {
+  const { hooks, go } = broken(s);
+  const entry = join(hooks, "dispatch.mts"), src = readFileSync(entry, "utf8"), limit = "PER_GUARD_TIMEOUT_MS = 10_000;";
+  assert.equal(src.split(limit).length, 2, "the limit is 10 seconds / 上限は 10 秒");
+  writeFileSync(entry, src.replace(limit, "PER_GUARD_TIMEOUT_MS = 2_000;"));   // only the wait is shortened / 待つ時間だけを縮める
+  writeFileSync(join(hooks, "t-throws.mts"), 'throw new Error("t");\n');
+  writeFileSync(join(hooks, "t-exits.mts"), "process.exit(3);\n");
+  writeFileSync(join(hooks, "t-hangs.mts"), "setInterval(() => {}, 1000);\n");
+  writeFileSync(join(hooks, "registry.json"), JSON.stringify({ PreToolUse: ["t-none", "t-throws", "t-exits", "t-hangs", "rc-guard"].map((g) => ({ matcher: "Bash", script: `${g}.mts` })) }));
+  const out = go(LS);
+  assert.ok(!isDeny(out) && !isBlock(out), out);
+  const rows = decisionLog(s, "dispatch").filter((r) => r.decision === "crash").map((r) => `${r.script} ${r.rule}`).sort();
+  assert.deepEqual(rows, ["t-exits.mts guard_broken", "t-hangs.mts timeout", "t-none.mts missing_script", "t-throws.mts guard_broken"]);
+  assert.equal(decisionLog(s, "rc-guard").length, 1, "the other gate ran / ほかの門は走った");
+  assert.ok(isDeny(go(RC_LOST)), "its stop still counts / その門の止めは効く");
+}));
+
+test("(f10) without the shared part lib/gate.mts no gate is called: the events that can be stopped are stopped, the others pass / 土台の lib/gate.mts が無ければ門を呼ばず、止められる行事では止め、ほかは通す", () => withDir((s) => {
+  const { hooks, go, rules } = broken(s);
+  rmSync(join(hooks, "lib", "gate.mts"));
+  const pre = go(LS), end = go({ hook_event_name: "Stop" });
+  assert.ok(isDeny(pre) && pre.includes("hooks/lib/gate.mts"), pre);
+  assert.ok(isBlock(end) && end.includes("hooks/lib/gate.mts"), end);
+  assert.equal(go({ ...LS, hook_event_name: "PostToolUse" }), "");
+  assert.deepEqual(rules().filter((r) => String(r).startsWith("base_missing")), ["base_missing", "base_missing", "base_missing_pass"]);
+  //   A gate called without the part fails while loading, and the entry writes a crash row for it / 部品の無いまま呼ばれた門は読み込みで落ち、受け口が crash の行を残す
+  assert.deepEqual(decisionLog(s, "dispatch").filter((r) => r.decision === "crash"), [], "no gate was called / 門を 1 つも呼んでいない");
+}));
+
+test("(f11) MAYNAE_OBSERVE=END: until END a stop is only counted; a past END or a value without a date stops as usual and leaves a row at Stop / MAYNAE_OBSERVE=終わりの日付: その日までは止めを数えるだけ。切れた日付・日付の無い値はふつうに止め、Stop で 1 行残す", () => withDir((s) => {
+  const call = (d: Row, v: string) => run(String(d.hook_event_name), s, d, { env: { MAYNAE_OBSERVE: v } })[1];
+  const last = () => decisionLog(s, "dispatch").at(-1);
+  assert.ok(!isDeny(call(RC_LOST, dayFrom(1))));
+  assert.equal(last()?.rule, "observe_pass");
+  assert.deepEqual(last()?.would_block, ["rc-guard.mts"]);
+  assert.equal(dispatchMod.observeMode("2030-01-02", "2030-01-02"), "on", "END itself is included / 終わりの日も含む");
+  assert.equal(dispatchMod.observeMode("2030-01-02", "2030-01-03"), "expired");
+  for (const v of [dayFrom(-2), "1"]) {
+    assert.ok(isDeny(call(RC_LOST, v)), v);
+    call({ hook_event_name: "Stop", last_assistant_message: "直しました。" }, v);
+    assert.ok(decisionLog(s, "dispatch").some((r) => r.rule === "observe_expired" && r.knob === v), v);
+  }
+}));
+
+test("(f12) when the gates' version differs from the one seen last, one row is written and the mark is updated / 門の版が前に見た版と違えば、1 行残して印を書き換える", () => withDir((s) => {
+  const { hooks, go } = broken(s);
+  const mark = join(s, "guard.jsonl.version"), rows = () => decisionLog(s, "dispatch").filter((r) => r.rule === "gate_version").map((r) => [r.prev, r.version]);
+  const v = "v" + JSON.parse(readFileSync(join(hooks, "..", ".claude-plugin", "plugin.json"), "utf8")).version;
+  go(LS);
+  assert.deepEqual(rows(), [[null, v]]);
+  assert.equal(readFileSync(mark, "utf8"), v);
+  go(LS);
+  assert.equal(rows().length, 1, "the same version: no row / 同じ版なら書かない");
+  writeFileSync(mark, "v0.0.1");
+  go(LS);
+  assert.deepEqual(rows().at(-1), ["v0.0.1", v]);
+  assert.equal(readFileSync(mark, "utf8"), v);
+}));
+
+test("(f13) every gate in registry.json leaves a row in the decision log, with one of the six decision words / registry の門はどれも、判定の記録に 6 語のどれかで行を残す", () => withDir((s) => {
+  const reg = JSON.parse(readFileSync(join(HOOKS, "registry.json"), "utf8")) as Record<string, unknown>;
+  const gates = new Set(Object.entries(reg).filter(([k]) => !k.startsWith("_")).flatMap(([, rows]) => (rows as Row[]).map((r) => String(r.script).replace(/\.mts$/u, ""))));
+  assert.ok(gates.size > 20, String(gates.size));
+  const input = { command: "ls", file_path: join(s, "a.md"), content: "a", prompt: "p", subagent_type: "maynae:peer" };
+  for (const tool_name of ["Agent", "Bash", "Write", "SendMessage", "AskUserQuestion"]) run("PreToolUse", s, { cwd: s, tool_name, tool_input: input });
+  for (const ev of ["Stop", "UserPromptSubmit", "PreCompact"]) run(ev, s, { cwd: s, prompt: "はい", last_assistant_message: "直しました。" });
+  const rows = readFileSync(join(s, "guard.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as Row);
+  assert.deepEqual([...gates].filter((g) => !rows.some((r) => r.hook === g)), [], "gates without a row / 行の無い門");
+  assert.deepEqual(rows.filter((r) => r.decision === "crash"), [], "a gate that crashed did not judge / 落ちた門は判じていない");
+  assert.deepEqual(rows.filter((r) => !dispatchMod.DECISIONS.has(String(r.decision))), []);
+}));
+
+test("(f14) rc-guard at Stop judges nothing and says so in the decision log / rc-guard は Stop では何も判じず、判じなかったことを記録に残す", () => withDir((s) => {
+  assert.ok(!isBlock(stop(s, "`make test | tail -5; echo $?` の結果は 0 でした。")[1]));
+  assert.deepEqual(decisionLog(s, "rc-guard").map((r) => [r.decision, r.rule]), [["skip", "not_applicable"]]);
+}));
+
+test("(f15) discard-guard lets a discard through when git cannot tell what would be lost, and records that it could not judge / discard-guard は、何が消えるかを git から読めなければ通し、判じられなかったことを記録に残す", () => withDir((s) => {
+  const [, out] = run("PreToolUse", s, { cwd: join(s, "not-there"), tool_name: "Bash", tool_input: { command: "git reset --hard" } });
+  assert.ok(!isDeny(out), out);
+  assert.deepEqual(decisionLog(s, "discard-guard").map((r) => [r.decision, r.rule]), [["pass", "unknown"]]);
+}));
+
 test('(c) cut output, then "0件です" blocks / 切った後の「0件です」は止める', () => withDir((s) => {
   assert.equal(bash(s, "grep -r foo . | head -5", "a\nb\nc\nd\ne\n")[0], 0);
   const [rc, out] = stop(s, "確かめました。0件です");
