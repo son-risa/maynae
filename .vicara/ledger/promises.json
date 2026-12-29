@@ -5211,5 +5211,265 @@
    "subject": "8 rows of the decision table had no test for what they say, so no requirement detail could name them"
   },
   "check": "(f15) discard-guard lets a discard through when git cannot tell what would be lost, and records that it could not judge / discard-guard は、何が消えるかを git から読めなければ通し、判じられなかったことを記録に残す"
+ },
+ "PRM-600": {
+  "text": "MAYNAE_AGENT_ROOTS（「:」区切り）は、tools: を宣言した体を peer-guard が探す置き場を足す。plugin の agents/・~/.claude/agents・作業の folder の .claude/agents・~/.claude/plugins の 2 段下と 3 段下の agents/ は、置いても外れない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "15 rows of the settings, external systems and data tables had no test for what they say"
+  },
+  "check": "(f16) MAYNAE_AGENT_ROOTS adds folders where bodies that declare tools: are looked for, and takes none away / MAYNAE_AGENT_ROOTS は tools: を宣言した体を探す置き場を足し、減らさない"
+ },
+ "PRM-601": {
+  "text": "MAYNAE_GATE_COST_KT（既定 100）は、門番に掛けずに起こせる体の費用（千トークン）の線を動かす",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "15 rows of the settings, external systems and data tables had no test for what they say"
+  },
+  "check": "(f17) MAYNAE_GATE_COST_KT moves the cost line under which a body needs no gatekeeper / MAYNAE_GATE_COST_KT は、門番に掛けずに起こせる体の費用の線を動かす"
+ },
+ "PRM-602": {
+  "text": "MAYNAE_GATE_TTL_SEC（既定 6 時間）は、門番の判定を使ってよい長さを動かす。過ぎた判定だけなら起動を止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "15 rows of the settings, external systems and data tables had no test for what they say"
+  },
+  "check": "(f18) MAYNAE_GATE_TTL_SEC moves how long a gatekeeper's verdict may be used / MAYNAE_GATE_TTL_SEC は、門番の判定を使ってよい長さを動かす"
+ },
+ "PRM-603": {
+  "text": "MAYNAE_PEER_TAIL_HOURS（既定 6）は、体が道具を呼んだ行を判定の記録でどこまで遡って探すかを動かす",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "15 rows of the settings, external systems and data tables had no test for what they say"
+  },
+  "check": "(f19) MAYNAE_PEER_TAIL_HOURS moves how far back a tool call of the body is looked for / MAYNAE_PEER_TAIL_HOURS は、体が道具を呼んだ行をどこまで遡って探すかを動かす"
+ },
+ "PRM-604": {
+  "text": "MAYNAE_PUSH_LOOKBACK（既定 200）は、push する枝の名を origin/main の合流の commit で探すとき、新しい方から何件見るかを動かす",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "push-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "15 rows of the settings, external systems and data tables had no test for what they say"
+  },
+  "check": "(f20) MAYNAE_PUSH_LOOKBACK moves how many merges are looked at for the branch being pushed / MAYNAE_PUSH_LOOKBACK は、push する枝を探すマージの数を動かす"
+ },
+ "PRM-605": {
+  "text": "CLAUDE_CONFIG_DIR を置くと、transcript-guard はその projects/ の会話の記録も守る。~/.claude/projects も守り続ける",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "transcript-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "15 rows of the settings, external systems and data tables had no test for what they say"
+  },
+  "check": "(f21) with CLAUDE_CONFIG_DIR set, transcript-guard also guards its projects/ / CLAUDE_CONFIG_DIR を置くと、transcript-guard はその projects/ も守る"
+ },
+ "PRM-606": {
+  "text": "LC_MESSAGES は、MAYNAE_LANG と LC_ALL が無いとき、LANG より先に門の文の言語を決める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "15 rows of the settings, external systems and data tables had no test for what they say"
+  },
+  "check": "(f22) LC_MESSAGES sets the language of a gate's message after LC_ALL and before LANG / LC_MESSAGES は LC_ALL の次、LANG の前に、門の文の言語を決める"
+ },
+ "PRM-607": {
+  "text": "標準入力が JSON の object でなければ、受け口も門も空の入力の PreToolUse として読み、止めず、落ちない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "15 rows of the settings, external systems and data tables had no test for what they say"
+  },
+  "check": "(f23) an input that is not JSON is read as an empty PreToolUse: nothing is stopped and nothing crashes / JSON でない入力は空の PreToolUse と読み、止めず、落ちない"
+ },
+ "PRM-608": {
+  "text": "compact-note は、触れた引き継ぎの file を ~/handoff に加えて HANDOFF_DIR の下からも拾う",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "compact-note",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "15 rows of the settings, external systems and data tables had no test for what they say"
+  },
+  "check": "(f24) compact-note lists the letters touched under HANDOFF_DIR as well as under ~/handoff / compact-note は、~/handoff に加えて HANDOFF_DIR の下の触れた便も載せる"
+ },
+ "PRM-609": {
+  "text": "node の翻訳の控えは NODE_COMPILE_CACHE に置く。無ければ判定の記録と同じ folder の node-compile-cache/ に置く",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "dispatch",
+  "spec": [
+   "D-22"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "15 rows of the settings, external systems and data tables had no test for what they say"
+  },
+  "check": "(f25) node's compile cache goes beside the decision log, or to NODE_COMPILE_CACHE / node の翻訳の控えは判定の記録と同じ folder に置く。NODE_COMPILE_CACHE が在ればそこに置く"
+ },
+ "PRM-610": {
+  "text": "ps を起こせなければ、peer-guard は走っている重い実行系を判じずに通し、判じなかったことを判定の記録に残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "15 rows of the settings, external systems and data tables had no test for what they say"
+  },
+  "check": "(f26) when ps cannot be run, peer-guard does not judge the heavy runtimes and says so / ps を起こせなければ、peer-guard は重い実行系を判じず、判じなかったことを記録に残す"
+ },
+ "PRM-611": {
+  "text": "push-guard は、~名前 を /bin/sh で開けなければ、書かれたままの道として読む",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "push-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "15 rows of the settings, external systems and data tables had no test for what they say"
+  },
+  "check": "(f27) push-guard reads ~name as written when /bin/sh does not know the name / push-guard は、/bin/sh が知らない ~名前 を書かれたまま読む"
+ },
+ "PRM-612": {
+  "text": "push-guard は、ホストを書かない repo の名を GH_HOST（無ければ github.com）の物として比べる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "push-guard",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "15 rows of the settings, external systems and data tables had no test for what they say"
+  },
+  "check": "(f28) push-guard reads a repository written without a host as one on GH_HOST, or on github.com / push-guard は、ホストの無い repo の名を GH_HOST（無ければ github.com）の物と読む"
+ },
+ "PRM-613": {
+  "text": "隠して写す道具は、MAYNAE_SEND_CONFIG が無ければ、XDG_CONFIG_HOME（無ければ ~/.config）の maynae/send.json を設定として読む",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "records",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "15 rows of the settings, external systems and data tables had no test for what they say"
+  },
+  "check": "(f29) without MAYNAE_SEND_CONFIG the masking tool reads maynae/send.json under XDG_CONFIG_HOME / MAYNAE_SEND_CONFIG が無ければ、隠して写す道具は XDG_CONFIG_HOME の下の maynae/send.json を読む"
+ },
+ "PRM-614": {
+  "text": "peer-guard は、守る体の名を CLAUDE_PLUGIN_ROOT の agents/ から読む。無ければ hooks/ の上の folder の agents/ から読む",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "358859d",
+   "date": "2026-12-29",
+   "subject": "15 rows of the settings, external systems and data tables had no test for what they say"
+  },
+  "check": "(f30) peer-guard reads the guarded bodies from agents/ of CLAUDE_PLUGIN_ROOT, or from the folder above hooks/ / peer-guard は守る体の名を CLAUDE_PLUGIN_ROOT の agents/ から読む。無ければ hooks/ の上の folder から読む"
  }
 }

@@ -42,18 +42,19 @@ test("前提: **表と門の頁が名指す P- はすべて premises.json に在
   assert.deepEqual([...new Set(missing)], []);
 });
 
-//   Rows of the settings (ST-) and external systems (X-) tables may be named too / 設定（ST-）と外部システム（X-）の行も名指してよい
+//   Rows of the settings (ST-), external systems (X-) and data tables may be named too / 設定（ST-）・外部システム（X-）・データの行も名指してよい
 test("要件詳細: **from の gate: と R- と P- はすべて在る**", () => {
   const gates = new Set<string>(json("rules.json").rules.map((r: any) => r.gate));
   const rids = new Set<string>(json("rules.json").rules.map((r: any) => r.id));
   const pids = new Set<string>(json("premises.json").premises.map((p: any) => p.id));
   const sids = new Set<string>(json("settings.json").ST.map((x: any) => x.id));
   const xids = new Set<string>(json("external.json").XS.map((x: any) => x.id));
+  const dids = new Set<string>(json("dmodel.json").DMR.map((x: any) => x.id));
   const bad: string[] = [];
   for (const d of json("details.json").RD)
     for (const f of d.from as string[]) {
       const ok = f.startsWith("gate:") ? gates.has(f.slice(5)) : f.startsWith("R-") ? rids.has(f) : f.startsWith("P-") ? pids.has(f)
-        : f.startsWith("ST-") ? sids.has(f) : f.startsWith("X-") ? xids.has(f) : false;
+        : f.startsWith("ST-") ? sids.has(f) : f.startsWith("X-") ? xids.has(f) : dids.has(f);
       if (!ok) bad.push(`${d.id}: ${f}`);
     }
   assert.deepEqual(bad, []);

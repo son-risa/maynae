@@ -5,6 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, readdirSync, statSync, utimesSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -378,6 +379,181 @@ test("(f15) discard-guard lets a discard through when git cannot tell what would
   const [, out] = run("PreToolUse", s, { cwd: join(s, "not-there"), tool_name: "Bash", tool_input: { command: "git reset --hard" } });
   assert.ok(!isDeny(out), out);
   assert.deepEqual(decisionLog(s, "discard-guard").map((r) => [r.decision, r.rule]), [["pass", "unknown"]]);
+}));
+
+//   Rows of the settings and external systems tables that no test checked: each knob is moved and what the gate does is read /
+//   確かめる試験の無かった設定と外部システムの行。摘みを動かして、門の動きの違いを読む
+const agent = (s: string, subagent_type: string, extra: Row = {}, env: Record<string, string> = {}) =>
+  run("PreToolUse", s, { cwd: s, tool_name: "Agent", tool_input: { subagent_type, prompt: "p", ...extra } }, { env })[1];
+const peerRule = (s: string) => decisionLog(s, "peer-guard").at(-1)?.rule;
+const TASK_F: Row = { prompt: "<<<TASK ある命題 TASK>>>" };
+function putAgent(dir: string, name: string): string {
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, `${name}.md`), `---\nname: ${name}\ntools: Read\n---\nbody\n`);
+  return dir;
+}
+
+test("(f16) MAYNAE_AGENT_ROOTS adds folders where bodies that declare tools: are looked for, and takes none away / MAYNAE_AGENT_ROOTS は tools: を宣言した体を探す置き場を足し、減らさない", () => withDir((s) => {
+  const home = join(s, "home"), plugins = join(home, ".claude", "plugins");
+  const env = { HOME: home, MAYNAE_AGENT_ROOTS: `${putAgent(join(s, "one"), "t-one")}:${putAgent(join(s, "two"), "t-two")}` };
+  putAgent(join(s, ".claude", "agents"), "t-here");
+  putAgent(join(home, ".claude", "agents"), "t-home");
+  putAgent(join(plugins, "a", "b", "agents"), "t-plugin2");
+  putAgent(join(plugins, "a", "b", "c", "agents"), "t-plugin3");
+  assert.ok(!isDeny(agent(s, "t-one", { name: "x" }, { HOME: home })), "not looked for without the knob / 摘みが無ければ探さない");
+  for (const n of ["t-one", "t-two", "t-here", "t-home", "t-plugin2", "t-plugin3", "maynae:peer"]) assert.ok(isDeny(agent(s, n, { name: "x" }, env)), n);
+}));
+
+test("(f17) MAYNAE_GATE_COST_KT moves the cost line under which a body needs no gatekeeper / MAYNAE_GATE_COST_KT は、門番に掛けずに起こせる体の費用の線を動かす", () => withDir((s) => {
+  const rule = (who: string, env: Record<string, string> = {}) => { agent(s, `maynae:${who}`, TASK_F, env); return peerRule(s); };
+  assert.deepEqual([rule("peer"), rule("replicator")], ["no_verdict", "cheap"], "the default line, 100 / 既定の線 100");
+  assert.equal(rule("peer", { MAYNAE_GATE_COST_KT: "1000" }), "cheap");
+  assert.equal(rule("replicator", { MAYNAE_GATE_COST_KT: "10" }), "no_verdict");
+}));
+
+test("(f18) MAYNAE_GATE_TTL_SEC moves how long a gatekeeper's verdict may be used / MAYNAE_GATE_TTL_SEC は、門番の判定を使ってよい長さを動かす", () => withDir((s) => {
+  const ts = Date.now() / 1000 - 3600;   // an hour ago / 1 時間前
+  mkdirSync(join(s, "gate"), { recursive: true });
+  const h = createHash("sha256").update("ある命題").digest("hex").slice(0, 16);
+  writeFileSync(join(s, "gate", `${h}.json`), JSON.stringify({ verdict: "LAUNCH", verdicts: [1, 2].map(() => ({ verdict: "LAUNCH", axis: "causal", ts })) }));
+  assert.ok(!isDeny(agent(s, "maynae:peer", TASK_F)), String(peerRule(s)));
+  assert.ok(isDeny(agent(s, "maynae:peer", TASK_F, { MAYNAE_GATE_TTL_SEC: "1800" })));
+  assert.equal(peerRule(s), "stale");
+}));
+
+test("(f19) MAYNAE_PEER_TAIL_HOURS moves how far back a tool call of the body is looked for / MAYNAE_PEER_TAIL_HOURS は、体が道具を呼んだ行をどこまで遡って探すかを動かす", () => {
+  for (const [hours, want] of [["", false], ["1", true]] as [string, boolean][]) withDir((s) => {
+    const t = new Date(Date.now() - 2 * 3600e3 + 9 * 3600e3).toISOString().slice(0, 19) + "+0900";   // two hours ago / 2 時間前
+    const row = (hook: string, rule: string) => JSON.stringify({ at: t, hook, decision: "pass", rule, session: "smoke", agent_type: "maynae:peer" }) + "\n";
+    writeFileSync(join(s, "guard.jsonl"), row("body-guard", "tool_ok") + row("x", "pad").repeat(5));   // reading stops after a run of old rows / 古い行が続いた所で読むのをやめる
+    const env: Record<string, string> = hours ? { MAYNAE_PEER_TAIL_HOURS: hours } : {};
+    run("PostToolUse", s, { cwd: s, tool_name: "Agent", tool_input: { subagent_type: "maynae:peer", ...TASK_F }, tool_response: { content: [{ type: "text", text: "観測回数 3回" }] } }, { env });
+    assert.equal(decisionLog(s, "peer-guard").some((r) => r.rule === "report_unbacked"), want, `hours=${hours}`);
+    assert.equal(isBlock(run("Stop", s, { cwd: s, last_assistant_message: "直しました。" }, { env })[1]), want, `hours=${hours}`);
+  });
+});
+
+test("(f20) MAYNAE_PUSH_LOOKBACK moves how many merges are looked at for the branch being pushed / MAYNAE_PUSH_LOOKBACK は、push する枝を探すマージの数を動かす", () => withDir((s) => {
+  const git = (...a: string[]) => {
+    const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", ...a], { cwd: s, encoding: "utf8" });
+    assert.equal(r.status, 0, `git ${a.join(" ")}: ${r.stderr}`);
+    return r.stdout.trim();
+  };
+  git("init", "-q", "-b", "t-old");
+  git("commit", "-q", "--allow-empty", "-m", "base");
+  const base = git("rev-parse", "HEAD"), tree = git("rev-parse", "HEAD^{tree}");
+  const side = git("commit-tree", tree, "-p", base, "-m", "side");
+  const old = git("commit-tree", tree, "-p", base, "-p", side, "-m", "Merge pull request #1 from o/t-old");
+  const later = git("commit-tree", tree, "-p", old, "-p", side, "-m", "Merge pull request #2 from o/t-later");
+  git("update-ref", "refs/remotes/origin/main", later);
+  git("update-ref", "refs/remotes/origin/t-old", base);
+  //   branch-guard also stops this push for its own reason, so push-guard's own row is read / branch-guard も別の理由で止めるので、push-guard の行を読む
+  const rule = (env: Record<string, string> = {}) => {
+    run("PreToolUse", s, { cwd: s, tool_name: "Bash", tool_input: { command: "git push origin t-old" } }, { env });
+    return decisionLog(s, "push-guard").map((r) => r.rule).filter((r) => r === "merged_branch" || r === "not_merged").at(-1);
+  };
+  assert.equal(rule(), "merged_branch", "the older of the two merges is seen / 2 つのうち古い方も見る");
+  assert.equal(rule({ MAYNAE_PUSH_LOOKBACK: "1" }), "not_merged", "only the newest merge is seen / 新しい方の 1 つだけを見る");
+}));
+
+test("(f21) with CLAUDE_CONFIG_DIR set, transcript-guard also guards its projects/ / CLAUDE_CONFIG_DIR を置くと、transcript-guard はその projects/ も守る", () => withDir((s) => {
+  const write = (dir: string, env: Record<string, string> = {}) =>
+    isDeny(run("PreToolUse", s, { cwd: s, tool_name: "Write", tool_input: { file_path: join(dir, "projects", "p", "a.jsonl"), content: "{}" } }, { env })[1]);
+  const conf = join(s, "conf");
+  assert.ok(!write(conf));
+  assert.ok(write(conf, { CLAUDE_CONFIG_DIR: conf }));
+  assert.ok(write(join(homedir(), ".claude"), { CLAUDE_CONFIG_DIR: conf }), "the folder under the home is still guarded / 家の下の置き場も守り続ける");
+}));
+
+test("(f22) LC_MESSAGES sets the language of a gate's message after LC_ALL and before LANG / LC_MESSAGES は LC_ALL の次、LANG の前に、門の文の言語を決める", () => withDir((s) => {
+  const ja = (LC_ALL: string, LC_MESSAGES: string, LANG: string) => {
+    const out = run("PreToolUse", s, RC_LOST, { lang: "", env: { LC_ALL, LC_MESSAGES, LANG } })[1];
+    assert.ok(isDeny(out), out);
+    return /[ぁ-ん]/u.test(String(hso(out)?.permissionDecisionReason));
+  };
+  assert.deepEqual([ja("", "ja_JP.UTF-8", "en_US.UTF-8"), ja("", "en_US.UTF-8", "ja_JP.UTF-8"), ja("en_US.UTF-8", "ja_JP.UTF-8", "ja_JP.UTF-8")], [true, false, false]);
+}));
+
+test("(f23) an input that is not JSON is read as an empty PreToolUse: nothing is stopped and nothing crashes / JSON でない入力は空の PreToolUse と読み、止めず、落ちない", () => withDir((s) => {
+  const env = cleanEnv({ MAYNAE_STATE_DIR: s, MAYNAE_LANG: "ja" });
+  for (const input of ["{not json", "[]", ""]) {
+    const r = spawnSync(process.execPath, [DISPATCH], { input, encoding: "utf8", env, timeout: 60_000 });
+    assert.deepEqual([r.status, r.stdout], [0, ""], input);
+  }
+  const rows = readFileSync(join(s, "guard.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as Row);
+  assert.deepEqual(rows.filter((r) => ["crash", "deny"].includes(String(r.decision))), []);
+  //   A gate called on its own reads it the same way / 門を直に呼んでも同じに読む
+  const r = spawnSync(process.execPath, [join(HOOKS, "rc-guard.mts")], { input: "{not json", encoding: "utf8", env, timeout: 60_000 });
+  assert.deepEqual([r.status, r.stdout], [0, ""]);
+}));
+
+test("(f24) compact-note lists the letters touched under HANDOFF_DIR as well as under ~/handoff / compact-note は、~/handoff に加えて HANDOFF_DIR の下の触れた便も載せる", () => withDir((s) => {
+  const box = join(s, "box"), tp = join(s, "transcript.jsonl");
+  const cat = (p: string) => JSON.stringify({ type: "assistant", message: { role: "assistant", content: [{ type: "tool_use", id: "x", name: "Bash", input: { command: `cat ${p}` } }] } });
+  writeFileSync(tp, [cat(`${box}/t-box.md`), cat("~/handoff/t-home.md")].join("\n") + "\n");
+  const letters = (sid: string, env: Record<string, string>) => {
+    run("PreCompact", s, { cwd: s, session_id: sid, transcript_path: tp, trigger: "auto" }, { env });
+    const body = readFileSync(join(s, "compact", `${sid}.md`), "utf8");
+    return ["t-box.md", "t-home.md"].filter((n) => body.includes(n));
+  };
+  assert.deepEqual(letters("T-one", { HANDOFF_DIR: box }), ["t-box.md", "t-home.md"]);
+  assert.deepEqual(letters("T-two", { HANDOFF_DIR: "" }), ["t-home.md"]);
+}));
+
+test("(f25) node's compile cache goes beside the decision log, or to NODE_COMPILE_CACHE / node の翻訳の控えは判定の記録と同じ folder に置く。NODE_COMPILE_CACHE が在ればそこに置く", () => withDir((s) => {
+  const log = join(s, "logs"), own = join(s, "own"), beside = join(log, "node-compile-cache");
+  mkdirSync(log);
+  const go = (NODE_COMPILE_CACHE: string) => run("PreToolUse", s, LS, { env: { MAYNAE_GUARD_LOG: join(log, "g.jsonl"), NODE_COMPILE_CACHE } });
+  go(own);
+  assert.ok(readdirSync(own).length > 0 && !existsSync(beside));
+  go("");
+  assert.ok(readdirSync(beside).length > 0 && !existsSync(join(s, "node-compile-cache")));
+}));
+
+test("(f26) when ps cannot be run, peer-guard does not judge the heavy runtimes and says so / ps を起こせなければ、peer-guard は重い実行系を判じず、判じなかったことを記録に残す", () => withDir((s) => {
+  const env = { PATH: join(s, "no-bin"), MAYNAE_VM_FAKE: "colima" };
+  run("SessionStart", s, { cwd: s, source: "startup" }, { env: { MAYNAE_VM_FAKE: "" } });
+  const [rc, out] = run("Stop", s, { cwd: s, last_assistant_message: "直しました。" }, { env });
+  assert.ok(rc === 0 && !isBlock(out), out);
+  assert.ok(decisionLog(s, "peer-guard").some((r) => r.decision === "skip" && r.rule === "vm_undecidable"));
+}));
+
+test("(f27) push-guard reads ~name as written when /bin/sh does not know the name / push-guard は、/bin/sh が知らない ~名前 を書かれたまま読む", async () => {
+  const { pyExpanduser } = await import("../dist/claude-code/hooks/push-guard.mts");
+  assert.equal(pyExpanduser("~t-no-such-user/a"), "~t-no-such-user/a");
+  assert.ok(pyExpanduser("~root/a").startsWith("/"), "a known name is opened / 知っている名は開く");
+});
+
+test("(f28) push-guard reads a repository written without a host as one on GH_HOST, or on github.com / push-guard は、ホストの無い repo の名を GH_HOST（無ければ github.com）の物と読む", async () => {
+  const before = process.env.GH_HOST, at = "../dist/claude-code/hooks/push-guard.mts";
+  const load = async (host: string) => { process.env.GH_HOST = host; return (await import(`${at}?host=${host}`)).splitRepo as (x: string) => string[]; };
+  try {
+    const own = await load("ghe.example.com"), none = await load("");
+    assert.deepEqual([own("o/r"), none("o/r")], [["ghe.example.com", "o/r"], ["github.com", "o/r"]]);
+    assert.deepEqual(own("https://github.com/o/r"), ["github.com", "o/r"], "a host that is written wins / 書いてあるホストが勝つ");
+  } finally { if (before === undefined) delete process.env.GH_HOST; else process.env.GH_HOST = before; }
+});
+
+test("(f29) without MAYNAE_SEND_CONFIG the masking tool reads maynae/send.json under XDG_CONFIG_HOME / MAYNAE_SEND_CONFIG が無ければ、隠して写す道具は XDG_CONFIG_HOME の下の maynae/send.json を読む", () => withDir((s) => {
+  const src = join(s, "in.jsonl"), conf = join(s, "conf", "maynae"), other = join(s, "other.json");
+  mkdirSync(conf, { recursive: true });
+  writeFileSync(src, "{}\n");
+  writeFileSync(join(conf, "send.json"), JSON.stringify({ t_unknown: [] }));   // a key the tool does not know stops it / 知らない鍵は道具を止める
+  writeFileSync(other, "{}");
+  const rc = (env: Record<string, string>) => spawnSync(process.execPath, [MASK, src, join(s, "out.jsonl")], { encoding: "utf8", timeout: 60_000, env: cleanEnv({ MAYNAE_STATE_DIR: s, ...env }) }).status;
+  assert.notEqual(rc({ XDG_CONFIG_HOME: join(s, "conf") }), 0);
+  assert.equal(rc({ XDG_CONFIG_HOME: join(s, "none") }), 0);
+  mkdirSync(join(s, ".config", "maynae"), { recursive: true });
+  writeFileSync(join(s, ".config", "maynae", "send.json"), JSON.stringify({ t_unknown: [] }));
+  assert.notEqual(rc({ XDG_CONFIG_HOME: "", HOME: s }), 0, "~/.config when XDG_CONFIG_HOME is not set / XDG_CONFIG_HOME が無ければ ~/.config");
+  assert.equal(rc({ XDG_CONFIG_HOME: join(s, "conf"), MAYNAE_SEND_CONFIG: other }), 0, "MAYNAE_SEND_CONFIG comes first / MAYNAE_SEND_CONFIG が先");
+}));
+
+test("(f30) peer-guard reads the guarded bodies from agents/ of CLAUDE_PLUGIN_ROOT, or from the folder above hooks/ / peer-guard は守る体の名を CLAUDE_PLUGIN_ROOT の agents/ から読む。無ければ hooks/ の上の folder から読む", () => withDir((s) => {
+  putAgent(join(s, "root", "agents"), "t-body");
+  const go = (who: string, CLAUDE_PLUGIN_ROOT: string) => isDeny(agent(s, who, { name: "x" }, { HOME: s, CLAUDE_PLUGIN_ROOT }));
+  assert.deepEqual([go("t-body", join(s, "root")), go("peer", join(s, "root"))], [true, false]);
+  assert.deepEqual([go("t-body", ""), go("peer", "")], [false, true]);
 }));
 
 test('(c) cut output, then "0件です" blocks / 切った後の「0件です」は止める', () => withDir((s) => {
