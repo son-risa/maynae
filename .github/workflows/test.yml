@@ -38,13 +38,22 @@ jobs:
           git -C "$RUNNER_TEMP/req-tools" fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY_OWNER}/req-tools" "$REQ_TOOLS"
           git -C "$RUNNER_TEMP/req-tools" checkout -q FETCH_HEAD
         env:
-          REQ_TOOLS: 9aaedb2b12ffeed4fc3c3fea99aa3cb7d22f8817
+          REQ_TOOLS: 1475b20e08254f7033aa77e84f88947501f284c7
       # The ledger fits what really runs: each target's text is in its file once, each test named in the ledger ran under that name, and the
       # number of tests the ledger does not name stays at or below the cap in .vicara/drift.json (lower the cap when it goes down) /
       # 台帳が、本当に走った物と合っている: 的の字が file にちょうど 1 回在る・台帳の試験がその名で走った・台帳に無い試験の数が
       # .vicara/drift.json の上限を超えない（減ったら上限も下げる）
       - name: the ledger fits the tests that ran
         run: env -u NODE_TEST_CONTEXT node "$RUNNER_TEMP/req-tools/drift.ts" --config .vicara/drift.json --root . --ledger .vicara/ledger --new-out "$RUNNER_TEMP/unbound.md"
+      # The requirements tables hold: no more holes (rows and gates without a requirement detail) than the cap (holesMax in links.json:
+      # today's number, so only an increase turns red), every place exists, and every line number is the one its mark is on /
+      # 要件の表が保たれている: 穴（要件詳細の無い行と門）が上限（links.json の holesMax。今の数なので、増えたときだけ赤）を超えない・
+      # 在処がどれも在る・行番号が目印の今の行と合う
+      - name: the requirements tables hold
+        run: |
+          node "$RUNNER_TEMP/req-tools/links.ts" --holes --config docs/requirements/data/links.json --root .
+          node "$RUNNER_TEMP/req-tools/links.ts" --places --config docs/requirements/data/links.json --root .
+          node "$RUNNER_TEMP/req-tools/places.ts" --check --config docs/requirements/data/links.json --root .
       # A gate's code changed: its promise, requirement and page must change too, or a commit message says why not.
       # The other way round too: a promise's text changed, but no file its targets tie to it did.
       # .vicara/follow.json says which files belong to which gate /

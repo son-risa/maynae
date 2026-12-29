@@ -69,6 +69,16 @@ test("CI: **台帳の全体を、走った試験の名と照らす**（台帳に
   assert.match(c.runners.node.list.join(" "), /set -o pipefail;/u);
 });
 
+test("CI: **穴（要件詳細の無い行と門）が上限を超えたか、在処が無いか、行番号が目印とずれた変更を赤にする**（req-tools の links.ts と places.ts を、版を決めて走らせる）", () => {
+  const yml = readFileSync(join(ROOT, ".github/workflows/test.yml"), "utf-8");
+  const step = (yml.split("- name: the requirements tables hold\n")[1] ?? "").split(/\n {6}- /u)[0].replace(/^ *#.*\n?/gmu, "");
+  //   Three lines under `run: |`, nothing else: no `if`, no `|| true` / `run: |` の下の 3 行だけ。`if` も `|| true` も無い
+  assert.deepEqual(step.trim().split(/\n\s*/u), ["run: |", ...["links.ts\" --holes", "links.ts\" --places", "places.ts\" --check"]
+    .map((c) => `node "$RUNNER_TEMP/req-tools/${c} --config docs/requirements/data/links.json --root .`)]);
+  assert.ok(yml.indexOf("- name: fetch req-tools\n") < yml.indexOf("- name: the requirements tables hold\n"));
+  assert.equal(typeof (JSON.parse(readFileSync(join(ROOT, "docs/requirements/data/links.json"), "utf-8")) as { holesMax?: unknown }).holesMax, "number");
+});
+
 test("走った試験の一覧: **結果の行が試験の数より少ない file があれば、走行を緑と読ませない**（標準出力を拾う試験が、ほかの試験の行を飲み込んだ形）", () => {
   const d = mkdtempSync(join(tmpdir(), "node-tap-"));
   try {

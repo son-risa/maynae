@@ -5056,5 +5056,22 @@
    "subject": "the line numbers in the requirements tables pointed at other lines (peer-guard, hearsay-guard, body-guard); nothing turned red"
   },
   "check": "在処の目印: **表の在処の欄にはどれも目印が付き、目印の字は名指す file にちょうど 1 回在る**"
+ },
+ "PRM-591": {
+  "text": "CI は PR と main への push のたびに、版を決めた req-tools で要件の表を 3 つ確かめる。穴（どの要件詳細にも結ばれていない行と、行のどれにも要件詳細の無い門）が links.json の holesMax を超えたとき、在処の file:行 が無いとき、在処の行番号が目印の今の行と違うときに赤になる。穴の数は、増えたときだけ赤にする",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "requirements",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "6a7d915",
+   "date": "2026-12-29",
+   "subject": "the cap on holes and the marks of places were in the repository, but nothing in CI compared them with the tables"
+  },
+  "check": "CI: **穴（要件詳細の無い行と門）が上限を超えたか、在処が無いか、行番号が目印とずれた変更を赤にする**（req-tools の links.ts と places.ts を、版を決めて走らせる）"
  }
 }
