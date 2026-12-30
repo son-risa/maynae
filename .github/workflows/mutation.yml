@@ -17,8 +17,8 @@ concurrency:
   group: mutation
   cancel-in-progress: false
 env:
-  # The commit of the public vicara repository that holds the mutation runner and mutation-results.ts.
-  VICARA: fce348bef2e97003ce81b2a31fcf2ce044941585
+  # The commit of the public req-tools repository that holds the mutation runner and mutation-results.ts.
+  REQ_TOOLS: 846c693d327383e24d5707c1c853c881a6473cb0
 jobs:
   decide:
     runs-on: ubuntu-latest
@@ -37,9 +37,9 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
-          repository: ${{ github.repository_owner }}/vicara
-          ref: ${{ env.VICARA }}
-          path: vicara
+          repository: ${{ github.repository_owner }}/req-tools
+          ref: ${{ env.REQ_TOOLS }}
+          path: req-tools
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -56,9 +56,9 @@ jobs:
           if [ "$EVENT" = schedule ]; then
             # The version the last green daily run judged; what it judged is not run again. With none, changes count from the last full run.
             since=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow mutation.yml --event schedule --status success --limit 1 --json headSha --jq '.[].headSha')
-            node vicara/packages/core/bin/mutation-due.ts --repo repo ${since:+--since "$since"} --out "$PWD/out/keys.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+            node req-tools/mutation/bin/mutation-due.ts --repo repo ${since:+--since "$since"} --out "$PWD/out/keys.txt" | tee -a "$GITHUB_STEP_SUMMARY"
           else
-            node vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard 1/1 --out "$PWD/out/keys.txt"
+            node req-tools/mutation/bin/mutation-results.ts pick --repo repo --shard 1/1 --out "$PWD/out/keys.txt"
             printf 'mode=full\ncount=%s\n' "$(wc -l < out/keys.txt)" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -105,9 +105,9 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
-          repository: ${{ github.repository_owner }}/vicara
-          ref: ${{ env.VICARA }}
-          path: vicara
+          repository: ${{ github.repository_owner }}/req-tools
+          ref: ${{ env.REQ_TOOLS }}
+          path: req-tools
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -131,7 +131,7 @@ jobs:
           mv out/due.txt out/keys.txt
           if [ ! -s out/keys.txt ]; then echo "shard $SHARD: no target" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           rc=0
-          node vicara/packages/core/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --production -j 4 \
+          node req-tools/mutation/bin/run-mutation.ts --repo repo --only-keys "$PWD/out/keys.txt" --production -j 4 \
             --result-json "$PWD/out/result-$SHARD.json" 2>&1 | tee "out/run-$SHARD.txt" || rc=$?
           tail -3 "out/run-$SHARD.txt" >> "$GITHUB_STEP_SUMMARY"
           if [ "$rc" -gt 1 ] || [ ! -f "out/result-$SHARD.json" ]; then echo "no results (exit code $rc)"; exit 1; fi
@@ -157,9 +157,9 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
-          repository: ${{ github.repository_owner }}/vicara
-          ref: ${{ env.VICARA }}
-          path: vicara
+          repository: ${{ github.repository_owner }}/req-tools
+          ref: ${{ env.REQ_TOOLS }}
+          path: req-tools
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -174,7 +174,7 @@ jobs:
           rc=0
           #   the run without the owner's name: the name may not be in a file of this repo, and this one is kept in the ledger's folder /
           #   持ち主の名を含めない: 名はこの repo の file に書けず、この結果は台帳の folder に置く
-          node vicara/packages/core/bin/mutation-results.ts merge --repo repo --out "$PWD/mutation_results.json" --tool "$VICARA" --os linux+macos \
+          node req-tools/mutation/bin/mutation-results.ts merge --repo repo --out "$PWD/mutation_results.json" --tool "$REQ_TOOLS" --os linux+macos \
             --run "actions/runs/$GITHUB_RUN_ID" shards/result-*.json > merged.txt 2>&1 || rc=$?
           tee -a "$GITHUB_STEP_SUMMARY" < merged.txt
           exit "$rc"

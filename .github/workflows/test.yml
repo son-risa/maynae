@@ -77,8 +77,8 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     env:
-      # The commit of the public vicara repository that holds the mutation runner / 走らせ役を持つ公開の vicara の commit
-      VICARA: f543af322a4067c35b30c0d14cbf4ab5bbe8b630
+      # The commit of the public req-tools repository that holds the mutation runner / 走らせ役を持つ公開の req-tools の commit
+      REQ_TOOLS: 846c693d327383e24d5707c1c853c881a6473cb0
     steps:
       # Side by side, as in mutation.yml: a file added inside the repository would be an uncommitted change
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -100,12 +100,12 @@ jobs:
       - name: fetch the mutation runner
         if: steps.pick.outputs.any == '1'
         run: |
-          git init -q vicara
-          git -C vicara fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY_OWNER}/vicara" "$VICARA"
-          git -C vicara checkout -q FETCH_HEAD
+          git init -q req-tools
+          git -C req-tools fetch -q --depth 1 "https://github.com/${GITHUB_REPOSITORY_OWNER}/req-tools" "$REQ_TOOLS"
+          git -C req-tools checkout -q FETCH_HEAD
       - name: break the code and expect red
         if: steps.pick.outputs.any == '1'
-        run: node vicara/packages/core/bin/run-mutation.ts --repo repo --only-keys "$RUNNER_TEMP/keys.txt" --production -j 4
+        run: node req-tools/mutation/bin/run-mutation.ts --repo repo --only-keys "$RUNNER_TEMP/keys.txt" --production -j 4
 
   # The one check the branch protection asks for. It is red unless both jobs above are green: a job that is skipped or fails must not pass /
   # main の保護が求める検査はこの 1 つ。上の 2 つが両方緑でなければ赤（飛ばされた物や落ちた物を、通ったと数えない）

@@ -115,7 +115,7 @@ test("CI: **関わる的の変異試験が落ちたか飛ばされた PR は、�
   const mut = yml.split("\n  mutation:\n")[1]?.split("\n  test:\n")[0] ?? "";
   assert.match(mut, /^\s+if: \$\{\{ github\.event_name == 'pull_request' \}\}\n/u);
   assert.match(mut, /\n\s+node \.vicara\/node-slice\.mts --pick "origin\/\$\{GITHUB_BASE_REF\}" --shard "\$SHARD\/4" --out "\$RUNNER_TEMP\/keys\.txt"\n/u);
-  assert.match(mut, /\n\s+run: node vicara\/packages\/core\/bin\/run-mutation\.ts --repo repo --only-keys "\$RUNNER_TEMP\/keys\.txt" --production -j \d+\n/u);
+  assert.match(mut, /\n\s+run: node req-tools\/mutation\/bin\/run-mutation\.ts --repo repo --only-keys "\$RUNNER_TEMP\/keys\.txt" --production -j \d+\n/u);
   assert.match(mut, /\n\s+shard: \[1, 2, 3, 4\]\n/u);
   assert.doesNotMatch(mut, /continue-on-error|\|\| true/u);
 });
@@ -150,11 +150,11 @@ test("CI: **1 日 1 回、前の緑の回から変わった的だけを選び、
       { gh, node: `echo "$@" >> ../called; while [ $# -gt 0 ]; do [ "$1" = --out ] && printf 'k1\\nk2\\n' > "$2"; shift; done; exit ${rc}` }, { EVENT, GITHUB_REPOSITORY: "o/r" });
     return { rc: r.status, called: linesIn(join(d, "../called")).map((l) => l.replace(/\S+\/out\/keys\.txt/u, "OUT")), output: r.output.replaceAll(" ", "") };
   });
-  const due = "vicara/packages/core/bin/mutation-due.ts --repo repo";
+  const due = "req-tools/mutation/bin/mutation-due.ts --repo repo";
   assert.deepEqual(go("schedule", "echo abc123"), { rc: 0, called: [`${due} --since abc123 --out OUT`], output: "" });
   assert.deepEqual(go("schedule", ":"), { rc: 0, called: [`${due} --out OUT`], output: "" });
   assert.deepEqual(go("workflow_dispatch", "echo abc123"),
-    { rc: 0, called: ["vicara/packages/core/bin/mutation-results.ts pick --repo repo --shard 1/1 --out OUT"], output: "mode=full\ncount=2\n" });
+    { rc: 0, called: ["req-tools/mutation/bin/mutation-results.ts pick --repo repo --shard 1/1 --out OUT"], output: "mode=full\ncount=2\n" });
   //   Without this the run would go on with no keys, and end green / これが無いと、鍵の無いまま進んで緑で終わる
   assert.equal(go("schedule", "echo abc123", 2).rc, 2);
   assert.equal(go("schedule", "exit 1").rc, 1);
@@ -350,7 +350,7 @@ test("CI: **的の全件の走行は、どの的もちょうど 1 度当てる**
     } finally { rmSync(d, { recursive: true, force: true }); }
   };
   assert.deepEqual([asked("3"), asked("mac")], [".vicara/node-slice.mts --all --shard 3/8 --out OUT", ".vicara/node-slice.mts --all --shard 1/1 --out OUT"]);
-  assert.match(job, /\n          node vicara\/packages\/core\/bin\/run-mutation\.ts --repo repo --only-keys "\$PWD\/out\/keys\.txt" --production -j \d+ \\\n/u);
+  assert.match(job, /\n          node req-tools\/mutation\/bin\/run-mutation\.ts --repo repo --only-keys "\$PWD\/out\/keys\.txt" --production -j \d+ \\\n/u);
 });
 
 test("的の選び方: **全件の走行では、どの的も、Linux か macOS のどちらか片方の走行機がちょうど 1 度だけ当てる**", () => {

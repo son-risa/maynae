@@ -4986,7 +4986,7 @@
  },
  "PRM-586": {
   "text": "mutation.yml は 1 日 1 回走り、台帳の的のうち今日当てる分を vicara の mutation-due.ts で決める（全部・変わった分だけ・なしのどれか）。前に判じた版は、最後に緑で終わった毎日の回の版。手で押したときは全部を当て、main への push では走らない。決められなければ、当てずに赤で終わる",
-  "state": "active",
+  "state": "retired",
   "kind": "own",
   "source": "requirement",
   "module": "requirements",
@@ -4999,7 +4999,19 @@
    "date": "2026-12-28",
    "subject": "a run after every merge judged the same targets again and again, in the hours when the runners are busy"
   },
-  "check": "CI: **1 日 1 回、前の緑の回から変わった的だけを選び、手で押したときは全部を選ぶ。決められなければ赤**"
+  "check": "CI: **1 日 1 回、前の緑の回から変わった的だけを選び、手で押したときは全部を選ぶ。決められなければ赤**",
+  "retirement": {
+   "reason": "変異試験の道具の取り先を vicara から req-tools に替えた。文は取り先の名だけを替えて PRM-620 に移す（オーナーの allow PROMISE、2026-12-30）",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-620"
+   ]
+  },
+  "no_target": "引退した。的は PRM-620 に移した（2026-12-30）"
  },
  "PRM-587": {
   "text": "mutation.yml の分けた走行機は、自分の分のうち選ばれた的だけを当てる。結果を出せずに終わった分が在れば赤。変わった的だけの回は、赤くならない的が在ればその場で赤にし、全部の回は、分けた分が落ちてもまとめの仕事を走らせる。毎日の回がまた全部を当てることになったのに、台帳に残した全件の結果が 9 日より古ければ赤にする",
@@ -5581,5 +5593,22 @@
    "subject": "A PR that only records mutation results is checked by the gate instead of a reviewer, until 2027-01-11 (the owner's decision)"
   },
   "check": "pr-guard: **結果が前と食い違えば、理由を言って止める**: 数の合計・台帳の的の数・赤でない的・判定できない的の増え・本線の新しい結果・読めない file"
+ },
+ "PRM-620": {
+  "text": "mutation.yml は 1 日 1 回走り、台帳の的のうち今日当てる分を req-tools の mutation-due.ts で決める（全部・変わった分だけ・なしのどれか）。前に判じた版は、最後に緑で終わった毎日の回の版。手で押したときは全部を当て、main への push では走らない。決められなければ、当てずに赤で終わる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "requirements",
+  "spec": [
+   "D-30"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "afcc8e2",
+   "date": "2026-12-30",
+   "subject": "takes over from PRM-586, which named vicara as the place the tool comes from; the workflow takes it from req-tools now"
+  },
+  "check": "CI: **1 日 1 回、前の緑の回から変わった的だけを選び、手で押したときは全部を選ぶ。決められなければ赤**"
  }
 }
