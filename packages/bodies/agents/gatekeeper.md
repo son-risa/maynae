@@ -85,7 +85,8 @@ what to do   **search** the records, and check whether the answer to this questi
 **Do not "believe the claim".** Search, and if nothing is there, write "searched and found nothing".
 **Also write the scope you searched.**
 
-**If there is a `PRESEARCH` block after the task text, read it first.** (2026-10-24)
+**If you were given a `PRESEARCH` block when you started, or the path of one, read it first.** (2026-10-24)
+**Use it only when its `TASK:` line is the beginning of your own task text**: another gatekeeper may start at the same time.
 Before the gatekeeper wakes, a machine searches handoff letters, review records and commit titles by the task text's keys (shas, #PRs, file names),
 and lists the matching lines. **They are candidates, not answers.** Whether a matched line
 is the answer is for you to check. If not enough, search yourself. The "scope searched" written in the block

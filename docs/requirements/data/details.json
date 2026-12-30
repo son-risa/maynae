@@ -1939,10 +1939,10 @@
    "id": "RD-131",
    "from": [
     "gate:peer-guard",
-    "P-REWRITE"
+    "P-BODYSTART"
    ],
-   "en": "When a gatekeeper start ends with the PRESEARCH block that peer-guard itself added, peer-guard leaves that block out of the MAYNAE_TASK_MAX_CHARS count and does not add a block again, so the same start sent again passes. It knows its own block by a note kept in its state folder. A block with no note, a changed block, a block followed by more text and a block given to another subagent count as task text.",
-   "ja": "門番の起動の文が、peer-guard が自分で足した PRESEARCH の塊で終わっているとき、peer-guard はその塊を MAYNAE_TASK_MAX_CHARS の字数に数えず、塊を足し直さない。同じ起動の打ち直しは通る。自分の足した塊かどうかは、状態の置き場の控えで見分ける。控えの無い塊・字を変えた塊・後ろに文の続く塊・ほかの体に渡した塊は、課題文として数える。"
+   "en": "Before a gatekeeper starts, peer-guard searches the records by the keys in the task text and keeps the lines found in its state folder; the start itself is not changed. When a gatekeeper starts, it is handed the block kept in the same session within the last 10 minutes, with the beginning of the task text it belongs to; when several are waiting, it is handed each beginning and the path of the file. Blocks of other sessions and blocks older than 10 minutes are never handed over, and other subagents are handed nothing.",
+   "ja": "門番の起動の前に、peer-guard は課題文の中の鍵で記録を探し、見つけた行を状態の置き場に置く。起動の中身は変えない。門番が始まるとき、同じ会話で 10 分以内に置いた塊を、どの課題文の分かが分かる見出し（課題文の始め）と一緒に渡す。いくつか待っているときは、それぞれの見出しと file の道を渡す。ほかの会話の塊と 10 分より古い塊は渡さず、門番でない体には何も渡さない。"
   },
   {
    "id": "RD-132",

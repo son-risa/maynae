@@ -83,6 +83,7 @@ A gate that crashes stops the reply instead of letting it through.
 | [compact-note](compact-note.md) | PreCompact, SessionStart | Writes the state of the work before compaction and asks to read it after. |
 | [token-advice](token-advice.md) | SessionStart | Suggests an auto-compact setting. |
 | [peer-guard](peer-guard.md) | SessionStart | Collects state for the review rules. |
+| [peer-guard](peer-guard.md) | SubagentStart | Hands a starting gatekeeper what the machine found in the records. |
 
 ## Gates by group
 

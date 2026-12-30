@@ -83,6 +83,7 @@
 | [compact-note](compact-note_ja.md) | PreCompact・SessionStart | 圧縮の前に仕事の状態を書き置き、圧縮の後に読み直させます。 |
 | [token-advice](token-advice_ja.md) | SessionStart | 自動圧縮の設定を勧めます。 |
 | [peer-guard](peer-guard_ja.md) | SessionStart | 査読の決まりのための状態を溜めます。 |
+| [peer-guard](peer-guard_ja.md) | SubagentStart | 始まる門番に、機械が記録から見つけた行を渡します。 |
 
 ## 組で分けた一覧
 

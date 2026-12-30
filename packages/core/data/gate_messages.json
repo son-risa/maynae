@@ -617,6 +617,14 @@
   "ja": "門番の判定が**古い**（{{hours}} 時間前）。\n\n条2 は課題文の変化しか見ていない。**資料が変わっても課題文は同じ**なので、古い審査を新しい資料に当てることになる。\n\n**もう一度 {{ns}}:{{gate}} を通すこと。**",
   "en": "The gatekeeper's verdict is **old** ({{hours}} hours ago).\n\nCondition 2 only looks at changes in the task text. **When the material changes, the task text stays the same**, so an old review would be applied to new material.\n\n**Run {{ns}}:{{gate}} again.**"
  },
+ "peer-guard.presearch_one": {
+  "ja": "起動の前に、機械が記録を探した結果です。TASK の行が自分の課題文の始めと違えば、別の門番の分なので使わないこと。\n\n{{body}}",
+  "en": "A machine searched the records before this start. If the TASK line is not the beginning of your own task text, this belongs to another gatekeeper: do not use it.\n\n{{body}}"
+ },
+ "peer-guard.presearch_many": {
+  "ja": "起動の前に、機械が記録を探しました。待っている結果がいくつかあります。TASK の行が自分の課題文の始めと同じ file だけを読むこと（PRESEARCH の塊が入っています）。\n\n{{list}}",
+  "en": "A machine searched the records before this start. Several results are waiting. Read only the file whose TASK line is the beginning of your own task text (it holds a PRESEARCH block).\n\n{{list}}"
+ },
  "peer-guard.need_second": {
   "ja": "門番は1回しか通していない。**起動する前に、もう一度通すこと。**\n\n判定はぶれる。**落とすべき事例が 2/5 で通った**実測がある（門番1回 20〜30k、査読2体は1周 400k 超）。\n\n**同じ課題文で、もう一度 {{ns}}:{{gate}} を通すこと。** 2回とも LAUNCH のときだけ通る。**1回でも NO_LAUNCH なら止まる**",
   "en": "The gatekeeper has been run only once. **Run it once more before launching.**\n\nVerdicts waver. **A case that should have been rejected passed 2 times out of 5** (measured; the gatekeeper costs 20–30k per run, two reviewers cost over 400k per round).\n\n**Run {{ns}}:{{gate}} once more on the same task text.** It passes only if both are LAUNCH. **One NO_LAUNCH stops it**"

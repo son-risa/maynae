@@ -2196,7 +2196,7 @@
  },
  "PRM-200": {
   "text": "門番の起動の前に、課題文の TASK の中の鍵（commit の sha・#PR の番号・file の名前）で、便の置き場（~/handoff）・査読の記録・作業の木の commit の題の最近の分を機械で探し、当たった行を TASK の外に足して門番に渡す。足す行は印（<<< と >>>）を作れない形に崩し、会話の記録の置き場は読まない。鍵が無い・探す道具が無い・落ちたときは課題文を書き換えずに通し、台帳に残す。門番でない体の課題文は書き換えない",
-  "state": "active",
+  "state": "retired",
   "kind": "own",
   "source": "requirement",
   "module": "peer-guard",
@@ -2209,7 +2209,20 @@
    "date": "2026-10-24",
    "subject": "門番の機械化の 2 段目（門番 309 体で Grep・Glob・Read 3,966 回の集計から）。オーナーの了承"
   },
-  "check": "peer-guard: **条13: 門番の起動の課題文に鍵（sha・#PR・file の名前）があれば、便と査読の記録を探し、当たった行を TASK の外に足す**（課題文の元の文と他の欄は変えない）"
+  "check": "peer-guard: **条13: 門番の起動の課題文に鍵（sha・#PR・file の名前）があれば、便と査読の記録を探して当たった行を置き、起動の中身は変えずに通す**",
+  "retirement": {
+   "reason": "当たった行を課題文に足す形をやめ、門番が始まるときに渡す形に替えた。auto mode は門より先に起動を調べるので、門が変えた課題文の起動を断ることがあった",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-616",
+    "PRM-617"
+   ]
+  },
+  "no_target": "引退した約束"
  },
  "PRM-362": {
   "text": "secret-guard は、jq の最初の引数を式として読み、file と読まない（-f・--from-file か f を含む旗の束のときは file として読む）。2 つ目からの語の秘密の file は止める",
@@ -5025,7 +5038,7 @@
  },
  "PRM-589": {
   "text": "変更の査読で門番を起こすとき、門が課題文の終わりに足した記録の塊は、同じ起動が打ち直されても 4000 字の数えに入れず、足し直さない。門が足したと控えの無い塊・字の違う塊・後ろに文の続く塊は、課題文として数える",
-  "state": "active",
+  "state": "retired",
   "kind": "own",
   "source": "failure",
   "module": "peer-guard",
@@ -5038,7 +5051,19 @@
    "date": "2026-12-29",
    "subject": "auto mode asked to send the rewritten gatekeeper start again; the gate counted the block it had added itself and stopped the start as longer than 4000 characters"
   },
-  "check": "peer-guard: **条13: 門が足した塊ごと打ち直された門番の起動は、塊を字数に数えずに通し、塊を足し直さない**"
+  "check": "peer-guard: **条13: 門番の起動の課題文に鍵（sha・#PR・file の名前）があれば、便と査読の記録を探して当たった行を置き、起動の中身は変えずに通す**",
+  "retirement": {
+   "reason": "門が課題文に塊を足さなくなり、数えから除く塊が無くなった。課題文は全部を字数に数える",
+   "date": "2026-12-30",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-616"
+   ]
+  },
+  "no_target": "引退した約束"
  },
  "PRM-590": {
   "text": "判定の表・設定・外部・データモデルの在処の欄（file:行）には、どれも目印（file と、そこに 1 回だけ在る字）が付き、目印の字は名指す file にちょうど 1 回在る。字が変わったら試験が赤になり、在処は目印から作り直す",
@@ -5488,5 +5513,39 @@
    "subject": "The entry's way of ending the children of a timed-out gate had neither a promise nor a test"
   },
   "check": "(f31) the children a timed-out gate left get a signal to end, and the ones that ignore it are killed; the entry returns in time with the stop of another gate / 時間切れの門が残した子には終わりの合図を送り、無視する子は強く止める。受け口は時間内に返り、ほかの門の止めを届ける"
+ },
+ "PRM-616": {
+  "text": "門番の起動の前に、課題文の TASK の中の鍵（commit の sha・#PR の番号・file の名前）で、便の置き場（~/handoff）・査読の記録・作業の木の commit の題の最近の分を機械で探し、当たった行を課題文の始めと一緒に状態の置き場に置く。起動の中身は 1 字も変えない。置く行は印（<<< と >>>）を作れない形に崩し、会話の記録の置き場は読まない。鍵が無い・探す道具が無い・落ちたときも起動を通し、判定の記録に残す。門番でない体の起動では探さない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "e97c314",
+   "date": "2026-12-30",
+   "subject": "Auto mode refused gatekeeper starts whose prompt peer-guard had changed (15 of 175 starts in one conversation)"
+  },
+  "check": "peer-guard: **条13: 門番の起動の課題文に鍵（sha・#PR・file の名前）があれば、便と査読の記録を探して当たった行を置き、起動の中身は変えずに通す**"
+ },
+ "PRM-617": {
+  "text": "門番が始まるとき、同じ会話で 10 分以内に機械が見つけた記録の塊を、どの課題文の分かが分かる見出し（課題文の始め）と一緒に渡す。同じ課題文の門番が続けて始まれば、どちらにも渡す。いくつか待っているときは、それぞれの見出しと file の道を渡す。ほかの会話の塊と 10 分より古い塊は渡さず、門番でない体には何も渡さない",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "e97c314",
+   "date": "2026-12-30",
+   "subject": "Auto mode refused gatekeeper starts whose prompt peer-guard had changed (15 of 175 starts in one conversation)"
+  },
+  "check": "peer-guard: **条13: 門番が始まるとき、置いた塊を課題文の始めと一緒に渡す。同じ課題文の 2 体目にも渡す**"
  }
 }

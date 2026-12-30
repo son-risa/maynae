@@ -134,7 +134,7 @@
    ],
    "at": [
     "packages/core/hooks/peer-guard.mts:202",
-    "packages/core/hooks/peer-guard.mts:624"
+    "packages/core/hooks/peer-guard.mts:646"
    ],
    "writers": [
     "R-050",
@@ -173,7 +173,7 @@
     }
    ],
    "at": [
-    "packages/core/hooks/peer-guard.mts:861"
+    "packages/core/hooks/peer-guard.mts:884"
    ],
    "writers": [
     "R-051"
@@ -304,7 +304,7 @@
     }
    ],
    "at": [
-    "packages/core/hooks/peer-guard.mts:904"
+    "packages/core/hooks/peer-guard.mts:927"
    ],
    "writers": [
     "R-069"

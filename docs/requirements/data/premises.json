@@ -469,21 +469,37 @@
     {
       "id": "P-REWRITE",
       "kind": "打てる手",
-      "ja": "道具の前に updatedInput を返すと、道具に渡す中身を書き換えられる。cut-note は Bash の命令を、peer-guard は Agent に頼む文を書き換える。",
-      "en": "Returning updatedInput before a tool replaces the tool's arguments. cut-note rewrites a Bash command and peer-guard rewrites the task text of an Agent call.",
+      "ja": "道具の前に updatedInput を返すと、道具に渡す中身を書き換えられる。cut-note は Bash の命令を書き換える。auto mode は門より先に道具の呼び出しを調べるので、書き換えた呼び出しを断ることがある。",
+      "en": "Returning updatedInput before a tool replaces the tool's arguments. cut-note rewrites a Bash command. Auto mode checks the call before the gates run, so it may refuse a call that was rewritten.",
       "basis": [
         "docs: hooks, PreToolUse updatedInput (summary)",
         "code: packages/core/hooks/cut-note.mts:420",
-        "code: packages/core/hooks/peer-guard.mts:1291",
         "test: test_smoke.ts '(f) grep -rn x . | head -5 is rewritten'"
       ],
       "relies": [
-        "cut-note",
+        "cut-note"
+      ],
+      "if_broken": {
+        "ja": "書き換えが効かなくても、元の命令がそのまま走るだけ。切った出力に全体の行数が添わない。",
+        "en": "If the rewrite is ignored, the original call runs as is: cut output gets no total line count."
+      }
+    },
+    {
+      "id": "P-BODYSTART",
+      "kind": "打てる手",
+      "ja": "体が始まるとき（SubagentStart）に additionalContext を返すと、始まる体がそれを読む。入力には体の名（agent_type）と会話（session_id）は在るが、課題文も、どの起動の体かも無い。",
+      "en": "Returning additionalContext when an agent starts (SubagentStart) gives that text to the agent. The input names the agent (agent_type) and the session (session_id), but holds neither the task text nor which launch it is.",
+      "basis": [
+        "observed: Claude Code 2.1.358, 2026-12-30: 25 of 25 agents started in auto mode read the text",
+        "code: packages/core/hooks/peer-guard.mts:546",
+        "test: test_gate_peer.ts"
+      ],
+      "relies": [
         "peer-guard"
       ],
       "if_broken": {
-        "ja": "書き換えが効かなくても、元の命令がそのまま走るだけ。切った出力に全体の行数が添わず、体への頼みに前もって探した記録が付かない。",
-        "en": "If the rewrite is ignored, the original call runs as is: cut output gets no total line count, and the agent's task gets no pre-searched records."
+        "ja": "門番に、前もって探した記録が届かない。門番は自分で探すので、守りは弱まらず、費用が増える。",
+        "en": "The gatekeeper gets no pre-searched records. It searches by itself, so nothing is guarded less; it only costs more."
       }
     },
     {
@@ -507,8 +523,8 @@
     {
       "id": "P-EVENTS",
       "kind": "時機",
-      "ja": "行事は決まった時に来る。道具の前（PreToolUse）、成功した道具の後（PostToolUse）、失敗した道具の後（PostToolUseFailure）、主の会話のターンの終わり（Stop）、体の終わり（SubagentStop）、利用者の文を受けたとき（UserPromptSubmit）、セッションの始まり（SessionStart）、圧縮の前（PreCompact）。",
-      "en": "Events come at fixed points: before a tool (PreToolUse), after a successful tool (PostToolUse), after a failed tool (PostToolUseFailure), at the end of a main-thread turn (Stop), at the end of an agent (SubagentStop), on a user message (UserPromptSubmit), at session start (SessionStart), and before compaction (PreCompact).",
+      "ja": "行事は決まった時に来る。道具の前（PreToolUse）、成功した道具の後（PostToolUse）、失敗した道具の後（PostToolUseFailure）、主の会話のターンの終わり（Stop）、体の始まり（SubagentStart）、体の終わり（SubagentStop）、利用者の文を受けたとき（UserPromptSubmit）、セッションの始まり（SessionStart）、圧縮の前（PreCompact）。",
+      "en": "Events come at fixed points: before a tool (PreToolUse), after a successful tool (PostToolUse), after a failed tool (PostToolUseFailure), at the end of a main-thread turn (Stop), at the start of an agent (SubagentStart), at the end of an agent (SubagentStop), on a user message (UserPromptSubmit), at session start (SessionStart), and before compaction (PreCompact).",
       "basis": [
         "docs: hooks, Hook events (summary)",
         "code: adapters/claude-code/hooks/hooks.json",

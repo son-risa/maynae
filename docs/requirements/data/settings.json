@@ -757,7 +757,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "for (const x0 of (process.env.MAYNAE_VM_FAKE || \"\").split(\",\")) {"
    },
-   "reader": "packages/core/hooks/peer-guard.mts:893",
+   "reader": "packages/core/hooks/peer-guard.mts:916",
    "parent": null
   },
   {
