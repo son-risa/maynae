@@ -557,7 +557,7 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "const approvalDir = (): string => process.env.MAYNAE_APPROVAL_DIR ?? join(stateDir(), \"merge\");"
    },
-   "reader": "packages/core/hooks/pr-guard.mts:802",
+   "reader": "packages/core/hooks/pr-guard.mts:812",
    "parent": null
   },
   {

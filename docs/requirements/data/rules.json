@@ -701,7 +701,7 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "record(d, \"deny\", \"unreviewed\", { sha: sha.slice(0, 12), key: (key || \"\").slice(0, 12), dir: reviewDir(),"
    },
-   "at": "packages/core/hooks/pr-guard.mts:1208",
+   "at": "packages/core/hooks/pr-guard.mts:1219",
    "why": "pr-guard.mts:549 で引用を外した命令の文に ALLOW を当て、659-666 で査読を求めるときだけ deny unreviewed を記録するのを読んだ",
    "doubt": {
     "ja": "README_ja.md:31 は allow NOREVIEW を人の一言のように書くが、コードは命令の文を読むので Claude が自分で書ける。査読の記録を書くのも Claude（門の文の手順で <state>/review/ に書く）。",
@@ -739,7 +739,7 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "record(d, \"note\", \"unreviewed_not_required\", { sha: sha.slice(0, 12), key: (key || \"\").slice(0, 12), dir: reviewDir(),"
    },
-   "at": "packages/core/hooks/pr-guard.mts:1186",
+   "at": "packages/core/hooks/pr-guard.mts:1197",
    "why": "pr-guard.mts:663 の note unreviewed_not_required と pr-guard.unreviewed_note の文を見た",
    "doubt": null
   },
@@ -777,7 +777,7 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "record(d, \"deny\", \"repair_left\", row);"
    },
-   "at": "packages/core/hooks/pr-guard.mts:1131",
+   "at": "packages/core/hooks/pr-guard.mts:1142",
    "why": "pr-guard.mts:623 で ALLOW_REPAIR を引用の外の命令に当て、623 で deny repair_left を記録するのを読んだ",
    "doubt": null
   },
@@ -815,7 +815,7 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "record(d, \"deny\", \"other_repo\", { sha: sha.slice(0, 12), x_repo: cut(badList[0], 60), n_flags: rfs.length });"
    },
-   "at": "packages/core/hooks/pr-guard.mts:1074",
+   "at": "packages/core/hooks/pr-guard.mts:1085",
    "why": "pr-guard.mts:566 same_repo が pass、566 が deny other_repo なのを見た",
    "doubt": null
   },
@@ -853,7 +853,7 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "record(d, \"deny\", \"head_missing\", { sha: sha.slice(0, 12), x_head: ph.slice(0, 12), x_gate: g });"
    },
-   "at": "packages/core/hooks/pr-guard.mts:1094",
+   "at": "packages/core/hooks/pr-guard.mts:1105",
    "why": "pr-guard.mts:588 の deny head_missing と pr-guard.pr_head_missing の文を見た",
    "doubt": null
   },
@@ -888,8 +888,8 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "if (!named) { record(d, \"note\", \"approval_missing\", row); continue; }"
    },
-   "at": "packages/core/hooks/pr-guard.mts:941",
-   "why": "pr-guard.mts:941 の前後の note approval_missing・approval_not_found・approval_found・approval_unread を見た",
+   "at": "packages/core/hooks/pr-guard.mts:951",
+   "why": "pr-guard.mts:951 の前後の note approval_missing・approval_not_found・approval_found・approval_unread を見た",
    "doubt": null
   },
   {
@@ -923,7 +923,7 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "record(d, \"pass\", \"results_checked\", row);"
    },
-   "at": "packages/core/hooks/pr-guard.mts:1203",
+   "at": "packages/core/hooks/pr-guard.mts:1214",
    "why": "pr-guard.mts の pass results_checked と resultsCheck を見た",
    "doubt": null
   },
@@ -958,7 +958,7 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "record(d, \"deny\", \"results_comment\", row);"
    },
-   "at": "packages/core/hooks/pr-guard.mts:1198",
+   "at": "packages/core/hooks/pr-guard.mts:1209",
    "why": "pr-guard.mts の deny results_comment と gate_messages.json の pr-guard.results_comment の文を見た",
    "doubt": null
   },

@@ -753,7 +753,7 @@ export function resultsCheck(cwd         , sha        , at        )             
   if (!(at < RESULTS_UNTIL)) return null;
   const base = git(cwd, "symbolic-ref", "--short", "refs/remotes/origin/HEAD") || "origin/main";
   const from = git(cwd, "merge-base", base, sha);
-  const raw = from ? git(cwd, "diff", "--raw", "--no-renames", "--no-abbrev", from, sha) : null;
+  const raw = from ? git(cwd, "diff", "--raw", "--no-renames", "--no-abbrev", "--ignore-submodules=none", from, sha) : null;
   //   One row, a changed plain file: an added, deleted or retyped file, or a second file, is not this kind of PR /
   //   1 行だけ、ふつうの file の変更。足した・消した・種類を変えた file や、2 つ目の file が在れば、この種の PR ではない
   const m = /^:100644 100644 [0-9a-f]{40} [0-9a-f]{40} M\t(\S+)$/u.exec(raw ?? "");
@@ -768,6 +768,8 @@ export function resultsCheck(cwd         , sha        , at        )             
   let ledger          = null;
   try { ledger = JSON.parse(show(ranOn, `${dir}/mutations.json`) ?? ""); } catch { /* no list: "targets" / 一覧なしは targets */ }
   const problems = resultProblems(was, now, ledger);
+  //   A run on an older commit than the results before does not replace them / 前の結果より古い commit の走行では、置き換えない
+  if (git(cwd, "merge-base", "--is-ancestor", pyStr(was.run.commit), ranOn) === null) problems.push("older_run");
   //   The results before are the ones on the base now, not older ones / 前の結果は、いまの本線の物（古い物と比べない）
   if (git(cwd, "rev-parse", `${base}:${m[1]}`) !== git(cwd, "rev-parse", `${from}:${m[1]}`)) problems.push("base_moved");
   const pair = (k        )         => `${pyStr(was.run[k])} -> ${pyStr(now.run[k])}`;
@@ -775,13 +777,21 @@ export function resultsCheck(cwd         , sha        , at        )             
     + `not judged ${pair("not_judged")}, differences 0` };
 }
 
+/** The seconds the last gh may take, from what the gate has used: the entry cuts a gate at 10 s and **a cut gate passes**, so 2 s are kept
+ *  for the answer. 0: too late to ask / 最後の gh に使える秒。入口は門を 10 秒で切り、**切られると通る**ので、答える分に 2 秒残す。0 は、聞く時間が無い */
+function ghSeconds(started        )         {
+  const left = 8 - (performance.now() - started) / 1000;
+  return left < 1 ? 0 : Math.min(4, left);
+}
+
 /** Is this line in a comment of the PR a workflow opened from this HEAD to this base? null: the PR is not that one, or cannot be read /
  *  workflow がこの HEAD からこの土台へ開いた PR のコメントに、この 1 行が在るか。その PR でないか読めなければ null */
-function commented(cwd         , cmd        , sha        , base        , line        )                 {
+function commented(cwd         , cmd        , sha        , base        , line        , sec        )                 {
+  if (!sec) return null;
   const sel = prSelector(cmd), repo = prRepo(cmd), at = repo ? ["-R", repo] : [];
   try {
     const r = pyRun(["gh", "pr", "view", ...(sel ? [sel] : []), ...at, "--json", "headRefOid,baseRefName,author,comments"],
-      cwd          , 4);   // the harness cuts a gate at 10 s, and a cut gate passes / 門は 10 秒で切られ、切られると通る
+      cwd          , sec);
     const v = r.status === 0 ? JSON.parse(r.stdout)            : null;
     if (!isDict(v) || v.headRefOid !== sha || base !== `origin/${pyStr(v.baseRefName)}`) return null;
     if (!isDict(v.author) || v.author.is_bot !== true || v.author.login !== "app/github-actions") return null;
@@ -978,6 +988,7 @@ function main(d         )       {
 }
 
 function gate(d         , event         )       {
+  const started = performance.now();
   if (event !== "PreToolUse") { record(d, "skip", "not_applicable"); return; }
   if (d.tool_name !== "Bash") { record(d, "skip", "not_bash"); return; }
   const ti = d.tool_input;
@@ -1191,7 +1202,7 @@ function gate(d         , event         )       {
   //   **A PR of mutation results only: the gate's own check stands in for the record** (2026-12-30) /
   //   **変異試験の結果だけの PR: 門の照らしが、記録の代わりになる**
   const rc = g === "create" ? null : resultsCheck(cwd, sha, Date.now());
-  const told = rc && !rc.problems.length ? commented(cwd, cmd, sha, rc.base, rc.line) : null;
+  const told = rc && !rc.problems.length ? commented(cwd, cmd, sha, rc.base, rc.line, ghSeconds(started)) : null;
   if (rc && told !== null) {
     const row = { sha: sha.slice(0, 12), x_dir: top ? cut(top.slice(top.lastIndexOf("/") + 1), 40) : "", x_gate: g };
     if (!told) {

@@ -15647,5 +15647,53 @@
   "why": "別の道具の開いた PR が、workflow の PR として着地する",
   "by": "maynae",
   "promise": "PRM-619"
+ },
+ {
+  "key": "8b50efc7184d8812",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "\"--ignore-submodules=none\", ",
+  "replace": "",
+  "expect_red": [
+   "TST-3164"
+  ],
+  "why": "submodule の変更が混ざった PR が、結果だけの PR として着地する",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "de4d25b2ab6a6334",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "problems.push(\"older_run\")",
+  "replace": "void 0",
+  "expect_red": [
+   "TST-3165"
+  ],
+  "why": "古い走行の結果が、本線の新しい結果を上書きする",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "71cfbc0101ef3100",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "left < 1 ? 0 : ",
+  "replace": "",
+  "expect_red": [
+   "TST-3169"
+  ],
+  "why": "残り時間が無いのに gh を呼び、門が切られて黙って通る",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "0cff176c072ed035",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "Math.min(4, left)",
+  "replace": "4",
+  "expect_red": [
+   "TST-3169"
+  ],
+  "why": "残り時間より長く gh を待ち、門が切られて黙って通る",
+  "by": "maynae",
+  "promise": "PRM-619"
  }
 ]
