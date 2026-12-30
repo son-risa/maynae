@@ -112,7 +112,7 @@
       "file": "packages/core/hooks/pr-guard.mts",
       "find": "const r = pyRun([\"gh\", \"pr\", \"view\", ...(sel ? [sel] : []), ...(repo ? [\"-R\", repo] : []), \"--json\", \"headRefOid\", \"-q\", \".headRefOid\"],"
      },
-     "at": "packages/core/hooks/pr-guard.mts:219"
+     "at": "packages/core/hooks/pr-guard.mts:221"
     }
    ],
    "outside": [],
@@ -349,7 +349,7 @@
       "file": "packages/core/hooks/pr-guard.mts",
       "find": "const r = spawnSync(\"node\", argv.slice(1) as string[], { encoding: \"utf8\", timeout: 5000, killSignal: \"SIGKILL\", stdio: [\"ignore\", \"pipe\", \"pipe\"],"
      },
-     "at": "packages/core/hooks/pr-guard.mts:359"
+     "at": "packages/core/hooks/pr-guard.mts:361"
     },
     {
      "entry": "node packages/core/bin/review-rounds.ts",
@@ -481,7 +481,7 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "const r = pyRun([\"gh\", \"pr\", \"view\", ...(sel ? [sel] : []), ...(repo ? [\"-R\", repo] : []), \"--json\", \"headRefOid\", \"-q\", \".headRefOid\"],"
    },
-   "tool": "packages/core/hooks/pr-guard.mts:219",
+   "tool": "packages/core/hooks/pr-guard.mts:221",
    "gate": "PR を着地させるとき",
    "external_gate": "本人の gh のログイン",
    "destination": "入らない",

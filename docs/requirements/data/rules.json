@@ -701,8 +701,8 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "record(d, \"deny\", \"unreviewed\", { sha: sha.slice(0, 12), key: (key || \"\").slice(0, 12), dir: reviewDir(),"
    },
-   "at": "packages/core/hooks/pr-guard.mts:1108",
-   "why": "pr-guard.mts:547 で引用を外した命令の文に ALLOW を当て、659-666 で査読を求めるときだけ deny unreviewed を記録するのを読んだ",
+   "at": "packages/core/hooks/pr-guard.mts:1208",
+   "why": "pr-guard.mts:549 で引用を外した命令の文に ALLOW を当て、659-666 で査読を求めるときだけ deny unreviewed を記録するのを読んだ",
    "doubt": {
     "ja": "README_ja.md:31 は allow NOREVIEW を人の一言のように書くが、コードは命令の文を読むので Claude が自分で書ける。査読の記録を書くのも Claude（門の文の手順で <state>/review/ に書く）。",
     "en": "README_ja.md:31 describes allow NOREVIEW as a person's word, but the code reads the command text, so Claude can write it itself. The review record is also written by Claude (into <state>/review/ by the steps in the gate's message)."
@@ -739,8 +739,8 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "record(d, \"note\", \"unreviewed_not_required\", { sha: sha.slice(0, 12), key: (key || \"\").slice(0, 12), dir: reviewDir(),"
    },
-   "at": "packages/core/hooks/pr-guard.mts:1103",
-   "why": "pr-guard.mts:661 の note unreviewed_not_required と pr-guard.unreviewed_note の文を見た",
+   "at": "packages/core/hooks/pr-guard.mts:1186",
+   "why": "pr-guard.mts:663 の note unreviewed_not_required と pr-guard.unreviewed_note の文を見た",
    "doubt": null
   },
   {
@@ -777,8 +777,8 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "record(d, \"deny\", \"repair_left\", row);"
    },
-   "at": "packages/core/hooks/pr-guard.mts:1048",
-   "why": "pr-guard.mts:621 で ALLOW_REPAIR を引用の外の命令に当て、623 で deny repair_left を記録するのを読んだ",
+   "at": "packages/core/hooks/pr-guard.mts:1131",
+   "why": "pr-guard.mts:623 で ALLOW_REPAIR を引用の外の命令に当て、623 で deny repair_left を記録するのを読んだ",
    "doubt": null
   },
   {
@@ -815,8 +815,8 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "record(d, \"deny\", \"other_repo\", { sha: sha.slice(0, 12), x_repo: cut(badList[0], 60), n_flags: rfs.length });"
    },
-   "at": "packages/core/hooks/pr-guard.mts:991",
-   "why": "pr-guard.mts:564 same_repo が pass、566 が deny other_repo なのを見た",
+   "at": "packages/core/hooks/pr-guard.mts:1074",
+   "why": "pr-guard.mts:566 same_repo が pass、566 が deny other_repo なのを見た",
    "doubt": null
   },
   {
@@ -853,8 +853,8 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "record(d, \"deny\", \"head_missing\", { sha: sha.slice(0, 12), x_head: ph.slice(0, 12), x_gate: g });"
    },
-   "at": "packages/core/hooks/pr-guard.mts:1011",
-   "why": "pr-guard.mts:586 の deny head_missing と pr-guard.pr_head_missing の文を見た",
+   "at": "packages/core/hooks/pr-guard.mts:1094",
+   "why": "pr-guard.mts:588 の deny head_missing と pr-guard.pr_head_missing の文を見た",
    "doubt": null
   },
   {
@@ -888,8 +888,78 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "if (!named) { record(d, \"note\", \"approval_missing\", row); continue; }"
    },
-   "at": "packages/core/hooks/pr-guard.mts:858",
-   "why": "pr-guard.mts:858 の前後の note approval_missing・approval_not_found・approval_found・approval_unread を見た",
+   "at": "packages/core/hooks/pr-guard.mts:941",
+   "why": "pr-guard.mts:941 の前後の note approval_missing・approval_not_found・approval_found・approval_unread を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-102",
+   "gate": "pr-guard",
+   "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"pr-guard.mts\","
+    }
+   ],
+   "reg": [
+    "adapters/claude-code/hooks/registry.json:83"
+   ],
+   "group": {
+    "ja": "PR × 着地させる（ready・merge・下書きでない create）",
+    "en": "A PR x land it (ready, merge, non-draft create)"
+   },
+   "when": {
+    "ja": "査読の記録の無い ready・merge で、変わったのが変異試験の結果の file だけ、前の結果と食い違いが無く、照らしの 1 行が PR のコメントに在るとき（2027-01-11 まで）。",
+    "en": "A ready or merge with no review record, when only the mutation results file changed, nothing differs from the results before, and the line of the check is in a comment on the PR (until 2027-01-11)."
+   },
+   "decision": "通す",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at_mark": {
+    "file": "packages/core/hooks/pr-guard.mts",
+    "find": "record(d, \"pass\", \"results_checked\", row);"
+   },
+   "at": "packages/core/hooks/pr-guard.mts:1203",
+   "why": "pr-guard.mts の pass results_checked と resultsCheck を見た",
+   "doubt": null
+  },
+  {
+   "id": "R-103",
+   "gate": "pr-guard",
+   "event": "PreToolUse Bash",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"script\": \"pr-guard.mts\","
+    }
+   ],
+   "reg": [
+    "adapters/claude-code/hooks/registry.json:83"
+   ],
+   "group": {
+    "ja": "PR × 着地させる（ready・merge・下書きでない create）",
+    "en": "A PR x land it (ready, merge, non-draft create)"
+   },
+   "when": {
+    "ja": "R-102 と同じ PR で、照らしの 1 行が PR のコメントにまだ無いとき。貼る 1 行を見せる。",
+    "en": "The same PR as R-102, when the line of the check is not in a comment on the PR yet. The line to comment is shown."
+   },
+   "decision": "止める",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at_mark": {
+    "file": "packages/core/hooks/pr-guard.mts",
+    "find": "record(d, \"deny\", \"results_comment\", row);"
+   },
+   "at": "packages/core/hooks/pr-guard.mts:1198",
+   "why": "pr-guard.mts の deny results_comment と gate_messages.json の pr-guard.results_comment の文を見た",
    "doubt": null
   },
   {

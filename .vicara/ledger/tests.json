@@ -6722,5 +6722,29 @@
  "TST-3162": {
   "name": "peer-guard: **条13: 塊を置く folder が作れなくても、門は落ちずに起動を通し、判定の記録に presearch_failed を書く**",
   "runner": "node"
+ },
+ "TST-3163": {
+  "name": "pr-guard: **変異試験の結果だけの PR は、照らしの 1 行が PR のコメントに在れば、査読の記録なしで着地できる**。無ければ止めて、貼る 1 行を見せる",
+  "runner": "node"
+ },
+ "TST-3164": {
+  "name": "pr-guard: **結果の file のほかに 1 つでも変わる PR・結果の file を足す PR・下書きでない create は、照らさずに査読の記録を求める**",
+  "runner": "node"
+ },
+ "TST-3165": {
+  "name": "pr-guard: **結果が前と食い違えば、理由を言って止める**: 数の合計・台帳の的の数・赤でない的・判定できない的の増え・本線の新しい結果・読めない file",
+  "runner": "node"
+ },
+ "TST-3166": {
+  "name": "pr-guard: **前と同じ赤でない的・本線のほかの file の新しい commit では、食い違いとしない**",
+  "runner": "node"
+ },
+ "TST-3167": {
+  "name": "pr-guard: **workflow が開いた PR でない・HEAD や土台が違う・PR を読めないときは、コメントに 1 行が在っても査読の記録を求める**",
+  "runner": "node"
+ },
+ "TST-3168": {
+  "name": "pr-guard: **結果だけの PR の照らしは 2027-01-11 まで**。次の日からは査読の記録を求める",
+  "runner": "node"
  }
 }

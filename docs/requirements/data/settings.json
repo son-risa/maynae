@@ -517,7 +517,7 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "const dv = process.env.MAYNAE_REVIEW_DEFAULT;"
    },
-   "reader": "packages/core/hooks/pr-guard.mts:526",
+   "reader": "packages/core/hooks/pr-guard.mts:528",
    "parent": null
   },
   {
@@ -557,7 +557,7 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "const approvalDir = (): string => process.env.MAYNAE_APPROVAL_DIR ?? join(stateDir(), \"merge\");"
    },
-   "reader": "packages/core/hooks/pr-guard.mts:719",
+   "reader": "packages/core/hooks/pr-guard.mts:802",
    "parent": null
   },
   {
@@ -577,7 +577,7 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "const e = process.env.MAYNAE_REVIEW_REQUIRED;"
    },
-   "reader": "packages/core/hooks/pr-guard.mts:520",
+   "reader": "packages/core/hooks/pr-guard.mts:522",
    "parent": null
   },
   {
@@ -1117,7 +1117,7 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "export function reviewRequired(top: string): boolean {"
    },
-   "reader": "packages/core/hooks/pr-guard.mts:519",
+   "reader": "packages/core/hooks/pr-guard.mts:521",
    "parent": null
   },
   {
@@ -1628,7 +1628,7 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "const dv = process.env.MAYNAE_REVIEW_DEFAULT;"
    },
-   "e": "packages/core/hooks/pr-guard.mts:526"
+   "e": "packages/core/hooks/pr-guard.mts:528"
   },
   "ST-028": {
    "n": "env:MAYNAE_REVIEW_REQUIRED",
@@ -1638,7 +1638,7 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "const e = process.env.MAYNAE_REVIEW_REQUIRED;"
    },
-   "e": "packages/core/hooks/pr-guard.mts:520"
+   "e": "packages/core/hooks/pr-guard.mts:522"
   },
   "ST-036": {
    "n": "env:MAYNAE_TASK_MAX_CHARS",
@@ -1688,7 +1688,7 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "export function reviewRequired(top: string): boolean {"
    },
-   "e": "packages/core/hooks/pr-guard.mts:519"
+   "e": "packages/core/hooks/pr-guard.mts:521"
   },
   "ST-056": {
    "n": "file:gate-words.json",
@@ -1834,7 +1834,7 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "export function reviewRequired(top: string): boolean {"
    },
-   "how": "packages/core/hooks/pr-guard.mts:519"
+   "how": "packages/core/hooks/pr-guard.mts:521"
   },
   {
    "names": [

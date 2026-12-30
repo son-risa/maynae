@@ -14,6 +14,7 @@ PR は、誰かが今の中身を読んでから着地させるべきです。�
 - 着地とは、下書きでない `gh pr create`、`gh pr ready`、`gh pr merge` のことです。下書き（`gh pr create --draft`・`-d`、`gh pr ready --undo`）は記録なしで通します（規則 `draft`）。
 - **読んだ記録が無い**（規則 `unreviewed`）。記録は `<state>/review/<中身の鍵>.json` です。中身の鍵は、追跡している全部の file から作った指紋です。commit の sha で名付けた古い記録も探します。止めたときの文に、記録の書き方を示します。読めない記録は「無い」と同じに扱います。
   - 止めるのは、査読を求めた所だけです。ほかでは止めずに知らせます（規則 `unreviewed_not_required`）。
+  - **変異試験の結果だけの PR**（2026-12-30、2027-01-11 まで）。変わった file が台帳の folder（`.vicara/ledger/` など）の `mutation_results.json` 1 つだけなら、`gh pr ready` と `gh pr merge` に査読の記録は要りません。門が自分で前の結果と照らします。食い違いが無く、照らしの 1 行が PR のコメントに在れば通します（規則 `results_checked`）。1 行がまだ無ければ、止めて、コメントする 1 行を見せます（規則 `results_comment`）。的が増えただけでは食い違いとしません。次のときは、理由を添えて `unreviewed` で止めます。数の合計が行と合わない。的の数が、走行が当てた commit の台帳と合わない。赤でない的が、前の結果に無いか、前と違う。判定できない的が増えた。本線の結果が新しくなっている。file か PR を読めない。workflow（`app/github-actions`）が開いた PR でない。2027-01-12 からは、この種の PR にも、また査読の記録が要ります。
 - **枝の保護を飛ばす合流**（規則 `admin_merge`、2026-12-20）。`--admin`（か `--admin=true`）を付けた `gh pr merge` を、ほかのどの検査より先に止めます。どの repo でも、木の内でも外でも、`bash -c` の中でも、読めない命令でも止めます。査読の記録があっても通しません。記録は中身を読んだ印で、必須の check が通った印ではないからです。命令に書く `allow` は合流するセッション自身が書けるので、どの語でも通しません。本当に要るなら、人が GitHub の PR の画面で合流するか、自分の端末で打ちます。`--body --admin` のような値と `--admin=false` は旗と読みません。
 - **記録に repair が残っている**（規則 `repair_left`）。記録に `kind: repair` の指摘があれば、直すまで着地を止めます。
 - **本人が書いた記録**（規則 `author_record`、2026-12-15）。査読の記録は、本人以外が書いたものだけを数えます。本人以外とは、このセッションの子の体の会話の記録で、Bash で走らせた記録の道具（`review-record`）が「その記録を書いた」と出力した場合か、記録が名指す別のセッション（この機械）の会話の記録で同じことが起きた場合です。頼みの文に書いた鍵や、別の道具が見せた鍵は数えません。その出力より後に記録の file が変わっていれば（親が書き換えた）数えません。どちらでもなければ、査読を求めた所では着地を止めます。別の機械のセッションは確かめられないので、これも止まります。ハーネスが会話の記録の道を渡さなければ判じられないので、今までどおり通します（`x_author: unknown` と数えます）。
@@ -31,6 +32,7 @@ PR は、誰かが今の中身を読んでから着地させるべきです。�
 - 同じ命令の、**引用符の外**に `allow NOREVIEW` と書けば通ります。`--title` や `--body` の中の語は数えません。通したことは記録に残ります（規則 `allow_noreview`）。
 - repair が残ったまま着地するなら、同じ命令の引用符の外に `allow REPAIR` と書きます。repair の id は記録に残ります（規則 `allow_repair`）。
 - または、読んだ記録を書いてから着地します。
+- `results_comment`: 止めた文が見せる 1 行を、字のまま PR にコメントしてから、打ち直します。
 
 ## 設定
 | 変数 | 既定 | 意味 |
@@ -67,6 +69,7 @@ PR は、誰かが今の中身を読んでから着地させるべきです。�
 - GitHub の画面・別の道具・人の手での着地。見るのは Bash の `gh pr` だけ。
 - GitHub の API を直に呼ぶ形（`gh api`・`curl`）と MCP の道具。管理者の鍵で API から合流する形や本線を書き換える形（`pulls/<n>/merge`・`merges`・`git/refs/heads/main`）も含みます。これらは `--admin` と同じく枝の保護を飛ばしますが、この門も push-guard も読みません。
 - 記録が本当に読んだ結果か。判じない。
+- 結果の PR の中身が、本当にその走行の結果か。門は数と語を照らすだけで、走行は読まない。的も数で照らし、どの的かは照らさない。
 - 親が査読の係に書く記録を指図する形（「--none で書け」など）。書いたのは子の体なので数える。
 - 会話の記録そのものへの書き込み。親が子の体の会話の記録に書き足すのを止める門は、まだ無い（前提 `P-TRANSCRIPTS`）。
 
@@ -75,5 +78,5 @@ PR は、誰かが今の中身を読んでから着地させるべきです。�
 - 合流が済んだか。言葉を残すのは、命令がこの門を通ったとき（`gh` が走る前）です。
 
 ## 記録の置き場
-- 判定の記録 `<state>/guard.jsonl`。止める規則は `admin_merge`・`unreviewed`・`repair_left`・`author_record`・`other_repo`・`head_missing`・`cd_unreadable`。ほかに `reviewed`・`draft`・`allow_noreview`・`allow_repair`・`allow_in_quotes`・`same_repo`・`head`・`unreviewed_not_required`・`approval_found`・`approval_missing`・`approval_not_found`・`approval_unread`・`no_repo`・`not_create`。
+- 判定の記録 `<state>/guard.jsonl`。止める規則は `admin_merge`・`unreviewed`（結果だけの PR を通さなかった理由は `x_results`）・`results_comment`・`repair_left`・`author_record`・`other_repo`・`head_missing`・`cd_unreadable`。ほかに `reviewed`・`results_checked`・`draft`・`allow_noreview`・`allow_repair`・`allow_in_quotes`・`same_repo`・`head`・`unreviewed_not_required`・`approval_found`・`approval_missing`・`approval_not_found`・`approval_unread`・`no_repo`・`not_create`。
 - 読んだ記録は `<state>/review/`（または `MAYNAE_REVIEW_DIR`）から読みます。査読の記録は書きません。合流を許したオーナーの言葉は `<state>/merge/`（または `MAYNAE_APPROVAL_DIR`）に、本人だけが読める形で書きます。

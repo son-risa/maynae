@@ -5547,5 +5547,39 @@
    "subject": "Auto mode refused gatekeeper starts whose prompt peer-guard had changed (15 of 175 starts in one conversation)"
   },
   "check": "peer-guard: **条13: 門番が始まるとき、置いた塊を課題文の始めと一緒に渡す。同じ課題文の 2 体目にも渡す**"
+ },
+ "PRM-618": {
+  "text": "pr-guard は、2027-01-11 まで、変異試験の結果の file だけが変わる PR の ready・merge を、査読の記録が無くても、前の結果と照らして食い違いが無く、その照らしの 1 行（HEAD の sha と、的・赤・判定できずの前と今）が PR のコメントに字のまま在れば通す。1 行が無ければ止めて、貼る 1 行を見せる。的が増えただけ・前と同じ赤でない的・本線のほかの file の新しい commit では、食い違いとしない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "pr-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "e97c314",
+   "date": "2026-12-30",
+   "subject": "A PR that only records mutation results is checked by the gate instead of a reviewer, until 2027-01-11 (the owner's decision)"
+  },
+  "check": "pr-guard: **変異試験の結果だけの PR は、照らしの 1 行が PR のコメントに在れば、査読の記録なしで着地できる**。無ければ止めて、貼る 1 行を見せる"
+ },
+ "PRM-619": {
+  "text": "pr-guard は、変異試験の結果の PR でも、ほかの file が 1 つでも変わる・数の合計が行と合わない・的の数が走行の当てた commit の台帳と合わない・赤でない的が前に無いか前と違う・判定できない的が増えた・本線の結果が新しい・結果の file か PR を読めない・workflow が開いた PR でない・2027-01-11 を過ぎた、のどれかなら、記録の無い着地として止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "pr-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "e97c314",
+   "date": "2026-12-30",
+   "subject": "A PR that only records mutation results is checked by the gate instead of a reviewer, until 2027-01-11 (the owner's decision)"
+  },
+  "check": "pr-guard: **結果が前と食い違えば、理由を言って止める**: 数の合計・台帳の的の数・赤でない的・判定できない的の増え・本線の新しい結果・読めない file"
  }
 }

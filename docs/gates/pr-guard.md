@@ -14,6 +14,7 @@ A PR should not land before someone has read its current contents. This gate sto
 - A landing is `gh pr create` without `--draft`, `gh pr ready`, or `gh pr merge`. A draft (`gh pr create --draft` / `-d`, `gh pr ready --undo`) needs no record (rule `draft`).
 - **No review record** (rule `unreviewed`). The record is `<state>/review/<content key>.json`. The content key is a fingerprint of every tracked file. An older record named by the commit sha is also found. The stop message shows how to write the record. A record that cannot be read counts as none.
   - It stops only where review is required. Otherwise it tells and does not stop (rule `unreviewed_not_required`).
+  - **A PR of mutation results only** (2026-12-30, until 2027-01-11). When the one changed file is `mutation_results.json` in the ledger folder (`.vicara/ledger/` for example), `gh pr ready` and `gh pr merge` need no record: the gate compares the results with the ones before by itself. It passes (rule `results_checked`) when nothing differs and the line of the check is in a comment on the PR. When the line is not there yet, it stops and shows the line to comment (rule `results_comment`). More targets than before is not a difference. It stops as `unreviewed`, with the reason, when the totals do not match the rows, the number of targets is not the one in the ledger of the commit the run was made on, a target that is not red was not there before or was different, more targets could not be judged, the base has newer results, the file or the PR cannot be read, or a workflow (`app/github-actions`) did not open the PR. From 2027-01-12 every such PR needs a record again.
 - **A merge past the branch protection** (rule `admin_merge`, 2026-12-20). `gh pr merge` with `--admin` (or `--admin=true`) is stopped before every other check, in any repository, inside or outside a tree, also inside `bash -c` and when the command cannot be read. A review record does not let it through: the record says the contents were read, not that the required checks passed. No word lets it through, because an `allow` in the command is written by the session that merges. A person who means it merges on the PR's page on GitHub or types the command in their own terminal. A value such as `--body --admin`, and `--admin=false`, are not the flag.
 - **A repair left in the record** (rule `repair_left`). When the record lists findings with `kind: repair`, the landing stops until they are fixed.
 - **A record its author wrote** (rule `author_record`, 2026-12-15). A review record counts only when someone other than the author wrote it: in a subagent transcript of this session, the record tool (`review-record`) run by Bash said it wrote the record, or the same in the transcripts of the other session the record names, on this machine. A key in a prompt or shown by another tool does not count. A record file changed after that output (rewritten by the parent) does not count. Otherwise, where review is required, the landing stops; a session on another machine cannot be checked and stops too. Without a transcript path from the harness it cannot be judged and passes as before (counted as `x_author: unknown`).
@@ -31,6 +32,7 @@ A PR should not land before someone has read its current contents. This gate sto
 - Write `allow NOREVIEW` in the same command, **outside quotes**. Words inside `--title` or `--body` do not count. The pass is logged (rule `allow_noreview`).
 - Write `allow REPAIR` in the same command, outside quotes, to land with a repair left. The ids of the repairs are logged (rule `allow_repair`).
 - Or write the review record, then land.
+- `results_comment`: comment the one line the message shows on the PR, exactly as it is, then run the command again.
 
 ## Settings
 | Variable | Default | Meaning |
@@ -67,6 +69,7 @@ The order is: `MAYNAE_REVIEW_REQUIRED`, then `"review": {"required": true|false}
 - Landing from the GitHub web page, another tool, or a person: only `gh pr` in Bash is seen.
 - The GitHub API called directly (`gh api`, `curl`) and MCP tools. This includes merges and trunk writes through the API with an admin's key (`pulls/<n>/merge`, `merges`, `git/refs/heads/main`), which skip the branch protection like `--admin` does; neither this gate nor push-guard reads them.
 - Whether the record reflects a real reading: it is not judged.
+- Whether the results in a results PR are what the run really gave: the gate compares numbers and words, and does not read the run. Nor does it compare which targets they are, only how many.
 - A parent that tells its reviewer which record to write (for example "write --none"): the subagent wrote it, so it counts.
 - Writes to the transcripts themselves: no gate stops the parent from appending to a subagent transcript yet (premise `P-TRANSCRIPTS`).
 
@@ -75,5 +78,5 @@ The order is: `MAYNAE_REVIEW_REQUIRED`, then `"review": {"required": true|false}
 - Whether the merge went through: the words are kept when the command passes this gate, before `gh` runs.
 
 ## Where it records
-- The decision log `<state>/guard.jsonl`. Stopping rules: `admin_merge`, `unreviewed`, `repair_left`, `author_record`, `other_repo`, `head_missing`, `cd_unreadable`. Others: `reviewed`, `draft`, `allow_noreview`, `allow_repair`, `allow_in_quotes`, `same_repo`, `head`, `unreviewed_not_required`, `approval_found`, `approval_missing`, `approval_not_found`, `approval_unread`, `no_repo`, `not_create`.
+- The decision log `<state>/guard.jsonl`. Stopping rules: `admin_merge`, `unreviewed` (`x_results`: why a results PR did not pass), `results_comment`, `repair_left`, `author_record`, `other_repo`, `head_missing`, `cd_unreadable`. Others: `reviewed`, `results_checked`, `draft`, `allow_noreview`, `allow_repair`, `allow_in_quotes`, `same_repo`, `head`, `unreviewed_not_required`, `approval_found`, `approval_missing`, `approval_not_found`, `approval_unread`, `no_repo`, `not_create`.
 - It reads review records in `<state>/review/` (or `MAYNAE_REVIEW_DIR`). It does not write them. The owner's words that allowed a merge go to `<state>/merge/` (or `MAYNAE_APPROVAL_DIR`), readable by you only.
