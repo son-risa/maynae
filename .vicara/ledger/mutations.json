@@ -15673,9 +15673,9 @@
   "promise": "PRM-619"
  },
  {
-  "key": "71cfbc0101ef3100",
+  "key": "198d5a162f2e72b2",
   "file": "packages/core/hooks/pr-guard.mts",
-  "find": "left < 1 ? 0 : ",
+  "find": "  if (sec < 1) return null;\n",
   "replace": "",
   "expect_red": [
    "TST-3169"

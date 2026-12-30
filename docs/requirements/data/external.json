@@ -650,7 +650,7 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "const r = pyRun([\"gh\", \"pr\", \"view\", ...(sel ? [sel] : []), ...at, \"--json\", \"headRefOid,baseRefName,author,comments\"],"
    },
-   "tool": "packages/core/hooks/pr-guard.mts:793",
+   "tool": "packages/core/hooks/pr-guard.mts:794",
    "gate": "変異試験の結果だけの PR を着地させるとき",
    "external_gate": "本人の gh のログイン",
    "destination": "入らない",

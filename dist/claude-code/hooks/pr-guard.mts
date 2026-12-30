@@ -778,17 +778,17 @@ export function resultsCheck(cwd: unknown, sha: string, at: number): { base: str
 }
 
 /** The seconds the last gh may take, from what the gate has used: the entry cuts a gate at 10 s and **a cut gate passes**, so 2 s are kept
- *  for the answer. Whole seconds: a time limit with a fraction of a ms is refused. 0: too late to ask / 最後の gh に使える秒。入口は門を 10 秒で切り、**切られると通る**ので、答える分に 2 秒残す。端数の
- *  ミリ秒は待ち時間として断られるので、秒は整数にする。0 は、聞く時間が無い */
+ *  for the answer. Whole seconds: a time limit with a fraction of a ms is refused. Under 1: too late to ask / 最後の gh に使える秒。入口は門を 10 秒で切り、**切られると通る**ので、答える分に 2 秒残す。端数の
+ *  ミリ秒は待ち時間として断られるので、秒は整数にする。1 に足りなければ、聞く時間が無い */
 function ghSeconds(started: number): number {
   const left = Math.floor(8 - (performance.now() - started) / 1000);
-  return left < 1 ? 0 : Math.min(4, left);
+  return Math.min(4, left);
 }
 
 /** Is this line in a comment of the PR a workflow opened from this HEAD to this base? null: the PR is not that one, or cannot be read /
  *  workflow がこの HEAD からこの土台へ開いた PR のコメントに、この 1 行が在るか。その PR でないか読めなければ null */
 function commented(cwd: unknown, cmd: string, sha: string, base: string, line: string, sec: number): boolean | null {
-  if (!sec) return null;
+  if (sec < 1) return null;
   const sel = prSelector(cmd), repo = prRepo(cmd), at = repo ? ["-R", repo] : [];
   try {
     const r = pyRun(["gh", "pr", "view", ...(sel ? [sel] : []), ...at, "--json", "headRefOid,baseRefName,author,comments"],
