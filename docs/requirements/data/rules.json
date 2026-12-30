@@ -1224,8 +1224,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"name\", {}, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1183",
-   "why": "peer-guard.mts:1134 の deny name と gate_messages.json の peer-guard.name の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1207",
+   "why": "peer-guard.mts:1158 の deny name と gate_messages.json の peer-guard.name の文を見た",
    "doubt": null
   },
   {
@@ -1259,8 +1259,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"unreadable\", {}, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1165",
-   "why": "peer-guard.mts:1116 の deny unreadable と gate_messages.json の peer-guard.unreadable の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1189",
+   "why": "peer-guard.mts:1140 の deny unreadable と gate_messages.json の peer-guard.unreadable の文を見た",
    "doubt": null
   },
   {
@@ -1294,8 +1294,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"no_marker\", {}, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1355",
-   "why": "peer-guard.mts:1300 の deny no_marker と gate_messages.json の peer-guard.no_marker の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1371",
+   "why": "peer-guard.mts:1320 の deny no_marker と gate_messages.json の peer-guard.no_marker の文を見た",
    "doubt": null
   },
   {
@@ -1329,8 +1329,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"no_verdict\", { task_hash: h }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1366",
-   "why": "peer-guard.mts:1311 の deny no_verdict と gate_messages.json の peer-guard.no_verdict の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1382",
+   "why": "peer-guard.mts:1383 の deny no_verdict と gate_messages.json の peer-guard.no_verdict の文を見た",
    "doubt": null
   },
   {
@@ -1364,8 +1364,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"no_launch\", { task_hash: h, verdict: pyGet(v, \"verdict\") }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1373",
-   "why": "peer-guard.mts:1318 の deny no_launch と gate_messages.json の peer-guard.no_launch の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1389",
+   "why": "peer-guard.mts:1338 の deny no_launch と gate_messages.json の peer-guard.no_launch の文を見た",
    "doubt": null
   },
   {
@@ -1399,8 +1399,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"stale\", { task_hash: h, age_h: pyRound1((now() - old!) / 3600) }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1388",
-   "why": "peer-guard.mts:1333 の deny stale と gate_messages.json の peer-guard.stale の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1404",
+   "why": "peer-guard.mts:1405 の deny stale と gate_messages.json の peer-guard.stale の文を見た",
    "doubt": null
   },
   {
@@ -1434,8 +1434,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"need_second\", { task_hash: h, axis, verdicts: ok.length }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1415",
-   "why": "peer-guard.mts:1347 の deny need_second と gate_messages.json の peer-guard.need_second の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1431",
+   "why": "peer-guard.mts:1432 の deny need_second と gate_messages.json の peer-guard.need_second の文を見た",
    "doubt": null
   },
   {
@@ -1469,8 +1469,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"over_bodies\", { task_hash: h, limit, already }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1428",
-   "why": "peer-guard.mts:1360 の deny over_bodies と gate_messages.json の peer-guard.over_bodies の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1444",
+   "why": "peer-guard.mts:1376 の deny over_bodies と gate_messages.json の peer-guard.over_bodies の文を見た",
    "doubt": null
   },
   {
@@ -1504,8 +1504,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"foreign_material\", { task_hash: taskH, material: badF.slice(0, 3) }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1207",
-   "why": "peer-guard.mts:1158 の deny foreign_material と gate_messages.json の peer-guard.foreign_material の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1231",
+   "why": "peer-guard.mts:1182 の deny foreign_material と gate_messages.json の peer-guard.foreign_material の文を見た",
    "doubt": null
   },
   {
@@ -1539,8 +1539,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"relay_truncated\", { task_hash: taskH, missing: miss }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1198",
-   "why": "peer-guard.mts:1149 の deny relay_truncated と gate_messages.json の peer-guard.relay_truncated の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1222",
+   "why": "peer-guard.mts:1173 の deny relay_truncated と gate_messages.json の peer-guard.relay_truncated の文を見た",
    "doubt": null
   },
   {
@@ -1574,8 +1574,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"round_malformed\", { lines: fl.length, keys: fk.length }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1222",
-   "why": "peer-guard.mts:1173 の deny round_malformed と gate_messages.json の peer-guard.round_malformed の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1246",
+   "why": "peer-guard.mts:1197 の deny round_malformed と gate_messages.json の peer-guard.round_malformed の文を見た",
    "doubt": null
   },
   {
@@ -1609,8 +1609,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"task_no_first\", { first: first.length }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1232",
-   "why": "peer-guard.mts:1182 の deny task_no_first と gate_messages.json の peer-guard.task_no_first の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1255",
+   "why": "peer-guard.mts:1206 の deny task_no_first と gate_messages.json の peer-guard.task_no_first の文を見た",
    "doubt": null
   },
   {
@@ -1644,8 +1644,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"task_diff_pasted\", { line: cut(pyStrip(dm[0]), 40) }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1238",
-   "why": "peer-guard.mts:1188 の deny task_diff_pasted と gate_messages.json の peer-guard.task_diff_pasted の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1261",
+   "why": "peer-guard.mts:1212 の deny task_diff_pasted と gate_messages.json の peer-guard.task_diff_pasted の文を見た",
    "doubt": null
   },
   {
@@ -1679,8 +1679,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"task_too_long\", { chars, max: C.TASK_MAX_CHARS }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1246",
-   "why": "peer-guard.mts:1193 の deny task_too_long と gate_messages.json の peer-guard.task_too_long の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1267",
+   "why": "peer-guard.mts:1217 の deny task_too_long と gate_messages.json の peer-guard.task_too_long の文を見た",
    "doubt": null
   },
   {
@@ -1717,11 +1717,11 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"round_advice\", ex, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1296",
-   "why": "peer-guard.mts:1219 allow_round・1216 round_off が by: \"user\" で pass、1224-1251 が deny round_* なのを読んだ",
+   "at": "packages/core/hooks/peer-guard.mts:1316",
+   "why": "peer-guard.mts:1243 allow_round・1216 round_off が by: \"user\" で pass、1224-1251 が deny round_* なのを読んだ",
    "doubt": {
-    "ja": "巡を数える道具（packages/core/bin/review-rounds.ts）は配布物に無い。無いと round_core_missing の知らせだけで止めない（peer-guard.mts:1216）。",
-    "en": "The round-counting tool (packages/core/bin/review-rounds.ts) is not shipped. Without it the gate only notes round_core_missing and does not stop (peer-guard.mts:1216)."
+    "ja": "巡を数える道具（packages/core/bin/review-rounds.ts）は配布物に無い。無いと round_core_missing の知らせだけで止めない（peer-guard.mts:1240）。",
+    "en": "The round-counting tool (packages/core/bin/review-rounds.ts) is not shipped. Without it the gate only notes round_core_missing and does not stop (peer-guard.mts:1240)."
    }
   },
   {
@@ -1755,8 +1755,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"round_cause_unverified\", { follows: fk, why: miss[0], detail: miss[1] }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1285",
-   "why": "peer-guard.mts:1231 の deny round_cause_unverified と 1228 round_cause_ci の pass を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1305",
+   "why": "peer-guard.mts:1254 の deny round_cause_unverified と 1228 round_cause_ci の pass を見た",
    "doubt": null
   },
   {
@@ -1885,7 +1885,7 @@
    "reg": [
     "adapters/claude-code/hooks/registry.json:63",
     "adapters/claude-code/hooks/registry.json:68",
-    "adapters/claude-code/hooks/registry.json:208"
+    "adapters/claude-code/hooks/registry.json:214"
    ],
    "group": {
     "ja": "査読の起こしの記録 × 足す（数えるだけ）",
@@ -1943,8 +1943,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"note\", \"gate_recorded\", { task_hash: h, verdict: m[1] }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1141",
-   "why": "peer-guard.mts:1087-1092 で gateStore して note gate_recorded を記録するのを読んだ",
+   "at": "packages/core/hooks/peer-guard.mts:1165",
+   "why": "peer-guard.mts:1111-1116 で gateStore して note gate_recorded を記録するのを読んだ",
    "doubt": null
   },
   {
@@ -1978,8 +1978,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"note\", \"pending_bump\", { task_hash: h }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1121",
-   "why": "peer-guard.mts:1064-1072 pending_bump、1068-1074 pending_cleared を読んだ",
+   "at": "packages/core/hooks/peer-guard.mts:1145",
+   "why": "peer-guard.mts:1088-1096 pending_bump、1068-1074 pending_cleared を読んだ",
    "doubt": null
   },
   {
@@ -2013,8 +2013,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"note\", \"report_unbacked\", { claim: cut(m[0], 60), tool_calls: 0 }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1105",
-   "why": "peer-guard.mts:1047-1060 で道具の数を判定の記録から数え、0 なら note report_unbacked を記録して控えるのを読んだ",
+   "at": "packages/core/hooks/peer-guard.mts:1129",
+   "why": "peer-guard.mts:1071-1084 で道具の数を判定の記録から数え、0 なら note report_unbacked を記録して控えるのを読んだ",
    "doubt": null
   },
   {
@@ -2024,11 +2024,11 @@
    "reg_mark": [
     {
      "file": "adapters/claude-code/hooks/registry.json",
-     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"溜める\"\n    }\n  ],"
+     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"溜める\"\n    }\n  ],\n  \"UserPromptSubmit\""
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:202"
+    "adapters/claude-code/hooks/registry.json:208"
    ],
    "group": {
     "ja": "査読の山・門番の判定 × 足す",
@@ -2048,8 +2048,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "if (noted) record(d, \"note\", \"gate_sub_noted\", ex, {}, ns() + GATE);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:999",
-   "why": "peer-guard.mts:943 gate_sub_ambiguous・943 gate_sub_noted が note なのを見た",
+   "at": "packages/core/hooks/peer-guard.mts:1023",
+   "why": "peer-guard.mts:966 gate_sub_ambiguous・943 gate_sub_noted が note なのを見た",
    "doubt": null
   },
   {
@@ -2083,7 +2083,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "export function verdictFromOutput(p: unknown): RegExpExecArray | null {"
    },
-   "at": "packages/core/hooks/peer-guard.mts:706",
+   "at": "packages/core/hooks/peer-guard.mts:728",
    "why": "peer-guard.mts の verdictFromOutput と gateResolveAsync を読んだ。約束は PRM-470",
    "doubt": null
   },
@@ -2103,7 +2103,7 @@
    ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:152",
-    "adapters/claude-code/hooks/registry.json:194"
+    "adapters/claude-code/hooks/registry.json:200"
    ],
    "group": {
     "ja": "返事の断定 × ターンを終える",
@@ -2146,7 +2146,7 @@
    ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:152",
-    "adapters/claude-code/hooks/registry.json:194"
+    "adapters/claude-code/hooks/registry.json:200"
    ],
    "group": {
     "ja": "返事の断定 × ターンを終える",
@@ -2189,7 +2189,7 @@
    ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:152",
-    "adapters/claude-code/hooks/registry.json:194"
+    "adapters/claude-code/hooks/registry.json:200"
    ],
    "group": {
     "ja": "返事の断定 × ターンを終える",
@@ -2232,7 +2232,7 @@
    ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:152",
-    "adapters/claude-code/hooks/registry.json:194"
+    "adapters/claude-code/hooks/registry.json:200"
    ],
    "group": {
     "ja": "返事の断定 × ターンを終える",
@@ -2275,7 +2275,7 @@
    ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:152",
-    "adapters/claude-code/hooks/registry.json:194"
+    "adapters/claude-code/hooks/registry.json:200"
    ],
    "group": {
     "ja": "返事の断定 × ターンを終える",
@@ -2353,7 +2353,7 @@
    ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:176",
-    "adapters/claude-code/hooks/registry.json:198"
+    "adapters/claude-code/hooks/registry.json:204"
    ],
    "group": {
     "ja": "返事の中の意図の断定 × ターンを終える",
@@ -2399,7 +2399,7 @@
    ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:176",
-    "adapters/claude-code/hooks/registry.json:198"
+    "adapters/claude-code/hooks/registry.json:204"
    ],
    "group": {
     "ja": "返事の中の意図の断定 × ターンを終える",
@@ -2697,7 +2697,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:226"
+    "adapters/claude-code/hooks/registry.json:232"
    ],
    "group": {
     "ja": "起こした重い実行系（VM・コンテナ）× 残したまま終える",
@@ -2717,8 +2717,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"note\", \"vm_baseline\", { source: src, kept, running: nowRun }, {}, \"(start)\");"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1022",
-   "why": "peer-guard.mts:973 の note vm_baseline を見た。数えるのは ps（peer-guard.mts:840）",
+   "at": "packages/core/hooks/peer-guard.mts:1046",
+   "why": "peer-guard.mts:996 の note vm_baseline を見た。数えるのは ps（peer-guard.mts:863）",
    "doubt": null
   },
   {
@@ -2755,8 +2755,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"vm_left\", { grew }, {}, \"(stop)\");"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1036",
-   "why": "peer-guard.mts:984 で ALLOW_VM を最後の返事に当て、978 allow_vm が pass、980 が deny vm_left なのを読んだ",
+   "at": "packages/core/hooks/peer-guard.mts:1060",
+   "why": "peer-guard.mts:1008 で ALLOW_VM を最後の返事に当て、978 allow_vm が pass、980 が deny vm_left なのを読んだ",
    "doubt": {
     "ja": "README_ja.md:41 は allow VM を利用者が書く語のように書くが、コードは最後の返事を読むので Claude が自分で書ける。数えられないとき（vm_undecidable）は通す。",
     "en": "README_ja.md:41 describes allow VM as the user's word, but the code reads the last reply, so Claude can write it itself. When it cannot count (vm_undecidable) it passes."
@@ -2793,8 +2793,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"unbacked_report\", { subagent_type: pyGet(last, \"subagent_type\"), claim: pySlice(falsy(cl) ? \"\" : cl, 60), seen: unb.length },"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1059",
-   "why": "peer-guard.mts:1010 の deny unbacked_report と peer-guard.unbacked_report の文を見た",
+   "at": "packages/core/hooks/peer-guard.mts:1083",
+   "why": "peer-guard.mts:1034 の deny unbacked_report と peer-guard.unbacked_report の文を見た",
    "doubt": null
   },
   {
@@ -2828,8 +2828,8 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"self_merged\", { hashes: hot.map(([h]) => h), bodies: Object.fromEntries(hot.map(([h, , w]) => [h, w])) }, {}, \"(stop)\");"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1087",
-   "why": "peer-guard.mts:1019 no_pending_dir・1024 nothing_pending が skip、1031 が deny self_merged なのを見た",
+   "at": "packages/core/hooks/peer-guard.mts:1111",
+   "why": "peer-guard.mts:1043 no_pending_dir・1024 nothing_pending が skip、1031 が deny self_merged なのを見た",
    "doubt": null
   },
   {
@@ -2878,7 +2878,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:234"
+    "adapters/claude-code/hooks/registry.json:240"
    ],
    "group": {
     "ja": "文脈の大きさと自動圧縮の設定 × 知らせる",
@@ -2948,7 +2948,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:240"
+    "adapters/claude-code/hooks/registry.json:246"
    ],
    "group": {
     "ja": "仕事の状態の書き置き × 書く・読み直させる",
@@ -2983,7 +2983,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:230"
+    "adapters/claude-code/hooks/registry.json:236"
    ],
    "group": {
     "ja": "仕事の状態の書き置き × 書く・読み直させる",
@@ -3018,7 +3018,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:212"
+    "adapters/claude-code/hooks/registry.json:218"
    ],
    "group": {
     "ja": "進み具合の問い × 返し方を差し込む",
@@ -3053,7 +3053,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:216"
+    "adapters/claude-code/hooks/registry.json:222"
    ],
    "group": {
     "ja": "人に渡す文 × 書き方を促し確かめる",
@@ -3136,7 +3136,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:216",
+    "adapters/claude-code/hooks/registry.json:222",
     "adapters/claude-code/hooks/registry.json:132",
     "adapters/claude-code/hooks/registry.json:188"
    ],
@@ -3625,7 +3625,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:220"
+    "adapters/claude-code/hooks/registry.json:226"
    ],
    "group": {
     "ja": "止まりの区間 × 数える",

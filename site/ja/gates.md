@@ -28,6 +28,7 @@ hooks/<門>.mts         1 本の門。共通の部品は hooks/lib/
 | 道具を使う前（PreToolUse） | 18 | 判定 14・書き換える 1・数える 3 |
 | 道具を使った後（PostToolUse） | 7 | 溜める 3・添える 2・数える 2 |
 | ターンの終わり（Stop） | 10 | 判定 7・数える 3 |
+| 体の始まり（SubagentStart） | 1 | 溜める 1 |
 | 体のターンの終わり（SubagentStop） | 3 | 判定 2・溜める 1 |
 | 人の発言の後（UserPromptSubmit） | 3 | 数える 3 |
 | 会話の始まり（SessionStart） | 3 | 溜める 1・数える 2 |

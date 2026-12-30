@@ -206,7 +206,7 @@
       "file": "packages/core/hooks/peer-guard.mts",
       "find": "out = runText([\"ps\", \"-Ao\", \"comm\"], 10).stdout || \"\";"
      },
-     "at": "packages/core/hooks/peer-guard.mts:889"
+     "at": "packages/core/hooks/peer-guard.mts:912"
     },
     {
      "entry": "pgrep",
@@ -545,7 +545,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "out = runText([\"ps\", \"-Ao\", \"comm\"], 10).stdout || \"\";"
    },
-   "tool": "packages/core/hooks/peer-guard.mts:889",
+   "tool": "packages/core/hooks/peer-guard.mts:912",
    "gate": "会話の始めと終わり・重い命令",
    "external_gate": "なし",
    "destination": "<state>/vm/ に基準を控える",
@@ -665,7 +665,7 @@
      "file": "packages/core/hooks/peer-guard.mts",
      "find": "export const HEAVY = [\"qemu-system\", \"vfkit\", \"colima\", \"podman\", \"OrbStack\", \"com.docker\", \"VirtualBox\", \"VBoxHeadless\"];"
     },
-    "at": "packages/core/hooks/peer-guard.mts:882",
+    "at": "packages/core/hooks/peer-guard.mts:905",
     "entry": "docker・VM の道具",
     "why": "ps の名を数えるだけで、呼ばない。"
    },

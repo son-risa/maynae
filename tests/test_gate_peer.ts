@@ -31,7 +31,7 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -1182,8 +1182,8 @@ test("peer-guard: **条12: 課題文の形は、門番だけでなく査読の�
   assert.ok(peer.includes("no `FIRST:` line") && !merge.includes("FIRST"), `体=${peer.slice(0, 80)} ／ 突き合わせ=${merge.slice(0, 80)}`);
 });
 
-// ---- 条13: before the gatekeeper runs, search the records by machine and add them after the task (2026-10-24) /
-//      条13: 門番が起きる前に、記録を機械で探して課題文に添える ----
+// ---- 条13: before the gatekeeper runs, search the records by machine; hand what was found over when it starts (2026-12-30) /
+//      条13: 門番が起きる前に、記録を機械で探し、始まるときに渡す ----
 const T13 = join(wk, "t13");
 mkdirSync(join(T13, "handoff"), { recursive: true });
 writeFileSync(join(T13, "handoff", "letter.md"), "前置き\nPR #4242 の答えは a.py:3 に書いた\n");
@@ -1200,14 +1200,82 @@ function t13(task: string, st = "maynae:gatekeeper", env: Env = env13): [string,
 }
 const log13 = (): string => (existsSync(join(T13, "state")) ? readdirSync(join(T13, "state")).filter((f) => f.endsWith(".jsonl"))
   .map((f) => readFileSync(join(T13, "state", f), "utf-8")).join("") : "");
-const g13 = once(() => ({ hit: t13("命題: PR #4242 の門は空の入力で止める"), nokey: t13("命題: 門は空の入力で止める"),
+const g13 = once(() => ({ nokey: t13("命題: 門は空の入力で止める"),
   peer: t13("命題: PR #4242 の門は空の入力で止める", "maynae:peer") }));
-test("peer-guard: **条13: 門番の起動の課題文に鍵（sha・#PR・file の名前）があれば、便と査読の記録を探し、当たった行を TASK の外に足す**（課題文の元の文と他の欄は変えない）", () => {
-  const [p, o, n] = g13().hit;
-  const l = log13();
-  assert.ok(n !== null && String(n.prompt).startsWith(p + "\n\nPRESEARCH\n") && String(n.prompt).includes("letter.md:2: PR #4242")
-    && n.subagent_type === "maynae:gatekeeper" && n.description === "d" && !o.includes("deny") && l.includes("presearch_added"),
-  `出力=${o.slice(0, 160)} ／ 判定の記録=${l.slice(-200)}`);
+/** A body starts in session sid (default: t13's): the note it is given, or "" / 会話 sid で体が始まる: 渡される注記（無ければ ""） */
+function begin13(env: Env = env13, sid = "T-t13", agent = "maynae:gatekeeper"): string {
+  const out = call({ hook_event_name: "SubagentStart", session_id: sid, cwd: T13, agent_id: "a1", agent_type: agent }, env);
+  if (!out.trim()) return "";
+  const h = (JSON.parse(out) as { hookSpecificOutput: { hookEventName: string; additionalContext: string } }).hookSpecificOutput;
+  assert.equal(h.hookEventName, "SubagentStart");
+  return h.additionalContext;
+}
+const own13 = (name: string): Env => ({ ...env13, MAYNAE_GATE_DIR: join(T13, name) });
+test("peer-guard: **条13: 門番の起動の課題文に鍵（sha・#PR・file の名前）があれば、便と査読の記録を探して当たった行を置き、起動の中身は変えずに通す**", () => {
+  const e = own13("g-keep");
+  const [, o] = t13("命題: PR #4242 の門は空の入力で止める", "maynae:gatekeeper", e);
+  const kept = readdirSync(e.MAYNAE_GATE_DIR!).filter((n) => n.includes("presearch"));
+  assert.ok(o.trim() === "" && kept.length === 1 && log13().includes("presearch_added"), `出力=${o.slice(0, 160)} ／ 置いた物=${kept}`);
+  assert.match(readFileSync(join(e.MAYNAE_GATE_DIR!, kept[0]), "utf-8"), /^TASK: 命題: PR #4242 の門は空の入力で止める TASK\nPRESEARCH\nletter\.md:2: PR #4242/u);
+});
+test("peer-guard: **条13: 門番が始まるとき、置いた塊を課題文の始めと一緒に渡す。同じ課題文の 2 体目にも渡す**", () => {
+  const e = own13("g-one");
+  t13("命題: PR #4242 の門は空の入力で止める", "maynae:gatekeeper", e);
+  for (const got of [begin13(e), begin13(e)]) {
+    assert.ok(got.includes("TASK: 命題: PR #4242 の門は空の入力で止める") && got.includes("letter.md:2: PR #4242") && got.includes("PRESEARCH END"), got.slice(0, 200));
+  }
+  assert.ok(log13().includes("presearch_given"));
+});
+test("peer-guard: **条13: いくつか待っているときは、課題文の始めと塊の道を渡し、塊そのものは混ぜない**", () => {
+  const e = own13("g-many");
+  t13("命題: PR #4242 の門は空の入力で止める", "maynae:gatekeeper", e);
+  t13("命題: PR #4343 の門は長い入力で止める", "maynae:gatekeeper", e);
+  const got = begin13(e);
+  const paths = [...got.matchAll(/^- (.*\.presearch)$/gmu)].map((m) => m[1]);
+  assert.ok(paths.length === 2 && !got.includes("letter.md:2") && got.includes("TASK: 命題: PR #4242") && got.includes("TASK: 命題: PR #4343"), got.slice(0, 400));
+  for (const p of paths) assert.ok(readFileSync(p, "utf-8").includes("PRESEARCH END"), p);
+});
+test("peer-guard: **条13: ほかの会話の塊・10 分より古い塊は渡さず、門番でない体には何も渡さない**", () => {
+  const e = own13("g-not");
+  t13("命題: PR #4242 の門は空の入力で止める", "maynae:gatekeeper", e);
+  assert.equal(begin13(e, "T-other"), "");
+  assert.equal(begin13(e, "T-t13", "maynae:peer"), "");
+  assert.notEqual(begin13(e), "");
+  const f = join(e.MAYNAE_GATE_DIR!, readdirSync(e.MAYNAE_GATE_DIR!)[0]);
+  const old = Date.now() / 1000 - 601;
+  utimesSync(f, old, old);
+  assert.equal(begin13(e), "");
+  assert.ok(!existsSync(f), "古い塊は消す");
+});
+test("peer-guard: **条13: 塊に絵文字の半分が残っていても、門は落ちずに置いて渡す**", () => {
+  const C = join(T13, "halfcore", "packages", "core", "bin");
+  mkdirSync(C, { recursive: true });
+  writeFileSync(join(C, "review-rounds.ts"), "process.exit(0);\n");
+  writeFileSync(join(C, "gate-presearch.ts"), 'process.stdout.write(JSON.stringify({ block: "PRESEARCH\\nletter.md:2: x\\ud83d\\nPRESEARCH END" }));\n');
+  const e = { ...own13("g-half"), CLAUDE_PROJECT_DIR: join(T13, "halfcore") };
+  assert.equal(t13("命題: PR #4242 の門は空の入力で止める", "maynae:gatekeeper", e)[1].trim(), "");
+  assert.ok(begin13(e).includes("letter.md:2: x\uFFFD\nPRESEARCH END"));
+});
+test("peer-guard: **条13: 体の始まりの行事が受け口につながっていて、受け口を通しても門番に塊が届く**", () => {
+  const e = own13("g-wire");
+  t13("命題: PR #4242 の門は空の入力で止める", "maynae:gatekeeper", e);
+  const hooks = (JSON.parse(readFileSync(join(HOOKS, "hooks.json"), "utf-8")) as { hooks: Record<string, { matcher?: string; hooks: { command: string }[] }[]> }).hooks;
+  assert.ok(hooks.SubagentStart?.some((h) => !h.matcher && h.hooks[0].command.includes("dispatch.mts")));
+  const r = child(join(HOOKS, "dispatch.mts"), { hook_event_name: "SubagentStart", session_id: "T-t13", cwd: T13, agent_id: "a1", agent_type: "maynae:gatekeeper" }, e);
+  assert.ok(r.stdout.includes('"hookEventName":"SubagentStart"') && r.stdout.includes("letter.md:2: PR #4242"), `${r.stdout.slice(0, 300)} ${r.stderr.slice(0, 200)}`);
+});
+test("peer-guard: **条13: 門番でない体の起動では、課題文に鍵が在っても探さず、塊を置かない**", () => {
+  const e = own13("g-peer");
+  mkdirSync(e.MAYNAE_GATE_DIR!, { recursive: true });
+  t13("命題: PR #4242 の門は空の入力で止める", "maynae:peer", e);
+  assert.deepEqual(readdirSync(e.MAYNAE_GATE_DIR!).filter((n) => n.includes("presearch")), []);
+  assert.equal(begin13(e), "", "査読係の課題の塊が、次の門番に渡る");
+});
+test("peer-guard: **条13: 塊を置く folder が作れなくても、門は落ちずに起動を通し、判定の記録に presearch_failed を書く**", () => {
+  writeFileSync(join(T13, "not-a-dir"), "");
+  const e = own13(join("not-a-dir", "gate"));
+  assert.equal(t13("命題: PR #4242 の門は空の入力で止める", "maynae:gatekeeper", e)[1].trim(), "");
+  assert.ok(log13().includes("not_kept") && !log13().includes("hook_crashed"));
 });
 test("peer-guard: **条13: 鍵の無い課題文と、門番でない体の起動では、課題文を書き換えない**", () => {
   const g = g13();
@@ -1230,54 +1298,6 @@ test("peer-guard: **条13: 記録を探す道具が null や rc 1 の {} を返�
   const l = log13();
   assert.ok(outs.every((x) => x[2] === null && !x[1].includes("deny")) && l.split('"presearch_failed"').length - 1 >= 2 && !l.includes("hook_crashed"),
     `出力=${JSON.stringify(outs.map((x) => x[1].slice(0, 80)))} ／ 判定の記録=${l.slice(-200)}`);
-});
-//   Claude Code's auto mode may ask to send the rewritten start again: the block then comes back inside the prompt (2026-12-29) /
-//   auto mode が、書き換えた起動をもう一度打つよう求めることがある。すると塊が課題文に入って戻ってくる
-const T13R = "変更の査読\n" + T12S + "FIRST: a.py\n命題: PR #4242 の門は空の入力で止める ";
-const start13 = (prompt: string, st = "maynae:gatekeeper"): string =>
-  call({ hook_event_name: "PreToolUse", tool_name: "Agent", session_id: "T-t13", cwd: T13, tool_input: { subagent_type: st, prompt, description: "d" } }, env13);
-const again13 = once(() => {
-  const task = T13R + "あ".repeat(3900 - T13R.length);
-  const sent = String(t13(task)[2]?.prompt);
-  return { sent, plain: "<<<TASK " + task + "\nTASK>>>" };
-});
-test("peer-guard: **条13: 門が足した塊ごと打ち直された門番の起動は、塊を字数に数えずに通し、塊を足し直さない**", () => {
-  const { sent } = again13();
-  const out = start13(sent);
-  assert.ok(sent.length > 4000 && sent.endsWith("PRESEARCH END\n") && out.trim() === "", `長さ=${sent.length} ／ 出力=${out.slice(0, 200)}`);
-});
-test("peer-guard: **条13: 門が足したと控えの無い塊・字を変えた塊・後ろに文の続く塊・門番でない体に渡した塊は、課題文の字数に数えて止める**", () => {
-  const { sent, plain } = again13();
-  const outs = {
-    hand: start13(plain + "\n\nPRESEARCH\n" + "あ".repeat(200) + "\nPRESEARCH END\n"),
-    changed: start13(sent.replace("letter.md:2", "letter.md:3")),
-    after: start13(sent + "続き\n"),
-    peer: start13(sent, "maynae:peer"),
-  };
-  for (const [k, o] of Object.entries(outs)) assert.ok(o.includes("characters long (limit 4000)"), `${k}=${o.slice(0, 160)}`);
-});
-test("peer-guard: **条13: 塊を除いても 4000 字を超える課題文は、打ち直しでも止める**", () => {
-  const { sent } = again13();
-  const i = sent.indexOf("\nTASK>>>");
-  const out = start13(sent.slice(0, i) + "あ".repeat(200) + sent.slice(i));
-  const n = sent.slice(0, sent.indexOf("\n\nPRESEARCH\n")).length + 200;
-  assert.ok(n > 4000 && out.includes(`${n} characters long (limit 4000)`), `n=${n} ／ ${out.slice(0, 160)}`);
-});
-test("peer-guard: **条13: 塊に絵文字の半分が残っていても門は落ちず、そのまま戻っても U+FFFD になって戻っても、塊を数えずに通す**", () => {
-  const { plain } = again13();
-  const C = join(T13, "halfcore", "packages", "core", "bin");
-  mkdirSync(C, { recursive: true });
-  writeFileSync(join(C, "review-rounds.ts"), "process.exit(0);\n");
-  writeFileSync(join(C, "gate-presearch.ts"), 'process.stdout.write(JSON.stringify({ block: "PRESEARCH\\nletter.md:2: " + "x".repeat(150) + "\\ud83d\\nPRESEARCH END" }));\n');
-  const env = { ...env13, CLAUDE_PROJECT_DIR: join(T13, "halfcore") };
-  const start = (prompt: string): string => call({ hook_event_name: "PreToolUse", tool_name: "Agent", session_id: "T-t13", cwd: T13,
-    tool_input: { subagent_type: "maynae:gatekeeper", prompt, description: "d" } }, env);
-  const first = start(plain);
-  const block = "PRESEARCH\nletter.md:2: " + "x".repeat(150) + "\ud83d\nPRESEARCH END";
-  const same = start(plain + "\n\n" + block + "\n");
-  const fffd = start(plain + "\n\n" + block.replace("\ud83d", "\uFFFD") + "\n");
-  assert.ok(first.includes("updatedInput") && same.trim() === "" && fffd.trim() === "",
-    `1 回目=${first.slice(0, 80)} ／ そのまま=${same.slice(0, 200)} ／ U+FFFD=${fffd.slice(0, 200)}`);
 });
 
 // ---- written in TS from the start / はじめから TS で書いた検査 ----

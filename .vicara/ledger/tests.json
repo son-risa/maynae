@@ -1807,10 +1807,6 @@
   "name": "**cut-note: 書き換えなかった切り方には注記を添え、書き換えた命令には二重に添えない**",
   "runner": "node"
  },
- "TST-1849": {
-  "name": "peer-guard: **条13: 門番の起動の課題文に鍵（sha・#PR・file の名前）があれば、便と査読の記録を探し、当たった行を TASK の外に足す**（課題文の元の文と他の欄は変えない）",
-  "runner": "node"
- },
  "TST-1850": {
   "name": "peer-guard: **条13: 記録を探す道具が null や rc 1 の {} を返しても、門は落ちずに課題文を書き換えず、判定の記録に presearch_failed を書く**",
   "runner": "node"
@@ -6591,22 +6587,6 @@
   "name": "ターンの読み方: 途中に送った利用者の発言が塊の並びで書かれていても、文の塊を読む。自動の知らせとほかの会話の並びは数えない",
   "runner": "node"
  },
- "TST-3125": {
-  "name": "peer-guard: **条13: 門が足した塊ごと打ち直された門番の起動は、塊を字数に数えずに通し、塊を足し直さない**",
-  "runner": "node"
- },
- "TST-3126": {
-  "name": "peer-guard: **条13: 門が足したと控えの無い塊・字を変えた塊・後ろに文の続く塊・門番でない体に渡した塊は、課題文の字数に数えて止める**",
-  "runner": "node"
- },
- "TST-3127": {
-  "name": "peer-guard: **条13: 塊を除いても 4000 字を超える課題文は、打ち直しでも止める**",
-  "runner": "node"
- },
- "TST-3128": {
-  "name": "peer-guard: **条13: 塊に絵文字の半分が残っていても門は落ちず、そのまま戻っても U+FFFD になって戻っても、塊を数えずに通す**",
-  "runner": "node"
- },
  "TST-3129": {
   "name": "在処の目印: **表の在処の欄にはどれも目印が付き、目印の字は名指す file にちょうど 1 回在る**",
   "runner": "node"
@@ -6709,6 +6689,38 @@
  },
  "TST-3154": {
   "name": "(f31) the children a timed-out gate left get a signal to end, and the ones that ignore it are killed; the entry returns in time with the stop of another gate / 時間切れの門が残した子には終わりの合図を送り、無視する子は強く止める。受け口は時間内に返り、ほかの門の止めを届ける",
+  "runner": "node"
+ },
+ "TST-3155": {
+  "name": "peer-guard: **条13: 門番の起動の課題文に鍵（sha・#PR・file の名前）があれば、便と査読の記録を探して当たった行を置き、起動の中身は変えずに通す**",
+  "runner": "node"
+ },
+ "TST-3156": {
+  "name": "peer-guard: **条13: 門番が始まるとき、置いた塊を課題文の始めと一緒に渡す。同じ課題文の 2 体目にも渡す**",
+  "runner": "node"
+ },
+ "TST-3157": {
+  "name": "peer-guard: **条13: いくつか待っているときは、課題文の始めと塊の道を渡し、塊そのものは混ぜない**",
+  "runner": "node"
+ },
+ "TST-3158": {
+  "name": "peer-guard: **条13: ほかの会話の塊・10 分より古い塊は渡さず、門番でない体には何も渡さない**",
+  "runner": "node"
+ },
+ "TST-3159": {
+  "name": "peer-guard: **条13: 塊に絵文字の半分が残っていても、門は落ちずに置いて渡す**",
+  "runner": "node"
+ },
+ "TST-3160": {
+  "name": "peer-guard: **条13: 体の始まりの行事が受け口につながっていて、受け口を通しても門番に塊が届く**",
+  "runner": "node"
+ },
+ "TST-3161": {
+  "name": "peer-guard: **条13: 門番でない体の起動では、課題文に鍵が在っても探さず、塊を置かない**",
+  "runner": "node"
+ },
+ "TST-3162": {
+  "name": "peer-guard: **条13: 塊を置く folder が作れなくても、門は落ちずに起動を通し、判定の記録に presearch_failed を書く**",
   "runner": "node"
  }
 }

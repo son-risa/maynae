@@ -11,6 +11,7 @@ It guards the launch of review bodies (subagents) at the call site: a costly rev
 | PreToolUse | Agent | decides |
 | PostToolUse | Agent | collects |
 | Stop | — | decides |
+| SubagentStart | — | collects |
 | SubagentStop | — | collects |
 | SessionStart | — | collects |
 
@@ -23,11 +24,13 @@ At launch (PreToolUse, guarded bodies only), in this order:
 - **Stops** (`relay_truncated`) a `clusterer` launch whose text lacks the tail (last 60 characters, spaces removed) of a body's returned text for the same task: give the clusterer the full texts, not a summary.
 - **Stops** (`foreign_material`) a task text holding `<<<FOUND hash=…` with a hash that is not this task's.
 - For a `gatekeeper` launch: **stops** (`round_malformed`) a `FOLLOWS:` line that cannot be read.
-- For a change review (a line `SCOPE:` or `FOLLOWS:`): **stops** when there is no `FIRST:` line naming 1 to 10 files (`task_no_first`), when a diff is pasted (`task_diff_pasted`), or when the text is longer than `MAYNAE_TASK_MAX_CHARS` (`task_too_long`; the block this gate added to a gatekeeper task is not counted).
+- For a change review (a line `SCOPE:` or `FOLLOWS:`): **stops** when there is no `FIRST:` line naming 1 to 10 files (`task_no_first`), when a diff is pasted (`task_diff_pasted`), or when the text is longer than `MAYNAE_TASK_MAX_CHARS` (`task_too_long`).
 - Review rounds (`gatekeeper` with `FOLLOWS: <record key>`), only when a round counter tool is set (see Settings): the previous round's record is run through it. **Stops** when its advice is not "continue" (`round_advice`), the record has problems (`round_problems`), no record (`round_no_record`), the record's commit is not in this tree (`round_other_tree`), or the tool failed (`round_crash`). With `CAUSE: ci`, a round closed with 0 findings may go on only when `gh` shows a failed CI run on that commit or later (`round_cause_ci`; otherwise `round_cause_unverified`). Without a counter tool these rules pass and record `round_core_missing`.
-- Before the gatekeeper runs, records may be searched by a helper next to the round counter and added after the task text (never stops; `presearch_*`). When the same start is sent again with that block at its end (Claude Code's auto mode may ask for this), the block is neither counted nor added again. The gate knows its own block by a note in its state folder; a block written by hand, changed or followed by more text counts as task text.
+- Before the gatekeeper runs, records may be searched by a helper next to the round counter (never stops; `presearch_*`). The start itself is not changed: Claude Code's auto mode checks a start before the gates run and refuses one a gate has changed. The lines found are kept in the state folder under the beginning of the task text.
 - Bodies whose `cost_kt` (in their `agents/*.md`) is under `MAYNAE_GATE_COST_KT` (100) pass here (`cheap`). With the shipped bodies, this means only `peer` (200) needs the gatekeeper.
 - For a costly body: **stops** when the task is not wrapped in `<<<TASK … TASK>>>` (`no_marker`), no gatekeeper verdict exists for its hash (`no_verdict`), the last verdict, or any verdict still within `MAYNAE_GATE_TTL_SEC`, is not `LAUNCH` (`no_launch`; later `LAUNCH` verdicts do not undo it), every verdict is older than `MAYNAE_GATE_TTL_SEC` (`stale`), fewer than two fresh `LAUNCH` verdicts (`need_second`), or two bodies were already launched on this task (`over_bodies`). Changing one character of the task text changes the hash.
+
+When a gatekeeper starts (SubagentStart): the block kept in the same session within the last 10 minutes is handed to it, with the beginning of its task text (`presearch_given`). When several are waiting, it gets each beginning and the path of the file, and reads its own.
 
 After a body returns (PostToolUse) and when a body ends (SubagentStop): the gatekeeper's `VERDICT: LAUNCH|NO_LAUNCH` line is stored for the task's hash (also for an async gatekeeper, read later from its output file: its own text and the report it hands back with `SubagentHandback`, the last text with a verdict counting). A text that holds both verdicts counts as NO_LAUNCH, wherever it was read; so does one line that lists both and nothing more (`VERDICT: LAUNCH|NO_LAUNCH`, `LAUNCH or NO_LAUNCH`). A LAUNCH followed by a reason that mentions NO_LAUNCH stays LAUNCH. A returned review body adds itself to the task's pending pile and leaves its tail. A body (other than the blind reader and the drafter) whose text claims observations (`観測回数: N回`, `observations: N`, or shows `wc -l`, `grep`, `rg`) while body-guard logged no tool call for it is noted.
 
@@ -76,6 +79,7 @@ At the end of a turn (Stop):
 - seen — `P-LASTREPLY`: The Stop and SubagentStop input carries the final reply as `last_assistant_message`. (not checked)
 - body model — `P-NAME-LIFTS-TOOLS`: A subagent given `name` joins the other agents' roster, loses its `tools:` limit and does not return its result. (from the code's notes)
 - seen — `P-TOOLRESPONSE`, `P-BODYRESULT`: PostToolUse of Agent carries the body's text in `tool_response.content`; an async start carries `outputFile` instead. (from the code's notes)
+- action — `P-BODYSTART`: A note (`additionalContext`) returned at SubagentStart is read by the body that starts; the input does not say which launch it is. (seen in a real run)
 - timing — `P-LASTREPLY`, `P-EVENTS`: SubagentStop fires when a body ends, with its final text as `last_assistant_message`, but does not say which launch it was. (from the code's notes)
 - timing — `P-SESSIONSOURCE`: SessionStart fires at the start, resume, clear and compaction, with `source` saying which. (from the code's notes)
 - seen — `P-HOSTTOOLS`: Heavy runtimes show by name in `ps -Ao comm`. (not checked)
@@ -89,11 +93,13 @@ At the end of a turn (Stop):
 - A review merged by hand without saying so, when the bodies were not wrapped in `<<<TASK … TASK>>>`.
 - Claims of observations in other wordings than the few patterns.
 - Round rules when no round counter tool is set (they pass).
+- Which launch a starting gatekeeper came from: with several blocks waiting it is told how to find its own, not given one by guess.
 - When two gatekeepers end at the same time, SubagentStop cannot tell which verdict is whose (recorded, not guessed).
 
 ## Where it records
 - Decision log `<state>/guard.jsonl`, with `subagent_type` and `name`.
 - `<state>/gate/<hash>.json`: gatekeeper verdicts and launched bodies per task.
+- `<state>/gate/<session hash>.<task hash>.presearch`: the lines found for a gatekeeper, under the beginning of its task. Those older than 10 minutes are deleted when a gatekeeper next starts.
 - `<state>/pending/<session>--<hash>.json`: review bodies returned per task (cleared by the clusterer or after one `self_merged` stop).
 - `<state>/relay/<hash>.json`: the tails of returned texts.
 - `<guard.jsonl>.unbacked/<session>.jsonl`: unbacked claims of observations.

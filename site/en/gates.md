@@ -28,6 +28,7 @@ hooks/<gate>.mts       one gate; shared parts are in hooks/lib/
 | Before a tool (PreToolUse) | 18 | decide 14, rewrite 1, count 3 |
 | After a tool (PostToolUse) | 7 | store 3, note 2, count 2 |
 | End of turn (Stop) | 10 | decide 7, count 3 |
+| Start of a body (SubagentStart) | 1 | store 1 |
 | End of a body's turn (SubagentStop) | 3 | decide 2, store 1 |
 | After the person's message (UserPromptSubmit) | 3 | count 3 |
 | Session start (SessionStart) | 3 | store 1, count 2 |

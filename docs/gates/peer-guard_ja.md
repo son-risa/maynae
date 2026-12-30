@@ -11,6 +11,7 @@
 | PreToolUse | Agent | 判定 |
 | PostToolUse | Agent | 溜める |
 | Stop | — | 判定 |
+| SubagentStart | — | 溜める |
 | SubagentStop | — | 溜める |
 | SessionStart | — | 溜める |
 
@@ -23,11 +24,13 @@
 - **止める**（`relay_truncated`）: `clusterer` の課題文に、同じ課題で返ってきた体の本文の尾（空白を除いた末尾 60 字）が無いとき。要約でなく本文を渡してください。
 - **止める**（`foreign_material`）: 課題文の `<<<FOUND hash=…` の札が、この課題のハッシュと違うとき。
 - `gatekeeper` の起動で: 読めない `FOLLOWS:` の行があれば**止めます**（`round_malformed`）。
-- 変更の査読（`SCOPE:` か `FOLLOWS:` の行がある）で: 1〜10 個の file を名指す `FIRST:` の行が無い（`task_no_first`）・diff を貼っている（`task_diff_pasted`）・課題文が `MAYNAE_TASK_MAX_CHARS` 字より長い（`task_too_long`。この門が門番の課題文に足した塊は数えません）ときに**止めます**。
+- 変更の査読（`SCOPE:` か `FOLLOWS:` の行がある）で: 1〜10 個の file を名指す `FIRST:` の行が無い（`task_no_first`）・diff を貼っている（`task_diff_pasted`）・課題文が `MAYNAE_TASK_MAX_CHARS` 字より長い（`task_too_long`）ときに**止めます**。
 - 査読の巡（`gatekeeper` の課題文に `FOLLOWS: <記録の鍵>`）。巡を数える道具が設定されているときだけ（設定の節を見てください）、前の巡の記録をその道具に通します。助言が「続けてよい」でない（`round_advice`）・記録に問題がある（`round_problems`）・記録が無い（`round_no_record`）・記録の commit がこの木に無い（`round_other_tree`）・道具が落ちた（`round_crash`）ときに**止めます**。`CAUSE: ci` と書いた巡は、指摘 0 で閉じた巡のあとで、その commit か後の commit の CI が失敗だと `gh` で確かめられたときだけ通します（`round_cause_ci`。確かめられなければ `round_cause_unverified`）。道具が無いときは止めず、`round_core_missing` と記録します。
-- 門番が走る前に、巡を数える道具の隣の手伝いが記録を探し、課題文の後ろに足すことがあります（止めません。`presearch_*`）。その塊が終わりに付いたまま同じ起動が打ち直されたとき（Claude Code の auto mode が求めることがあります）は、塊を字数に数えず、足し直しもしません。自分の足した塊かどうかは、状態の置き場の控えで見分けます。手で書いた塊・字を変えた塊・後ろに文の続く塊は、課題文として数えます。
+- 門番が走る前に、巡を数える道具の隣の手伝いが記録を探すことがあります（止めません。`presearch_*`）。起動の中身は変えません。Claude Code の auto mode は門より先に起動を調べ、門が変えた起動を断るからです。見つけた行は、課題文の始めを見出しにして、状態の置き場に置きます。
 - `agents/*.md` の `cost_kt` が `MAYNAE_GATE_COST_KT`（100）より小さい体は、ここで通ります（`cheap`）。配っている体では、門番が要るのは `peer`（200）だけです。
 - 費用の高い体は: 課題文が `<<<TASK … TASK>>>` で挟まれていない（`no_marker`）・そのハッシュの門番の判定が無い（`no_verdict`）・最後の判定か、`MAYNAE_GATE_TTL_SEC` の期限内の判定のどれか 1 つが `LAUNCH` でない（`no_launch`。後から `LAUNCH` が出ても消えません）・判定が全部 `MAYNAE_GATE_TTL_SEC` より古い（`stale`）・新しい `LAUNCH` が 2 つ無い（`need_second`）・この課題ですでに 2 体を起こした（`over_bodies`）ときに**止めます**。課題文を 1 字でも変えると、ハッシュが変わります。
+
+門番が始まるとき（SubagentStart）: 同じ会話で 10 分以内に置いた塊を、課題文の始めと一緒に渡します（`presearch_given`）。いくつか待っているときは、それぞれの課題文の始めと file の道を渡し、自分の分を読ませます。
 
 体が返ったとき（PostToolUse）と体が終わるとき（SubagentStop）: 門番の `VERDICT: LAUNCH|NO_LAUNCH` の行を、課題のハッシュごとに控えます（非同期の門番は、あとで出力の file から、門番の地の文と `SubagentHandback` で渡した報告を読み、判定のある最後の文を採ります）。1 つの文に両方の判定があれば、どこで読んだ文でも NO_LAUNCH と読みます。1 行に両方を並べただけの形（`VERDICT: LAUNCH|NO_LAUNCH`・`LAUNCH か NO_LAUNCH`）も同じです。LAUNCH の後ろの理由の文に NO_LAUNCH の語があるだけなら、LAUNCH のままです。返ってきた査読の体は、その課題の「未処理の山」に足し、本文の尾を残します。体（目隠しの読み手と下書きの読み手を除く）の本文が観測を主張し（`観測回数: N回`・`observations: N`・`wc -l`・`grep`・`rg`）、body-guard の記録にその体の道具呼び出しが無いときは、控えておきます。
 
@@ -76,6 +79,7 @@
 - 見える物 — `P-LASTREPLY`: Stop・SubagentStop の入力に、最後の返事が `last_assistant_message` として載る。（確かめていない）
 - 体の仕組み — `P-NAME-LIFTS-TOOLS`: `name` を渡した子の体は、ほかの体の名簿に載り、`tools:` の縛りが外れ、結果が返らない。（コードの註による）
 - 見える物 — `P-TOOLRESPONSE`・`P-BODYRESULT`: Agent の PostToolUse には、体の本文が `tool_response.content` に載る。非同期の起動では代わりに `outputFile` が載る。（コードの註による）
+- 打てる手 — `P-BODYSTART`: SubagentStart で返した注記（`additionalContext`）は、始まる体が読む。どの起動の体かは入力に無い。（本物の走行で見た）
 - 時機 — `P-LASTREPLY`・`P-EVENTS`: 体が終わるとき SubagentStop が発火し、最後の本文が `last_assistant_message` に載る。どの起動の体かは言わない。（コードの註による）
 - 時機 — `P-SESSIONSOURCE`: SessionStart は始め・再開・clear・要約で発火し、`source` がどれかを言う。（コードの註による）
 - 見える物 — `P-HOSTTOOLS`: 重い実行系は `ps -Ao comm` に名前で出る。（確かめていない）
@@ -89,11 +93,13 @@
 - `<<<TASK … TASK>>>` で挟まずに起こした体を、断らずに自分で突き合わせること。
 - 少数の型に無い言い回しの観測の主張。
 - 巡を数える道具が無いときの巡の規則（通す）。
+- 始まる門番がどの起動の体か。塊がいくつか待っているときは、推測で 1 つを渡さず、自分の分の見つけ方を渡す。
 - 2 つの門番が同時に終わると、SubagentStop ではどの判定かを見分けられない（推測せず記録だけ）。
 
 ## 記録の置き場
 - 判定の記録 `<state>/guard.jsonl`。`subagent_type` と `name` の欄を付けます。
 - `<state>/gate/<hash>.json`: 課題ごとの門番の判定と、起こした体。
+- `<state>/gate/<会話のハッシュ>.<課題のハッシュ>.presearch`: 門番のために見つけた行。頭に課題文の始めが付きます。10 分より古い物は、次に門番が始まるときに消します。
 - `<state>/pending/<session>--<hash>.json`: 課題ごとに返ってきた査読の体（突き合わせの体が返るか、`self_merged` で 1 回止めると消します）。
 - `<state>/relay/<hash>.json`: 返ってきた本文の尾。
 - `<guard.jsonl>.unbacked/<session>.jsonl`: 裏づけの無い観測の主張。

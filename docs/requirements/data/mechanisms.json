@@ -216,6 +216,18 @@
       ]
     },
     {
+      "event": "SubagentStart",
+      "entry": "dispatch",
+      "timeout_sec": 30,
+      "gates": [
+        {
+          "matcher": "",
+          "gate": "peer-guard",
+          "role": "溜める"
+        }
+      ]
+    },
+    {
       "event": "SubagentStop",
       "entry": "dispatch",
       "timeout_sec": 30,

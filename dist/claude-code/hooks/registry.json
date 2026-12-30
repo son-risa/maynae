@@ -189,6 +189,12 @@
       "role": "数える"
     }
   ],
+  "SubagentStart": [
+    {
+      "script": "peer-guard.mts",
+      "role": "溜める"
+    }
+  ],
   "SubagentStop": [
     {
       "script": "hearsay-guard.mts",

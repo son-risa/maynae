@@ -26,7 +26,7 @@
 //   条11              a review round goes on only when the round counter says continue (`FOLLOWS:`); only the user lifts it
 //                     (`allow ROUND`, `ROUND off`). / 査読の巡は助言を見て続ける。抜けるのは利用者だけ。
 //   条12              a change review names the files to read first (`FIRST:`), pastes no diff and stays short. / 変更の査読の課題文の形。
-//   条13              before the gatekeeper runs, the records are searched by machine and added after the task. / 門番の前に記録を探して添える。
+//   条13              before the gatekeeper runs, the records are searched by machine; the lines found are handed over when it starts. / 記録を探して置き、門番が始まるときに渡す。
 //
 //   Fail closed: **a crash closes** under the event name the Python gate used (an empty event name reads as PreToolUse; Stop and
 //   SubagentStop block unless stop_hook_active). / 失敗方針は閉じる（行事名が空なら PreToolUse と読む）。
@@ -37,7 +37,7 @@
 // 発見者: 別セッション —— すべて外部の指摘（別の査読のセッション）。いずれも実測で確定
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { closeSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, statSync, unlinkSync, writeFileSync, appendFileSync } from "node:fs";
+import { closeSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, renameSync, statSync, unlinkSync, writeFileSync, appendFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { emit, close, deny, falsy, isEntry, noteCrash, nsList, observing, pyDumps, pyInt, PY_WS, recorder, run, stamp, stateDir, text, UTF8, type Payload } from "./lib/gate.mts";
@@ -517,25 +517,47 @@ export function presearch(prompt: string, cwd: unknown): [string, unknown] {
   return ["added", out];
 }
 
-//   A hit line is cut at 160 characters, which can leave half an emoji: it cannot be hashed, and may come back as U+FFFD /
-//   当たった行は 160 字で切るので、絵文字の半分が残りうる。そのままではハッシュを作れず、U+FFFD になって戻ることもある
-const blockNote = (block: string): string => join(C.GATE_DIR, sha16(block.replace(/\p{Cs}/gu, "\uFFFD")) + ".presearch");
-/** Keep a note of the block 条13 adds, so that the same start sent again can be told from a long task (2026-12-29) /
- *  条13 が足した塊の控えを残す。同じ起動が打ち直されたとき、長い課題文と見分けるため */
-function noteBlock(block: string): void {
+//   **The block is handed over when the gatekeeper starts, not written into its prompt** (2026-12-30): auto mode checks the start before the
+//   gates run, so a prompt a gate had changed was refused as "a hook changed this call's input" (15 of 175 starts in one conversation) /
+//   **塊は課題文に書き込まず、門番が始まるときに渡す。** auto mode は門より先に起動を調べるので、門が変えた課題文は「中身が変わった」と断られた
+//   （1 つの会話で 175 回のうち 15 回）
+/** How long a kept block waits for its gatekeeper to start (seconds): the person may approve the start by hand / 塊が門番の始まりを待つ長さ（秒） */
+const BLOCK_TTL = 600;
+const blockPrefix = (session: unknown): string => sha16(typeof session === "string" ? session : "") + ".";
+/** Keep the block 条13 found, under the beginning of its task; the same start sent again writes the same file /
+ *  条13 が見つけた塊を、課題文の始めを見出しにして置く。同じ起動の打ち直しは同じ file に書く */
+function keepBlock(session: unknown, prompt: string, block: string): boolean {
+  const mark = prompt.indexOf("<<<TASK");
+  const task = cut(pyStrip(prompt.slice(mark < 0 ? 0 : mark + 7).replace(/[\s<>]+/gu, " ")), 200);
+  const path = join(C.GATE_DIR, blockPrefix(session) + sha16(prompt) + ".presearch");
   try {
     mkdirSync(C.GATE_DIR, { recursive: true });
-    writeFileSync(blockNote(block), stamp() + "\n");
-  } catch { /* without the note the block is counted, as before / 控えが無ければ、前と同じく塊も数える */ }
+    //   Another gatekeeper may be reading it now / 別の門番が読んでいる最中かもしれない
+    writeFileSync(`${path}.${process.pid}`, `TASK: ${task}\n${block}\n`);
+    renameSync(`${path}.${process.pid}`, path);
+    return true;
+  } catch { return false; }
 }
-/** The prompt without the block this gate added at its end, or null when it does not end with one. **Only a block with a note counts**:
- *  a block written by hand, changed by one character or followed by more text is part of the task /
- *  この門が終わりに足した塊を除いた課題文（無ければ null）。**控えの在る塊だけ**。手で書いた塊・1 字でも違う塊・後ろに文の続く塊は課題文に数える */
-export function withoutOwnBlock(prompt: string): string | null {
-  const t = prompt.replace(/\n+$/u, "");
-  const i = t.lastIndexOf("\n\nPRESEARCH\n");
-  if (i < 0 || !t.endsWith("\nPRESEARCH END") || !pyIsfile(blockNote(t.slice(i + 2)))) return null;
-  return t.slice(0, i);
+
+//   A body starts: hand the gatekeeper the block kept in its session. **Never stops.** The payload does not say which start this is, so when
+//   several wait, it gets their beginnings and paths and reads its own. A block stays until it is old: the same task may be started twice at once /
+//   体が始まる: 門番に、その会話で置いてある塊を渡す。**止めない。** どの起動の体かは入力に無いので、いくつか待っているときは課題文の始めと道を
+//   渡し、自分の分を読ませる。塊は古くなるまで残す（同じ課題文の門番が 2 体同時に始まることがある）
+function subagentStart(d: Payload): void {
+  const st = pyGet(d, "agent_type");
+  if (bare(st) !== GATE) return;
+  const own = blockPrefix(pyGet(d, "session_id"));
+  const kept: { path: string; body: string }[] = [];
+  for (const path of listSorted(C.GATE_DIR, (n) => n.endsWith(".presearch"))) {
+    try {
+      if (now() - statSync(path).mtimeMs / 1000 > BLOCK_TTL) unlinkSync(path);
+      else if (basename(path).startsWith(own)) kept.push({ path, body: readFileSync(path, "utf-8") });
+    } catch { /* gone or unreadable: the gatekeeper can search itself / 消えたか読めない。門番は自分でも探せる */ }
+  }
+  if (!kept.length) return;
+  record(d, "note", "presearch_given", { blocks: kept.length }, {}, st);
+  emit({ note: { event: "SubagentStart", text: kept.length === 1 ? text("peer-guard.presearch_one", { body: kept[0].body })
+    : text("peer-guard.presearch_many", { list: kept.map((k) => `- ${k.path}\n  ${k.body.split("\n", 1)[0]}`).join("\n") }) } });
 }
 
 function adviceIn(out: unknown): boolean {
@@ -788,6 +810,7 @@ export const RULES = [
   "cheap",
   "presearch_added",
   "presearch_failed",
+  "presearch_given",
   "presearch_no_keys",
   "foreign_material",
   "gate_async_pending",
@@ -971,6 +994,7 @@ function gate(d: Payload): void {
   const event = pyGet(d, "hook_event_name");
   const names = guardedNames(pluginRoot());
   if (event === "SubagentStop") return subagentStop(d);
+  if (event === "SubagentStart") return subagentStart(d);
   if (event === "SessionStart") return sessionStart(d);
   if (event === "Stop") return stop(d);
   if (event === "PostToolUse") return postTool(d, ti, st, names);
@@ -1224,7 +1248,6 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
       return;
     }
   }
-  const ownless = bare(st) === GATE ? withoutOwnBlock(ptext) : null;
   if (bare(st) !== MERGE && SCOPE_LINE.test(ptext)) {
     const first = [...ptext.matchAll(FIRST_LINE)].flatMap((ln) => ln[1].replaceAll("`", "").split(new RegExp(`[,、${PY_WS}]+`, "u")))
       .filter((x) => x.includes(".") || x.includes("/"));
@@ -1240,13 +1263,10 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
       return;
     }
     if (cpLen(ptext) > C.TASK_MAX_CHARS) {
-      //   The block 条13 added is not the requester's text (a start sent again carries it) / 条13 が足した塊は、頼んだ人の文ではない
-      const chars = cpLen(ownless ?? ptext);
-      if (chars > C.TASK_MAX_CHARS) {
-        record(d, "deny", "task_too_long", { chars, max: C.TASK_MAX_CHARS }, ti, st);
-        deny(text("peer-guard.task_too_long", { n: chars, max: C.TASK_MAX_CHARS }));
-        return;
-      }
+      const chars = cpLen(ptext);
+      record(d, "deny", "task_too_long", { chars, max: C.TASK_MAX_CHARS }, ti, st);
+      deny(text("peer-guard.task_too_long", { n: chars, max: C.TASK_MAX_CHARS }));
+      return;
     }
   }
 
@@ -1319,18 +1339,19 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
     }
   }
 
-  //   条13 — **the records are searched by machine before the gatekeeper runs** and added after the task, **outside `<<<TASK … TASK>>>`**
-  //   (the hash reads only the inside). **Never stops.** Searched only when the gatekeeper passes the cost exit below (#198 review,
-  //   optional 2) / 条13 — 門番が起きる前に記録を機械で探して課題文に添える。TASK の外に足す。**止めない**
-  let ps: [string, unknown] | null = null;
+  //   条13 — **the records are searched by machine before the gatekeeper runs**; what is found is kept here and handed over when it starts
+  //   (subagentStart). The start itself is not changed. **Never stops.** Searched only when the gatekeeper passes the cost exit below (#198
+  //   review, optional 2) / 条13 — 門番が起きる前に記録を機械で探し、見つけた物を置いて、始まるときに渡す。起動の中身は変えない。**止めない**
   const cost = bodyCost(pluginRoot(), bare(st));
   if (bare(st) === GATE && !(cost !== null && cost < C.GATE_COST_KT)) {
     record(d, "note", "presearch_failed", { why: "not_cheap", detail: cost }, ti, st);
-  } else if (bare(st) === GATE && ownless === null) {   // a block already there is not added twice / 既に在る塊は足し直さない
-    ps = presearch(ptext, pyGet(d, "cwd"));
+  } else if (bare(st) === GATE) {
+    const ps = presearch(ptext, pyGet(d, "cwd"));
     if (ps[0] === "added") {
       const o = ps[1] as Payload;
-      record(d, "note", "presearch_added", { keys: pyGet(o, "keys"), hits: pyGet(o, "hits"), total: pyGet(o, "total") }, ti, st);
+      if (keepBlock(pyGet(d, "session_id"), ptext, String(o.block)))
+        record(d, "note", "presearch_added", { keys: pyGet(o, "keys"), hits: pyGet(o, "hits"), total: pyGet(o, "total") }, ti, st);
+      else record(d, "note", "presearch_failed", { why: "not_kept" }, ti, st);
     } else if (ps[0] === "no_keys") {
       record(d, "note", "presearch_no_keys", {}, ti, st);
     } else {
@@ -1341,11 +1362,6 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
   //   条2 is **cut by cost** (cost was read before 条13) / 条2 は費用で切る
   if (cost !== null && cost < C.GATE_COST_KT) {
     record(d, "pass", "cheap", { cost_kt: cost, task_hash: taskH, material: found.length }, ti, st);
-    if (ps && ps[0] === "added") {
-      noteBlock(String((ps[1] as Payload).block));
-      emit({ rewrite: { event: "PreToolUse", input: {
-        ...ti, prompt: ptext.replace(/\n+$/u, "") + "\n\n" + (ps[1] as Payload).block + "\n" } } });
-    }
     return;
   }
 

@@ -7093,30 +7093,6 @@
   "promise": "PRM-111"
  },
  {
-  "key": "3e9acbcbed861c09",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "    if (ps && ps[0] === \"added\") {",
-  "replace": "    if (false) {",
-  "expect_red": [
-   "TST-1849"
-  ],
-  "why": "★ **探した一覧を門番の課題文に足さない**（記録は書くので、台帳だけ見ると働いて見える）",
-  "by": "skill",
-  "promise": "PRM-200"
- },
- {
-  "key": "212bab00e50492ac",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "        ...ti, prompt: ptext.replace(",
-  "replace": "        prompt: ptext.replace(",
-  "expect_red": [
-   "TST-1849"
-  ],
-  "why": "★ **書き換えで課題文の他の欄（subagent_type・description）を落とす**（門番でない体で起きうる）",
-  "by": "skill",
-  "promise": "PRM-200"
- },
- {
   "key": "06693d02eae9975f",
   "file": "packages/core/hooks/peer-guard.mts",
   "find": "if (r.status !== 0 || !isDict(out) || typeof pyGet(out, \"block\") !== \"string\") return",
@@ -7126,7 +7102,7 @@
   ],
   "why": "★ **芯が null を返すと門の本体が落ちる**（落ちた門は止める側に倒れ、門番が起きなくなる）",
   "by": "skill",
-  "promise": "PRM-200"
+  "promise": "PRM-616"
  },
  {
   "key": "2d7bf5f8cddc6905",
@@ -14797,78 +14773,6 @@
   "promise": "PRM-588"
  },
  {
-  "key": "68f73aeb62f2bd2e",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "      const chars = cpLen(ownless ?? ptext);\n",
-  "replace": "      const chars = cpLen(ptext);\n",
-  "expect_red": [
-   "TST-3125"
-  ],
-  "why": "門が自分で足した塊を頼んだ人の文と数え、打ち直した門番の起動が長すぎると止まる",
-  "by": "maynae",
-  "promise": "PRM-589"
- },
- {
-  "key": "6054c14a14785507",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "bare(st) === GATE && ownless === null) {",
-  "replace": "bare(st) === GATE) {",
-  "expect_red": [
-   "TST-3125"
-  ],
-  "why": "打ち直しのたびに塊を足し直し、書き換えがまた出て、起動がもう一度打ち直しになる",
-  "by": "maynae",
-  "promise": "PRM-589"
- },
- {
-  "key": "fe4ca42085c7563c",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": " || !pyIsfile(blockNote(t.slice(i + 2)))) return null;",
-  "replace": ") return null;",
-  "expect_red": [
-   "TST-3126"
-  ],
-  "why": "塊の形をまねて書いた長い文が、数えられずに上限を抜ける",
-  "by": "maynae",
-  "promise": "PRM-589"
- },
- {
-  "key": "6de37434b571dec4",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "  const ownless = bare(st) === GATE ? withoutOwnBlock(ptext) : null;",
-  "replace": "  const ownless = withoutOwnBlock(ptext);",
-  "expect_red": [
-   "TST-3126"
-  ],
-  "why": "門番でない体の起動でも塊が数えられず、長い課題文が上限を抜ける",
-  "by": "maynae",
-  "promise": "PRM-589"
- },
- {
-  "key": "b9efe9219e366ec2",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "  return t.slice(0, i);\n",
-  "replace": "  return \"\";\n",
-  "expect_red": [
-   "TST-3127"
-  ],
-  "why": "塊が付いていれば課題文そのものも数えず、4000 字を超える課題文が通る",
-  "by": "maynae",
-  "promise": "PRM-589"
- },
- {
-  "key": "24010d5f2ffa9ff2",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "const blockNote = (block: string): string => join(C.GATE_DIR, sha16(block.replace(/\\p{Cs}/gu, \"\\uFFFD\")) + \".presearch\");\n",
-  "replace": "const blockNote = (block: string): string => join(C.GATE_DIR, sha16(block) + \".presearch\");\n",
-  "expect_red": [
-   "TST-3128"
-  ],
-  "why": "塊に絵文字の半分が残ると、控えの名を作るところで門が落ち、打ち直した門番の起動が止まる",
-  "by": "maynae",
-  "promise": "PRM-589"
- },
- {
   "key": "70f954e4d0f8191d",
   "file": "docs/requirements/data/rules.json",
   "find": "    \"find\": \"record(d, \\\"deny\\\", \\\"after_pipe\\\"",
@@ -15347,5 +15251,125 @@
   "why": "合図のすぐ後に強く止め、git の index.lock が残って後の git が止まる",
   "by": "maynae",
   "promise": "PRM-615"
+ },
+ {
+  "key": "764433ebcd8bf729",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "      if (keepBlock(pyGet(d, \"session_id\"), ptext, String(o.block)))\n",
+  "replace": "      if (true)\n",
+  "expect_red": [
+   "TST-3155"
+  ],
+  "why": "見つけた行がどこにも置かれず、門番は毎回自分で探し直す",
+  "by": "maynae",
+  "promise": "PRM-616"
+ },
+ {
+  "key": "22770bb627c3babc",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "`TASK: ${task}\\n",
+  "replace": "`",
+  "expect_red": [
+   "TST-3155"
+  ],
+  "why": "どの課題文の分か分からず、門番が別の課題の記録を自分の答えと読む",
+  "by": "maynae",
+  "promise": "PRM-616"
+ },
+ {
+  "key": "1d82adaf11e29673",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": " > BLOCK_TTL) unlinkSync(path);",
+  "replace": " > Infinity) unlinkSync(path);",
+  "expect_red": [
+   "TST-3158"
+  ],
+  "why": "昔の記録がずっと渡り、古い塊の file も溜まり続ける",
+  "by": "maynae",
+  "promise": "PRM-617"
+ },
+ {
+  "key": "8424399c8e7c8372",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "basename(path).startsWith(own)",
+  "replace": "true",
+  "expect_red": [
+   "TST-3158"
+  ],
+  "why": "ほかの会話の記録が渡る",
+  "by": "maynae",
+  "promise": "PRM-617"
+ },
+ {
+  "key": "1b89ce64f98ebd9b",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "  if (bare(st) !== GATE) return;\n  const own",
+  "replace": "  const own",
+  "expect_red": [
+   "TST-3158"
+  ],
+  "why": "査読係にも、探した答えの候補が渡る",
+  "by": "maynae",
+  "promise": "PRM-617"
+ },
+ {
+  "key": "3c9df7f8d81cb1d3",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "kept.length === 1 ? text(",
+  "replace": "kept.length >= 1 ? text(",
+  "expect_red": [
+   "TST-3157"
+  ],
+  "why": "先に起きた別の門番の塊だけが渡り、自分の分が届かない",
+  "by": "maynae",
+  "promise": "PRM-617"
+ },
+ {
+  "key": "2633ab2ddc4eb548",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "  if (event === \"SubagentStart\") return subagentStart(d);\n",
+  "replace": "",
+  "expect_red": [
+   "TST-3156"
+  ],
+  "why": "門番が始まっても何も渡らない",
+  "by": "maynae",
+  "promise": "PRM-617"
+ },
+ {
+  "key": "c8c9241348d3a75a",
+  "file": "adapters/claude-code/hooks/hooks.json",
+  "find": "    \"SubagentStart\": [",
+  "replace": "    \"SubagentStartOff\": [",
+  "expect_red": [
+   "TST-3160"
+  ],
+  "why": "体の始まりの行事が受け口に来ず、門番に何も渡らない",
+  "by": "maynae",
+  "promise": "PRM-617"
+ },
+ {
+  "key": "964aa10d3ebf250d",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "  } else if (bare(st) === GATE) {\n    const ps",
+  "replace": "  } else if (true) {\n    const ps",
+  "expect_red": [
+   "TST-3161"
+  ],
+  "why": "査読係の課題文でも探して塊を置き、次の門番に別の課題の塊が渡る",
+  "by": "maynae",
+  "promise": "PRM-616"
+ },
+ {
+  "key": "0ca8c4fb9188237d",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "path);\n    return true;\n  } catch { return false; }",
+  "replace": "path);\n    return true;\n  } catch (e) { throw e; }",
+  "expect_red": [
+   "TST-3162"
+  ],
+  "why": "置き場に書けないだけで門が落ち、門番の起動が断られる",
+  "by": "maynae",
+  "promise": "PRM-616"
  }
 ]
