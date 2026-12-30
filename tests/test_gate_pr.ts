@@ -1359,3 +1359,146 @@ test("pr-guard: **査読を求めない repo の合流・`allow NOREVIEW` の合
   assert.ok(a[2].stdout.includes("査読の記録がありません") && a[2].stdout.includes("2026-12-24T09:34:00.000Z"), a[2].stdout);
   assert.deepEqual(approvalCase(`${named("合流まで進めてよい")} # allow NOREVIEW`, typed(YES), { noRec: true, required: "1" })[0], ["note/approval_found", "pass/allow_noreview"]);
 });
+
+// ---- a PR that only records mutation results is checked by the gate itself (2026-12-30, until 2027-01-11) /
+//      変異試験の結果だけの PR は、門が自分で照らす（2026-12-30、2027-01-11 まで） ----
+type Words = Record<string, string>;
+const RF = ".vicara/ledger/mutation_results.json";
+/** The results file as the workflow writes it, with the counts taken from the words / workflow が書く形の結果の file。数は語から数える */
+function resultsText(commitSha: string, words: Words, over: Row = {}, top: Row = {}): string {
+  const v = Object.values(words), of = (w: string): number => v.filter((x) => x === w).length;
+  const red = of("red"), survived = of("survived"), equivalent = of("equivalent");
+  return JSON.stringify({ last_full_run: { date: "2026-12-29", commit: commitSha, targets: v.length, red, survived, equivalent,
+    not_judged: v.length - red - survived - equivalent, ...over }, results: words, ...top }, null, 1) + "\n";
+}
+type Made = { older?: boolean; was?: Words; now?: Words; targets?: number; over?: Row; top?: Row; ranOn?: string; also?: (repo: string) => void;
+  baseAlso?: (repo: string) => void; fresh?: boolean };
+/** A repo whose HEAD is a results PR on top of origin/main: [folder, HEAD] / origin/main の上に、結果の PR の commit が 1 つ載った木 */
+function resultsRepo(o: Made = {}): [string, string] {
+  const r = tmp("res-"), put = (name: string, text: string): void => { mkdirSync(dirname(join(r, name)), { recursive: true }); writeFileSync(join(r, name), text); };
+  const now = o.now ?? { a: "red", b: "red", c: "red" };
+  git(r, "init", "-q", "-b", "main");
+  git(r, "remote", "add", "origin", "https://github.com/main-owner/main-repo.git");
+  put("a.txt", "A\n");
+  put(".vicara/ledger/mutations.json", JSON.stringify(Array.from({ length: o.targets ?? Object.keys(now).length }, (_, i) => ({ file: "a.txt", find: `x${i}` }))));
+  git(r, "add", "-A");
+  commit(r, "-m", "first");
+  const first = git(r, "rev-parse", "HEAD");
+  put("a.txt", "A2\n");
+  git(r, "add", "-A");
+  commit(r, "-m", "second");
+  if (!o.fresh) put(RF, resultsText(git(r, "rev-parse", "HEAD"), o.was ?? { a: "red", b: "red" }));
+  else put("b.txt", "B\n");
+  git(r, "add", "-A");
+  commit(r, "-m", "main");
+  const from = git(r, "rev-parse", "HEAD");
+  git(r, "checkout", "-qb", "results");
+  put(RF, resultsText(o.older ? first : o.ranOn ?? from, now, o.over, o.top));
+  o.also?.(r);
+  git(r, "add", "-A");
+  commit(r, "-m", "Record the mutation run");
+  const head = git(r, "rev-parse", "HEAD");
+  if (o.baseAlso) {
+    git(r, "checkout", "-q", "main");
+    o.baseAlso(r);
+    git(r, "add", "-A");
+    commit(r, "-m", "later");
+  }
+  git(r, "update-ref", "refs/remotes/origin/main", "main");
+  git(r, "checkout", "-q", "results");
+  return [r, head];
+}
+//   The stand-in gh: the PR's view for the check, the HEAD for the older question / 偽の gh: 照らしには PR の中身、前からの問いには HEAD を返す
+const RBIN = tmp("rbin-");
+writeFileSync(join(RBIN, "gh"), '#!/bin/sh\ncase " $* " in *comments*) sleep "${FAKE_SLOW:-0}"; printf "%s\\n" "$FAKE_PR";; *) : > "$FAKE_ASKED"; printf "%s\\n" "$FAKE_PR_HEAD";; esac\n');
+chmodSync(join(RBIN, "gh"), 0o755);
+/** Land it with no review record, on a given day / 記録の無いまま、決めた日に着地させる */
+function landResults(repo: string, head: string, pr: Row, cmd = "gh pr merge 5 --squash", day = "2026-12-30T10:00:00+09:00", used = 0, slow = "0"): { row: Row; last: string; why: string } {
+  const d = tmp("resrun-"), clock = join(d, "clock.mjs");
+  //   The gate's own clock: `used` ms have gone once the first gh has answered / 門の中の時計: 1 回目の gh が答えたら used ミリ秒たっている
+  writeFileSync(clock, `import { existsSync } from "node:fs";\nconst t = ${Date.parse(day)}; Date.now = () => t;\n`
+    + `performance.now = () => existsSync(${JSON.stringify(join(d, "asked"))}) ? ${used} : 0;\n`);
+  const view = { headRefOid: head, baseRefName: "main", author: { is_bot: true, login: "app/github-actions" }, comments: [], ...pr };
+  const o = hook({ hook_event_name: "PreToolUse", tool_name: "Bash", cwd: repo, tool_input: { command: cmd } }, { ...ENV_PG,
+    PATH: RBIN + ":" + process.env.PATH, FAKE_PR_HEAD: head, FAKE_ASKED: join(d, "asked"), FAKE_SLOW: slow, FAKE_PR: JSON.stringify(view), MAYNAE_REVIEW_DIR: join(d, "rv"), MAYNAE_GUARD_LOG: join(d, "g.jsonl"),
+    NODE_OPTIONS: `--import=${clock}` });
+  return { row: o.rows[o.rows.length - 1], last: lastRow(o), why: reasonOf(o.stdout) };
+}
+const lineIn = (why: string): string => why.split("\n").map((x) => x.trim()).find((x) => x.startsWith("Mutation results check: ")) ?? "";
+
+test("pr-guard: **変異試験の結果だけの PR は、照らしの 1 行が PR のコメントに在れば、査読の記録なしで着地できる**。無ければ止めて、貼る 1 行を見せる", () => {
+  const [r, head] = resultsRepo();
+  for (const cmd of ["gh pr merge 5 --squash", "gh pr ready 5"]) {
+    const no = landResults(r, head, {}, cmd), line = lineIn(no.why);
+    assert.equal(no.last, "deny/results_comment", cmd);
+    assert.ok(line.includes(`HEAD ${head}`) && line.includes("targets 2 -> 3, red 2 -> 3, not judged 0 -> 0, differences 0"), line);
+    assert.equal(landResults(r, head, { comments: [{ body: `見ました\r\n${line}\r\n` }] }, cmd).last, "pass/results_checked", cmd);
+    //   Another HEAD's line, or a line with something after it, is not it / 別の HEAD の行や、後ろに字の付いた行は、その行ではない
+    for (const body of [line.replace(head, "e".repeat(40)), `${line} ?`]) assert.equal(landResults(r, head, { comments: [{ body }] }, cmd).last, "deny/results_comment", body);
+  }
+});
+test("pr-guard: **結果の file のほかに 1 つでも変わる PR・結果の file を足す PR・下書きでない create は、照らさずに査読の記録を求める**", () => {
+  const also = (name: string) => (r: string): void => writeFileSync(join(r, name), "B\n");
+  for (const o of [{ also: also("a.txt") }, { also: also("new.txt") }, { also: (r: string) => unlinkSync(join(r, "a.txt")) }, { fresh: true },
+    { also: (r: string) => chmodSync(join(r, RF), 0o755) }] as Made[]) {
+    const [r, head] = resultsRepo(o), g = landResults(r, head, {});
+    assert.deepEqual([g.last, g.row.x_results], ["deny/unreviewed", ""]);
+  }
+  //   A submodule's new commit is a change too, even where the repo says to ignore it / submodule の新しい commit も変更。repo が無視と決めていても
+  const [m, mh] = resultsRepo({ also: (x) => { git(x, "config", "diff.ignoreSubmodules", "all"); git(x, "update-index", "--add", "--cacheinfo", `160000,${"1".repeat(40)},sub`);
+    mkdirSync(join(x, "sub")); } });
+  assert.ok(git(m, "ls-tree", mh, "sub").startsWith("160000"));
+  assert.deepEqual([landResults(m, mh, {}).last, landResults(m, mh, {}).row.x_results], ["deny/unreviewed", ""]);
+  const [r, head] = resultsRepo();
+  assert.deepEqual([landResults(r, head, {}, G + " --title x").last], ["deny/unreviewed"]);
+});
+test("pr-guard: **結果が前と食い違えば、理由を言って止める**: 数の合計・台帳の的の数・赤でない的・判定できない的の増え・本線の新しい結果・読めない file", () => {
+  const R3 = { a: "red", b: "red", c: "red" };
+  const cases: [Made, string][] = [
+    [{ over: { targets: 4 } }, "counts"], [{ over: { red: 2 } }, "counts"], [{ over: { survived: 1 } }, "counts"],
+    [{ over: { equivalent: 1 } }, "counts"], [{ over: { not_judged: 1 } }, "counts"],
+    [{ targets: 4 }, "targets"], [{ targets: 0, now: {} }, "targets"],
+    [{ now: { ...R3, b: "survived" } }, "not_red"], [{ now: { ...R3, c: "equivalent" } }, "not_red"],
+    [{ was: { a: "not_judged:timeout" }, now: { a: "red", b: "not_judged:timeout" } }, "not_red"],
+    [{ now: { ...R3, c: "not_judged:timeout" } }, "not_red,more_not_judged"],
+    [{ baseAlso: (r) => writeFileSync(join(r, RF), resultsText("0".repeat(40), R3)) }, "base_moved"],
+    [{ older: true }, "older_run"], [{ ranOn: "main" }, "unread"], [{ ranOn: "d".repeat(40) }, "unread"], [{ top: { note: "x" } }, "unread"],
+  ];
+  for (const [o, want] of cases) {
+    const [r, head] = resultsRepo(o), g = landResults(r, head, {});
+    assert.deepEqual([g.last, g.row.x_results], ["deny/unreviewed", want]);
+    assert.ok(g.why.includes(`理由: \`${want}\``), g.why.slice(0, 200));
+    for (const w of want.split(",")) assert.ok(g.why.includes(` ${w}: `), `no words for ${w}`);
+  }
+});
+test("pr-guard: **前と同じ赤でない的・本線のほかの file の新しい commit では、食い違いとしない**", () => {
+  const was = { a: "red", b: "equivalent", c: "not_judged:timeout" };
+  for (const o of [{ was, now: { ...was, d: "red" } }, { baseAlso: (r: string) => writeFileSync(join(r, "a.txt"), "C\n") }] as Made[]) {
+    const [r, head] = resultsRepo(o);
+    assert.equal(landResults(r, head, {}).last, "deny/results_comment");
+  }
+});
+test("pr-guard: **workflow が開いた PR でない・HEAD や土台が違う・PR を読めないときは、コメントに 1 行が在っても査読の記録を求める**", () => {
+  const [r, head] = resultsRepo(), comments = [{ body: lineIn(landResults(r, head, {}).why) }];
+  assert.equal(landResults(r, head, { comments }).last, "pass/results_checked");
+  for (const pr of [{ author: { is_bot: false, login: "app/github-actions" } }, { author: { is_bot: true, login: "app/other" } }, { author: null },
+    { headRefOid: "e".repeat(40) }, { baseRefName: "next" }] as Row[]) {
+    const g = landResults(r, head, { comments, ...pr });
+    assert.deepEqual([g.last, g.row.x_results], ["deny/unreviewed", "pr_unread"], JSON.stringify(pr));
+  }
+});
+test("pr-guard: **結果だけの PR の照らしは 2027-01-11 まで**。次の日からは査読の記録を求める", () => {
+  const [r, head] = resultsRepo(), cmd = "gh pr merge 5 --squash";
+  assert.equal(landResults(r, head, {}, cmd, "2027-01-11T23:59:59+09:00").last, "deny/results_comment");
+  const g = landResults(r, head, {}, cmd, "2027-01-12T00:00:00+09:00");
+  assert.deepEqual([g.last, g.row.x_results], ["deny/unreviewed", ""]);
+});
+test("pr-guard: **gh が遅くて門の持ち時間が足りないときは、コメントに 1 行が在っても査読の記録を求める**（切られて黙って通る前に止める）", () => {
+  const [r, head] = resultsRepo(), comments = [{ body: lineIn(landResults(r, head, {}).why) }], cmd = "gh pr merge 5 --squash", day = "2026-12-30T10:00:00+09:00";
+  for (const used of [3000, 4500.4]) assert.equal(landResults(r, head, { comments }, cmd, day, used).last, "pass/results_checked", String(used));
+  //   Too late to ask; and asked with the whole seconds left (1), not with the full 4 / 聞く時間が無い回と、4 秒でなく残りの 1 秒だけ待つ回
+  for (const [used, slow] of [[7500, "0"], [6500, "2.5"]] as [number, string][]) {
+    const g = landResults(r, head, { comments }, cmd, day, used, slow);
+    assert.deepEqual([g.last, g.row.x_results], ["deny/unreviewed", "pr_unread"], String(used));
+  }
+});

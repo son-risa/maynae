@@ -123,6 +123,8 @@ export const RULES = [
   "unreviewed",
   "unreviewed_not_required",   // no record where review is not required: told, not stopped (2026-12-02) / 査読を求めない所の記録なし（止めずに知らせる）
   "repair_left",            // the tree's record still has a kind: repair finding (2026-10-11) / repair が残る
+  "results_checked",        // a PR of mutation results only, checked here against the results before it (2026-12-30, until 2027-01-11) / 結果だけの PR。門が前の結果と照らして通した
+  "results_comment",        // the check found no difference, but its line is not in a comment on the PR yet / 照らしは合ったが、その 1 行が PR のコメントにまだ無い
   "author_record",          // the record was written by the author, not a subagent or another session (2026-12-15) / 本人が書いた記録
   "allow_repair",           // landed knowing the repair (allow REPAIR) / repair を承知で着地した
   "admin_merge",            // `gh pr merge --admin`: past the branch protection; no word lets it through (2026-12-20) / 枝の保護を飛ばす合流。どの語でも通さない
@@ -706,6 +708,98 @@ export function reviewed(...keys: (string | null)[]): [Payload | null, string | 
   return [null, null];
 }
 
+// ---- a PR that only records mutation results / 変異試験の結果だけを書く PR ----
+
+//   Such a PR is a table a workflow wrote; a reviewer only compared its numbers with the ones before. The gate compares them itself
+//   (2026-12-30, the owner's decision, to be decided again after 2027-01-11: from then on a review record is needed as before).
+//   It can only add a pass: anything different, unread or late is stopped as a PR without a record /
+//   この PR は workflow が書いた表で、査読の係がしていたのは前の数との見比べだけだった。それを門が自分でする（2026-12-30、オーナーの決め。
+//   2027-01-11 を過ぎたら決め直すので、その後は前と同じく査読の記録が要る）。足すのは通す道だけで、違う・読めない・期限の後は、記録の無い PR として止める
+export const RESULTS_UNTIL = Date.parse("2027-01-12T00:00:00+09:00");
+const RESULTS_FILE = /^(\.[\w-]+\/ledger)\/mutation_results\.json$/u;
+type Results = { run: Payload; results: Map<string, string> };
+
+/** The results file's text, or null when it is not in the form the workflow writes / 結果の file の字。workflow が書く形でなければ null */
+export function parseResults(raw: string | null): Results | null {
+  let v: unknown;
+  try { v = JSON.parse(raw ?? ""); } catch { return null; }
+  if (!isDict(v) || !isDict(v.last_full_run) || !isDict(v.results)) return null;
+  if (Object.keys(v).some((k) => !["last_full_run", "results", "seconds"].includes(k))) return null;
+  const es = Object.entries(v.results);
+  return es.every((e): e is [string, string] => typeof e[1] === "string") ? { run: v.last_full_run, results: new Map(es) } : null;
+}
+
+/** What does not agree between the results before and now; empty = nothing. `ledger` is the target list of the commit the run was made on.
+ *  A larger number of targets alone is no difference: targets are added all the time /
+ *  前と今の結果の食い違い。空なら無し。`ledger` は、走行が当てた commit の的の一覧。的が増えただけでは食い違いとしない */
+export function resultProblems(was: Results, now: Results, ledger: unknown): string[] {
+  const out: string[] = [];
+  const words = [...now.results.values()], of = (w: string): number => words.filter((x) => x === w).length;
+  const n = now.run, red = of("red"), survived = of("survived"), equivalent = of("equivalent");
+  //   Every other word is a target that could not be judged (`not_judged:<why>`) / ほかの語はどれも、判定できなかった的（`not_judged:<理由>`）
+  const unjudged = words.length - red - survived - equivalent;
+  if (n.targets !== words.length || n.red !== red || n.survived !== survived || n.equivalent !== equivalent || n.not_judged !== unjudged) out.push("counts");
+  //   By number, not by key: the results' keys are made from a target's content, not taken from the ledger's `key` /
+  //   数で照らす。結果の鍵は的の中身から作った字で、台帳の `key` ではない
+  if (!Array.isArray(ledger) || !ledger.length || ledger.length !== words.length) out.push("targets");
+  if ([...now.results].some(([k, v]) => v !== "red" && was.results.get(k) !== v)) out.push("not_red");
+  if (unjudged > [...was.results.values()].filter((x) => !["red", "survived", "equivalent"].includes(x)).length) out.push("more_not_judged");
+  return out;
+}
+
+/** null: not a PR of results only, or past the day. Else what differs, and the line to be found on the PR /
+ *  null は、結果だけの PR でないか、期限の後。ほかは、食い違いと、PR に在るべき 1 行 */
+export function resultsCheck(cwd: unknown, sha: string, at: number): { base: string; problems: string[]; line: string } | null {
+  if (!(at < RESULTS_UNTIL)) return null;
+  const base = git(cwd, "symbolic-ref", "--short", "refs/remotes/origin/HEAD") || "origin/main";
+  const from = git(cwd, "merge-base", base, sha);
+  const raw = from ? git(cwd, "diff", "--raw", "--no-renames", "--no-abbrev", "--ignore-submodules=none", from, sha) : null;
+  //   One row, a changed plain file: an added, deleted or retyped file, or a second file, is not this kind of PR /
+  //   1 行だけ、ふつうの file の変更。足した・消した・種類を変えた file や、2 つ目の file が在れば、この種の PR ではない
+  const m = /^:100644 100644 [0-9a-f]{40} [0-9a-f]{40} M\t(\S+)$/u.exec(raw ?? "");
+  const dir = m && RESULTS_FILE.exec(m[1])?.[1];
+  if (!m || !dir) return null;
+  const show = (c: string, p: string): string | null => git(cwd, "show", `${c}:${p}`);
+  const was = parseResults(show(from!, m[1])), now = parseResults(show(sha, m[1]));
+  const ranOn = pyStr(now?.run.commit ?? "");
+  if (!was || !now || !/^[0-9a-f]{40}$/u.test(ranOn) || git(cwd, "merge-base", "--is-ancestor", ranOn, sha) === null) {
+    return { base, problems: ["unread"], line: "" };
+  }
+  let ledger: unknown = null;
+  try { ledger = JSON.parse(show(ranOn, `${dir}/mutations.json`) ?? ""); } catch { /* no list: "targets" / 一覧なしは targets */ }
+  const problems = resultProblems(was, now, ledger);
+  //   A run on an older commit than the results before does not replace them / 前の結果より古い commit の走行では、置き換えない
+  if (git(cwd, "merge-base", "--is-ancestor", pyStr(was.run.commit), ranOn) === null) problems.push("older_run");
+  //   The results before are the ones on the base now, not older ones / 前の結果は、いまの本線の物（古い物と比べない）
+  if (git(cwd, "rev-parse", `${base}:${m[1]}`) !== git(cwd, "rev-parse", `${from}:${m[1]}`)) problems.push("base_moved");
+  const pair = (k: string): string => `${pyStr(was.run[k])} -> ${pyStr(now.run[k])}`;
+  return { base, problems, line: `Mutation results check: HEAD ${sha}, results before ${from!.slice(0, 12)}, targets ${pair("targets")}, red ${pair("red")}, `
+    + `not judged ${pair("not_judged")}, differences 0` };
+}
+
+/** The seconds the last gh may take, from what the gate has used: the entry cuts a gate at 10 s and **a cut gate passes**, so 2 s are kept
+ *  for the answer. Whole seconds: a time limit with a fraction of a ms is refused. Under 1: too late to ask / 最後の gh に使える秒。入口は門を 10 秒で切り、**切られると通る**ので、答える分に 2 秒残す。端数の
+ *  ミリ秒は待ち時間として断られるので、秒は整数にする。1 に足りなければ、聞く時間が無い */
+function ghSeconds(started: number): number {
+  const left = Math.floor(8 - (performance.now() - started) / 1000);
+  return Math.min(4, left);
+}
+
+/** Is this line in a comment of the PR a workflow opened from this HEAD to this base? null: the PR is not that one, or cannot be read /
+ *  workflow がこの HEAD からこの土台へ開いた PR のコメントに、この 1 行が在るか。その PR でないか読めなければ null */
+function commented(cwd: unknown, cmd: string, sha: string, base: string, line: string, sec: number): boolean | null {
+  if (sec < 1) return null;
+  const sel = prSelector(cmd), repo = prRepo(cmd), at = repo ? ["-R", repo] : [];
+  try {
+    const r = pyRun(["gh", "pr", "view", ...(sel ? [sel] : []), ...at, "--json", "headRefOid,baseRefName,author,comments"],
+      cwd as string, sec);
+    const v = r.status === 0 ? JSON.parse(r.stdout) as Payload : null;
+    if (!isDict(v) || v.headRefOid !== sha || base !== `origin/${pyStr(v.baseRefName)}`) return null;
+    if (!isDict(v.author) || v.author.is_bot !== true || v.author.login !== "app/github-actions") return null;
+    return Array.isArray(v.comments) && v.comments.some((c) => isDict(c) && pyStr(c.body).split("\n").some((l) => l.trim() === line));
+  } catch { return null; }
+}
+
 // ---- the owner's words that allowed a merge / 合流を許したオーナーの言葉 ----
 
 //   gh runs under the owner's own name, so GitHub cannot say whether a merge was allowed, or by whom it was typed. The agent names the
@@ -895,6 +989,7 @@ function main(d: Payload): void {
 }
 
 function gate(d: Payload, event: unknown): void {
+  const started = performance.now();
   if (event !== "PreToolUse") { record(d, "skip", "not_applicable"); return; }
   if (d.tool_name !== "Bash") { record(d, "skip", "not_bash"); return; }
   const ti = d.tool_input;
@@ -1105,9 +1200,26 @@ function gate(d: Payload, event: unknown): void {
     emit({ plain: text("pr-guard.unreviewed_note", { gate: g, sha12: sha.slice(0, 12), review_dir: reviewDir() }) + said });
     return;
   }
+  //   **A PR of mutation results only: the gate's own check stands in for the record** (2026-12-30) /
+  //   **変異試験の結果だけの PR: 門の照らしが、記録の代わりになる**
+  const rc = g === "create" ? null : resultsCheck(cwd, sha, Date.now());
+  const told = rc && !rc.problems.length ? commented(cwd, cmd, sha, rc.base, rc.line, ghSeconds(started)) : null;
+  if (rc && told !== null) {
+    const row = { sha: sha.slice(0, 12), x_dir: top ? cut(top.slice(top.lastIndexOf("/") + 1), 40) : "", x_gate: g };
+    if (!told) {
+      record(d, "deny", "results_comment", row);
+      deny(text("pr-guard.results_comment", { gate: g, line: rc.line }));
+      return;
+    }
+    const said = approval(d, cmd, cwd, sha);
+    record(d, "pass", "results_checked", row);
+    if (said) emit({ note: { event: "PreToolUse", text: said } });
+    return;
+  }
+  const differs = !rc ? "" : rc.problems.join(",") || "pr_unread";
   record(d, "deny", "unreviewed", { sha: sha.slice(0, 12), key: (key || "").slice(0, 12), dir: reviewDir(),
-    x_dir: top ? cut(top.slice(top.lastIndexOf("/") + 1), 40) : "", x_gate: g });
-  deny(text("pr-guard.unreviewed", { gate: g, sha12: sha.slice(0, 12), key12: (key || "").slice(0, 12), review_dir: reviewDir(),
+    x_dir: top ? cut(top.slice(top.lastIndexOf("/") + 1), 40) : "", x_gate: g, x_results: differs });
+  deny((differs ? text("pr-guard.results_differ", { why: differs }) : "") + text("pr-guard.unreviewed", { gate: g, sha12: sha.slice(0, 12), key12: (key || "").slice(0, 12), review_dir: reviewDir(),
     key_or_sha: key || sha, sha, fpkey: key || "" }));
 }
 

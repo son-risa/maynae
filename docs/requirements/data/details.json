@@ -694,8 +694,8 @@
     "P-OOR-HUMAN",
     "P-OOR-SHELLTEXT"
    ],
-   "en": "pr-guard looks for a review record of the current contents before a landing (`gh pr ready`, `gh pr merge`, or a `gh pr create` that is not a draft); a draft needs no record. Without a record it stops the landing only where review is required: MAYNAE_REVIEW_REQUIRED=1, or `\"review\": {\"required\": true}` in the repo's maynae.json, or MAYNAE_REVIEW_DEFAULT=1 when the file says nothing. Elsewhere it prints a notice and lets it through. `allow NOREVIEW` outside quotes lets it through.",
-   "ja": "pr-guard は、着地（`gh pr ready`・`gh pr merge`・下書きでない `gh pr create`）の前に、今の中身を読んだ査読の記録があるかを見る。下書きは記録なしで通す。記録が無いとき止めるのは、査読を求める repo だけ（MAYNAE_REVIEW_REQUIRED=1、repo の maynae.json の `\"review\": {\"required\": true}`、file が何も言わないときの MAYNAE_REVIEW_DEFAULT=1）。ほかの repo では知らせを出して通す。引用の外の `allow NOREVIEW` で通る。"
+   "en": "pr-guard looks for a review record of the current contents before a landing (`gh pr ready`, `gh pr merge`, or a `gh pr create` that is not a draft); a draft needs no record. Without a record it stops the landing only where review is required: MAYNAE_REVIEW_REQUIRED=1, or `\"review\": {\"required\": true}` in the repo's maynae.json, or MAYNAE_REVIEW_DEFAULT=1 when the file says nothing. Elsewhere it prints a notice and lets it through. `allow NOREVIEW` outside quotes lets it through. A PR that changes only the mutation results file has its own way through until 2027-01-11 (RD-174).",
+   "ja": "pr-guard は、着地（`gh pr ready`・`gh pr merge`・下書きでない `gh pr create`）の前に、今の中身を読んだ査読の記録があるかを見る。下書きは記録なしで通す。記録が無いとき止めるのは、査読を求める repo だけ（MAYNAE_REVIEW_REQUIRED=1、repo の maynae.json の `\"review\": {\"required\": true}`、file が何も言わないときの MAYNAE_REVIEW_DEFAULT=1）。ほかの repo では知らせを出して通す。引用の外の `allow NOREVIEW` で通る。 変異試験の結果の file だけが変わる PR には、2027-01-11 まで別の通る道が在る（RD-174）。"
   },
   {
    "id": "RD-50",
@@ -2534,6 +2534,20 @@
    ],
    "id": "RD-173",
    "ja": "門が 10 秒で終わらないとき、門の受け口は出る前に、その門が残した子へ終わりの合図を送り、少し待って、まだ居る子だけを強く止める。ほかの門の止めは、その子の終わりを待たずに届く。"
+  },
+  {
+   "en": "Until 2027-01-11, pr-guard lets a `gh pr ready` or `gh pr merge` land without a review record when a workflow opened the PR, the only change is the mutation results file, the gate finds no difference from the results before, and the line of that check is in a comment on the PR. Without the line it stops and shows the line. More targets alone is not a difference. Wrong totals, a number of targets other than the ledger's, a target newly not red, more targets that could not be judged, newer results on the base or results there from a later commit, or a file or PR it cannot read in the time it has stop the landing as one without a record.",
+   "from": [
+    "gate:pr-guard",
+    "R-102",
+    "R-103",
+    "P-TOOLINPUT",
+    "P-CWD",
+    "P-HOSTTOOLS",
+    "P-GATETIMEOUT"
+   ],
+   "id": "RD-174",
+   "ja": "2027-01-11 まで、pr-guard は、workflow が開いた PR で、変わったのが変異試験の結果の file だけ、門が前の結果と照らして食い違いが無く、その照らしの 1 行が PR のコメントに在れば、査読の記録が無くても `gh pr ready` と `gh pr merge` を通す。1 行が無ければ止めて、貼る 1 行を見せる。的が増えただけでは食い違いとしない。数の合計が合わない・的の数が台帳と合わない・新しく赤でない的が在る・判定できない的が増えた・本線の結果が新しいか後の commit の物・持ち時間の中で file か PR を読めないときは、記録の無い着地として止める。"
   }
  ]
 }

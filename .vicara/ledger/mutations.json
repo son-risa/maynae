@@ -15371,5 +15371,341 @@
   "why": "置き場に書けないだけで門が落ち、門番の起動が断られる",
   "by": "maynae",
   "promise": "PRM-616"
+ },
+ {
+  "key": "86faf44acf804f8d",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "    if (!told) {",
+  "replace": "    if (false) {",
+  "expect_red": [
+   "TST-3163"
+  ],
+  "why": "照らしの結果が PR に残らないまま着地する",
+  "by": "maynae",
+  "promise": "PRM-618"
+ },
+ {
+  "key": "5d2bc4000572fc66",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "l.trim() === line",
+  "replace": "l.includes(line)",
+  "expect_red": [
+   "TST-3163"
+  ],
+  "why": "字の足された行や、別の行の一部を、照らしの行と読む",
+  "by": "maynae",
+  "promise": "PRM-618"
+ },
+ {
+  "key": "901b8cf9d49a9681",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "was.results.get(k) !== v)",
+  "replace": "true)",
+  "expect_red": [
+   "TST-3166"
+  ],
+  "why": "前からの赤でない的が 1 本在るだけで、毎回査読の係が要る",
+  "by": "maynae",
+  "promise": "PRM-618"
+ },
+ {
+  "key": "baf83f7822303ec2",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "!(at < RESULTS_UNTIL)",
+  "replace": "false",
+  "expect_red": [
+   "TST-3168"
+  ],
+  "why": "決めた期限の後も、査読なしで着地し続ける",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "569b2d9edcd1061a",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "M\\t(\\S+)$/u.exec(raw",
+  "replace": "M\\t(\\S+)/u.exec(raw",
+  "expect_red": [
+   "TST-3164"
+  ],
+  "why": "コードの混ざった PR が、結果だけの PR として査読なしで着地する",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "028cf5cc88426fa2",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "/^:100644 100644 ",
+  "replace": "/^:100644 \\d+ ",
+  "expect_red": [
+   "TST-3164"
+  ],
+  "why": "file の種類を変える PR が、結果だけの PR として着地する",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "5bd1b62aa4f6399d",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "  const rc = g === \"create\" ? null : ",
+  "replace": "  const rc = ",
+  "expect_red": [
+   "TST-3164"
+  ],
+  "why": "まだ無い PR のコメントを見に行き、下書きでない create に、できない手順を案内する",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "74bbe395c90a35ff",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "n.targets !== words.length || ",
+  "replace": "",
+  "expect_red": [
+   "TST-3165"
+  ],
+  "why": "的の数の合計の食い違いを見落とす",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "1760ca3c7313079b",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "n.red !== red || ",
+  "replace": "",
+  "expect_red": [
+   "TST-3165"
+  ],
+  "why": "赤の数の合計の食い違いを見落とす",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "32c69e1e6e84b1ad",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "n.survived !== survived || ",
+  "replace": "",
+  "expect_red": [
+   "TST-3165"
+  ],
+  "why": "見つけられなかった的の数の食い違いを見落とす",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "afecd9fb336833f9",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "n.equivalent !== equivalent || ",
+  "replace": "",
+  "expect_red": [
+   "TST-3165"
+  ],
+  "why": "同じ動きの的の数の食い違いを見落とす",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "3e088750eebf2165",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "n.not_judged !== unjudged",
+  "replace": "false",
+  "expect_red": [
+   "TST-3165"
+  ],
+  "why": "判定できない的の数の食い違いを見落とす",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "bb1668ff6c6cba52",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "!ledger.length || ",
+  "replace": "",
+  "expect_red": [
+   "TST-3165"
+  ],
+  "why": "的が 1 本も無い台帳と空の結果が、食い違い無しで着地する",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "e7bf1e1c8b13bf84",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "ledger.length !== words.length",
+  "replace": "false",
+  "expect_red": [
+   "TST-3165"
+  ],
+  "why": "一部の的しか当てていない結果が着地する",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "ed9bd5688e257123",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "out.push(\"not_red\")",
+  "replace": "void 0",
+  "expect_red": [
+   "TST-3165"
+  ],
+  "why": "新しく赤でなくなった的が、誰にも読まれずに着地する",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "c2c453951a7b6586",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "out.push(\"more_not_judged\")",
+  "replace": "void 0",
+  "expect_red": [
+   "TST-3165"
+  ],
+  "why": "判定できない的が増えたことが、持ち主に伝わらない",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "c19a8a32ad9bea38",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "problems.push(\"base_moved\")",
+  "replace": "void 0",
+  "expect_red": [
+   "TST-3165"
+  ],
+  "why": "本線の新しい結果を、古い結果で上書きする",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "219aac9ffae475a8",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "git(cwd, \"merge-base\", \"--is-ancestor\", ranOn, sha) === null",
+  "replace": "false",
+  "expect_red": [
+   "TST-3165"
+  ],
+  "why": "この枝の先祖でない commit の走行の結果が着地する",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "46936e996366b694",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "if (Object.keys(v).some((k) => ![\"last_full_run\", \"results\", \"seconds\"].includes(k))) return null;",
+  "replace": "",
+  "expect_red": [
+   "TST-3165"
+  ],
+  "why": "結果の file に足された知らない欄が、誰にも読まれずに着地する",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "af625d87d0bd8fde",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "v.headRefOid !== sha || ",
+  "replace": "",
+  "expect_red": [
+   "TST-3167"
+  ],
+  "why": "照らした commit と違う HEAD の PR が着地する",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "04ca14aad9134f7d",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": " || base !== `origin/${pyStr(v.baseRefName)}`",
+  "replace": "",
+  "expect_red": [
+   "TST-3167"
+  ],
+  "why": "照らした本線と違う枝への PR が着地する",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "cbc1c212beea6f85",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "v.author.is_bot !== true || ",
+  "replace": "",
+  "expect_red": [
+   "TST-3167"
+  ],
+  "why": "人の開いた PR が、workflow の PR として着地する",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "24602e0a67ef33d3",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": " || v.author.login !== \"app/github-actions\"",
+  "replace": "",
+  "expect_red": [
+   "TST-3167"
+  ],
+  "why": "別の道具の開いた PR が、workflow の PR として着地する",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "8b50efc7184d8812",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "\"--ignore-submodules=none\", ",
+  "replace": "",
+  "expect_red": [
+   "TST-3164"
+  ],
+  "why": "submodule の変更が混ざった PR が、結果だけの PR として着地する",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "de4d25b2ab6a6334",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "problems.push(\"older_run\")",
+  "replace": "void 0",
+  "expect_red": [
+   "TST-3165"
+  ],
+  "why": "古い走行の結果が、本線の新しい結果を上書きする",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "198d5a162f2e72b2",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "  if (sec < 1) return null;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-3169"
+  ],
+  "why": "残り時間が無いのに gh を呼び、門が切られて黙って通る",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "0cff176c072ed035",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "Math.min(4, left)",
+  "replace": "4",
+  "expect_red": [
+   "TST-3169"
+  ],
+  "why": "残り時間より長く gh を待ち、門が切られて黙って通る",
+  "by": "maynae",
+  "promise": "PRM-619"
+ },
+ {
+  "key": "e91d274b24d5259f",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "Math.floor(8 - (performance.now() - started) / 1000)",
+  "replace": "8 - (performance.now() - started) / 1000",
+  "expect_red": [
+   "TST-3169"
+  ],
+  "why": "残りの秒に端数が出ると gh を呼べず、正しい結果の PR まで止まる",
+  "by": "maynae",
+  "promise": "PRM-619"
  }
 ]

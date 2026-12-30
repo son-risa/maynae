@@ -63,6 +63,7 @@
     "開いた PR を枝で引く（gh pr list）",
     "Actions の走行を引く（gh run list・gh run view）",
     "PR の HEAD を引く（gh pr view）",
+    "変異試験の結果の PR の、開いた人・土台・コメントを読む（gh pr view）",
     "repo の情報を引く（gh api repos）"
    ],
    "auth": [
@@ -112,7 +113,7 @@
       "file": "packages/core/hooks/pr-guard.mts",
       "find": "const r = pyRun([\"gh\", \"pr\", \"view\", ...(sel ? [sel] : []), ...(repo ? [\"-R\", repo] : []), \"--json\", \"headRefOid\", \"-q\", \".headRefOid\"],"
      },
-     "at": "packages/core/hooks/pr-guard.mts:219"
+     "at": "packages/core/hooks/pr-guard.mts:221"
     }
    ],
    "outside": [],
@@ -349,7 +350,7 @@
       "file": "packages/core/hooks/pr-guard.mts",
       "find": "const r = spawnSync(\"node\", argv.slice(1) as string[], { encoding: \"utf8\", timeout: 5000, killSignal: \"SIGKILL\", stdio: [\"ignore\", \"pipe\", \"pipe\"],"
      },
-     "at": "packages/core/hooks/pr-guard.mts:359"
+     "at": "packages/core/hooks/pr-guard.mts:361"
     },
     {
      "entry": "node packages/core/bin/review-rounds.ts",
@@ -481,7 +482,7 @@
     "file": "packages/core/hooks/pr-guard.mts",
     "find": "const r = pyRun([\"gh\", \"pr\", \"view\", ...(sel ? [sel] : []), ...(repo ? [\"-R\", repo] : []), \"--json\", \"headRefOid\", \"-q\", \".headRefOid\"],"
    },
-   "tool": "packages/core/hooks/pr-guard.mts:219",
+   "tool": "packages/core/hooks/pr-guard.mts:221",
    "gate": "PR を着地させるとき",
    "external_gate": "本人の gh のログイン",
    "destination": "入らない",
@@ -635,6 +636,27 @@
    "destination": "入らない",
    "a_ops": [
     "R-044"
+   ],
+   "certainty": "確か",
+   "note": ""
+  },
+  {
+   "id": "XO-014",
+   "system": "X-02",
+   "system_name": "GitHub（gh の命令）",
+   "object": "PR を開いた人・土台・コメント",
+   "verb": "取得",
+   "tool_mark": {
+    "file": "packages/core/hooks/pr-guard.mts",
+    "find": "const r = pyRun([\"gh\", \"pr\", \"view\", ...(sel ? [sel] : []), ...at, \"--json\", \"headRefOid,baseRefName,author,comments\"],"
+   },
+   "tool": "packages/core/hooks/pr-guard.mts:794",
+   "gate": "変異試験の結果だけの PR を着地させるとき",
+   "external_gate": "本人の gh のログイン",
+   "destination": "入らない",
+   "a_ops": [
+    "R-102",
+    "R-103"
    ],
    "certainty": "確か",
    "note": ""
