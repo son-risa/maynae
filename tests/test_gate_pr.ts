@@ -1421,7 +1421,8 @@ function landResults(repo: string, head: string, pr: Row, cmd = "gh pr merge 5 -
   const view = { headRefOid: head, baseRefName: "main", author: { is_bot: true, login: "app/github-actions" }, comments: [], ...pr };
   const o = hook({ hook_event_name: "PreToolUse", tool_name: "Bash", cwd: repo, tool_input: { command: cmd } }, { ...ENV_PG,
     PATH: RBIN + ":" + process.env.PATH, FAKE_PR_HEAD: head, FAKE_ASKED: join(d, "asked"), FAKE_SLOW: slow, FAKE_PR: JSON.stringify(view), MAYNAE_REVIEW_DIR: join(d, "rv"), MAYNAE_GUARD_LOG: join(d, "g.jsonl"),
-    NODE_OPTIONS: `--import=${clock}` });
+    //   Added to what is there: vicara counts the passed branches with its own --import / 足す。前からの物を消すと、vicara が通った枝を数えられない
+    NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ""} --import=${clock}`.trim() });
   return { row: o.rows[o.rows.length - 1], last: lastRow(o), why: reasonOf(o.stdout) };
 }
 const lineIn = (why: string): string => why.split("\n").map((x) => x.trim()).find((x) => x.startsWith("Mutation results check: ")) ?? "";
