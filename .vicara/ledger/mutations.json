@@ -15695,5 +15695,17 @@
   "why": "残り時間より長く gh を待ち、門が切られて黙って通る",
   "by": "maynae",
   "promise": "PRM-619"
+ },
+ {
+  "key": "e91d274b24d5259f",
+  "file": "packages/core/hooks/pr-guard.mts",
+  "find": "Math.floor(8 - (performance.now() - started) / 1000)",
+  "replace": "8 - (performance.now() - started) / 1000",
+  "expect_red": [
+   "TST-3169"
+  ],
+  "why": "残りの秒に端数が出ると gh を呼べず、正しい結果の PR まで止まる",
+  "by": "maynae",
+  "promise": "PRM-619"
  }
 ]

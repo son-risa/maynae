@@ -1468,6 +1468,7 @@ test("pr-guard: **結果が前と食い違えば、理由を言って止める**
     const [r, head] = resultsRepo(o), g = landResults(r, head, {});
     assert.deepEqual([g.last, g.row.x_results], ["deny/unreviewed", want]);
     assert.ok(g.why.includes(`理由: \`${want}\``), g.why.slice(0, 200));
+    for (const w of want.split(",")) assert.ok(g.why.includes(` ${w}: `), `no words for ${w}`);
   }
 });
 test("pr-guard: **前と同じ赤でない的・本線のほかの file の新しい commit では、食い違いとしない**", () => {
@@ -1494,8 +1495,8 @@ test("pr-guard: **結果だけの PR の照らしは 2027-01-11 まで**。次�
 });
 test("pr-guard: **gh が遅くて門の持ち時間が足りないときは、コメントに 1 行が在っても査読の記録を求める**（切られて黙って通る前に止める）", () => {
   const [r, head] = resultsRepo(), comments = [{ body: lineIn(landResults(r, head, {}).why) }], cmd = "gh pr merge 5 --squash", day = "2026-12-30T10:00:00+09:00";
-  assert.equal(landResults(r, head, { comments }, cmd, day, 3000).last, "pass/results_checked");
-  //   Too late to ask; and asked with the seconds left (1.5), not with the full 4 / 聞く時間が無い回と、4 秒でなく残りの 1.5 秒だけ待つ回
+  for (const used of [3000, 4500.4]) assert.equal(landResults(r, head, { comments }, cmd, day, used).last, "pass/results_checked", String(used));
+  //   Too late to ask; and asked with the whole seconds left (1), not with the full 4 / 聞く時間が無い回と、4 秒でなく残りの 1 秒だけ待つ回
   for (const [used, slow] of [[7500, "0"], [6500, "2.5"]] as [number, string][]) {
     const g = landResults(r, head, { comments }, cmd, day, used, slow);
     assert.deepEqual([g.last, g.row.x_results], ["deny/unreviewed", "pr_unread"], String(used));
