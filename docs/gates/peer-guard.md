@@ -99,6 +99,7 @@ At the end of a turn (Stop):
 ## Where it records
 - Decision log `<state>/guard.jsonl`, with `subagent_type` and `name`.
 - `<state>/gate/<hash>.json`: gatekeeper verdicts and launched bodies per task.
+- `<state>/gate/<session hash>.<task hash>.presearch`: the lines found for a gatekeeper, under the beginning of its task. Those older than 10 minutes are deleted when a gatekeeper next starts.
 - `<state>/pending/<session>--<hash>.json`: review bodies returned per task (cleared by the clusterer or after one `self_merged` stop).
 - `<state>/relay/<hash>.json`: the tails of returned texts.
 - `<guard.jsonl>.unbacked/<session>.jsonl`: unbacked claims of observations.

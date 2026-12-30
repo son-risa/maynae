@@ -1264,6 +1264,19 @@ test("peer-guard: **条13: 体の始まりの行事が受け口につながっ�
   const r = child(join(HOOKS, "dispatch.mts"), { hook_event_name: "SubagentStart", session_id: "T-t13", cwd: T13, agent_id: "a1", agent_type: "maynae:gatekeeper" }, e);
   assert.ok(r.stdout.includes('"hookEventName":"SubagentStart"') && r.stdout.includes("letter.md:2: PR #4242"), `${r.stdout.slice(0, 300)} ${r.stderr.slice(0, 200)}`);
 });
+test("peer-guard: **条13: 門番でない体の起動では、課題文に鍵が在っても探さず、塊を置かない**", () => {
+  const e = own13("g-peer");
+  mkdirSync(e.MAYNAE_GATE_DIR!, { recursive: true });
+  t13("命題: PR #4242 の門は空の入力で止める", "maynae:peer", e);
+  assert.deepEqual(readdirSync(e.MAYNAE_GATE_DIR!).filter((n) => n.includes("presearch")), []);
+  assert.equal(begin13(e), "", "査読係の課題の塊が、次の門番に渡る");
+});
+test("peer-guard: **条13: 塊を置く folder が作れなくても、門は落ちずに起動を通し、判定の記録に presearch_failed を書く**", () => {
+  writeFileSync(join(T13, "not-a-dir"), "");
+  const e = own13(join("not-a-dir", "gate"));
+  assert.equal(t13("命題: PR #4242 の門は空の入力で止める", "maynae:gatekeeper", e)[1].trim(), "");
+  assert.ok(log13().includes("not_kept") && !log13().includes("hook_crashed"));
+});
 test("peer-guard: **条13: 鍵の無い課題文と、門番でない体の起動では、課題文を書き換えない**", () => {
   const g = g13();
   const l = log13();

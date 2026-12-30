@@ -26,7 +26,7 @@
 //   条11              a review round goes on only when the round counter says continue (`FOLLOWS:`); only the user lifts it
 //                     (`allow ROUND`, `ROUND off`). / 査読の巡は助言を見て続ける。抜けるのは利用者だけ。
 //   条12              a change review names the files to read first (`FIRST:`), pastes no diff and stays short. / 変更の査読の課題文の形。
-//   条13              before the gatekeeper runs, the records are searched by machine and added after the task. / 門番の前に記録を探して添える。
+//   条13              before the gatekeeper runs, the records are searched by machine; the lines found are handed over when it starts. / 記録を探して置き、門番が始まるときに渡す。
 //
 //   Fail closed: **a crash closes** under the event name the Python gate used (an empty event name reads as PreToolUse; Stop and
 //   SubagentStop block unless stop_hook_active). / 失敗方針は閉じる（行事名が空なら PreToolUse と読む）。

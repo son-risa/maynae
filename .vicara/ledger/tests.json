@@ -6714,5 +6714,13 @@
  "TST-3160": {
   "name": "peer-guard: **条13: 体の始まりの行事が受け口につながっていて、受け口を通しても門番に塊が届く**",
   "runner": "node"
+ },
+ "TST-3161": {
+  "name": "peer-guard: **条13: 門番でない体の起動では、課題文に鍵が在っても探さず、塊を置かない**",
+  "runner": "node"
+ },
+ "TST-3162": {
+  "name": "peer-guard: **条13: 塊を置く folder が作れなくても、門は落ちずに起動を通し、判定の記録に presearch_failed を書く**",
+  "runner": "node"
  }
 }

@@ -15347,5 +15347,29 @@
   "why": "体の始まりの行事が受け口に来ず、門番に何も渡らない",
   "by": "maynae",
   "promise": "PRM-617"
+ },
+ {
+  "key": "964aa10d3ebf250d",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "  } else if (bare(st) === GATE) {\n    const ps",
+  "replace": "  } else if (true) {\n    const ps",
+  "expect_red": [
+   "TST-3161"
+  ],
+  "why": "査読係の課題文でも探して塊を置き、次の門番に別の課題の塊が渡る",
+  "by": "maynae",
+  "promise": "PRM-616"
+ },
+ {
+  "key": "0ca8c4fb9188237d",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "path);\n    return true;\n  } catch { return false; }",
+  "replace": "path);\n    return true;\n  } catch (e) { throw e; }",
+  "expect_red": [
+   "TST-3162"
+  ],
+  "why": "置き場に書けないだけで門が落ち、門番の起動が断られる",
+  "by": "maynae",
+  "promise": "PRM-616"
  }
 ]

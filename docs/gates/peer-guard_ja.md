@@ -99,6 +99,7 @@
 ## 記録の置き場
 - 判定の記録 `<state>/guard.jsonl`。`subagent_type` と `name` の欄を付けます。
 - `<state>/gate/<hash>.json`: 課題ごとの門番の判定と、起こした体。
+- `<state>/gate/<会話のハッシュ>.<課題のハッシュ>.presearch`: 門番のために見つけた行。頭に課題文の始めが付きます。10 分より古い物は、次に門番が始まるときに消します。
 - `<state>/pending/<session>--<hash>.json`: 課題ごとに返ってきた査読の体（突き合わせの体が返るか、`self_merged` で 1 回止めると消します）。
 - `<state>/relay/<hash>.json`: 返ってきた本文の尾。
 - `<guard.jsonl>.unbacked/<session>.jsonl`: 裏づけの無い観測の主張。
