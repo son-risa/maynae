@@ -39,8 +39,8 @@ function withDir<T>(fn: (dir: string) => T): T {
 }
 
 /** Send one event to dispatch.mts; return [rc, stdout]. MAYNAE_HEARSAY_STOP=1 unless opt.env says otherwise: the tests below check how
- *  hearsay-guard stops, and by default three of its forms only tell (test (c0)) /
- *  受け口に行事を 1 つ流す。opt.env が言わなければ MAYNAE_HEARSAY_STOP=1: 下の試験は hearsay-guard の止め方を確かめ、既定では 3 つの形は知らせるだけ（試験 (c0)） */
+ *  hearsay-guard stops, and by default its forms only tell (test (c0)) /
+ *  受け口に行事を 1 つ流す。opt.env が言わなければ MAYNAE_HEARSAY_STOP=1: 下の試験は hearsay-guard の止め方を確かめ、既定ではどの形も知らせるだけ（試験 (c0)） */
 function run(event: string, state: string, kw: Row = {}, opt: { lang?: string; env?: Record<string, string> } = {}): [number, string] {
   const d = { hook_event_name: event, session_id: "smoke", transcript_path: join(state, "transcript.jsonl"), ...kw };
   const env = cleanEnv({ MAYNAE_STATE_DIR: state, MAYNAE_LANG: opt.lang ?? "ja", MAYNAE_HEARSAY_STOP: "1", ...(opt.env ?? {}) });

@@ -25,8 +25,8 @@ description: maynae is an open-source set of hooks (gates), subagents (bodies) a
   <h2 id="usecases">Use cases</h2>
   <div class="rh-grid rh-grid--3">
     <article class="rh-card">
-      <h3>Stop claims that go beyond what was checked</h3>
-      <p>The AI sometimes writes "there are no others" or "all passed" after seeing only part of the output. hearsay-guard stops a "none" or "all" that does not say where it looked. intent-guard checks that the AI looked at a test, a spec or a control before stating the intent of someone else's code.</p>
+      <h3>Find claims that go beyond what was checked</h3>
+      <p>The AI sometimes writes "there are no others" or "all passed" after seeing only part of the output. hearsay-guard finds a "none" or "all" that does not say where it looked and keeps it in the decision log (a setting makes it stop the turn). intent-guard checks that the AI looked at a test, a spec or a control before stating the intent of someone else's code.</p>
       <p class="rh-scope">Now.</p>
     </article>
     <article class="rh-card">

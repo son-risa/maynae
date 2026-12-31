@@ -2183,22 +2183,22 @@
     "ja": "外から届いた話（Web・人の助言）を、そのターンで何も走らせずに断定しているとき。",
     "en": "A claim from outside (the web, someone's advice) is stated as fact although nothing was run in the turn."
    },
-   "decision": "止める",
+   "decision": "記録だけ",
    "opener": {
     "who": "無し",
     "word": null,
-    "read_from": {
-     "ja": "確かめるか、断定を外して書き直せば通る。通す語は無い",
-     "en": "Passes once it is checked or the claim is rewritten. There is no word that lets it through"
-    }
+    "read_from": null
    },
    "at_mark": {
     "file": "packages/core/hooks/hearsay-guard.mts",
-    "find": "record(d, \"deny\", \"unverified_hearsay\", { runs: 0 });"
+    "find": "if (stopOrTell(d, \"unverified_hearsay\", { runs: 0 }"
    },
-   "at": "packages/core/hooks/hearsay-guard.mts:747",
-   "why": "hearsay-guard.mts:735 の deny unverified_hearsay を見た。stopOrTell（hearsay-guard.mts:573-582）は TELL_ONLY でない規則を止める",
-   "doubt": null
+   "at": "packages/core/hooks/hearsay-guard.mts:752",
+   "why": "hearsay-guard.mts の stopOrTell が、TELL_ONLY の規則を既定では note tell_only として記録するのを読んだ",
+   "doubt": {
+    "ja": "MAYNAE_HEARSAY_STOP=1 のときは止める。",
+    "en": "With MAYNAE_HEARSAY_STOP=1 it stops."
+   }
   },
   {
    "id": "R-055",
@@ -2226,22 +2226,22 @@
     "ja": "「全部通った」などの合格を、何本中いくつかの分母なしで断定しているとき。",
     "en": "A pass (\"all passed\") is stated without a denominator (how many out of how many)."
    },
-   "decision": "止める",
+   "decision": "記録だけ",
    "opener": {
     "who": "無し",
     "word": null,
-    "read_from": {
-     "ja": "確かめるか、断定を外して書き直せば通る。通す語は無い",
-     "en": "Passes once it is checked or the claim is rewritten. There is no word that lets it through"
-    }
+    "read_from": null
    },
    "at_mark": {
     "file": "packages/core/hooks/hearsay-guard.mts",
-    "find": "record(d, \"deny\", \"proxy_metric\", { line: cpSlice(pyStrip(line), 0, 80) });"
+    "find": "if (stopOrTell(d, \"proxy_metric\", {"
    },
-   "at": "packages/core/hooks/hearsay-guard.mts:713",
-   "why": "hearsay-guard.mts:706 の deny proxy_metric を見た。stopOrTell（hearsay-guard.mts:573-582）は TELL_ONLY でない規則を止める",
-   "doubt": null
+   "at": "packages/core/hooks/hearsay-guard.mts:718",
+   "why": "hearsay-guard.mts の stopOrTell が、TELL_ONLY の規則を既定では note tell_only として記録するのを読んだ",
+   "doubt": {
+    "ja": "MAYNAE_HEARSAY_STOP=1 のときは止める。",
+    "en": "With MAYNAE_HEARSAY_STOP=1 it stops."
+   }
   },
   {
    "id": "R-056",
@@ -2282,7 +2282,7 @@
     "file": "packages/core/hooks/hearsay-guard.mts",
     "find": "record(d, \"deny\", \"words_unreadable\", { why: e.message.slice(0, 200) });"
    },
-   "at": "packages/core/hooks/hearsay-guard.mts:664",
+   "at": "packages/core/hooks/hearsay-guard.mts:669",
    "why": "hearsay-guard.mts:661 の deny words_unreadable を見た。stopOrTell（hearsay-guard.mts:573-582）は TELL_ONLY でない規則を止める",
    "doubt": null
   },
@@ -2312,7 +2312,7 @@
     "ja": "一部の試験だけ走らせて全体が通ったように書く・切った出力のあとで「全部」「無い」と書く・どこを探したかを書かずに「無い」と書くとき。",
     "en": "Only some tests ran but the reply says all passed; or after cutting output it says \"all\" or \"none\"; or it says \"none\" without saying where it searched."
    },
-   "decision": "知らせる",
+   "decision": "記録だけ",
    "opener": {
     "who": "無し",
     "word": null,
@@ -2322,11 +2322,11 @@
     "file": "packages/core/hooks/hearsay-guard.mts",
     "find": "record(d, \"note\", rule, { ...extra, tell_only: true });"
    },
-   "at": "packages/core/hooks/hearsay-guard.mts:583",
-   "why": "hearsay-guard.mts:562 TELL_ONLY = partial_test_claim・truncated_claim・scope_unstated、580 で note tell_only を記録して知らせるのを読んだ",
+   "at": "packages/core/hooks/hearsay-guard.mts:588",
+   "why": "hearsay-guard.mts の stopOrTell が、TELL_ONLY の規則を既定では note tell_only として記録するのを読んだ",
    "doubt": {
-    "ja": "MAYNAE_HEARSAY_STOP=1 のときは、この 3 つも止める（hearsay-guard.mts:575）。",
-    "en": "With MAYNAE_HEARSAY_STOP=1 these three also stop (hearsay-guard.mts:575)."
+    "ja": "MAYNAE_HEARSAY_STOP=1 のときは止める。",
+    "en": "With MAYNAE_HEARSAY_STOP=1 it stops."
    }
   },
   {
@@ -2365,7 +2365,7 @@
     "file": "packages/core/hooks/hearsay-guard.mts",
     "find": "record(d, \"skip\", \"second_stop\", { msg_len: cpLen(lastMessage(d)) });"
    },
-   "at": "packages/core/hooks/hearsay-guard.mts:656",
+   "at": "packages/core/hooks/hearsay-guard.mts:661",
    "why": "hearsay-guard.mts:651-654 の skip second_stop を読んだ",
    "doubt": {
     "ja": "書き直した返事は判じない。2 度目の返事に同じ断定が残っても通る。",
@@ -2403,7 +2403,7 @@
     "file": "packages/core/hooks/hearsay-guard.mts",
     "find": "function remember(d: Payload): void {"
    },
-   "at": "packages/core/hooks/hearsay-guard.mts:598",
+   "at": "packages/core/hooks/hearsay-guard.mts:603",
    "why": "hearsay-guard.mts:646 で PostToolUse は remember だけ、595 の remember が帳面に書くのを読んだ。帳面に書けなくても道具は止めない（641）",
    "doubt": null
   },
@@ -2433,7 +2433,7 @@
     "ja": "返事が設計の意図を断定しているのに、そのターンで否定する側（反証）を 1 度も探していないとき。",
     "en": "The reply states a design intent as fact, but nothing was searched for evidence against it in the turn."
    },
-   "decision": "止める",
+   "decision": "記録だけ",
    "opener": {
     "who": "Claude が書ける",
     "word": "allow INTENT",
@@ -2444,13 +2444,13 @@
    },
    "at_mark": {
     "file": "packages/core/hooks/intent-guard.mts",
-    "find": "record(d, \"deny\", \"unprobed\", { word, probes: 0 });"
+    "find": "record(d, \"note\", \"unprobed\", {"
    },
-   "at": "packages/core/hooks/intent-guard.mts:220",
-   "why": "intent-guard.mts:214 で ALLOW を最後の返事の文に当て、216 hedged・217 probed が pass、219 が deny unprobed なのを読んだ",
+   "at": "packages/core/hooks/intent-guard.mts:225",
+   "why": "intent-guard.mts で ALLOW を最後の返事の文に当て、hedged・probed が pass、既定では note unprobed を記録して終わるのを読んだ",
    "doubt": {
-    "ja": "語は返事の中に書くので Claude が自分で書ける。",
-    "en": "The word is in the reply, so Claude can write it itself."
+    "ja": "MAYNAE_INTENT_STOP=1 のときは止める。語は返事の中に書くので Claude が自分で書ける。",
+    "en": "With MAYNAE_INTENT_STOP=1 it stops. The word is in the reply, so Claude can write it itself."
    }
   },
   {

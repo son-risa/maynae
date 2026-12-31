@@ -18,11 +18,11 @@ A subagent keeps its own notebook, apart from its parent's.
 The gate reads the last reply. In a Japanese reply it reads Japanese wordings; English words such as `none` or `all of them` count only when the reply is in English.
 
 Stops by default:
-- `proxy_metric` — a bold claim such as **all PASS** or **all green** (in Japanese: 全・すべて・全部 with PASS・緑・通過・合格・成功) with no "N of N" on the same line. A correction or a quotation is not stopped.
-- `unverified_hearsay` — the reply passes on something from outside ("from another session", "according to …", "外部から", "別セッション" and names in `MAYNAE_HEARSAY_SOURCES`) as fact, and this turn ran no command. A reply whose every such sentence ends with "… they said" passes.
 - `words_unreadable` — a words file named by `MAYNAE_WORDS_FILE` or a `gate-words.json` in the tree cannot be read. The gate stops instead of judging with fewer words.
 
 **Only logged by default** (the gate does not stop and shows nothing; set `MAYNAE_HEARSAY_STOP=1` to stop, or `MAYNAE_HEARSAY_TELL=1` to show a one-line notice):
+- `proxy_metric` — a bold claim such as **all PASS** or **all green** (in Japanese: 全・すべて・全部 with PASS・緑・通過・合格・成功) with no "N of N" on the same line. A correction or a quotation is not stopped.
+- `unverified_hearsay` — the reply passes on something from outside ("from another session", "according to …", "外部から", "別セッション" and names in `MAYNAE_HEARSAY_SOURCES`) as fact, and this turn ran no command. A reply whose every such sentence ends with "… they said" passes.
 - `truncated_claim` — this turn cut the output of a command (`| head`, `| tail`, `head -5`, `grep -m`, `--max-count`, `| sed -n 'A,Bp'`) and the reply says "none" or "all" without a range. A cut on a command that acts (`git push`, `git commit`, `gh pr create`, `npm install`, `mkdir` …) does not count, and neither does a cut that showed fewer lines than its limit, or picking one item into a variable (`f=$(ls -t | head -1)`).
 - `scope_unstated` — this turn searched (`grep`, `rg`, `find`, `ls`, `glob`) and the reply says "none" or "all" without saying where.
 - `partial_test_claim` — this turn ran some `test_*.py|js|ts|mts` files, the repository has more, and the reply says the tests passed without a scope ("these 2", "N of N").
@@ -38,7 +38,7 @@ A range counts as written when the reply has a path, words such as "the range I 
 ## Settings
 | Variable | Default | Meaning |
 |---|---|---|
-| `MAYNAE_HEARSAY_STOP` | not set | `1` makes `truncated_claim`, `scope_unstated` and `partial_test_claim` stop instead of only being logged. |
+| `MAYNAE_HEARSAY_STOP` | not set | `1` makes the logged-only findings stop the turn. |
 | `MAYNAE_HEARSAY_TELL` | not set | `1` shows those logged-only findings to the person as one line. |
 | `MAYNAE_HEARSAY_SOURCES` | not set | More names of outside sources, comma-separated, matched as plain text. |
 | `MAYNAE_WORDS_FILE` | not set | The product's words file. Its `count_nouns` add nouns read as a denominator and in "no … is left". |
@@ -78,5 +78,5 @@ A tree's own `gate-words.json` only makes the gate stop more: its `count_nouns` 
 - Whether the claim itself is true; it reads only the words.
 
 ## Where it records
-- Decision log `<state>/guard.jsonl`. Rules: `proxy_metric`, `unverified_hearsay`, `words_unreadable` (stopped); `truncated_claim`, `scope_unstated`, `partial_test_claim` (stopped, or a note row with `tell_only` by default); `hedged`, `ok` (passed); `second_stop`, `no_message`. Every Stop row keeps the reply's length, not its text.
+- Decision log `<state>/guard.jsonl`. Rules: `words_unreadable` (stopped); `proxy_metric`, `unverified_hearsay`, `truncated_claim`, `scope_unstated`, `partial_test_claim` (a note row with `tell_only` by default; stopped with `MAYNAE_HEARSAY_STOP=1`); `hedged`, `ok` (passed); `second_stop`, `no_message`. Every Stop row keeps the reply's length, not its text.
 - The turn's notebook: `<state>/hearsay/<session, transcript and agent id>.json`. It is removed when the Stop reads it.

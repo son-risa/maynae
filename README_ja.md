@@ -35,7 +35,7 @@ AI エージェントは、長い仕事の途中で、文で頼んだ作法を�
 
 ## 門（フック）
 
-- **`hearsay-guard.mts`**: Claude がターンを終えるときに動きます。外から来た話（別のセッション・子の体の報告）を確かめずに言い切った返事と、分母なしに「通った」と言った返事を止めます。次の 3 つの形は、既定では判定の記録に残すだけで、止めず、画面にも出しません: 出力を切った後（`| head` など）の「無い」「全部」、どこを探したかを書かない「無い」「全部」、試験の一部だけを走らせた「全部通った」。`MAYNAE_HEARSAY_STOP=1` でこれらも止め、`MAYNAE_HEARSAY_TELL=1` で止めずに画面に出します。範囲か断りを一言書けば通ります。
+- **`hearsay-guard.mts`**: Claude がターンを終えるときに動きます。確かめた範囲を超えた言い切りを 5 つの形で見つけ、既定では判定の記録に残すだけで、止めず、画面にも出しません: 外から来た話（別のセッション・子の体の報告）を確かめずに言い切った形、分母なしの「通った」、出力を切った後（`| head` など）の「無い」「全部」、どこを探したかを書かない「無い」「全部」、試験の一部だけを走らせた「全部通った」。`MAYNAE_HEARSAY_STOP=1` で止め、`MAYNAE_HEARSAY_TELL=1` で止めずに画面に出します。範囲か断りを一言書いた返事は数えません。
 - **`cut-note.mts`**: Bash の命令の最後が単純な `| head -N`・`| tail -N`・`| sed -n 'A,Bp'` のとき、同じ行を見せたうえで「[全体 57 行のうち 1〜5 行目を表示。6〜57 行目は見ていません]」のような 1 行を添える形に書き換えます。書き換えるのは権限の確認を省く形（`bypassPermissions`）のときだけです。ほかの形では、書き換えた命令に Claude Code が許可を求めてしまうので、書き換えずに道具の後に注記を添えます。ほかの切り方や、Grep・Glob の結果、`grep -r`・`rg` には、見せていない所・探していない所を一言添えます。何も止めません。
 - **`discard-guard.mts`**: `git checkout -- <道>`・`git restore`・`git reset --hard` が、commit していない作業を捨てるときに止めます。これらは黙って消すので、後から「捨てた」と「最初から無かった」の区別が付きません。命令の中の `allow DISCARD` で通ります（記録に残ります）。門が読むのは AI が書く命令の文なので、AI にも書けます。黙って捨てるのを防ぐ門で、捨てること自体を禁じる門ではありません。
 - **`stall-watch.mts`**: 返事の終わりのたびに、残っている仕事を動かす物が何も無いかを数えます（`: work add ID 文` で足し、`: work done ID` で閉じていない行があり、裏で走っている作業が 0 のとき）。段 0 は判定の記録に 1 行書くだけで、止めません。
@@ -47,7 +47,7 @@ AI エージェントは、長い仕事の途中で、文で頼んだ作法を�
 - **`push-guard.mts`**: 押してはいけない時の `git push` を止めます。マージ済みの枝への押し、Actions の run が走っている間の押し、下書きでない開いた PR がある枝に commit を溜めたままの押しが対象です。根の `maynae.json` に `"ci"` の鍵がある repo では、手元の CI が今の中身で通った印（`<state>/ci-local.json`）が無い押しも止めます。鍵が無ければ印は求めません。pull_request の走行を、その後に既定の枝が進んだのに `gh run rerun` で走り直すのも止めます。走り直しは古い merge の版を使い回すので、代わりに PR を閉じて開き直す手順を示します。
 - **`pr-guard.mts`**: 読んだ記録が無いままの着地（下書きでない `gh pr create`・`gh pr ready`・`gh pr merge`）を止めます。記録は `<state>/review/<中身の鍵>.json` で、止めたときに書き方を示します。下書きの PR は記録なしで立てられます。命令の中の `allow NOREVIEW` で通ります（判定の記録に残ります。AI にも書けます）。止めるのは査読を求めた所だけです: 根の `maynae.json` の `"review": {"required": true}`、または `MAYNAE_REVIEW_REQUIRED=1`（`0` で切り、file より先に効きます）。門を取り込む製品は `MAYNAE_REVIEW_DEFAULT=1` で既定を「止める」にできます（repo の `"required": false` はこれより先に効きます）。ほかでは止めずに知らせます。
 - **`npm-age-guard.mts`**: npm の出てからの待ち（`min-release-age`、3 日）を外す・短くする Bash の命令を止めます。環境変数 `npm_config_min_release_age`・`npm_config_before`、npm と npx の `--min-release-age`・`--before`、その設定の `npm config set|delete` が対象です。そのターンの人自身の発言に `allow NPM` があれば通ります（判定の記録に残ります）。
-- **`intent-guard.mts`**: 他人のコードの意図（「意図」「設計どおり」「上流のバグ」など）を最後の返事で言い切ったなら、同じターンで試験・仕様・対照を道具で見たことを求めます。言い分が正しいかは判じません。返事の中で「確かめていない」と書くか、返事の中の `allow INTENT` で通ります（どちらも判定の記録に残ります）。
+- **`intent-guard.mts`**: 他人のコードの意図（「意図」「設計どおり」「上流のバグ」など）を最後の返事で言い切ったなら、同じターンで試験・仕様・対照を道具で見たかを確かめます。言い分が正しいかは判じません。見ていない言い切りは、既定では記録に残すだけです（`MAYNAE_INTENT_STOP=1` で止めます）。返事の中で「確かめていない」と書くか、返事の中の `allow INTENT` で通ります（どちらも判定の記録に残ります）。
 - **`lang-guard.mts`**: `MAYNAE_REPLY_LANG=ja` のときだけ動きます。ターンの終わりに、そのターンで書いた文を全部読み、英語ならそのターンのうちに日本語でまとめ直させます。道具の合間の文が英語なら知らせ、次の道具を 1 回止めます。既定では何もしません。返事の中の `allow LANG` で通ります（記録に残ります）。
 - **`bell-guard.mts`**: 別の体やセッションへの長いメッセージ（`SendMessage`、既定 800 字、`MAYNAE_BELL_MAX`）を、中身の置き場（file の名前と末尾の語）を示さない限り止めます。中身は残る file に書き、メッセージは呼び鈴だけにします。
 - **`progress-note.mts`・`progress-guard.mts`**: 進み具合を聞かれたら、`progress-note` が `report-manners` の形で返すよう一言差し込みます。`progress-guard` は、1 行目に何を待っているか（「進めています。いまは○○を待っています」）が無いか、残り分数の表が無い返事を 1 回止めます。
@@ -114,7 +114,7 @@ maynae を独立した plugin として入れると、更新のたびに folder 
 ほかの設定（どれも任意）:
 
 - 置き場: `MAYNAE_GUARD_LOG`（判定の記録の file）、`MAYNAE_GATE_DIR` と `MAYNAE_REVIEW_DIR`（peer-guard の判定と査読の記録。既定は `<state>/gate` と `<state>/review`）、`MAYNAE_APPROVAL_DIR`（合流を許したオーナーの言葉。既定は `<state>/merge`）、`MAYNAE_SHELL_SNAPSHOTS`（cut-note が Claude Code の殻の写しを探す所）、`MAYNAE_HANDOFF_TOOL`（bell-guard が文で案内する便の器）、`MAYNAE_PLAIN_CORE`（plain-note を参照）。
-- 門の出し方と止め方: `MAYNAE_BRAND`（知らせの頭の名前。既定は `maynae`）、`MAYNAE_OBSERVE_GATES`（`終わりの日付:門,門`。日付までは名指しの門は止めずに、止めたはずの回を記録だけする。正しい日付が無ければ、どの門も止める）、`MAYNAE_REPLY_LANG_OBSERVE=1`（lang-guard は数えるだけ）、`MAYNAE_HEARSAY_STOP` と `MAYNAE_HEARSAY_TELL`（hearsay-guard を参照）。
+- 門の出し方と止め方: `MAYNAE_BRAND`（知らせの頭の名前。既定は `maynae`）、`MAYNAE_OBSERVE_GATES`（`終わりの日付:門,門`。日付までは名指しの門は止めずに、止めたはずの回を記録だけする。正しい日付が無ければ、どの門も止める）、`MAYNAE_REPLY_LANG_OBSERVE=1`（lang-guard は数えるだけ）、`MAYNAE_HEARSAY_STOP` と `MAYNAE_HEARSAY_TELL`（hearsay-guard を参照）、`MAYNAE_INTENT_STOP`（intent-guard を参照）。
 - peer-guard の上限: `MAYNAE_GATE_TTL_SEC`（門番の判定が効く秒。既定 21600）、`MAYNAE_TASK_MAX_CHARS`（既定 4000）、`MAYNAE_GATE_COST_KT`（既定 100）、`MAYNAE_PEER_TAIL_HOURS` と `MAYNAE_PEER_TAIL_MAX`（判定の記録をどこまで遡って読むか。既定 6 時間と 1 GiB）、`MAYNAE_AGENT_ROOTS`（体の file を確かめる置き場を足す）、`MAYNAE_REVIEW_UNNAMED_AGENTS`（review-recorder が `name` なしで受ける査読の体の名。既定 `peer,maynae:peer`）。
 - push-guard: `MAYNAE_PUSH_LOOKBACK`（遡って見るマージの数。既定 200）。
 - 試験だけが使う: `MAYNAE_STALL_TEST_THROW`、`MAYNAE_VM_FAKE`。

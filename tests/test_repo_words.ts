@@ -29,7 +29,7 @@ function cleanEnv(extra: Record<string, string>): NodeJS.ProcessEnv {
 function run(state: string, repo: string, event: string, kw: Record<string, unknown>, extra: Record<string, string> = {}): [string, Record<string, unknown>[]] {
   const d = { hook_event_name: event, session_id: "words", transcript_path: join(state, "t.jsonl"), cwd: repo, ...kw };
   const log = join(state, "g.jsonl");
-  const env = cleanEnv({ MAYNAE_STATE_DIR: state, MAYNAE_GUARD_LOG: log, MAYNAE_LANG: "ja", MAYNAE_HEARSAY_STOP: "1", HOME: state, ...extra });
+  const env = cleanEnv({ MAYNAE_STATE_DIR: state, MAYNAE_GUARD_LOG: log, MAYNAE_LANG: "ja", MAYNAE_HEARSAY_STOP: "1", MAYNAE_INTENT_STOP: "1", HOME: state, ...extra });
   const r = spawnSync(process.execPath, [DISPATCH], { input: JSON.stringify(d), encoding: "utf8", env, cwd: repo, timeout: 60_000 });
   let rows: Record<string, unknown>[] = [];
   try { rows = readFileSync(log, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)); } catch { /* none yet */ }

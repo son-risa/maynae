@@ -43,6 +43,9 @@ process.env.XDG_STATE_HOME = wk;
 process.env.MAYNAE_GUARD_LOG = LOG;
 process.env.MAYNAE_LANG = "ja";
 process.env.HOME = wk;
+//   By default the gate only counts (2026-12-31). The checks here judge the stop itself, so they turn it on; the default is checked at the end /
+//   既定では数えるだけ（2026-12-31）。ここの検査は止める判定そのものを見るので止めを入れる。既定は末尾の検査で見る
+process.env.MAYNAE_INTENT_STOP = "1";
 delete process.env.MAYNAE_OBSERVE;
 after(() => { rmSync(wk, { recursive: true, force: true }); });
 
@@ -159,4 +162,18 @@ test("intent-guard: **WebFetch で仕様の頁を読めば、探した跡にな�
   const other = { session_id: "T-ig-url2", transcript_path: "/x" };
   ig({ ...other, hook_event_name: "PostToolUse", tool_name: "WebFetch", tool_input: { url: "https://example.com/blog/news", prompt: "x" } });
   assert.ok(ig({ ...other, hook_event_name: "Stop", last_assistant_message: "これは上流のバグです。" }).includes("block"));
+});
+
+//   2026-12-31, the owner: of 2,546 stops by this gate and hearsay-guard, words of a correction followed 352 (14%) /
+//   2026-12-31、オーナー: この門と hearsay-guard が止めた 2,546 回のうち、後に訂正の語が出たのは 352 回（14%）
+test("intent-guard: **既定では止めず画面にも出さず、記録に残す。読めない語の file では今までどおり止める**", () => {
+  delete process.env.MAYNAE_INTENT_STOP;
+  try {
+    const out = ig({ hook_event_name: "Stop", session_id: "T-ig-count", transcript_path: "/x", last_assistant_message: "これは上流のバグです。" });
+    assert.equal(out, "");
+    const row = readFileSync(LOG, "utf8").trim().split("\n").map((l) => JSON.parse(l) as Record<string, unknown>).filter((r) => r.session === "T-ig-count").pop() ?? {};
+    assert.deepEqual([row.decision, row.rule, row.tell_only, row.word, row.probes], ["note", "unprobed", true, "上流のバグ", 0], JSON.stringify(row));
+    process.env.MAYNAE_WORDS_FILE = join(wk, "words-missing.json");
+    assert.ok(blocked("これは上流のバグです。"));
+  } finally { delete process.env.MAYNAE_WORDS_FILE; process.env.MAYNAE_INTENT_STOP = "1"; }
 });

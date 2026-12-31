@@ -18,11 +18,11 @@ subagent は、親とは別の控えを持ちます。
 門は最後の返事を読みます。日本語の返事では日本語の言い方を読みます。`none` や `all of them` のような英語の語は、返事が英語のときだけ数えます。
 
 ふだんから止めるもの:
-- `proxy_metric`: 太字の **全部 PASS**・**すべて緑** のような合格（全・すべて・全部 と PASS・緑・通過・合格・成功）を、同じ行に「N 本中 N 本」なしで書いたとき。訂正や引用は止めません。
-- `unverified_hearsay`: 外から届いた話（「外部から」「別セッションから」「〜によると」「〜とのこと」、`MAYNAE_HEARSAY_SOURCES` の名前）を事実として書き、このターンに命令を 1 回も走らせていないとき。そういう文がどれも「〜とのことです」「〜と言っています」で終わるなら通します。
 - `words_unreadable`: `MAYNAE_WORDS_FILE` の語の file か、木の中の `gate-words.json` が読めないとき。語が足りないまま判じず、止めます。
 
 **ふだんは記録だけのもの**（止めず、何も見せません。`MAYNAE_HEARSAY_STOP=1` で止め、`MAYNAE_HEARSAY_TELL=1` で 1 行の知らせを出します）:
+- `proxy_metric`: 太字の **全部 PASS**・**すべて緑** のような合格（全・すべて・全部 と PASS・緑・通過・合格・成功）を、同じ行に「N 本中 N 本」なしで書いたとき。訂正や引用は止めません。
+- `unverified_hearsay`: 外から届いた話（「外部から」「別セッションから」「〜によると」「〜とのこと」、`MAYNAE_HEARSAY_SOURCES` の名前）を事実として書き、このターンに命令を 1 回も走らせていないとき。そういう文がどれも「〜とのことです」「〜と言っています」で終わるなら通します。
 - `truncated_claim`: このターンに命令の出力を切り（`| head`・`| tail`・`head -5`・`grep -m`・`--max-count`・`| sed -n 'A,Bp'`）、返事が範囲なしで「無い」「全部」と書いたとき。何かをする命令（`git push`・`git commit`・`gh pr create`・`npm install`・`mkdir` など）の出力を切ったときは数えません。出力が上限より少なかったとき、1 つだけ変数に取るとき（`f=$(ls -t | head -1)`）も数えません。
 - `scope_unstated`: このターンに探し（`grep`・`rg`・`find`・`ls`・`glob`）、返事がどこを探したかを書かずに「無い」「全部」と書いたとき。
 - `partial_test_claim`: このターンに `test_*.py|js|ts|mts` の一部だけを走らせ、repo にはもっとあり、返事が範囲（「この 2 本では」「N 本中 N 本」）なしで試験が通ったと書いたとき。
@@ -38,7 +38,7 @@ subagent は、親とは別の控えを持ちます。
 ## 設定
 | 変数 | 既定 | 意味 |
 |---|---|---|
-| `MAYNAE_HEARSAY_STOP` | 無し | `1` にすると、`truncated_claim`・`scope_unstated`・`partial_test_claim` を記録だけでなく止めます。 |
+| `MAYNAE_HEARSAY_STOP` | 無し | `1` にすると、記録だけのものでもターンを止めます。 |
 | `MAYNAE_HEARSAY_TELL` | 無し | `1` にすると、記録だけのものを人に 1 行で見せます。 |
 | `MAYNAE_HEARSAY_SOURCES` | 無し | 外の出どころの名前を足します。カンマ区切りで、文字どおりに当てます。 |
 | `MAYNAE_WORDS_FILE` | 無し | 製品の語の file。その `count_nouns` は、分母の名詞と「○○はもう無い」の名詞に足されます。 |
@@ -80,5 +80,5 @@ subagent は、親とは別の控えを持ちます。
 - 言い切りそのものが正しいか。読むのは語だけ。
 
 ## 記録の置き場
-- 判定の記録 `<state>/guard.jsonl`。枝: `proxy_metric`・`unverified_hearsay`・`words_unreadable`（止めた）、`truncated_claim`・`scope_unstated`・`partial_test_claim`（止めた。ふだんは `tell_only` 付きの note の行）、`hedged`・`ok`（通した）、`second_stop`・`no_message`。Stop の行には返事の長さを残し、文は残しません。
+- 判定の記録 `<state>/guard.jsonl`。枝: `words_unreadable`（止めた）、`proxy_metric`・`unverified_hearsay`・`truncated_claim`・`scope_unstated`・`partial_test_claim`（ふだんは `tell_only` 付きの note の行。`MAYNAE_HEARSAY_STOP=1` なら止めた）、`hedged`・`ok`（通した）、`second_stop`・`no_message`。Stop の行には返事の長さを残し、文は残しません。
 - ターンの控え: `<state>/hearsay/<会話・記録・agent の id>.json`。Stop が読んだら消します。

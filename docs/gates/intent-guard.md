@@ -14,7 +14,7 @@ When a final reply states as fact what code was designed to do, it asks that som
 
 ## When it stops or tells
 - **Collecting** (PostToolUse): when a search tool's input (`command`, `pattern`, `path`, `file_path`, `query`, `glob`) contains `test`, `spec`, `__tests__`, `_test.`, `.test.`, `conftest`, `対照`, `ctrl_` or `baseline`, the turn is marked as "searched".
-- **Stops** (`unprobed`) the end of a turn when the last reply contains a design claim and the turn has no "searched" mark. The claim words are Japanese forms only: `上流の意図`, `上流のバグ`, `上流の欠陥`, `設計の意図`, `意図的に`, `設計どおり`, `設計上の`, `わざと…している`, `意図している`, `想定されている` and similar. An English reply does not match these words.
+- **Only logged by default** (`unprobed`; `MAYNAE_INTENT_STOP=1` makes it stop the end of the turn): the last reply contains a design claim and the turn has no "searched" mark. Nothing is shown. The claim words are Japanese forms only: `上流の意図`, `上流のバグ`, `上流の欠陥`, `設計の意図`, `意図的に`, `設計どおり`, `設計上の`, `わざと…している`, `意図している`, `想定されている` and similar. An English reply does not match these words.
 - **Stops** (`words_unreadable`) the end of a turn when the product's words file (`MAYNAE_WORDS_FILE`) is set but cannot be read, is missing, or lacks the `intent_control` list.
 - Passes and records `none` (no claim), `no_message`, `probed` (searched), `hedged` or `allow_intent`.
 
@@ -26,6 +26,7 @@ When a final reply states as fact what code was designed to do, it asks that som
 ## Settings
 | Variable | Default | Meaning |
 |---|---|---|
+| `MAYNAE_INTENT_STOP` | not set | `1` makes `unprobed` stop the turn instead of only being logged. |
 | `MAYNAE_WORDS_FILE` | (unset) | A product's words file. Its `intent_control` list adds words that count as "searched". A tree's own `gate-words.json` cannot add them. See README.md. |
 
 ## Example message
