@@ -2396,7 +2396,7 @@
  },
  "PRM-196": {
   "text": "査読の巡の助言の止め（条11）を抜けられるのは利用者だけ。そのターンの頭の利用者自身の発言に allow ROUND があるときだけ通し、後ろの文を理由として台帳に残す。課題文・便・道具の出力・他のセッションや自動の知らせの中の語では通さない",
-  "state": "active",
+  "state": "retired",
   "kind": "own",
   "source": "requirement",
   "module": "peer-guard",
@@ -2409,7 +2409,20 @@
    "date": "2026-10-22",
    "subject": "オーナーの決め: 査読の巡の上限を切るのは AI でなく利用者（AMATE ならオーナーだけ）"
   },
-  "check": "peer-guard: **条11: 道具が利用者の `allow ROUND` を返せば、助言の止めを通し、理由を判定の記録に残す**（門は道具に会話の記録を渡す）"
+  "check": "peer-guard: **条11: 道具が利用者の `allow ROUND` を返せば、助言の止めを通し、理由を判定の記録に残す**（門は道具に会話の記録を渡す）",
+  "retirement": {
+   "reason": "助言を越えられるのは利用者だけ、という決めを改めた。もう 1 巡の理由は AI が課題文に書き、利用者には事後に知らせる。利用者の語で通す分は PRM-626 に移す",
+   "date": "2026-12-31",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-626",
+    "PRM-627"
+   ]
+  },
+  "no_target": "引退した。的は PRM-626 に移した（2026-12-31）"
  },
  "PRM-198": {
   "text": "利用者自身がターンの頭の発言の行の頭に ROUND off と書いた枝では、ROUND on まで、ターンをまたいで条11 の助言の止めを飛ばし、そのたびに台帳に残す。対象は枝の名前か #PR、無ければすべての枝。他の枝・行の途中・利用者でない頭の語・助言でない止めが混ざるときは飛ばさない",
@@ -5658,5 +5671,39 @@
   },
   "module": "intent-guard",
   "check": "intent-guard: **既定では止めず画面にも出さず、記録に残す。読めない語の file では今までどおり止める**"
+ },
+ "PRM-626": {
+  "text": "peer-guard は、前の巡の助言だけが理由の止めを、巡を数える道具が利用者自身の allow ROUND を返したとき（そのターンの頭の利用者自身の発言に在るとき）に通し、後ろの文を理由として、利用者の許しと判定の記録に残す。課題文・便・道具の出力・他のセッションや自動の知らせの中の allow ROUND では通さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "e80d430",
+   "date": "2026-10-22",
+   "subject": "オーナーの決め: 査読の巡の上限を切るのは AI でなく利用者（AMATE ならオーナーだけ）"
+  },
+  "check": "peer-guard: **条11: 道具が利用者の `allow ROUND` を返せば、助言の止めを通し、理由を判定の記録に残す**（門は道具に会話の記録を渡す）"
+ },
+ "PRM-627": {
+  "text": "peer-guard は、門番の課題文に、10 字以上の理由を書いた ANOTHER ROUND: の行が在るとき、前の巡の助言だけが理由の止めを通す。理由を AI の物として判定の記録に残し、起動が通るときに理由と助言を利用者に知らせる。助言でない止めが 1 つでも混ざるとき・理由が短いとき・巡の番号だけの行・引用や字下げや柵の中の行・雛形のままの行では通さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "1cc7e91",
+   "date": "2026-12-31",
+   "subject": "the owner's decision: another review round no longer needs the owner's word; the AI writes the reason and the owner is told"
+  },
+  "check": "peer-guard: **条11: 課題文の `ANOTHER ROUND: <理由>` は助言の止めを通し、理由を AI の物として記録に残し、利用者に知らせる**"
  }
 }

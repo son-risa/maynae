@@ -207,7 +207,7 @@
       "file": "packages/core/hooks/peer-guard.mts",
       "find": "out = runText([\"ps\", \"-Ao\", \"comm\"], 10).stdout || \"\";"
      },
-     "at": "packages/core/hooks/peer-guard.mts:912"
+     "at": "packages/core/hooks/peer-guard.mts:937"
     },
     {
      "entry": "pgrep",
@@ -358,7 +358,7 @@
       "file": "packages/core/hooks/peer-guard.mts",
       "find": "const r = spawnSync(argv[0] as string, argv.slice(1) as string[], { timeout: timeoutSec * 1000, killSignal: \"SIGKILL\", env, ...(cwd ? { cwd } : {}),"
      },
-     "at": "packages/core/hooks/peer-guard.mts:488"
+     "at": "packages/core/hooks/peer-guard.mts:512"
     }
    ],
    "outside": [],
@@ -546,7 +546,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "out = runText([\"ps\", \"-Ao\", \"comm\"], 10).stdout || \"\";"
    },
-   "tool": "packages/core/hooks/peer-guard.mts:912",
+   "tool": "packages/core/hooks/peer-guard.mts:937",
    "gate": "会話の始めと終わり・重い命令",
    "external_gate": "なし",
    "destination": "<state>/vm/ に基準を控える",
@@ -630,7 +630,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "const r = spawnSync(argv[0] as string, argv.slice(1) as string[], { timeout: timeoutSec * 1000, killSignal: \"SIGKILL\", env, ...(cwd ? { cwd } : {}),"
    },
-   "tool": "packages/core/hooks/peer-guard.mts:488",
+   "tool": "packages/core/hooks/peer-guard.mts:512",
    "gate": "査読の巡を続けるとき",
    "external_gate": "なし",
    "destination": "入らない",
@@ -687,7 +687,7 @@
      "file": "packages/core/hooks/peer-guard.mts",
      "find": "export const HEAVY = [\"qemu-system\", \"vfkit\", \"colima\", \"podman\", \"OrbStack\", \"com.docker\", \"VirtualBox\", \"VBoxHeadless\"];"
     },
-    "at": "packages/core/hooks/peer-guard.mts:905",
+    "at": "packages/core/hooks/peer-guard.mts:930",
     "entry": "docker・VM の道具",
     "why": "ps の名を数えるだけで、呼ばない。"
    },

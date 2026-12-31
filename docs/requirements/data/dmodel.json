@@ -95,8 +95,8 @@
     }
    ],
    "at": [
-    "packages/core/hooks/peer-guard.mts:213",
-    "packages/core/hooks/peer-guard.mts:242"
+    "packages/core/hooks/peer-guard.mts:214",
+    "packages/core/hooks/peer-guard.mts:243"
    ],
    "writers": [
     "R-052"
@@ -133,8 +133,8 @@
     }
    ],
    "at": [
-    "packages/core/hooks/peer-guard.mts:202",
-    "packages/core/hooks/peer-guard.mts:646"
+    "packages/core/hooks/peer-guard.mts:203",
+    "packages/core/hooks/peer-guard.mts:670"
    ],
    "writers": [
     "R-050",
@@ -173,7 +173,7 @@
     }
    ],
    "at": [
-    "packages/core/hooks/peer-guard.mts:884"
+    "packages/core/hooks/peer-guard.mts:909"
    ],
    "writers": [
     "R-051"
@@ -206,7 +206,7 @@
     }
    ],
    "at": [
-    "packages/core/hooks/peer-guard.mts:427"
+    "packages/core/hooks/peer-guard.mts:451"
    ],
    "writers": [
     "R-051"
@@ -304,7 +304,7 @@
     }
    ],
    "at": [
-    "packages/core/hooks/peer-guard.mts:927"
+    "packages/core/hooks/peer-guard.mts:952"
    ],
    "writers": [
     "R-069"

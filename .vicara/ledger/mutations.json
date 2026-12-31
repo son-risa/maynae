@@ -8086,7 +8086,7 @@
   ],
   "why": "★ **助言でない止め（記録が無い・別の木）まで allow ROUND で通すと、打ち違えた鍵でも条 11 が何も見ずに抜ける**（2026-10-11、D-32 の B。maynaereview の査読の insurance 2）",
   "by": "skill",
-  "promise": "PRM-196"
+  "promise": "PRM-626"
  },
  {
   "key": "1ea513af525ae54f",
@@ -8098,7 +8098,7 @@
   ],
   "why": "★ **利用者の許しで通せないと、助言に従えない正当な事情でも輪が止まり、逃げ道を探される**（2026-10-11、D-32 の B。10-22 に利用者の発言から読む形へ）",
   "by": "skill",
-  "promise": "PRM-196"
+  "promise": "PRM-626"
  },
  {
   "key": "2cbade2ad3bb72cb",
@@ -8108,9 +8108,9 @@
   "expect_red": [
    "TST-1897"
   ],
-  "why": "★ **利用者の発言を見ずに許しと読むと、AI が巡の上限を自分で切れる**（2026-10-22、オーナー: 巡の上限を切るのは利用者。AMATE ならオーナーだけ）",
+  "why": "★ **利用者の発言を見ずに許しと読むと、利用者が書いていない許しが、利用者の物として記録に残る**（2026-10-22、オーナー。AI が理由を書いて進む道は別に在る: PRM-627）",
   "by": "skill",
-  "promise": "PRM-196"
+  "promise": "PRM-626"
  },
  {
   "key": "5a30ca9609a61f04",
@@ -8122,7 +8122,7 @@
   ],
   "why": "★ **会話の記録を道具に渡さないと、利用者が allow ROUND と書いても通らず、輪が止まったままになる**（2026-10-22、オーナー）",
   "by": "skill",
-  "promise": "PRM-196"
+  "promise": "PRM-626"
  },
  {
   "key": "c43bf75349cb4702",
@@ -15743,5 +15743,125 @@
   "why": "設定が無いときに止め続ける",
   "by": "maynae",
   "promise": "PRM-622"
+ },
+ {
+  "key": "92fed3f61611bb27",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "} else if (badR.length && allAdvice && again) {",
+  "replace": "} else if (badR.length && again) {",
+  "expect_red": [
+   "TST-3179"
+  ],
+  "why": "記録が無い・誤りがある、の止めまで、AI の書いた 1 行で通る",
+  "by": "maynae",
+  "promise": "PRM-627"
+ },
+ {
+  "key": "43d5f31b043d8dd4",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "export const ANOTHER_MIN = 10;",
+  "replace": "export const ANOTHER_MIN = 1;",
+  "expect_red": [
+   "TST-3179"
+  ],
+  "why": "「要る」とだけ書いて助言を越える",
+  "by": "maynae",
+  "promise": "PRM-627"
+ },
+ {
+  "key": "4bb6da78893935df",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "/^ANOTHER ROUND[:：]",
+  "replace": "/^(?:ANOTHER )?ROUND[:：]",
+  "expect_red": [
+   "TST-3179"
+  ],
+  "why": "巡の番号の行（`ROUND: 3 巡目…`）を理由と読み、知らないうちに助言を越える",
+  "by": "maynae",
+  "promise": "PRM-627"
+ },
+ {
+  "key": "29376b1d489b9488",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "        told = text(\"peer-guard.round_reported\"",
+  "replace": "        void text(\"peer-guard.round_reported\"",
+  "expect_red": [
+   "TST-3178"
+  ],
+  "why": "助言を越えて進んだことが、利用者に知らされない",
+  "by": "maynae",
+  "promise": "PRM-627"
+ },
+ {
+  "key": "f3338937cc6bc8a9",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "why: pySlice(again, 300), by: \"ai\"",
+  "replace": "why: pySlice(again, 300), by: \"user\"",
+  "expect_red": [
+   "TST-3178"
+  ],
+  "why": "AI の書いた理由が、利用者の許しとして記録に残る",
+  "by": "maynae",
+  "promise": "PRM-627"
+ },
+ {
+  "key": "5e3d53bd7186c018",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "ANOTHER_RE.exec(line)",
+  "replace": "ANOTHER_RE.exec(line.replace(/^[>\\s`]+/u, \"\"))",
+  "expect_red": [
+   "TST-3179"
+  ],
+  "why": "貼った前の便や例の中の行を理由と読み、助言を越える",
+  "by": "maynae",
+  "promise": "PRM-627"
+ },
+ {
+  "key": "d06f380fa96c6cb2",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "{ fence = mark[1]; continue; }",
+  "replace": "continue;",
+  "expect_red": [
+   "TST-3179"
+  ],
+  "why": "コードの柵の中の例を理由と読み、助言を越える",
+  "by": "maynae",
+  "promise": "PRM-627"
+ },
+ {
+  "key": "28e5b680aaa26101",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": ".replace(/<[^<>]*>/gu, \"\")",
+  "replace": "",
+  "expect_red": [
+   "TST-3179"
+  ],
+  "why": "門の文の形を写しただけの `<why it is needed>` で助言を越える",
+  "by": "maynae",
+  "promise": "PRM-627"
+ },
+ {
+  "key": "e2c9200736e79d1e",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "(why.match(/[\\p{L}\\p{N}]/gu) ?? [])",
+  "replace": "(why.trim())",
+  "expect_red": [
+   "TST-3179"
+  ],
+  "why": "点を並べただけの行を理由と読み、助言を越える",
+  "by": "maynae",
+  "promise": "PRM-627"
+ },
+ {
+  "key": "dadf8cf386c18516",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": " && (allAdvice || x[0] !== \"advice\")",
+  "replace": "",
+  "expect_red": [
+   "TST-3179"
+  ],
+  "why": "記録の誤りが在るのに、もう書いてある理由の行を足せと案内する",
+  "by": "maynae",
+  "promise": "PRM-627"
  }
 ]

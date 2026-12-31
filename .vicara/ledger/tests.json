@@ -6758,5 +6758,13 @@
  "TST-3173": {
   "name": "intent-guard: **既定では止めず画面にも出さず、記録に残す。読めない語の file では今までどおり止める**",
   "runner": "node"
+ },
+ "TST-3178": {
+  "name": "peer-guard: **条11: 課題文の `ANOTHER ROUND: <理由>` は助言の止めを通し、理由を AI の物として記録に残し、利用者に知らせる**",
+  "runner": "node"
+ },
+ "TST-3179": {
+  "name": "peer-guard: **条11: `ANOTHER ROUND:` は、理由が 10 字に足りないとき・巡の番号だけの行・助言でない止めが混ざるときは通さない**",
+  "runner": "node"
  }
 }

@@ -491,7 +491,7 @@
       "en": "Returning additionalContext when an agent starts (SubagentStart) gives that text to the agent. The input names the agent (agent_type) and the session (session_id), but holds neither the task text nor which launch it is.",
       "basis": [
         "observed: Claude Code 2.1.358, 2026-12-30: 25 of 25 agents started in auto mode read the text",
-        "code: packages/core/hooks/peer-guard.mts:546",
+        "code: packages/core/hooks/peer-guard.mts:570",
         "test: test_gate_peer.ts"
       ],
       "relies": [
@@ -743,7 +743,7 @@
       "en": "An agent definition's `tools:` only decides which tools it has, not what it may use them on. An empty `tools:` gives all tools. Built-in agents (such as Explore) have no definition file.",
       "basis": [
         "code: packages/core/hooks/body-guard.mts:9 (observed)",
-        "code: packages/core/hooks/peer-guard.mts:372"
+        "code: packages/core/hooks/peer-guard.mts:396"
       ],
       "relies": [
         "body-guard",

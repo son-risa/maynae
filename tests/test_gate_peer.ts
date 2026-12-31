@@ -1089,6 +1089,24 @@ test("peer-guard: **条11: `ROUND off` は、止めた巡のすべてが持つ�
   const { out } = own11("FOLLOWS: " + KO + "\nFOLLOWS: " + K2);
   assert.ok(out.includes("advises not to go on"), out.slice(0, 160));
 });
+//   `ANOTHER ROUND: <why>`: the AI writes the reason itself; the user is told (2026-12-31, the owner) / AI が理由を書いて進み、利用者に知らせる
+test("peer-guard: **条11: 課題文の `ANOTHER ROUND: <理由>` は助言の止めを通し、理由を AI の物として記録に残し、利用者に知らせる**", () => {
+  const { out, rows } = own11("FOLLOWS: " + K2 + "\nANOTHER ROUND: 守りの漏れを直したので、差分だけもう一度見る");
+  const said = JSON.parse(out) as Row;
+  const row = rows.find((r) => isRow(r, "pass", "round_reported"));
+  assert.ok(row && row.by === "ai" && String(row.why).includes("差分だけもう一度見る"), JSON.stringify(rows).slice(0, 300));
+  assert.ok(!out.includes("deny") && String(said.systemMessage).includes("差分だけもう一度見る") && String(said.systemMessage).includes("stop_stocktake"), out);
+});
+test("peer-guard: **条11: `ANOTHER ROUND:` は、理由が 10 字に足りないとき・巡の番号だけの行・助言でない止めが混ざるときは通さない**", () => {
+  const long = "ANOTHER ROUND: 前の便に書いてあった長い理由の文です";
+  for (const tail of ["> " + long, "    " + long, "`" + long + "`", "```\n" + long + "\n```", "~~~\n```\n" + long + "\n~~~",
+    "ANOTHER ROUND: <why it is needed>", "ANOTHER ROUND: <なぜもう 1 巡要るか>", "ANOTHER ROUND: ..............", "ANOTHER ROUND: 要る", "ANOTHER ROUND:\n理由は次の行に書いた長い文です", "ROUND: 3 巡目。守りの漏れを直した", "ANOTHER ROUND: 守りの漏れを直したので見る\nFOLLOWS: " + KNONE]) {
+    const { out, rows } = own11("FOLLOWS: " + K2 + "\n" + tail);
+    assert.ok(out.includes("deny") && !out.includes("systemMessage") && !rows.some((r) => isRow(r, "pass", "round_reported")), `${tail}: ${out.slice(0, 160)}`);
+    //   A stop the line cannot lift is shown first / この行で越えられない止めを先に見せる
+    assert.ok(rows.some((r) => isRow(r, "deny", tail.includes(KNONE) ? "round_no_record" : "round_advice")), `${tail}: ${JSON.stringify(rows).slice(0, 300)}`);
+  }
+});
 //   A core that fails (rc not 0, or empty) is not read as advice / 芯が落ちたら（rc が 0 でない・出力が空）、助言と読まずに止める
 const C11 = join(R11, "brokencore");
 const core11 = (js: string): void => {
