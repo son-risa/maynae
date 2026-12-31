@@ -23,8 +23,9 @@
 //   条8 (Post + Stop) a report that claims observations with no tool call in the decision log stops the turn. / 裏づけの無い申告を止める。
 //   条9               the clusterer gets the bodies' text, not a summary (the tail must be there). / 要約だけを渡させない（尾で見る）。
 //   条10 (Start+Stop) heavy runtimes started and left running stop the turn (`allow VM` passes). / 起こした実行系を止めずに終わらせない。
-//   条11              a review round goes on only when the round counter says continue (`FOLLOWS:`); only the user lifts it
-//                     (`allow ROUND`, `ROUND off`). / 査読の巡は助言を見て続ける。抜けるのは利用者だけ。
+//   条11              a review round goes on only when the round counter says continue (`FOLLOWS:`). Past the advice: the user's word
+//                     (`allow ROUND`, `ROUND off`), or a written reason (`ANOTHER ROUND:`), which the user is told. /
+//                     査読の巡は助言を見て続ける。助言を越えるのは、利用者の語か、理由の行（利用者に知らせる）。
 //   条12              a change review names the files to read first (`FIRST:`), pastes no diff and stays short. / 変更の査読の課題文の形。
 //   条13              before the gatekeeper runs, the records are searched by machine; the lines found are handed over when it starts. / 記録を探して置き、門番が始まるときに渡す。
 //
@@ -300,6 +301,29 @@ export const FOLLOWS_LINE = new RegExp(`${LS}[${PY_WS}>*\\-\`]*FOLLOWS[:：][^\\
 //   条11: `CAUSE: ci` says this round was started by CI going red after a round closed with 0 findings (2026-12-05, from a product's PR) /
 //   条11: `CAUSE: ci` は、指摘 0 で閉じた巡の後に CI の赤から始まった巡だという印
 export const CAUSE_CI_RE = new RegExp(`${LS}[${PY_WS}>*\\-\`]*CAUSE[:：]${S}*\`?ci\`?${S}*${LE}`, "iu");
+//   条11: `ANOTHER ROUND: <why>` goes past the advice, and the user is told (2026-12-31, the owner). The two words keep a round number
+//   (`ROUND: 2`) from reading as a reason / 条11: `ANOTHER ROUND: <なぜもう 1 巡要るか>` は助言を越えて進み、利用者に知らせる（2026-12-31、オーナー）。
+//   2 語にしたのは、巡の番号（`ROUND: 2`）を理由と読まないため
+//   **Read narrowly, because a hit lifts a stop**: only a line that begins with the words, outside a code fence. A quoted, indented or
+//   backquoted line is an example or someone else's text. A `<…>` left from the gate's own form is not a reason, and only letters and digits count /
+//   **当たると止めが外れるので、狭く読む**: 行の頭から書いた、コードの柵の外の行だけ。引用・字下げ・逆引用符の行は、例かほかの人の文。
+//   門の文の形のままの `<…>` は理由と数えず、字と数字だけを数える
+export const ANOTHER_RE = /^ANOTHER ROUND[:：](.*)$/u;
+export const ANOTHER_MIN = 10;
+export function anotherWhy(task: string): string {
+  let fence = "";
+  for (const line of task.split(/\r?\n/u)) {
+    const mark = /^[ \t]*(`{3,}|~{3,})(.*)$/u.exec(line);
+    if (fence) {
+      if (mark && mark[1].startsWith(fence) && !mark[2].trim()) fence = "";
+      continue;
+    }
+    if (mark) { fence = mark[1]; continue; }
+    const why = (ANOTHER_RE.exec(line)?.[1] ?? "").replace(/<[^<>]*>/gu, "");
+    if ((why.match(/[\p{L}\p{N}]/gu) ?? []).length >= ANOTHER_MIN) return why.trim();
+  }
+  return "";
+}
 //   The tree under review (2026-10-18, another project): looked up only when the cwd does not hold the record's sha / 査読の対象の木
 export const TREE_RE = new RegExp(`${LS}[${PY_WS}>*\\-\`]*TREE[:：]${S}*\`?([^\`${PY_WS}]+)\`?${S}*${LE}`, "u");
 //   条12: the mark of a change review, the FIRST line (capitals only), a pasted diff, the length / 条12: 変更の査読の印・FIRST の行・diff・字数
@@ -843,6 +867,7 @@ export const RULES = [
   "task_too_long",
   "round_other_tree",
   "round_problems",
+  "round_reported",
   "trace_undecidable",
   "self_merged",
   "stale",
@@ -1270,10 +1295,13 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
     }
   }
 
-  //   条11 — **a review round does not go on without reading the advice** (2026-10-11; one PR in another project took 7 rounds). **Only the
-  //   user lifts it** (2026-10-22, the user): `allow ROUND` or `ROUND off` in the user's own words, read by the tool from the transcript.
+  //   条11 — **a review round does not go on without reading the advice** (2026-10-11; one PR in another project took 7 rounds). **Past
+  //   the advice**: `allow ROUND` or `ROUND off` in the user's own words, read by the tool from the transcript (2026-10-22, the user), or a
+  //   reason in the task (`ANOTHER ROUND:`), told to the user when the launch passes (2026-12-31, the owner).
   //   **Only when the gatekeeper is launched**, before the cost exit below (otherwise it never runs) /
-  //   条11 — 査読の巡を、助言を見ずに続けさせない。**抜けるのは利用者だけ。** 門番の起動のときだけ、費用の出口より前で見る
+  //   条11 — 査読の巡を、助言を見ずに続けさせない。**助言を越えるのは、利用者の語か、課題文の理由の行（起動が通るときに利用者に知らせる）。**
+  //   門番の起動のときだけ、費用の出口より前で見る
+  let told: string | null = null;
   if (bare(st) === GATE) {
     const fk = [...ptext.matchAll(FOLLOWS_RE)].map((x) => x[1]);
     if (fk.length) {
@@ -1286,6 +1314,7 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
       const offs = badR.filter((x) => x[0] === "advice").map((x) => x[3]);
       const off = offs.length && offs.every((o) => !falsy(o)) ? offs[0] : null;
       const allAdvice = badR.every((x) => x[0] === "advice");
+      const again = anotherWhy(ptext);
       if (badR.length && badR.some((x) => x[0] === "core_missing")) {
         record(d, "note", "round_core_missing", { follows: fk, core: "missing" }, ti, st);
       //   allow ROUND passes only a stop by advice; the others say how to fix / allow ROUND で通すのは助言で止めたときだけ
@@ -1307,9 +1336,13 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
           return;
         }
         record(d, "pass", "round_cause_ci", { follows: fk, runs: ci.map((x) => x[1]) }, ti, st);
+      } else if (badR.length && allAdvice && again) {
+        record(d, "pass", "round_reported", { follows: fk, why: pySlice(again, 300), by: "ai", advice: badR.map((x) => x[1]) }, ti, st);
+        told = text("peer-guard.round_reported", { why: cut(again, 300), detail: pyJoinStr("\n  ", badR.map((x) => x[1])) });
       } else if (badR.length) {
         //   The names are written as literals (the checks cannot read a built name) / 名前は字面で書く
-        const i0 = rv.findIndex((x) => x[0] !== "continue");
+        //   A stop the reason line cannot lift is shown first / 理由の行で越えられない止めを先に見せる
+        const i0 = rv.findIndex((x) => x[0] !== "continue" && (allAdvice || x[0] !== "advice"));
         const k0 = fk[i0], info = rv[i0];
         const ex = { follows: fk, detail: info[1] };
         if (info[0] === "advice") {
@@ -1362,6 +1395,7 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
   //   条2 is **cut by cost** (cost was read before 条13) / 条2 は費用で切る
   if (cost !== null && cost < C.GATE_COST_KT) {
     record(d, "pass", "cheap", { cost_kt: cost, task_hash: taskH, material: found.length }, ti, st);
+    if (told !== null) emit({ tell: told });
     return;
   }
 
@@ -1458,6 +1492,7 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
 
   const l1 = pyGet(v, "launched");
   record(d, "pass", "verdict", { task_hash: h, bodies: limit, nth: pyLen(falsy(l1) ? [] : l1) }, ti, st);
+  if (told !== null) emit({ tell: told });
 }
 
 export { main };

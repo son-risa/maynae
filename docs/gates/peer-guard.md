@@ -42,6 +42,7 @@ At the end of a turn (Stop):
 ## How to get through
 - `allow VM` in Claude's final reply passes `vm_left` (the gate reads the reply, not the person's message). Logged as `allow_vm`.
 - `allow ROUND` or `ROUND off` written by the person passes a stop by round advice. The round counter tool reads these from the person's own words. Logged as `allow_round` / `round_off`.
+- A line in the gatekeeper's task that begins with `ANOTHER ROUND:` and gives a reason (10 letters or more) passes a stop by round advice as well. Quoted or indented lines, lines in a code fence and a `<…>` left unfilled do not count. Claude may write it without asking; the person is told the reason and the advice, and it is logged as `round_reported`. It does not lift the other stops (a missing record, problems, another tree, a failed tool).
 - The other rules have no word. Run the gatekeeper (twice) on the same task block, remove `name`, pass the full texts to the clusterer, or stop the runtime.
 
 ## Settings

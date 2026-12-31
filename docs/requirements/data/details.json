@@ -2550,6 +2550,24 @@
    ],
    "id": "RD-174",
    "ja": "2027-01-11 まで、pr-guard は、workflow が開いた PR で、変わったのが変異試験の結果の file だけ、門が前の結果と照らして食い違いが無く、その照らしの 1 行が PR のコメントに在れば、査読の記録が無くても `gh pr ready` と `gh pr merge` を通す。1 行が無ければ止めて、貼る 1 行を見せる。的が増えただけでは食い違いとしない。数の合計が合わない・的の数が台帳と合わない・新しく赤でない的が在る・判定できない的が増えた・本線の結果が新しいか後の commit の物・持ち時間の中で file か PR を読めないときは、記録の無い着地として止める。"
+  },
+  {
+   "en": "When peer-guard stops the gatekeeper only because the previous round's advice is not \"continue\", it lets the start through if the task has a line that begins with `ANOTHER ROUND:` and gives a reason of 10 letters or more. Quoted or indented lines, lines in a code fence and an unfilled `<…>` do not count. It writes the reason to the decision log as the AI's and, once the launch passes, tells the user the reason and the advice. The line does not lift a stop for any other reason.",
+   "from": [
+    "gate:peer-guard",
+    "P-AGENTTYPE",
+    "P-TOOLINPUT",
+    "P-BODYRESULT",
+    "P-AGENTID",
+    "P-PREDENY",
+    "P-STOPBLOCK",
+    "P-TRANSCRIPTPATH",
+    "P-TRANSCRIPTSHAPE",
+    "P-TRANSCRIPTWRITER",
+    "P-QUEUED"
+   ],
+   "id": "RD-175",
+   "ja": "前の巡の助言が「続けてよい」でないことだけで peer-guard が門番の起動を止めるとき、課題文に、行の頭から `ANOTHER ROUND:` と 10 字以上の理由を書いた行が在れば通す。引用や字下げの行・コードの柵の中・埋めていない `<…>` は数えない。理由を AI の物として判定の記録に残し、起動が通るときに、理由と前の巡の助言を利用者に知らせる。ほかの理由の止めは、この行では通らない。"
   }
  ]
 }
