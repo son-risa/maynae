@@ -217,8 +217,13 @@ function main(d: Payload): void {
   if (hedge) { record(d, "pass", "hedged", { probes: pyLen(probes), word, hedge: hedge[0] }); clear(tk); return; }
   if (!falsy(probes)) { record(d, "pass", "probed", { probes: pyLen(probes), word }); clear(tk); return; }
 
-  record(d, "deny", "unprobed", { word, probes: 0 });
+  //   **Counted, not stopped** (2026-12-31, the owner): of 2,546 stops by this gate and hearsay-guard, words of a correction followed 352
+  //   (14%). The judging does not change; MAYNAE_INTENT_STOP=1 stops as before (the tests use it) /
+  //   **止めずに数える**（2026-12-31、オーナー）。この門と hearsay-guard が止めた 2,546 回のうち、後に訂正の語が出たのは 352 回（14%）。判定は変えない。
+  //   MAYNAE_INTENT_STOP=1 なら前のとおり止める（試験が使う）
   clear(tk);
+  if (process.env.MAYNAE_INTENT_STOP !== "1") { record(d, "note", "unprobed", { word, probes: 0, tell_only: true }); return; }
+  record(d, "deny", "unprobed", { word, probes: 0 });
   emit({ block: text("intent-guard.unprobed", { word }) });
 }
 

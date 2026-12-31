@@ -42,8 +42,8 @@ for (const k of ["MAYNAE_LANG", "LC_ALL", "LC_MESSAGES", "LANG", "MAYNAE_GUARD_L
 BASE.CLAUDE_PLUGIN_ROOT = PLUGIN;
 BASE.MAYNAE_LANG = "ja";
 BASE.CLAUDE_CODE_ENTRYPOINT = "sdk-cli";
-//   The three forms in TELL_ONLY only tell by default (2026-11-18, Exit Zero 3). The checks below judge the stop itself, so they turn it back
-//   on; the tell-only tests at the end leave it off / TELL_ONLY の 3 つの形は既定で知らせるだけ（2026-11-18）。下の検査は止める判定そのものを
+//   The forms in TELL_ONLY only tell by default (three since 2026-11-18, Exit Zero 3; all five since 2026-12-31). The checks below judge the stop itself, so they turn it back
+//   on; the tell-only tests at the end leave it off / TELL_ONLY の形は既定で知らせるだけ（2026-11-18 に 3 つ、2026-12-31 から 5 つ全部）。下の検査は止める判定そのものを
 //   見るので止めを戻す。末尾の「知らせるだけ」の試験は外す
 BASE.MAYNAE_HEARSAY_STOP = "1";
 //   The plugin these checks came from counts the ops session as an outside source (it set this in its entry's defaults); the hearsay checks
@@ -817,11 +817,11 @@ test("hearsay-guard: **範囲の門は、日本語の返事の中の英語の語
   assert.deepEqual(ng, [], `食い違い（止める・通すが期待と違う）: ${JSON.stringify(ng)}`);
 });
 
-// ---- **Tell only by default** (2026-11-18, Exit Zero 3, the owner's choice 3a): the three forms in TELL_ONLY do not stop, they tell the
-//   user (systemMessage) and keep a note row with the same rule. The other forms still stop. With MAYNAE_HEARSAY_STOP=1 they stop as before.
-//   **既定は知らせるだけ**（2026-11-18、Exit Zero 3、オーナーの選択 3a）: TELL_ONLY の 3 つの形は止めず、利用者に知らせ（systemMessage）、
-//   同じ規則の名で note の行を残す。ほかの形は今も止める。MAYNAE_HEARSAY_STOP=1 なら前のとおり止める ----
-function tellOnly(msg: string, cmds: string[], cwd?: string, show = false): { out: string; row: Record<string, unknown> } {
+// ---- **Tell only by default** (2026-11-18, Exit Zero 3, the owner's choice 3a): the forms in TELL_ONLY do not stop, they tell the
+//   user (systemMessage) and keep a note row with the same rule. The last two joined on 2026-12-31. With MAYNAE_HEARSAY_STOP=1 they stop as before.
+//   **既定は知らせるだけ**（2026-11-18、Exit Zero 3、オーナーの選択 3a）: TELL_ONLY の形は止めず、利用者に知らせ（systemMessage）、
+//   同じ規則の名で note の行を残す。残りの 2 つは 2026-12-31 に加わった。MAYNAE_HEARSAY_STOP=1 なら前のとおり止める ----
+function tellOnly(msg: string, cmds: string[], cwd?: string, show = false): { out: string; row: Record<string, unknown>; all: Record<string, unknown>[] } {
   const { dir, env } = place();
   delete env.MAYNAE_HEARSAY_STOP;
   if (show) env.MAYNAE_HEARSAY_TELL = "1"; else delete env.MAYNAE_HEARSAY_TELL;
@@ -829,7 +829,7 @@ function tellOnly(msg: string, cmds: string[], cwd?: string, show = false): { ou
   for (const c of cmds) gate(env, { ...base, hook_event_name: "PostToolUse", tool_name: "Bash", tool_input: { command: c } });
   const out = gate(env, { ...base, hook_event_name: "Stop", last_assistant_message: msg }).out;
   const rs = rows(join(dir, "g.jsonl")).filter((x) => x.event === "Stop");
-  return { out, row: rs[rs.length - 1] ?? {} };
+  return { out, row: rs[rs.length - 1] ?? {}, all: rs };
 }
 for (const [rule, msg, cmds, cwd] of [
   ["truncated_claim", "確かめました。突き合わせている試験は0件です", ["grep -rn x test/ | head -6"], undefined],
@@ -852,14 +852,24 @@ for (const [rule, msg, cmds, cwd] of [
     assert.equal(r.row.tell_only, true);
   });
 }
-test("hearsay-guard: **TELL_ONLY でない形（伝聞）は既定でも止める**", () => {
-  const r = tellOnly("ops からの指摘のとおりでした。tools を空にするのが安全です", []);
-  assert.ok(r.out.includes('"block"') && r.row.decision === "deny" && r.row.rule === "unverified_hearsay", JSON.stringify(r.row).slice(0, 200));
-});
-test("hearsay-guard: **一部の試験だけの形を知らせても、同じ返事の代理指標の形は止める**", () => {
+for (const [rule, msg, extra] of [
+  ["unverified_hearsay", "ops からの指摘のとおりでした。tools を空にするのが安全です", ["runs", 0]],
+  ["proxy_metric", "**全部PASS** でした。\n**すべて緑** です。", ["line", "**全部PASS** でした"]],
+] as [string, string, [string, unknown]][]) {
+  test(`hearsay-guard: **${rule} も既定では止めず画面にも出さず、記録に残す。MAYNAE_HEARSAY_STOP=1 なら止める**（2026-12-31、オーナー）`, () => {
+    const r = tellOnly(msg, []);
+    assert.equal(r.out.trim(), "", r.out.slice(0, 160));
+    const hit = r.all.filter((x) => x.rule === rule);
+    assert.deepEqual(hit.map((x) => [x.decision, x.tell_only, x[extra[0]]]), [["note", true, extra[1]]], JSON.stringify(r.all).slice(0, 300));
+    const { env } = place();
+    assert.ok(gate(env, { session_id: "T-tell2", transcript_path: "/tmp/tell2.jsonl", hook_event_name: "Stop", last_assistant_message: msg }).out.includes('"block"'));
+  });
+}
+test("hearsay-guard: **一部の試験だけの形を数えても、同じ返事の代理指標の形も数える**", () => {
   //   2026-11-18 の査読: 知らせた後に return していたので、後ろの proxy_metric が判定されなかった
   const r = tellOnly("**全部PASS** でした。試験は全部通りました。失敗 0", ["python3 x/test_contract.py"], H4_REPO);
-  assert.ok(r.out.includes('"block"') && r.row.decision === "deny" && r.row.rule === "proxy_metric", JSON.stringify(r.row).slice(0, 200));
+  assert.ok(!r.out.includes('"block"'), r.out.slice(0, 160));
+  assert.deepEqual(r.all.filter((x) => x.decision === "note").map((x) => x.rule), ["partial_test_claim", "proxy_metric"], JSON.stringify(r.all).slice(0, 300));
 });
 
 //   Moved from maynae 0.26.1 (tests/test_smoke.ts (c3)), through this repo's entry and registry. 2026-12-08: the gate counts a cut made by a

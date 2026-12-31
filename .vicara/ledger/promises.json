@@ -796,7 +796,7 @@
  },
  "PRM-232": {
   "text": "範囲の断りの門（hearsay-guard）は、一部だけ走らせて全部と言う形（partial_test_claim）・切った出力で網羅を言う形（truncated_claim）・探した範囲を書かない形（scope_unstated）の 3 つを、直して測り直すまで止めずに記録に残す。判定は変えず、同じ規則の名で note の行に tell_only を付けて残す。画面には出さない（MAYNAE_HEARSAY_TELL=1 なら利用者に題を知らせる）。ほかの形は今も止める。MAYNAE_HEARSAY_STOP=1 なら 3 つも前のとおり止める",
-  "state": "active",
+  "state": "retired",
   "kind": "own",
   "source": "requirement",
   "module": "hearsay-guard",
@@ -810,7 +810,19 @@
    "date": "2026-11-19",
    "subject": "Exit Zero 3 の D: 3 つの形の知らせが画面に「Stop says」として出るのを、記録だけに替える（オーナーの選択 2。成績表は記録から数える）。PRM-229 の後継"
   },
-  "check": "hearsay-guard: **一部の試験だけの形を知らせても、同じ返事の代理指標の形は止める**"
+  "check": "hearsay-guard: **truncated_claim は既定では止めずに知らせる**",
+  "retirement": {
+   "reason": "残っていた 2 つの形（分母の無い合格・確かめていない外の話）も、止めずに記録するだけにした。「ほかの形は今も止める」が合わなくなった",
+   "date": "2026-12-31",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-621"
+   ]
+  },
+  "no_target": "引退した約束"
  },
  "PRM-261": {
   "text": "secret-guard は、grep の仲間（grep・egrep・fgrep・rg・ag）の探す語（-e・--regexp と、e で終わる旗の束の次の語）と読ませない指定（--exclude・--exclude-dir、rg の「!」の glob、ag の --ignore・--ignore-dir）を、読む file に数えない。含める glob と -f の file は数え、sed と awk には広げない",
@@ -5610,5 +5622,41 @@
    "subject": "takes over from PRM-586, which named vicara as the place the tool comes from; the workflow takes it from req-tools now"
   },
   "check": "CI: **1 日 1 回、前の緑の回から変わった的だけを選び、手で押したときは全部を選ぶ。決められなければ赤**"
+ },
+ "PRM-621": {
+  "text": "範囲の断りの門（hearsay-guard）は、言い切りの 5 つの形（partial_test_claim・truncated_claim・scope_unstated・proxy_metric・unverified_hearsay）を、止めずに記録に残す。判定は変えず、返事に在る形ごとに、同じ規則の名で note の行に tell_only を付けて残す。画面には出さない（MAYNAE_HEARSAY_TELL=1 なら利用者に題を知らせる）。MAYNAE_HEARSAY_STOP=1 なら 5 つとも止める。語の file が読めないときは止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "218030b",
+   "date": "2026-12-31",
+   "subject": "the owner's decision: of 2,546 stops by the two gates, words of a correction followed 352 (14%), so they only count"
+  },
+  "module": "hearsay-guard",
+  "check": "hearsay-guard: **unverified_hearsay も既定では止めず画面にも出さず、記録に残す。MAYNAE_HEARSAY_STOP=1 なら止める**（2026-12-31、オーナー）"
+ },
+ "PRM-622": {
+  "text": "intent-guard は、否定する側を探さずに意図を言い切った返事を、止めずに unprobed の note の行（tell_only）として記録に残し、画面には出さない。MAYNAE_INTENT_STOP=1 なら止める。語の file が読めないときは止める",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "spec": [
+   "D-22",
+   "D-06"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "218030b",
+   "date": "2026-12-31",
+   "subject": "the owner's decision: of 2,546 stops by the two gates, words of a correction followed 352 (14%), so they only count"
+  },
+  "module": "intent-guard",
+  "check": "intent-guard: **既定では止めず画面にも出さず、記録に残す。読めない語の file では今までどおり止める**"
  }
 }

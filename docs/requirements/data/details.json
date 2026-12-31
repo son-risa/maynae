@@ -960,8 +960,8 @@
     "P-STOPBLOCK",
     "P-STOPONCE"
    ],
-   "en": "When a line of the final reply asserts a pass in bold with \"all\" (**全/すべて/全部 … PASS/緑/通過/合格/成功**) and gives no count (such as \"12 本\" or \"12/12\"), hearsay-guard stops the turn and asks for the result in the form \"N of N\". A correction or a quotation in 「」 is not stopped.",
-   "ja": "最後の返事のある行が、太字で「全部」の合格（**全・すべて・全部 … PASS・緑・通過・合格・成功**）を言い切り、数（「12 本」「12/12」など）を書いていなければ、hearsay-guard はそのターンを止め、「N 本中 N 本」の形で書くよう求める。訂正の文や「」の中の引用は止めない。"
+   "en": "When a line of the final reply asserts a pass in bold with \"all\" (**全/すべて/全部 … PASS/緑/通過/合格/成功**) and gives no count (such as \"12 本\" or \"12/12\"), hearsay-guard records this as proxy_metric. By default it does not stop the turn (see the tell-only rule); with MAYNAE_HEARSAY_STOP=1 it stops and asks for the result in the form \"N of N\". A correction or a quotation in 「」 is not counted.",
+   "ja": "最後の返事のある行が、太字で「全部」の合格（**全・すべて・全部 … PASS・緑・通過・合格・成功**）を言い切り、数（「12 本」「12/12」など）を書いていなければ、hearsay-guard は proxy_metric として記録に残す。既定ではターンを止めない（知らせるだけの決まり）。MAYNAE_HEARSAY_STOP=1 なら止めて、「N 本中 N 本」の形で書くよう求める。訂正の文や「」の中の引用は数えない。"
   },
   {
    "id": "RD-66",
@@ -1096,10 +1096,11 @@
     "P-TRANSCRIPTSHAPE",
     "P-STOPBLOCK",
     "P-STOPONCE",
+    "ST-012",
     "ST-013"
    ],
-   "en": "For three forms (partial_test_claim, truncated_claim and scope_unstated) hearsay-guard does not stop the turn for now; it keeps the same judgment and writes a note row with tell_only under the same rule name. Nothing is shown on screen unless MAYNAE_HEARSAY_TELL=1, which tells the user the title. Other forms still stop, even in the same reply. With MAYNAE_HEARSAY_STOP=1 these three forms stop as well.",
-   "ja": "hearsay-guard は、3 つの形（partial_test_claim・truncated_claim・scope_unstated）では当面ターンを止めない。判定は変えず、同じ規則の名で tell_only を付けた note の行を判定の記録に残す。画面には出さない。MAYNAE_HEARSAY_TELL=1 なら利用者に題を知らせる。ほかの形は、同じ返事の中でも今までどおり止める。MAYNAE_HEARSAY_STOP=1 なら、この 3 つも止める。"
+   "en": "hearsay-guard does not stop the turn for any of its five forms of a claim (partial_test_claim, truncated_claim, scope_unstated, proxy_metric and unverified_hearsay); it keeps the same judgment and writes a note row with tell_only under the same rule name, for each form the reply has. Nothing is shown on screen unless MAYNAE_HEARSAY_TELL=1, which tells the user the title. With MAYNAE_HEARSAY_STOP=1 the five forms stop the turn. A words file that cannot be read still stops it.",
+   "ja": "hearsay-guard は、言い切りの 5 つの形（partial_test_claim・truncated_claim・scope_unstated・proxy_metric・unverified_hearsay）のどれでもターンを止めない。判定は変えず、返事に在る形ごとに、同じ規則の名で tell_only を付けた note の行を判定の記録に残す。画面には出さない。MAYNAE_HEARSAY_TELL=1 なら利用者に題を知らせる。MAYNAE_HEARSAY_STOP=1 なら、5 つの形でターンを止める。語の file が読めないときは、今までどおり止める。"
   },
   {
    "id": "RD-76",
@@ -1158,10 +1159,11 @@
     "P-TRANSCRIPTPATH",
     "P-TRANSCRIPTSHAPE",
     "P-STOPBLOCK",
-    "P-STOPONCE"
+    "P-STOPONCE",
+    "ST-064"
    ],
-   "en": "When the final reply states the intent of code as a fact (\"上流のバグ\", \"設計の意図\", \"意図的に\", \"設計どおり\", \"想定されている\" …), intent-guard stops the turn unless, in the same turn, a search tool's input named a test, a spec or a control (test, spec, 対照, baseline …). Saying in the reply that it was not checked (\"確かめていない\", \"推測\" …) or writing `allow INTENT` lets it through; both are recorded. Whether the claim is right is not judged. Each time a search tool runs, input that names a test, a spec or a control is noted in the turn's notebook.",
-   "ja": "最後の返事でコードの意図を事実として言い切った（「上流のバグ」「設計の意図」「意図的に」「設計どおり」「想定されている」など）のに、同じターンで探す道具の入力に試験・仕様・対照（test・spec・対照・baseline など）が出ていなければ、intent-guard はそのターンを止める。返事に「確かめていない」「推測」などと断るか、`allow INTENT` と書けば通し、どちらも記録に残す。言い切りが正しいかは判定しない。探す道具が走るたびに、試験・仕様・対照に当たる入力をそのターンの帳面に控える。"
+   "en": "When the final reply states the intent of code as a fact (\"上流のバグ\", \"設計の意図\", \"意図的に\", \"設計どおり\", \"想定されている\" …), intent-guard records it as unprobed unless, in the same turn, a search tool's input named a test, a spec or a control (test, spec, 対照, baseline …). By default it does not stop the turn and shows nothing; with MAYNAE_INTENT_STOP=1 it stops. Saying in the reply that it was not checked (\"確かめていない\", \"推測\" …) or writing `allow INTENT` lets it through; both are recorded. Whether the claim is right is not judged. Each time a search tool runs, input that names a test, a spec or a control is noted in the turn's notebook.",
+   "ja": "最後の返事でコードの意図を事実として言い切った（「上流のバグ」「設計の意図」「意図的に」「設計どおり」「想定されている」など）のに、同じターンで探す道具の入力に試験・仕様・対照（test・spec・対照・baseline など）が出ていなければ、intent-guard は unprobed として記録に残す。既定ではターンを止めず、画面にも出さない。MAYNAE_INTENT_STOP=1 なら止める。返事に「確かめていない」「推測」などと断るか、`allow INTENT` と書けば通し、どちらも記録に残す。言い切りが正しいかは判定しない。探す道具が走るたびに、試験・仕様・対照に当たる入力をそのターンの帳面に控える。"
   },
   {
    "id": "RD-80",
@@ -2223,8 +2225,8 @@
     "P-STOPONCE",
     "ST-011"
    ],
-   "en": "hearsay-guard stops a reply that states a claim from outside as fact when no command was run in the turn. It does not stop when the reply presents it as what someone said. Names listed in MAYNAE_HEARSAY_SOURCES (comma-separated) also count as sources and are matched as plain text, not as patterns.",
-   "ja": "hearsay-guard は、ターンの中で命令を走らせずに、外から届いた話を事実として言い切った返事を止める。出どころを人の話として書けば止めない。MAYNAE_HEARSAY_SOURCES（コンマ区切り）に挙げた名も出どころに数え、型でなく字のまま当てる。"
+   "en": "hearsay-guard records, as unverified_hearsay, a reply that states a claim from outside as fact when no command was run in the turn. By default it does not stop the turn (see the tell-only rule); with MAYNAE_HEARSAY_STOP=1 it stops. It does not count when the reply presents it as what someone said. Names listed in MAYNAE_HEARSAY_SOURCES (comma-separated) also count as sources and are matched as plain text, not as patterns.",
+   "ja": "hearsay-guard は、ターンの中で命令を走らせずに、外から届いた話を事実として言い切った返事を unverified_hearsay として記録に残す。既定ではターンを止めない（知らせるだけの決まり）。MAYNAE_HEARSAY_STOP=1 なら止める。出どころを人の話として書けば数えない。MAYNAE_HEARSAY_SOURCES（コンマ区切り）に挙げた名も出どころに数え、型でなく字のまま当てる。"
   },
   {
    "id": "RD-150",

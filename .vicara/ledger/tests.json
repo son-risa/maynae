@@ -563,10 +563,6 @@
   "name": "hearsay-guard: **partial_test_claim は既定では止めずに知らせる**",
   "runner": "node"
  },
- "TST-1334": {
-  "name": "hearsay-guard: **一部の試験だけの形を知らせても、同じ返事の代理指標の形は止める**",
-  "runner": "node"
- },
  "TST-1343": {
   "name": "hearsay-guard: hearsay（D）: **「範囲:」で始まる行があれば、範囲を書いたと読む**",
   "runner": "node"
@@ -3529,10 +3525,6 @@
  },
  "TST-2346": {
   "name": "hearsay-guard: **partial_test_claim は既定では画面に出さず、記録だけに残す**（2026-11-19、オーナーの選択 2）",
-  "runner": "node"
- },
- "TST-2347": {
-  "name": "hearsay-guard: **TELL_ONLY でない形（伝聞）は既定でも止める**",
   "runner": "node"
  },
  "TST-2348": {
@@ -6749,6 +6741,22 @@
  },
  "TST-3169": {
   "name": "pr-guard: **gh が遅くて門の持ち時間が足りないときは、コメントに 1 行が在っても査読の記録を求める**（切られて黙って通る前に止める）",
+  "runner": "node"
+ },
+ "TST-3170": {
+  "name": "hearsay-guard: **unverified_hearsay も既定では止めず画面にも出さず、記録に残す。MAYNAE_HEARSAY_STOP=1 なら止める**（2026-12-31、オーナー）",
+  "runner": "node"
+ },
+ "TST-3171": {
+  "name": "hearsay-guard: **proxy_metric も既定では止めず画面にも出さず、記録に残す。MAYNAE_HEARSAY_STOP=1 なら止める**（2026-12-31、オーナー）",
+  "runner": "node"
+ },
+ "TST-3172": {
+  "name": "hearsay-guard: **一部の試験だけの形を数えても、同じ返事の代理指標の形も数える**",
+  "runner": "node"
+ },
+ "TST-3173": {
+  "name": "intent-guard: **既定では止めず画面にも出さず、記録に残す。読めない語の file では今までどおり止める**",
   "runner": "node"
  }
 }

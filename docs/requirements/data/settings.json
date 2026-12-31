@@ -228,16 +228,16 @@
    "who": "利用者",
    "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
    "kind": "core",
-   "default": "無し（3 つの規則は知らせるだけ）",
+   "default": "無し（どの規則も記録だけ）",
    "effect": {
-    "ja": "\"1\" のとき、範囲の断りの 3 つの規則（一部の試験・切った出力・探した所の無い「無い」）も止める。",
-    "en": "With \"1\", the three scope rules (partial tests, cut output, \"none\" without where) also stop."
+    "ja": "\"1\" のとき、hearsay-guard の 5 つの規則（一部の試験・切った出力・探した所の無い「無い」・分母の無い合格・確かめていない外の話）がターンを止める。",
+    "en": "With \"1\", the five rules of hearsay-guard (partial tests, cut output, \"none\" without where, a pass without a denominator, an unchecked claim from outside) stop the turn."
    },
    "reader_mark": {
     "file": "packages/core/hooks/hearsay-guard.mts",
     "find": "function stopOrTell(d: Payload, rule: string, extra: Record<string, unknown>, reason: string): boolean {"
    },
-   "reader": "packages/core/hooks/hearsay-guard.mts:577",
+   "reader": "packages/core/hooks/hearsay-guard.mts:582",
    "parent": null
   },
   {
@@ -257,7 +257,7 @@
     "file": "packages/core/hooks/hearsay-guard.mts",
     "find": "if (process.env.MAYNAE_HEARSAY_TELL === \"1\") emit("
    },
-   "reader": "packages/core/hooks/hearsay-guard.mts:758",
+   "reader": "packages/core/hooks/hearsay-guard.mts:761",
    "parent": null
   },
   {
@@ -1259,6 +1259,26 @@
    },
    "reader": "adapters/claude-code/hooks/dispatch.mts:73",
    "parent": null
+  },
+  {
+   "id": "ST-064",
+   "name": "env:MAYNAE_INTENT_STOP",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す。data/env-defaults.json に書けば開き直しは要らない）",
+   "kind": "core",
+   "default": "無し（記録だけ）",
+   "effect": {
+    "ja": "\"1\" のとき、反証を探さない意図の断定で intent-guard がターンを止める。",
+    "en": "With \"1\", intent-guard stops the turn on a claim of intent made without looking for evidence against it."
+   },
+   "reader_mark": {
+    "file": "packages/core/hooks/intent-guard.mts",
+    "find": "  if (process.env.MAYNAE_INTENT_STOP !== \"1\") {"
+   },
+   "reader": "packages/core/hooks/intent-guard.mts:225",
+   "parent": null
   }
  ],
  "SCL": {
@@ -1527,6 +1547,11 @@
   "ST-063": {
    "c": "④土台",
    "s": "確か"
+  },
+  "ST-064": {
+   "c": "①入口",
+   "s": "確か",
+   "n": 1
   }
  },
  "GN": {
@@ -1552,13 +1577,13 @@
   },
   "ST-012": {
    "n": "env:MAYNAE_HEARSAY_STOP",
-   "w": "\"1\" のとき、範囲の断りの 3 つの規則（一部の試験・切った出力・探した所の無い「無い」）も止める。",
+   "w": "\"1\" のとき、範囲の断りの 5 つの規則（一部の試験・切った出力・探した所の無い「無い」・分母の無い合格・確かめていない外の話）が止める。",
    "s": "確か",
    "e_mark": {
     "file": "packages/core/hooks/hearsay-guard.mts",
     "find": "function stopOrTell(d: Payload, rule: string, extra: Record<string, unknown>, reason: string): boolean {"
    },
-   "e": "packages/core/hooks/hearsay-guard.mts:577"
+   "e": "packages/core/hooks/hearsay-guard.mts:582"
   },
   "ST-014": {
    "n": "env:MAYNAE_HEAVY_MIN_FREE_GB",
@@ -1709,6 +1734,16 @@
     "find": "export function parseList(raw: string): List {"
    },
    "e": "packages/core/hooks/list-guard.mts:71"
+  },
+  "ST-064": {
+   "n": "env:MAYNAE_INTENT_STOP",
+   "w": "\"1\" のとき、反証を探さない意図の断定で止める。",
+   "s": "確か",
+   "e_mark": {
+    "file": "packages/core/hooks/intent-guard.mts",
+    "find": "  if (process.env.MAYNAE_INTENT_STOP !== \"1\") {"
+   },
+   "e": "packages/core/hooks/intent-guard.mts:225"
   }
  },
  "GATE": {

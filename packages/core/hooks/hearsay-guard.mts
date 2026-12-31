@@ -1,5 +1,5 @@
-// hearsay-guard — **stop a claim made on grounds that were not checked.** Five forms.
-// hearsay-guard —— **確かめていない根拠で断定するのを止める。** 5 つの形を見る。
+// hearsay-guard — **find a claim made on grounds that were not checked** (kept in the record; it stops the turn only with MAYNAE_HEARSAY_STOP=1). Five forms.
+// hearsay-guard —— **確かめていない根拠での断定を見つける**（記録に残す。ターンを止めるのは MAYNAE_HEARSAY_STOP=1 のときだけ）。 5 つの形を見る。
 //
 //   形1  hearsay used without checking: quotes an outside claim, asserts it, ran nothing this turn, no hedge /
 //        外部からの伝聞を、確かめずに使う（外部の主張を引き、断定し、そのターンで何も走らせず、断り書きが無い）
@@ -562,12 +562,17 @@ function block(reason: string): void {
 //   again. The judging does not change. MAYNAE_HEARSAY_STOP=1 stops as before (the tests use it).
 //   **しばらく知らせるだけ**。ある測りでは、抜き出した 30 件の停止のうち本物は 4 件（13%。基準は 70%）だったので、この 3 つの形は利用者に知らせ（systemMessage）、同じ規則の名で `note` の行を残す。直して測り直すまで。判定そのものは変えない。
 //   MAYNAE_HEARSAY_STOP=1 なら前のとおり止める（試験が使う）
-export const TELL_ONLY = ["partial_test_claim", "truncated_claim", "scope_unstated"];
+//   **The two that still stopped joined them on 2026-12-31** (the owner): of 2,546 stops by this gate and intent-guard, words of a
+//   correction followed 352 (14%), and nothing shows the rest were mistakes. So no claim stops the turn by default; every hit is still counted /
+//   **残っていた 2 つも 2026-12-31 に加えた**（オーナー）。この門と intent-guard が止めた 2,546 回のうち、後に訂正の語が出たのは 352 回（14%）で、残りが誤りだった
+//   証拠は無い。既定では、どの言い切りもターンを止めない。当たった回は今までどおり数える
+export const TELL_ONLY = ["partial_test_claim", "truncated_claim", "scope_unstated",
+  "proxy_metric", "unverified_hearsay"];
 
-//   The titles told this Stop, printed once at the end. **Telling does not end the judging**: a later form that stops still stops
-//   (returning after telling would let a later proxy_metric in the same answer pass) /
-//   この Stop で知らせる題。最後に 1 回だけ刷る。**知らせても判定は続ける**: 後の止める形は今も止める（知らせた後に return すると、同じ返事の後の
-//   proxy_metric が止まらなくなる）
+//   The titles told this Stop, printed once at the end. **Telling does not end the judging**: a later form in the same
+//   answer is still counted (returning after telling would lose a later proxy_metric) /
+//   この Stop で知らせる題。最後に 1 回だけ刷る。**知らせても判定は続ける**: 同じ返事の後の形も数える（知らせた後に return すると、
+//   後の proxy_metric が数えられなくなる）
 //   Exported for a replay tool that calls main() many times in one process and empties it before each call (one hook call is one
 //   process) / 1 つの過程で main() を何度も呼ぶ流し直しの道具が、呼ぶ前に空にできるよう export する（フックの 1 回は 1 過程）
 export const TELLS: string[] = [];
@@ -710,9 +715,9 @@ function main(d: Payload): void {
   for (const line of msg.split(/[。\n]/u)) {
     if (!PROXY_CLAIM.test(line)) continue;
     if (PROXY_DENOM.test(line) || PROXY_QUOTE.test(line) || PROXY_CITED.test(line)) continue;
-    record(d, "deny", "proxy_metric", { line: cpSlice(pyStrip(line), 0, 80) });
-    block(text("hearsay-guard.proxy_metric", { line: cpSlice(pyStrip(line), 0, 100) }));
-    return;
+    if (stopOrTell(d, "proxy_metric", { line: cpSlice(pyStrip(line), 0, 80) },
+      text("hearsay-guard.proxy_metric", { line: cpSlice(pyStrip(line), 0, 100) }))) return;
+    break;   // one row per reply, as when it stopped / 止めていたときと同じく、返事 1 つに 1 行
   }
 
   // ---- 形2 —— a claim of none or all on a cut output. The record exists and matches; the mistake is the inference ----
@@ -744,9 +749,7 @@ function main(d: Payload): void {
   //   登録表がその道具の知らせも送るので、数えると「WebFetch の後に『〜の指摘のとおり』」が通っていた（2026-12-08）
   const commands = runs.filter((x) => falsy(x.w) && falsy(x.r));
   if (HEARSAY.test(msg) && ASSERT.test(msg) && commands.length === 0 && !attributed(msg)) {
-    record(d, "deny", "unverified_hearsay", { runs: 0 });
-    block(text("hearsay-guard.unverified_hearsay"));
-    return;
+    if (stopOrTell(d, "unverified_hearsay", { runs: 0 }, text("hearsay-guard.unverified_hearsay"))) return;
   }
 
   //   The pass is kept with how much was seen: 0 means "none" or "not looked" only by its denominator; the shadow fields too /

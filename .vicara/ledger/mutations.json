@@ -2397,19 +2397,19 @@
   ],
   "why": "★ **3 つの形を知らせるだけにせず止め続けると、本物 13% の門が空振りで止め続ける。**（2026-11-18、Exit Zero 3、オーナーの選択 3a）",
   "by": "skill",
-  "promise": "PRM-232"
+  "promise": "PRM-621"
  },
  {
   "key": "e4c0a7bbd64ae28c",
   "file": "packages/core/hooks/hearsay-guard.mts",
-  "find": "export const TELL_ONLY = [\"partial_test_claim\", \"truncated_claim\", \"scope_unstated\"];",
-  "replace": "export const TELL_ONLY = [\"truncated_claim\", \"scope_unstated\"];",
+  "find": "export const TELL_ONLY = [\"partial_test_claim\", \"truncated_claim\", \"scope_unstated\",",
+  "replace": "export const TELL_ONLY = [\"truncated_claim\", \"scope_unstated\",",
   "expect_red": [
    "TST-1333"
   ],
   "why": "一部の試験だけの形（30 件中 9 件、本物 1 件）を止め続けると、名前と数を書いた報告まで止める（2026-11-18、Exit Zero 3）",
   "by": "skill",
-  "promise": "PRM-232"
+  "promise": "PRM-621"
  },
  {
   "key": "4b7ab3c69c3a0f21",
@@ -2421,7 +2421,7 @@
   ],
   "why": "知らせただけの回を deny と書くと、止めた回の数と空振りの率を測り直せない（2026-11-18、Exit Zero 3）",
   "by": "skill",
-  "promise": "PRM-232"
+  "promise": "PRM-621"
  },
  {
   "key": "01cfa29a6d7cb3c9",
@@ -2429,11 +2429,11 @@
   "find": "        text(\"hearsay-guard.partial_test_claim\", { ran: ran.size, names: names.join(\", \"), total: all.size }))) return;",
   "replace": "        text(\"hearsay-guard.partial_test_claim\", { ran: ran.size, names: names.join(\", \"), total: all.size })) || true) return;",
   "expect_red": [
-   "TST-1334"
+   "TST-3172"
   ],
-  "why": "★ **知らせた後に判定を打ち切ると、同じ返事の代理指標の形が止まらない。**（2026-11-18、Exit Zero 3 の査読）",
+  "why": "★ **知らせた後に判定を打ち切ると、同じ返事の代理指標の形が数えられない。**（2026-11-18、Exit Zero 3 の査読）",
   "by": "skill",
-  "promise": "PRM-232"
+  "promise": "PRM-621"
  },
  {
   "key": "2d92c6b7fa054e9c",
@@ -2601,7 +2601,7 @@
   ],
   "why": "知らせだけの形を画面に出し続ける（2026-11-19、オーナーの選択 2）",
   "by": "skill",
-  "promise": "PRM-232"
+  "promise": "PRM-621"
  },
  {
   "key": "68f4581d1824eb29",
@@ -15707,5 +15707,41 @@
   "why": "残りの秒に端数が出ると gh を呼べず、正しい結果の PR まで止まる",
   "by": "maynae",
   "promise": "PRM-619"
+ },
+ {
+  "key": "4641c015d1ebacf4",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "  \"proxy_metric\", \"unverified_hearsay\"];",
+  "replace": "  \"proxy_metric\"];",
+  "expect_red": [
+   "TST-3170"
+  ],
+  "why": "外の話の形が既定で止め続け、後に訂正の語が出たのが 14% の止めが残る",
+  "by": "maynae",
+  "promise": "PRM-621"
+ },
+ {
+  "key": "296f5abd48022933",
+  "file": "packages/core/hooks/hearsay-guard.mts",
+  "find": "    break;   // one row per reply",
+  "replace": "    // one row per reply",
+  "expect_red": [
+   "TST-3171"
+  ],
+  "why": "合格の行が 2 つ在る返事を 2 回と数え、当たった返事の数が分からなくなる",
+  "by": "maynae",
+  "promise": "PRM-621"
+ },
+ {
+  "key": "bf496520c2fabe5d",
+  "file": "packages/core/hooks/intent-guard.mts",
+  "find": "process.env.MAYNAE_INTENT_STOP !== \"1\"",
+  "replace": "process.env.MAYNAE_INTENT_STOP === \"0\"",
+  "expect_red": [
+   "TST-3173"
+  ],
+  "why": "設定が無いときに止め続ける",
+  "by": "maynae",
+  "promise": "PRM-622"
  }
 ]

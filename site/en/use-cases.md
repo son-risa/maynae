@@ -4,7 +4,7 @@
 
 | Use case | Parts | Status |
 |---|---|---|
-| Stop claims that go beyond what was checked | gates hearsay-guard, intent-guard; manner research-manners | Now |
+| Find claims that go beyond what was checked | gates hearsay-guard, intent-guard; manner research-manners | Now |
 | Keep progress replies in one shape | gates progress-note, progress-guard; manner report-manners | Now |
 | Stop before irreversible steps and secrets | gates secret-guard, discard-guard, push-guard, transcript-guard and others | Now |
 | Review with several reviewers without handing them the answer | five bodies; gates peer-guard, payload-guard, body-guard | Now |
@@ -12,9 +12,9 @@
 | Make a copy of the audit log with sensitive information removed (sends nothing) | masking tool mask_log.ts | Now |
 | Use the same gates on other harnesses | split each gate into a core and an adapter | Planned |
 
-## Stop claims that go beyond what was checked
+## Find claims that go beyond what was checked
 
-The AI sometimes writes "there are no others" or "all passed" after seeing only part of the output. hearsay-guard reads the reply at the end of the turn and stops a "none" or "all" that does not say where it looked, and a claim relayed from another session without checking. intent-guard checks that the AI looked at a test, a spec or a control before stating the intent of someone else's code. The procedure to read after a stop is `research-manners`.
+The AI sometimes writes "there are no others" or "all passed" after seeing only part of the output. hearsay-guard reads the reply at the end of the turn and finds a "none" or "all" that does not say where it looked, and a claim relayed from another session without checking. intent-guard checks that the AI looked at a test, a spec or a control before stating the intent of someone else's code. By default both only keep what they found in the decision log; `MAYNAE_HEARSAY_STOP=1` and `MAYNAE_INTENT_STOP=1` make them stop the turn. The procedure to read is `research-manners`.
 
 ## Keep progress replies in one shape
 
