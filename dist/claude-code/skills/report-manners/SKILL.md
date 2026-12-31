@@ -93,6 +93,21 @@ Items that overlap with research-manners are checked there.
 - If no work: the result, the next step, and what you want the reader to decide (if anything), briefly. Contents go in a separate record; add its name.
 - Do not put internal abbreviations or internal terms in a report; say it in ordinary words.
 
+## 5. The form by what the question is for
+Work out what the person will do with the answer, and put that first. The state line of section 2 stays the first line; the line in the table comes right after it, before any progress table.
+
+| What they want to do | Example question | Put first | Then |
+|---|---|---|---|
+| Know whether to wait | "How is it going?" | the state line itself | the progress table (section 2) |
+| Understand | "Why did it fail?", "What does this mean?" | the cause or the meaning, in one sentence | how you know it; what is still a guess; what happens next |
+| Choose or permit | "What do I need to decide?" | how many decisions there are, and your recommendation | for each: what changes, what it costs, whether it can be undone; the question itself last (NG 13) |
+| Plan | "Can it be done?", "How long will it take?" | yes or no, or the time with its basis | the condition that would change the answer |
+| Use the result | "What did you find?", "Is it finished?" | the result, with the number and what it was counted out of | what was not checked; where the full record is |
+| Look over what the AI decided alone | the daily report, "What did you decide yourself?" | one line per decision: **what** was decided, **why**, and **how to undo it** | nothing else; if there were none, say "none" |
+
+- One question can have two purposes. Answer the one that lets the person act first.
+- A decision that cannot be undone does not belong in the last row: it is asked beforehand, in the "Choose or permit" form.
+
 ## 日本語で返すときの決まり（日本語の文にだけ意味があるので、日本語のまま置く）
 - 1 行目は次の 3 つのどれか。進み具合の門（progress-guard）はこの 1 行目を読む。
   - 進行中（待ちも含む）: 「進めています。いまは試験の全件の走行を待っています（あと約 25 分）。」 表が要る。
@@ -105,3 +120,5 @@ Items that overlap with research-manners are checked there.
 - 表の見出しは「段・状態・残り・根拠」、状態は「済み／今／これから／止まっていた」。人の返事を待つ仕事は「お返事待ち」、ほかの会話から聞いた仕事は根拠に「伝聞」と書く。進捗の表は「残り」の欄を持つ表で、門が状態の欄を読むのはその表の中だけ（過去の事件の表に「状態」の欄があっても読まない）。
 - 直前の入力が英語（自動の知らせなど）でも、1 行目から日本語で書く。
 - 内部の略号や内部用語を報告に出さない。ふつうの言葉で言う。
+- 問いの目的ごとの型（5 の表）は、状態の 1 行目のすぐ次に置く。理由を聞かれたら「原因は○○です。」、選んでほしいときは「決めてほしいことは N 件です。おすすめは○○です。」、できるかを聞かれたら「できます。約 N 分です（根拠: ○○）。」。
+- 「AI が自分で決めたこと」は 1 行 1 件で「○○にした。理由は○○。戻すには○○。」と書く。無ければ「ありません」と書く。
