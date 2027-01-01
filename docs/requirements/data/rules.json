@@ -125,7 +125,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:156"
+    "adapters/claude-code/hooks/registry.json:161"
    ],
    "group": {
     "ja": "命令の終了値（$?）× 読む",
@@ -400,7 +400,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:160"
+    "adapters/claude-code/hooks/registry.json:165"
    ],
    "group": {
     "ja": "押していない commit × 抱えたままターンを終える",
@@ -1955,7 +1955,7 @@
    "reg": [
     "adapters/claude-code/hooks/registry.json:63",
     "adapters/claude-code/hooks/registry.json:68",
-    "adapters/claude-code/hooks/registry.json:214"
+    "adapters/claude-code/hooks/registry.json:219"
    ],
    "group": {
     "ja": "査読の起こしの記録 × 足す（数えるだけ）",
@@ -2098,7 +2098,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:208"
+    "adapters/claude-code/hooks/registry.json:213"
    ],
    "group": {
     "ja": "査読の山・門番の判定 × 足す",
@@ -2172,8 +2172,8 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:152",
-    "adapters/claude-code/hooks/registry.json:200"
+    "adapters/claude-code/hooks/registry.json:157",
+    "adapters/claude-code/hooks/registry.json:205"
    ],
    "group": {
     "ja": "返事の断定 × ターンを終える",
@@ -2215,8 +2215,8 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:152",
-    "adapters/claude-code/hooks/registry.json:200"
+    "adapters/claude-code/hooks/registry.json:157",
+    "adapters/claude-code/hooks/registry.json:205"
    ],
    "group": {
     "ja": "返事の断定 × ターンを終える",
@@ -2258,8 +2258,8 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:152",
-    "adapters/claude-code/hooks/registry.json:200"
+    "adapters/claude-code/hooks/registry.json:157",
+    "adapters/claude-code/hooks/registry.json:205"
    ],
    "group": {
     "ja": "返事の断定 × ターンを終える",
@@ -2301,8 +2301,8 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:152",
-    "adapters/claude-code/hooks/registry.json:200"
+    "adapters/claude-code/hooks/registry.json:157",
+    "adapters/claude-code/hooks/registry.json:205"
    ],
    "group": {
     "ja": "返事の断定 × ターンを終える",
@@ -2344,8 +2344,8 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:152",
-    "adapters/claude-code/hooks/registry.json:200"
+    "adapters/claude-code/hooks/registry.json:157",
+    "adapters/claude-code/hooks/registry.json:205"
    ],
    "group": {
     "ja": "返事の断定 × ターンを終える",
@@ -2422,8 +2422,8 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:176",
-    "adapters/claude-code/hooks/registry.json:204"
+    "adapters/claude-code/hooks/registry.json:181",
+    "adapters/claude-code/hooks/registry.json:209"
    ],
    "group": {
     "ja": "返事の中の意図の断定 × ターンを終える",
@@ -2468,8 +2468,8 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:176",
-    "adapters/claude-code/hooks/registry.json:204"
+    "adapters/claude-code/hooks/registry.json:181",
+    "adapters/claude-code/hooks/registry.json:209"
    ],
    "group": {
     "ja": "返事の中の意図の断定 × ターンを終える",
@@ -2542,7 +2542,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:172"
+    "adapters/claude-code/hooks/registry.json:177"
    ],
    "group": {
     "ja": "返事の言語 × ターンを終える",
@@ -2583,7 +2583,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:172"
+    "adapters/claude-code/hooks/registry.json:177"
    ],
    "group": {
     "ja": "返事の言語 × ターンを終える",
@@ -2694,7 +2694,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:137"
+    "adapters/claude-code/hooks/registry.json:142"
    ],
    "group": {
     "ja": "道具の説明と途中の文の言語 × 知らせる・止める",
@@ -2729,7 +2729,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:184"
+    "adapters/claude-code/hooks/registry.json:189"
    ],
    "group": {
     "ja": "進み具合の返事 × ターンを終える",
@@ -2767,7 +2767,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:232"
+    "adapters/claude-code/hooks/registry.json:241"
    ],
    "group": {
     "ja": "起こした重い実行系（VM・コンテナ）× 残したまま終える",
@@ -2802,7 +2802,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:148"
+    "adapters/claude-code/hooks/registry.json:153"
    ],
    "group": {
     "ja": "起こした重い実行系（VM・コンテナ）× 残したまま終える",
@@ -2843,7 +2843,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:148"
+    "adapters/claude-code/hooks/registry.json:153"
    ],
    "group": {
     "ja": "裏づけの無い観測の申告 × ターンを終える",
@@ -2878,7 +2878,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:148"
+    "adapters/claude-code/hooks/registry.json:153"
    ],
    "group": {
     "ja": "2 体以上の査読 × 突き合わせずに終える",
@@ -2913,7 +2913,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:164"
+    "adapters/claude-code/hooks/registry.json:169"
    ],
    "group": {
     "ja": "残った仕事 × 数える",
@@ -2948,7 +2948,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:240"
+    "adapters/claude-code/hooks/registry.json:249"
    ],
    "group": {
     "ja": "文脈の大きさと自動圧縮の設定 × 知らせる",
@@ -2983,7 +2983,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:180"
+    "adapters/claude-code/hooks/registry.json:185"
    ],
    "group": {
     "ja": "文脈の大きさと自動圧縮の設定 × 知らせる",
@@ -3018,7 +3018,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:246"
+    "adapters/claude-code/hooks/registry.json:255"
    ],
    "group": {
     "ja": "仕事の状態の書き置き × 書く・読み直させる",
@@ -3053,7 +3053,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:236"
+    "adapters/claude-code/hooks/registry.json:245"
    ],
    "group": {
     "ja": "仕事の状態の書き置き × 書く・読み直させる",
@@ -3088,7 +3088,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:218"
+    "adapters/claude-code/hooks/registry.json:223"
    ],
    "group": {
     "ja": "進み具合の問い × 返し方を差し込む",
@@ -3123,7 +3123,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:222"
+    "adapters/claude-code/hooks/registry.json:231"
    ],
    "group": {
     "ja": "人に渡す文 × 書き方を促し確かめる",
@@ -3163,7 +3163,7 @@
    ],
    "reg": [
     "adapters/claude-code/hooks/registry.json:132",
-    "adapters/claude-code/hooks/registry.json:188"
+    "adapters/claude-code/hooks/registry.json:193"
    ],
    "group": {
     "ja": "人に渡す文 × 書き方を促し確かめる",
@@ -3206,9 +3206,9 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:222",
+    "adapters/claude-code/hooks/registry.json:231",
     "adapters/claude-code/hooks/registry.json:132",
-    "adapters/claude-code/hooks/registry.json:188"
+    "adapters/claude-code/hooks/registry.json:193"
    ],
    "group": {
     "ja": "人に渡す文 × 書き方を促し確かめる",
@@ -3660,7 +3660,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:168"
+    "adapters/claude-code/hooks/registry.json:173"
    ],
    "group": {
     "ja": "止まりの区間 × 数える",
@@ -3695,7 +3695,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:226"
+    "adapters/claude-code/hooks/registry.json:235"
    ],
    "group": {
     "ja": "止まりの区間 × 数える",
@@ -3765,7 +3765,7 @@
     }
    ],
    "reg": [
-    "adapters/claude-code/hooks/registry.json:142"
+    "adapters/claude-code/hooks/registry.json:147"
    ],
    "group": {
     "ja": "止まりの区間 × 数える",
@@ -3787,6 +3787,76 @@
    },
    "at": "packages/core/hooks/span-policies.mts:362",
    "why": "span-policies.mts の onAnswer と 296 の note（span_confirmed / span_unconfirmed）を読んだ",
+   "doubt": null
+  },
+  {
+   "id": "R-104",
+   "gate": "usage-note",
+   "event": "PostToolUse",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "\"matcher\": \"*\",\n      \"script\": \"usage-note.mts\","
+    }
+   ],
+   "reg": [
+    "adapters/claude-code/hooks/registry.json:136"
+   ],
+   "group": {
+    "ja": "7 日枠の使用率 × 知らせる",
+    "en": "The 7-day usage x tell"
+   },
+   "when": {
+    "ja": "道具が終わったとき、この会話で使用率が初めて分かったか、80%・90% に届いたか、見込みが 100% を超えた。それぞれ 1 回だけ。",
+    "en": "After a tool, when this conversation first learns the percentage, it reaches 80% or 90%, or the projection passes 100%. Once each."
+   },
+   "decision": "知らせる",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at_mark": {
+    "file": "packages/core/hooks/usage-note.mts",
+    "find": "record(d, \"note\", \"usage_told\", { told: r.told, seven: r.seven, projected: r.projected });"
+   },
+   "at": "packages/core/hooks/usage-note.mts:93",
+   "why": "usageNotice が null を返す回は何も出さず、返した回だけ記録 usage_told と知らせを出すのを見た",
+   "doubt": null
+  },
+  {
+   "id": "R-105",
+   "gate": "usage-note",
+   "event": "UserPromptSubmit",
+   "reg_mark": [
+    {
+     "file": "adapters/claude-code/hooks/registry.json",
+     "find": "    {\n      \"script\": \"usage-note.mts\",\n      \"role\": \"数える\"\n    },"
+    }
+   ],
+   "reg": [
+    "adapters/claude-code/hooks/registry.json:226"
+   ],
+   "group": {
+    "ja": "7 日枠の使用率 × 知らせる",
+    "en": "The 7-day usage x tell"
+   },
+   "when": {
+    "ja": "利用者の発言を受けたとき、上と同じ条件。",
+    "en": "On the user's message, under the same conditions."
+   },
+   "decision": "知らせる",
+   "opener": {
+    "who": "無し",
+    "word": null,
+    "read_from": null
+   },
+   "at_mark": {
+    "file": "packages/core/hooks/usage-note.mts",
+    "find": "record(d, \"note\", \"usage_told\", { told: r.told, seven: r.seven, projected: r.projected });"
+   },
+   "at": "packages/core/hooks/usage-note.mts:93",
+   "why": "usageNotice が null を返す回は何も出さず、返した回だけ記録 usage_told と知らせを出すのを見た",
    "doubt": null
   }
  ]

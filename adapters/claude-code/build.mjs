@@ -25,6 +25,7 @@ export const LAYOUT = [
   ["packages/bodies/agents", "agents"],          // the bodies / 体
   ["packages/send", "send"],                     // the send tool / 送る道具
   ["packages/slot", "slot"],                     // the slot for heavy runs / 重い走行の枠
+  ["packages/usage", "usage"],                   // the usage status line / 使用率の status line
   ["adapters/claude-code/hooks", "hooks"],       // the entry, hooks.json and the registry / 入口・hooks.json・registry
   ["adapters/claude-code/.claude-plugin", ".claude-plugin"],
 ];

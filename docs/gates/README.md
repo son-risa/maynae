@@ -2,7 +2,7 @@
 
 [日本語](README_ja.md)
 
-One page per gate in `adapters/claude-code/hooks/registry.json` (25 gates). The one-line summaries in the top-level `README.md` stay; these pages are the longer version.
+One page per gate in `adapters/claude-code/hooks/registry.json` (26 gates). The one-line summaries in the top-level `README.md` stay; these pages are the longer version.
 
 Each page has the same sections: what it guards, when it runs, when it stops or tells, how to get through, settings, an example message, what it relies on, where it cannot see, and where it records.
 
@@ -59,6 +59,7 @@ A gate that crashes stops the reply instead of letting it through.
 | [hearsay-guard](hearsay-guard.md) | Bash | Collects what was run, for the check at the end of the turn. |
 | [intent-guard](intent-guard.md) | all | Collects what was looked at, for the check at the end of the turn. |
 | [plain-note](plain-note.md) | Write, Edit | Checks a written text for people. Never stops. |
+| [usage-note](usage-note.md) | all | Tells Claude the 7-day usage: when first known, at 80% and 90%, and when the pace runs out. Never stops. |
 
 ### When a turn ends (Stop, SubagentStop)
 
@@ -80,6 +81,7 @@ A gate that crashes stops the reply instead of letting it through.
 | [progress-note](progress-note.md) | UserPromptSubmit | Reminds Claude how to answer "how is it going?". |
 | [plain-note](plain-note.md) | UserPromptSubmit | Reminds Claude of the plain-writing tactics. |
 | [review-recorder](review-recorder.md) | UserPromptSubmit | Counts a review asked for by the person. |
+| [usage-note](usage-note.md) | UserPromptSubmit | Tells Claude the 7-day usage: when first known, at 80% and 90%, and when the pace runs out. |
 | [compact-note](compact-note.md) | PreCompact, SessionStart | Writes the state of the work before compaction and asks to read it after. |
 | [token-advice](token-advice.md) | SessionStart | Suggests an auto-compact setting. |
 | [peer-guard](peer-guard.md) | SessionStart | Collects state for the review rules. |
@@ -87,7 +89,7 @@ A gate that crashes stops the reply instead of letting it through.
 
 ## Gates by group
 
-The 25 gates fall into 6 groups by what they protect.
+The 26 gates fall into 6 groups by what they protect.
 
 | Group | Gates | What it protects |
 |---|---|---|
@@ -96,7 +98,7 @@ The 25 gates fall into 6 groups by what they protect.
 | Check gates | hearsay-guard, intent-guard, rc-guard | saying "checked" without having looked, misreading an exit status |
 | Telling gates | lang-guard, progress-guard, bell-guard, list-guard | the reply language, how progress is told, the length of a bell, the person's lists |
 | Body gates | body-guard, payload-guard, peer-guard | a subagent's tools, its task text, how reviewers are started |
-| Notes (never stop) | compact-note, cut-note, plain-note, progress-note, token-advice, stall-watch, span-policies, review-recorder | adding a line, counting |
+| Notes (never stop) | compact-note, cut-note, plain-note, progress-note, token-advice, stall-watch, span-policies, review-recorder, usage-note | adding a line, counting |
 
 Besides the gates there are 4 manners (plain-writing, report-manners, research-manners, requirements-manners) and 5 bodies in 2 groups: review bodies (gatekeeper, peer, clusterer) and checking bodies (replicator, blind-reader).
 

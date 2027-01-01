@@ -747,6 +747,76 @@
     "R-027",
     "R-028"
    ]
+  },
+  {
+   "id": "usage/",
+   "did": "D-023",
+   "kind": "状態の file",
+   "what": {
+    "ja": "使用率の帳簿（1 つの会話で 1 分に 1 行）と、いちばん新しい値（latest.json）。status line が書く。",
+    "en": "The usage rows (one per conversation per minute) and the newest value (latest.json). The status line writes them."
+   },
+   "pk": [
+    "会話",
+    "分"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/usage/usage-line.ts",
+     "find": "renameSync(tmp, join(dir, \"latest.json\"));"
+    }
+   ],
+   "at": [
+    "packages/usage/usage-line.ts:268"
+   ],
+   "writers": [],
+   "readers": [
+    "R-104",
+    "R-105"
+   ]
+  },
+  {
+   "id": "usage-note/",
+   "did": "D-024",
+   "kind": "状態の file",
+   "what": {
+    "ja": "使用率をどこまで知らせたかの印（会話・枠ごと）。",
+    "en": "The marks of what was told about the usage (per conversation and window)."
+   },
+   "pk": [
+    "session",
+    "枠",
+    "どれか"
+   ],
+   "ms": [],
+   "rels": [],
+   "skip": [],
+   "src": [],
+   "pg": [],
+   "gap": [],
+   "at_mark": [
+    {
+     "file": "packages/core/hooks/usage-note.mts",
+     "find": "const FOLDER = \"usage-note\";"
+    }
+   ],
+   "at": [
+    "packages/core/hooks/usage-note.mts:35"
+   ],
+   "writers": [
+    "R-104",
+    "R-105"
+   ],
+   "readers": [
+    "R-104",
+    "R-105"
+   ]
   }
  ],
  "OPDM": {
@@ -1099,6 +1169,30 @@
     "merge/",
     1
    ]
+  ],
+  "R-104": [
+   [
+    "D-023",
+    "usage/",
+    1
+   ],
+   [
+    "D-024",
+    "usage-note/",
+    1
+   ]
+  ],
+  "R-105": [
+   [
+    "D-023",
+    "usage/",
+    1
+   ],
+   [
+    "D-024",
+    "usage-note/",
+    1
+   ]
   ]
  },
  "DMOP": {
@@ -1229,6 +1323,18 @@
    "u": ""
   },
   "一覧の file（MAYNAE_LIST）": {
+   "c": 2,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "usage/": {
+   "c": 2,
+   "e": 0,
+   "x": false,
+   "u": ""
+  },
+  "usage-note/": {
    "c": 2,
    "e": 0,
    "x": false,

@@ -2,7 +2,7 @@
 
 [日本語](../ja/gates.md)
 
-A gate is a small script that runs on one of Claude Code's hook events: before and after a tool call, at the end of a turn, after the person's message, and so on. It stops a move that breaks a manner, or adds a note. There are 25. One page per gate is in [the gate list](../../docs/gates/README.md).
+A gate is a small script that runs on one of Claude Code's hook events: before and after a tool call, at the end of a turn, after the person's message, and so on. It stops a move that breaks a manner, or adds a note. There are 26. One page per gate is in [the gate list](../../docs/gates/README.md).
 
 ## Wiring
 
@@ -26,15 +26,15 @@ hooks/<gate>.mts       one gate; shared parts are in hooks/lib/
 | Event | Gates | Roles |
 |---|---|---|
 | Before a tool (PreToolUse) | 18 | decide 14, rewrite 1, count 3 |
-| After a tool (PostToolUse) | 7 | store 3, note 2, count 2 |
+| After a tool (PostToolUse) | 8 | store 3, note 2, count 3 |
 | End of turn (Stop) | 10 | decide 7, count 3 |
 | Start of a body (SubagentStart) | 1 | store 1 |
 | End of a body's turn (SubagentStop) | 3 | decide 2, store 1 |
-| After the person's message (UserPromptSubmit) | 3 | count 3 |
+| After the person's message (UserPromptSubmit) | 4 | count 4 |
 | Session start (SessionStart) | 3 | store 1, count 2 |
 | Before compaction (PreCompact) | 1 | count 1 |
 
-One gate can run on several events, so the rows add up to more than 25. The numbers count rows in the registry. Some gates have two rows on the same event (before a tool, review-recorder for Agent and for Skill; after a tool, cut-note for Bash and for Grep|Glob), so counted as gates there are 17 before a tool and 6 after a tool. `hooks.json` also wires SessionEnd and Notification to the entry point, but no gate is on them today.
+One gate can run on several events, so the rows add up to more than 26. The numbers count rows in the registry. Some gates have two rows on the same event (before a tool, review-recorder for Agent and for Skill; after a tool, cut-note for Bash and for Grep|Glob), so counted as gates there are 17 before a tool and 7 after a tool. `hooks.json` also wires SessionEnd and Notification to the entry point, but no gate is on them today.
 
 Roles:
 
@@ -54,7 +54,7 @@ Roles:
 | git and PRs | branch-guard, push-guard, pr-guard |
 | Bodies and review | peer-guard, payload-guard, body-guard, review-recorder, bell-guard |
 | Chosen by a person | list-guard |
-| Keeping work going | stall-watch, compact-note, token-advice |
+| Keeping work going | stall-watch, compact-note, token-advice, usage-note |
 
 ## Ways through, and who can open them
 
