@@ -2,7 +2,7 @@
 
 [English](../en/gates.md)
 
-門は、Claude Code のフックの行事ごとに走る小さな script です。道具を使う前後・ターンの終わり・人の発言の後などに走り、作法を守らない動きを止めるか、一言添えます。25 本あります。門ごとの詳しい説明は [門の一覧](../../docs/gates/README_ja.md) にあります。
+門は、Claude Code のフックの行事ごとに走る小さな script です。道具を使う前後・ターンの終わり・人の発言の後などに走り、作法を守らない動きを止めるか、一言添えます。26 本あります。門ごとの詳しい説明は [門の一覧](../../docs/gates/README_ja.md) にあります。
 
 ## 配線
 
@@ -26,15 +26,15 @@ hooks/<門>.mts         1 本の門。共通の部品は hooks/lib/
 | 行事 | 門の数 | 役の内訳 |
 |---|---|---|
 | 道具を使う前（PreToolUse） | 18 | 判定 14・書き換える 1・数える 3 |
-| 道具を使った後（PostToolUse） | 7 | 溜める 3・添える 2・数える 2 |
+| 道具を使った後（PostToolUse） | 8 | 溜める 3・添える 2・数える 3 |
 | ターンの終わり（Stop） | 10 | 判定 7・数える 3 |
 | 体の始まり（SubagentStart） | 1 | 溜める 1 |
 | 体のターンの終わり（SubagentStop） | 3 | 判定 2・溜める 1 |
-| 人の発言の後（UserPromptSubmit） | 3 | 数える 3 |
+| 人の発言の後（UserPromptSubmit） | 4 | 数える 4 |
 | 会話の始まり（SessionStart） | 3 | 溜める 1・数える 2 |
 | 圧縮の前（PreCompact） | 1 | 数える 1 |
 
-1 本の門が複数の行事で走るので、行の和は 25 より多くなります。数は名簿の行の数です。同じ行事に 2 行で載る門があります（道具を使う前の review-recorder は Agent と Skill、道具を使った後の cut-note は Bash と Grep|Glob）。そのため、門の本数で数えると、道具を使う前は 17 本、道具を使った後は 6 本です。`hooks.json` は SessionEnd と Notification も受け口に配線していますが、いまはどの門も載っていません。
+1 本の門が複数の行事で走るので、行の和は 26 より多くなります。数は名簿の行の数です。同じ行事に 2 行で載る門があります（道具を使う前の review-recorder は Agent と Skill、道具を使った後の cut-note は Bash と Grep|Glob）。そのため、門の本数で数えると、道具を使う前は 17 本、道具を使った後は 7 本です。`hooks.json` は SessionEnd と Notification も受け口に配線していますが、いまはどの門も載っていません。
 
 役の意味:
 
@@ -54,7 +54,7 @@ hooks/<門>.mts         1 本の門。共通の部品は hooks/lib/
 | git と PR | branch-guard・push-guard・pr-guard |
 | 体と査読 | peer-guard・payload-guard・body-guard・review-recorder・bell-guard |
 | 人が選ぶ | list-guard |
-| 仕事の続き | stall-watch・compact-note・token-advice |
+| 仕事の続き | stall-watch・compact-note・token-advice・usage-note |
 
 ## 通る道と、誰が開けられるか
 

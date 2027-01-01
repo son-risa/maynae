@@ -71,7 +71,7 @@ description: maynae is an open-source set of hooks (gates), subagents (bodies) a
   <div class="rh-grid rh-grid--3">
     <article class="rh-card rh-feature">
       <h3>Gates (hooks)</h3>
-      <p>25 gates. They run before and after tool calls, at the end of a turn and on other hook events, and stop a move or add a note. A gate that crashes stops; it does not let the call through.</p>
+      <p>26 gates. They run before and after tool calls, at the end of a turn and on other hook events, and stop a move or add a note. A gate that crashes stops; it does not let the call through.</p>
       <p class="rh-scope">Scope: written in Claude Code's hook shape today.</p>
       <p class="rh-src"><a href="../../packages/core/hooks/">packages/core/hooks/</a> <a href="../../adapters/claude-code/hooks/registry.json">registry.json</a></p>
     </article>

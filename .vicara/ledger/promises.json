@@ -5705,5 +5705,294 @@
    "subject": "the owner's decision: another review round no longer needs the owner's word; the AI writes the reason and the owner is told"
   },
   "check": "peer-guard: **条11: 課題文の `ANOTHER ROUND: <理由>` は助言の止めを通し、理由を AI の物として記録に残し、利用者に知らせる**"
+ },
+ "PRM-628": {
+  "text": "status line の入力から 5 時間枠と 7 日枠の使用率を読み、画面の下に 1 行で出し、状態の置き場の usage/ に、1 つの会話で 1 分に 1 行まで、使用率・リセットの時刻・会話・モデル・会話の費用を足す。どちらの枠も無ければ書かない。壊れた入力・書けない置き場でも 1 行を出して 0 で終わる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-line",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "71928d0",
+   "date": "2026-10-25",
+   "subject": "トークンの棚卸しの候補 3（使用率とトークン量の 1 時間ごとの帳簿）の 1 歩目。使用率を機械で読めるのは status line の入力だけ。オーナーの「3→2→4→5 ですすめてください」と案ア（両機に statusLine）"
+  },
+  "check": "usage-line: 2 つの枠を読み、1 行に丸めた % を出す。7 日枠が欠けたら ―、5 時間枠が欠けたら出さない"
+ },
+ "PRM-629": {
+  "text": "status line は、この会話がこの 1 時間に使った額（Claude Code の cost.total_cost_usd の、1 時間前以前の最新の行からの差。古い行が無ければこの 1 時間の最初の行から）が目安（MAYNAE_USAGE_HOURLY_USD、既定 10 ドル）を超えたときだけ、額と目安を行に添える。今日と昨日（UTC）の行を読み、ほかの会話・壊れた行・額が減った回は数えない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-line",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "3e07aaf",
+   "date": "2026-10-26",
+   "subject": "PRM-206 の後継。文の中の環境変数の名前を MAYNAE_ に改めた（maynae への改名の段 2、オーナーの「A」と allow PROMISE）"
+  },
+  "check": "usage-line: 入口: この会話がこの 1 時間に目安を超えたら行に添える。昨日（UTC）の行も読む"
+ },
+ "PRM-630": {
+  "text": "使用率の「いちばん新しい値」の file（usage/latest.json）を置き換えるのは、前の行から費用が増えた会話だけ。止まっている会話が描き直す古い % では戻らない。書くときは隣に書いてから名前を替える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-line",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "9d94a3f",
+   "date": "2026-12-26",
+   "subject": "止まっている会話の古い値で、12 月に 1 台で 5 ポイント以上の偽の下がりが 189 回あった"
+  },
+  "check": "usage-line: 入口: 最新の値の file は、動いた会話が置き換え、止まっている会話の古い値では戻らない"
+ },
+ "PRM-631": {
+  "text": "使用率の見込み（projected）は、今までのペースを 7 日枠のリセットの時刻まで延ばした %。起点から 1 日たつまでは出さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-line",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "9d94a3f",
+   "date": "2026-12-26",
+   "subject": "このままでは足りなくなることを早く知りたいというオーナーの頼み（2026-12-26）"
+  },
+  "check": "usage-line: ペース: 今までのペースを枠のリセットの時刻まで延ばす。始めの 1 日は出さない"
+ },
+ "PRM-632": {
+  "text": "使用率のペースの起点は枠の始め。同じ枠の中で 5 ポイント以上下がったら（無料リセット）、そこを起点に数え直す。次の枠では枠の始めに戻る",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-line",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "9d94a3f",
+   "date": "2026-12-26",
+   "subject": "無料リセットは週のリセットの日時を変えないので、起点を替えないと、押した後の見込みが少なく出る"
+  },
+  "check": "usage-line: ペース: 無料リセットで下がったら、そこを起点に数え直す。次の枠では枠の始めに戻る"
+ },
+ "PRM-633": {
+  "text": "「最大 2 倍使える」期間の終わり（usage/double-until）より後の時間は、使用率の見込みで 2 倍に数える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-line",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "9d94a3f",
+   "date": "2026-12-26",
+   "subject": "期間の間の % はもう 2 倍を含むので、終わった後は同じ仕事で最大 2 倍の速さで伸びる"
+  },
+  "check": "usage-line: ペース: 最大 2 倍の期間が終わった後の時間は、2 倍に数える（これから延ばす分も、過ぎた分も）"
+ },
+ "PRM-634": {
+  "text": "/usage を見る理由（週の始め・足りなくなる見込み・80% 超え）を latest.json に、立った時刻で残す。同じ枠の同じ理由は 1 回だけで、次の枠で数え直す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-line",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "9d94a3f",
+   "date": "2026-12-26",
+   "subject": "このままでは足りなくなることを早く知りたいというオーナーの頼み（2026-12-26）"
+  },
+  "check": "usage-line: /usage を勧める理由: 週の始め・足りなくなる見込み・80% 超え。同じ枠の同じ理由は最初の時刻のまま、次の枠で数え直す"
+ },
+ "PRM-635": {
+  "text": "使用率の台帳の行に、会話の名を 1 行・40 字までで残す。名が無くても行は残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-line",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "36aeaf3",
+   "date": "2026-12-27",
+   "subject": "週の使用量と会話ごとの割合を、1 回の命令で読む。オーナーの許し 2026-12-27（使用量の道具〔段 1〕を作ってよい）"
+  },
+  "check": "usage-line: 会話の名（session_name）を台帳の行に 1 行・40 字までで残す。無いか形が違えば null で、行は残す"
+ },
+ "PRM-636": {
+  "text": "usage-note は、会話で 7 日枠の使用率が初めて分かったとき、いまの % とリセットまでの時間を 1 回だけ Claude に知らせる。道具の後でも、利用者の発言のときでも知らせる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-note",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "92dc3f6",
+   "date": "2027-01-01",
+   "subject": "使用率を会話に知らせる仕組みを maynae に置く（vicara の使用量の知らせから移し、初めて分かったときの 1 回と、道具の後の知らせを足した）"
+  },
+  "check": "usage-note: 会話で使用率が初めて分かったとき、いまの % とリセットまでの時間を 1 回だけ知らせる（道具の後でも、人の発言でも）"
+ },
+ "PRM-637": {
+  "text": "usage-note は、使用率が 80% と 90% に届いたとき、それぞれ 1 回ずつ知らせ、残りで終えられる仕事かを見るよう添える",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-note",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "92dc3f6",
+   "date": "2027-01-01",
+   "subject": "使用率を会話に知らせる仕組みを maynae に置く（vicara の使用量の知らせから移し、初めて分かったときの 1 回と、道具の後の知らせを足した）"
+  },
+  "check": "usage-note: 80% と 90% に届いたとき、それぞれ 1 回ずつ知らせ、残りで終えられるかを見るよう添える"
+ },
+ "PRM-638": {
+  "text": "usage-note は、今のペースだとリセットの時刻に 100% を超える見込みのとき、1 回だけ知らせる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-note",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "9d94a3f",
+   "date": "2026-12-26",
+   "subject": "このままでは足りなくなることを早く知りたいというオーナーの頼み（2026-12-26）"
+  },
+  "check": "usage-note: 今のペースだとリセットの前に尽きる見込み（100% 超え）を 1 回だけ知らせる。ちょうど 100% では知らせない"
+ },
+ "PRM-639": {
+  "text": "usage-note は、同時に来た物を 1 つの知らせにまとめ、知らせるたびに、時刻・使用率・どれを知らせたかを判定の記録に 1 行（usage_told）残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-note",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "92dc3f6",
+   "date": "2027-01-01",
+   "subject": "使用率を会話に知らせる仕組みを maynae に置く（vicara の使用量の知らせから移し、初めて分かったときの 1 回と、道具の後の知らせを足した）"
+  },
+  "check": "usage-note: 同時に来た物は 1 つの知らせにまとめ、知らせるたびに時刻・使用率・どれを知らせたかを判定の記録に 1 行残す"
+ },
+ "PRM-640": {
+  "text": "usage-note は、次の枠と、無料リセットで起点が替わった後は、同じ会話にもう 1 回知らせる",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-note",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "9d94a3f",
+   "date": "2026-12-26",
+   "subject": "1 回知らせた印が次の週まで残ると、次に足りなくなるときに黙る"
+  },
+  "check": "usage-note: 次の枠と、無料リセットで起点が替わった後は、同じ会話にもう 1 回知らせる"
+ },
+ "PRM-641": {
+  "text": "usage-note は、値が無い・壊れている・6 時間たった・枠が終わったときは黙り、使える値が無かったことを会話ごとに 1 行だけ判定の記録に残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-note",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "9d94a3f",
+   "date": "2026-12-26",
+   "subject": "古い値や壊れた file で知らせると、外れた知らせになる"
+  },
+  "check": "usage-note: 枠が終わった・値が 6 時間より古い・形が違う・壊れているときは黙り、値が無かったことを会話ごとに 1 行だけ残す"
+ },
+ "PRM-642": {
+  "text": "usage-note は、子の体・claude -p の走行・ほかの行事では何もせず、知らせた印も残さない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-note",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "9d94a3f",
+   "date": "2026-12-26",
+   "subject": "電話への知らせを頼む 1 回を、人が返事を読まない走行が使ってしまうと、誰にも届かない"
+  },
+  "check": "usage-note: 子の体・人が返事を読まない走行（claude -p）・ほかの行事では何もせず、印も残さない"
+ },
+ "PRM-643": {
+  "text": "usage-note は決して止めない。印を書けないときは何も出さず、落ちたことを判定の記録に残す",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-note",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "92dc3f6",
+   "date": "2027-01-01",
+   "subject": "使用率を会話に知らせる仕組みを maynae に置く（vicara の使用量の知らせから移し、初めて分かったときの 1 回と、道具の後の知らせを足した）"
+  },
+  "check": "usage-note: 印を書けない置き場では止めも知らせもせず、落ちたことを判定の記録に残す"
+ },
+ "PRM-644": {
+  "text": "同じ枠の中で使用率が 5 ポイント以上下がった（無料リセット）後の 1 時間は、残してある値より 5 ポイント以上高い値を、リセットの前に始まった返事の古い値とみて「いちばん新しい値」に採らない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "usage-line",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "92dc3f6",
+   "date": "2027-01-01",
+   "subject": "無料リセット 3 回のうち 2 回で、リセットの前の高い % が数分後に戻り、下がりを 2 回に数えて同じ知らせを繰り返す形になっていた"
+  },
+  "check": "usage-line: 入口: 無料リセットの後 1 時間は、リセットの前に始まった返事の古い高い値では戻らず、下がりを 1 回だけ数える"
  }
 }

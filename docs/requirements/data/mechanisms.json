@@ -143,6 +143,11 @@
         },
         {
           "matcher": "*",
+          "gate": "usage-note",
+          "role": "数える"
+        },
+        {
+          "matcher": "*",
           "gate": "lang-guard",
           "role": "数える"
         },
@@ -266,6 +271,11 @@
         },
         {
           "matcher": "",
+          "gate": "usage-note",
+          "role": "数える"
+        },
+        {
+          "matcher": "",
           "gate": "plain-note",
           "role": "数える"
         },
@@ -356,6 +366,11 @@
         {
           "matcher": "Write|Edit",
           "gate": "plain-note",
+          "role": "数える"
+        },
+        {
+          "matcher": "*",
+          "gate": "usage-note",
           "role": "数える"
         },
         {

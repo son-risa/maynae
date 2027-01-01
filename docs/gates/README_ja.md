@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-`adapters/claude-code/hooks/registry.json` に載った門（25 本）を、1 本ずつ 1 頁で説明します。いちばん上の `README_ja.md` にある 1 行の説明はそのまま残ります。この頁たちは、その詳しい版です。
+`adapters/claude-code/hooks/registry.json` に載った門（26 本）を、1 本ずつ 1 頁で説明します。いちばん上の `README_ja.md` にある 1 行の説明はそのまま残ります。この頁たちは、その詳しい版です。
 
 どの頁も同じ節でできています。守るもの・動くとき・止める／知らせる条件・通る道・設定・止めたときの文の例・頼っている前提・届かない所・記録の置き場です。
 
@@ -59,6 +59,7 @@
 | [hearsay-guard](hearsay-guard_ja.md) | Bash | 走らせた命令を、ターンの終わりの判定のために溜めます。 |
 | [intent-guard](intent-guard_ja.md) | すべて | 見たものを、ターンの終わりの判定のために溜めます。 |
 | [plain-note](plain-note_ja.md) | Write・Edit | 人に渡す文を調べます。止めません。 |
+| [usage-note](usage-note_ja.md) | すべて | 7 日枠の使用率を Claude に知らせます。初めて分かったとき・80%・90%・尽きる見込みのときです。止めません。 |
 
 ### ターンの終わり（Stop・SubagentStop）
 
@@ -80,6 +81,7 @@
 | [progress-note](progress-note_ja.md) | UserPromptSubmit | 「どこまで進んだ？」への答え方を Claude に伝えます。 |
 | [plain-note](plain-note_ja.md) | UserPromptSubmit | わかりやすく書く手筋を Claude に伝えます。 |
 | [review-recorder](review-recorder_ja.md) | UserPromptSubmit | 人が頼んだ査読を数えます。 |
+| [usage-note](usage-note_ja.md) | UserPromptSubmit | 7 日枠の使用率を Claude に知らせます。初めて分かったとき・80%・90%・尽きる見込みのときです。 |
 | [compact-note](compact-note_ja.md) | PreCompact・SessionStart | 圧縮の前に仕事の状態を書き置き、圧縮の後に読み直させます。 |
 | [token-advice](token-advice_ja.md) | SessionStart | 自動圧縮の設定を勧めます。 |
 | [peer-guard](peer-guard_ja.md) | SessionStart | 査読の決まりのための状態を溜めます。 |
@@ -87,7 +89,7 @@
 
 ## 組で分けた一覧
 
-25 本の門は、守るものによって 6 つの組に分かれます。
+26 本の門は、守るものによって 6 つの組に分かれます。
 
 | 組 | 門 | 守るもの |
 |---|---|---|
@@ -96,7 +98,7 @@
 | 確かめの門 | hearsay-guard・intent-guard・rc-guard | 見ていないことを「確かめた」と言わない・終わりの状態の読み違え |
 | 伝え方の門 | lang-guard・progress-guard・bell-guard・list-guard | 返事の言語・進み具合の伝え方・呼び鈴の長さ・人の一覧 |
 | 体の門 | body-guard・payload-guard・peer-guard | 子の体（subagent）の道具・課題文・査読の起こし方 |
-| 知らせ（止めない） | compact-note・cut-note・plain-note・progress-note・token-advice・stall-watch・span-policies・review-recorder | 一言を添える・数える |
+| 知らせ（止めない） | compact-note・cut-note・plain-note・progress-note・token-advice・stall-watch・span-policies・review-recorder・usage-note | 一言を添える・数える |
 
 門のほかに、作法が 4 つ（plain-writing・report-manners・research-manners・requirements-manners）と、体が 2 組 5 つあります。査読の体（gatekeeper・peer・clusterer）と、確かめの体（replicator・blind-reader）です。
 

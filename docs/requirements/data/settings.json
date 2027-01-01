@@ -1237,7 +1237,7 @@
     "file": "README_ja.md",
     "find": "`.ts`・`.mts` を直に動かせる Node.js 22.18 以降です。依存も、組み立ての手順もありません。"
    },
-   "reader": "README_ja.md:81",
+   "reader": "README_ja.md:82",
    "parent": null
   },
   {
@@ -1278,6 +1278,46 @@
     "find": "  if (process.env.MAYNAE_INTENT_STOP !== \"1\") {"
    },
    "reader": "packages/core/hooks/intent-guard.mts:225",
+   "parent": null
+  },
+  {
+   "id": "ST-065",
+   "name": "env:MAYNAE_USAGE_NOW",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す）",
+   "kind": "infra",
+   "default": "無し（いまの時刻）",
+   "effect": {
+    "ja": "使用率の status line と usage-note の時計を、この時刻（ISO）に固定する。試験のための摘み。",
+    "en": "Fixes the clock of the usage status line and usage-note at this ISO time. A knob for tests."
+   },
+   "reader_mark": {
+    "file": "packages/core/hooks/usage-note.mts",
+    "find": "const now = process.env.MAYNAE_USAGE_NOW ?"
+   },
+   "reader": "packages/core/hooks/usage-note.mts:82",
+   "parent": null
+  },
+  {
+   "id": "ST-066",
+   "name": "env:MAYNAE_USAGE_HOURLY_USD",
+   "place": "環境",
+   "scope": "配備全体（利用者）",
+   "who": "利用者",
+   "entry": "無し（環境変数を置いて Claude Code を開き直す）",
+   "kind": "core",
+   "default": "10",
+   "effect": {
+    "ja": "この会話がこの 1 時間に使った額がこの目安（ドル）を超えたら、status line に添える。",
+    "en": "When this conversation spent more than this many dollars in the last hour, the status line says so."
+   },
+   "reader_mark": {
+    "file": "packages/usage/usage-line.ts",
+    "find": "export function hourlyLimit("
+   },
+   "reader": "packages/usage/usage-line.ts:199",
    "parent": null
   }
  ],
@@ -1552,6 +1592,14 @@
    "c": "①入口",
    "s": "確か",
    "n": 1
+  },
+  "ST-065": {
+   "c": "④土台",
+   "s": "確か"
+  },
+  "ST-066": {
+   "c": "②結果",
+   "s": "確か"
   }
  },
  "GN": {
@@ -1947,7 +1995,7 @@
   }
  ],
  "notes": [
-  "MAYNAE_* は本体（packages/core/hooks と packages/send）が読む 39 名を行にした。試験だけが読む名（MAYNAE_A・MAYNAE_B・MAYNAE_D・MAYNAE_N・MAYNAE_BLIND_DIR・MAYNAE_HANDOFF_DIR）は除いた。",
+  "MAYNAE_* は本体（packages/core/hooks・packages/send・packages/usage）が読む名を行にした。試験だけが読む名（MAYNAE_A・MAYNAE_B・MAYNAE_D・MAYNAE_N・MAYNAE_BLIND_DIR・MAYNAE_HANDOFF_DIR）は除いた。",
   "MAYNAE_STALL_TEST_THROW と MAYNAE_VM_FAKE は本体が読むが、試験のための摘みなので ④土台 に置いた。",
   "effect は ja と en の対にした（見本は日本語の文字列だけ）。",
   "①入口 の n は、その設定が開け閉めする判定の表（rules.json）の行の数。GATE は判定の表の行 → 設定の行。"

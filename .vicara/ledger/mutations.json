@@ -15863,5 +15863,665 @@
   "why": "記録の誤りが在るのに、もう書いてある理由の行を足せと案内する",
   "by": "maynae",
   "promise": "PRM-627"
+ },
+ {
+  "key": "87b7f79ffddc6d0c",
+  "file": "packages/usage/usage-line.ts",
+  "find": "const num = (v: unknown): number | null => (typeof v === \"number\" && Number.isFinite(v) ? v : null);",
+  "replace": "const num = (v: unknown): number | null => (v == null ? null : Number(v));",
+  "expect_red": [
+   "TST-3180"
+  ],
+  "why": "形の違う値（文字列の % など）を数として読み、記録に偽の使用率が入る",
+  "by": "maynae",
+  "promise": "PRM-628"
+ },
+ {
+  "key": "a41eab45076c5d2f",
+  "file": "packages/usage/usage-line.ts",
+  "find": "(w ? `${Math.round(w.pct)}%` : \"―\")",
+  "replace": "(w ? `${Math.floor(w.pct)}%` : \"―\")",
+  "expect_red": [
+   "TST-3180"
+  ],
+  "why": "% を切り捨てて、画面の数が /usage の数と食い違う",
+  "by": "maynae",
+  "promise": "PRM-628"
+ },
+ {
+  "key": "3e01487fc93e59b9",
+  "file": "packages/usage/usage-line.ts",
+  "find": "  if (none) return null;\n",
+  "replace": "",
+  "expect_red": [
+   "TST-3182"
+  ],
+  "why": "どちらの枠も無い回（最初の応答の前など）も行を書き、空の行で帳簿が埋まる",
+  "by": "maynae",
+  "promise": "PRM-628"
+ },
+ {
+  "key": "cf787c75cd740238",
+  "file": "packages/usage/usage-line.ts",
+  "find": "    if (last[sid] !== key) {",
+  "replace": "    if (true) {",
+  "expect_red": [
+   "TST-3185"
+  ],
+  "why": "返事のたびに行を足し、1 分に何行も書いて帳簿がふくらむ",
+  "by": "maynae",
+  "promise": "PRM-628"
+ },
+ {
+  "key": "38ff0fe74434af3c",
+  "file": "packages/usage/usage-line.ts",
+  "find": "} catch { /* never fail / 落ちない */ }",
+  "replace": "} catch (e) { throw e; }",
+  "expect_red": [
+   "TST-3187"
+  ],
+  "why": "壊れた入力や書けない置き場で台本が落ち、画面の下の行が消える",
+  "by": "maynae",
+  "promise": "PRM-628"
+ },
+ {
+  "key": "abb7f21fb49939f0",
+  "file": "packages/usage/usage-line.ts",
+  "find": "!u.five && !u.seven",
+  "replace": "!u.five || !u.seven",
+  "expect_red": [
+   "TST-3182"
+  ],
+  "why": "片方の枠しか無い回（5 時間枠のリセットの直後など）に行を書かず、帳簿に穴があく",
+  "by": "maynae",
+  "promise": "PRM-628"
+ },
+ {
+  "key": "67c2092bca02b8db",
+  "file": "packages/usage/usage-line.ts",
+  "find": "pct === null || pct < 0 || pct > 100 ? null",
+  "replace": "pct === null ? null",
+  "expect_red": [
+   "TST-3180"
+  ],
+  "why": "0〜100 の外の値を使用率として記録し、表示する",
+  "by": "maynae",
+  "promise": "PRM-628"
+ },
+ {
+  "key": "8cf03c3a414bd4e0",
+  "file": "packages/usage/usage-line.ts",
+  "find": "${typeof session === \"string\" ? session : \"-\"}@",
+  "replace": "-@",
+  "expect_red": [
+   "TST-3184"
+  ],
+  "why": "会話を区別せず、同じ分の別の会話の行を落とす",
+  "by": "maynae",
+  "promise": "PRM-628"
+ },
+ {
+  "key": "b36a7aaff60281ab",
+  "file": "packages/usage/usage-line.ts",
+  "find": "if (v && typeof v === \"object\" && !Array.isArray(v)) last = v as Record<string, string>;",
+  "replace": "last = v as Record<string, string>;",
+  "expect_red": [
+   "TST-3186"
+  ],
+  "why": "1 分の帳簿が null になると、黙って行を書くのを永久にやめる",
+  "by": "maynae",
+  "promise": "PRM-628"
+ },
+ {
+  "key": "96436cc8395bc43c",
+  "file": "packages/usage/usage-line.ts",
+  "find": "seven: pctText(u.seven) }, l)",
+  "replace": "seven: pctText(u.seven) }, \"ja\")",
+  "expect_red": [
+   "TST-3181"
+  ],
+  "why": "言語の設定を見ず、英語の画面にも日本語の表示を出す",
+  "by": "maynae",
+  "promise": "PRM-628"
+ },
+ {
+  "key": "39f42d83dee434f8",
+  "file": "packages/usage/usage-line.ts",
+  "find": "(u.five ? msg(",
+  "replace": "(true ? msg(",
+  "expect_red": [
+   "TST-3180"
+  ],
+  "why": "5 時間枠の無い契約で、値の無い 5 時間枠の欄を出す",
+  "by": "maynae",
+  "promise": "PRM-628"
+ },
+ {
+  "key": "c64d52b918c48cc9",
+  "file": "packages/usage/usage-line.ts",
+  "find": "    if (t <= hourAgo) {",
+  "replace": "    if (t < hourAgo) {",
+  "expect_red": [
+   "TST-3194"
+  ],
+  "why": "ちょうど 1 時間前の行を基点に入れず、1 時間より長い分を数える",
+  "by": "maynae",
+  "promise": "PRM-629"
+ },
+ {
+  "key": "08b3cb0aad52ffc4",
+  "file": "packages/usage/usage-line.ts",
+  "find": "  const base = before ?? first;",
+  "replace": "  const base = first ?? before;",
+  "expect_red": [
+   "TST-3194"
+  ],
+  "why": "この 1 時間の最初の行を基点にして、1 時間前からの額を少なく数え、超えたのに知らせない",
+  "by": "maynae",
+  "promise": "PRM-629"
+ },
+ {
+  "key": "b8ea7ff5f2779dc6",
+  "file": "packages/usage/usage-line.ts",
+  "find": "  if (!base || costNow < base.c) return null;",
+  "replace": "  if (!base) return null;",
+  "expect_red": [
+   "TST-3194"
+  ],
+  "why": "再開した会話が 0 から数え直したとき、負の額を出す",
+  "by": "maynae",
+  "promise": "PRM-629"
+ },
+ {
+  "key": "7b3822269f792aa2",
+  "file": "packages/usage/usage-line.ts",
+  "find": "    if (o.session !== session || !Number.isFinite(t)",
+  "replace": "    if (!Number.isFinite(t)",
+  "expect_red": [
+   "TST-3194"
+  ],
+  "why": "ほかの会話の行を基点にして、別の会話の額との差を出す",
+  "by": "maynae",
+  "promise": "PRM-629"
+ },
+ {
+  "key": "b85e11f4511384f5",
+  "file": "packages/usage/usage-line.ts",
+  "find": "spend !== null && spend > limit ?",
+  "replace": "spend !== null && spend >= limit ?",
+  "expect_red": [
+   "TST-3195"
+  ],
+  "why": "ちょうど目安の額でも超えたと知らせる",
+  "by": "maynae",
+  "promise": "PRM-629"
+ },
+ {
+  "key": "c807a635edc3e8dd",
+  "file": "packages/usage/usage-line.ts",
+  "find": "Number.isFinite(v) && v > 0 ? v : 10",
+  "replace": "Number.isFinite(v) ? v : 10",
+  "expect_red": [
+   "TST-3195"
+  ],
+  "why": "0 や負の目安を受け入れ、使うたびに常に超えたと知らせる",
+  "by": "maynae",
+  "promise": "PRM-629"
+ },
+ {
+  "key": "9479695c74bb5904",
+  "file": "packages/usage/usage-line.ts",
+  "find": "    for (const d of [new Date(now.getTime() - 86400_000), now]) {",
+  "replace": "    for (const d of [now]) {",
+  "expect_red": [
+   "TST-3196"
+  ],
+  "why": "UTC の日付が変わった直後は昨日の行を読まず、1 時間前の基点を失う",
+  "by": "maynae",
+  "promise": "PRM-629"
+ },
+ {
+  "key": "9e52af0c2cbfbafd",
+  "file": "packages/usage/usage-line.ts",
+  "find": "    text += hourlyNote(",
+  "replace": "    text += \"\" && hourlyNote(",
+  "expect_red": [
+   "TST-3196"
+  ],
+  "why": "額を計算しても行に添えず、超えても知らせない",
+  "by": "maynae",
+  "promise": "PRM-629"
+ },
+ {
+  "key": "602ec167cb45868a",
+  "file": "packages/usage/usage-line.ts",
+  "find": " || c === null || t > now.getTime()) continue;",
+  "replace": " || c === null) continue;",
+  "expect_red": [
+   "TST-3194"
+  ],
+  "why": "先の時刻の行（時計が戻った後）を基点にして、1 時間の額を多く出す",
+  "by": "maynae",
+  "promise": "PRM-629"
+ },
+ {
+  "key": "28b4c578f9919c47",
+  "file": "packages/usage/usage-line.ts",
+  "find": "if (!last || cost <= last.c) return null;",
+  "replace": "if (!last) return null;",
+  "expect_red": [
+   "TST-3189"
+  ],
+  "why": "止まっている会話が描き直す古い % で、最新の値が戻る",
+  "by": "maynae",
+  "promise": "PRM-630"
+ },
+ {
+  "key": "3acf3b89a2cb96aa",
+  "file": "packages/usage/usage-line.ts",
+  "find": "if (!last || t >= last.t) last = { t, c };",
+  "replace": "if (!last || t < last.t) last = { t, c };",
+  "expect_red": [
+   "TST-3188"
+  ],
+  "why": "いちばん古い行の費用と比べ、止まっている会話を動いたと読む",
+  "by": "maynae",
+  "promise": "PRM-630"
+ },
+ {
+  "key": "982d24d91159a011",
+  "file": "packages/usage/usage-line.ts",
+  "find": "renameSync(tmp, join(dir, \"latest.json\"));",
+  "replace": "",
+  "expect_red": [
+   "TST-3189"
+  ],
+  "why": "最新の値の file が置かれず、知らせが一度も出ない",
+  "by": "maynae",
+  "promise": "PRM-630"
+ },
+ {
+  "key": "26b927eacc2e6ebd",
+  "file": "packages/usage/usage-line.ts",
+  "find": "const projected = now - from.t < DAY_MS || end <= now",
+  "replace": "const projected = end <= now",
+  "expect_red": [
+   "TST-3190"
+  ],
+  "why": "始めの 1 日の大きな振れで、外れた知らせが出る",
+  "by": "maynae",
+  "promise": "PRM-631"
+ },
+ {
+  "key": "0608702d5fe51fe0",
+  "file": "packages/usage/usage-line.ts",
+  "find": "Math.round(seven + (Math.max(0, seven - from.seven)",
+  "replace": "Math.round((Math.max(0, seven - from.seven)",
+  "expect_red": [
+   "TST-3190"
+  ],
+  "why": "使った分を足し忘れ、見込みが少なく出て知らせない",
+  "by": "maynae",
+  "promise": "PRM-631"
+ },
+ {
+  "key": "54087ccc5ec9645a",
+  "file": "packages/usage/usage-line.ts",
+  "find": "if (same && before !== null && before - seven >= 5) from = { t: now, seven };",
+  "replace": "",
+  "expect_red": [
+   "TST-3191"
+  ],
+  "why": "無料リセットの後も枠の始めから数え、見込みが少なく出る",
+  "by": "maynae",
+  "promise": "PRM-632"
+ },
+ {
+  "key": "72f144100854a48f",
+  "file": "packages/usage/usage-line.ts",
+  "find": "const pf = same && p.from",
+  "replace": "const pf = p.from",
+  "expect_red": [
+   "TST-3191"
+  ],
+  "why": "前の枠の起点が次の枠に残る",
+  "by": "maynae",
+  "promise": "PRM-632"
+ },
+ {
+  "key": "e186b2738eccc908",
+  "file": "packages/usage/usage-line.ts",
+  "find": "Math.max(0, b - Math.max(a, doubleUntil))",
+  "replace": "0",
+  "expect_red": [
+   "TST-3192"
+  ],
+  "why": "期間が終わった後の速い伸びを見込みに入れず、知らせが遅れる",
+  "by": "maynae",
+  "promise": "PRM-633"
+ },
+ {
+  "key": "ba73f8d48d99237f",
+  "file": "packages/usage/usage-line.ts",
+  "find": "if (on && !(k in suggest)) suggest[k] = cur.t;",
+  "replace": "if (on) suggest[k] = cur.t;",
+  "expect_red": [
+   "TST-3193"
+  ],
+  "why": "立った時刻が毎回替わり、同じ理由で何度も勧める",
+  "by": "maynae",
+  "promise": "PRM-634"
+ },
+ {
+  "key": "9ee99c4e909964c7",
+  "file": "packages/usage/usage-line.ts",
+  "find": "const told = same && p.suggest_usage",
+  "replace": "const told = p.suggest_usage",
+  "expect_red": [
+   "TST-3193"
+  ],
+  "why": "前の枠の理由が残り、次の週に一度も勧めない",
+  "by": "maynae",
+  "promise": "PRM-634"
+ },
+ {
+  "key": "be5e4ad11026a258",
+  "file": "packages/usage/usage-line.ts",
+  "find": "add(\"over80\", seven > 80);",
+  "replace": "",
+  "expect_red": [
+   "TST-3193"
+  ],
+  "why": "80% を超えても勧めない",
+  "by": "maynae",
+  "promise": "PRM-634"
+ },
+ {
+  "key": "dba7cd92a63dc900",
+  "file": "packages/usage/usage-line.ts",
+  "find": "const tmp = join(dir, `latest.json.${process.pid}.tmp`);",
+  "replace": "const tmp = join(dir, \"latest.json\");",
+  "expect_red": [
+   "TST-3189"
+  ],
+  "why": "同じ file へ直に書くので、門が書きかけの file を読みうる",
+  "by": "maynae",
+  "promise": "PRM-630"
+ },
+ {
+  "key": "fdb362f244cbffcc",
+  "file": "packages/usage/usage-line.ts",
+  "find": "[\\p{C}\\s]+",
+  "replace": "[\\s]+",
+  "expect_red": [
+   "TST-3183"
+  ],
+  "why": "会話の名の制御文字が、名を出す画面を壊す",
+  "by": "maynae",
+  "promise": "PRM-635"
+ },
+ {
+  "key": "477db80dd51b7260",
+  "file": "packages/usage/usage-line.ts",
+  "find": ".slice(0, 40)",
+  "replace": "",
+  "expect_red": [
+   "TST-3183"
+  ],
+  "why": "長い題が 1 行を埋める",
+  "by": "maynae",
+  "promise": "PRM-635"
+ },
+ {
+  "key": "96d30e39fce17779",
+  "file": "packages/core/hooks/usage-note.mts",
+  "find": "[\"known\", true]",
+  "replace": "[\"known\", false]",
+  "expect_red": [
+   "TST-3197"
+  ],
+  "why": "使用率が初めて分かっても黙り、週の始めの会話は一度も知らされない",
+  "by": "maynae",
+  "promise": "PRM-636"
+ },
+ {
+  "key": "2d64295b3ed9e580",
+  "file": "packages/core/hooks/usage-note.mts",
+  "find": " && event !== \"PostToolUse\") return;",
+  "replace": ") return;",
+  "expect_red": [
+   "TST-3197"
+  ],
+  "why": "道具の後に知らせず、発言が始めの 1 回だけの長い走行では一度も届かない",
+  "by": "maynae",
+  "promise": "PRM-636"
+ },
+ {
+  "key": "cbd3360f4c8b221e",
+  "file": "packages/core/hooks/usage-note.mts",
+  "find": "hours: hours % 24 }",
+  "replace": "hours }",
+  "expect_red": [
+   "TST-3197"
+  ],
+  "why": "リセットまでの時間に日の分を二重に足して伝える",
+  "by": "maynae",
+  "promise": "PRM-636"
+ },
+ {
+  "key": "96d31e66f29d8a20",
+  "file": "packages/core/hooks/usage-note.mts",
+  "find": "[\"80\", seven >= 80]",
+  "replace": "[\"80\", seven > 80]",
+  "expect_red": [
+   "TST-3198"
+  ],
+  "why": "ちょうど 80% では知らせない",
+  "by": "maynae",
+  "promise": "PRM-637"
+ },
+ {
+  "key": "c65309a942190d4b",
+  "file": "packages/core/hooks/usage-note.mts",
+  "find": "[\"90\", seven >= 90]",
+  "replace": "[\"90\", false]",
+  "expect_red": [
+   "TST-3198"
+  ],
+  "why": "90% に届いても知らせない",
+  "by": "maynae",
+  "promise": "PRM-637"
+ },
+ {
+  "key": "8831fbf181340540",
+  "file": "packages/core/hooks/usage-note.mts",
+  "find": "projected > 100]",
+  "replace": "projected >= 100]",
+  "expect_red": [
+   "TST-3199"
+  ],
+  "why": "ちょうど足りる見込みでも、尽きると知らせる",
+  "by": "maynae",
+  "promise": "PRM-638"
+ },
+ {
+  "key": "c32a5205a884e611",
+  "file": "packages/core/hooks/usage-note.mts",
+  "find": "if (told.includes(\"pace\")) lines.push(",
+  "replace": "if (false) lines.push(",
+  "expect_red": [
+   "TST-3199"
+  ],
+  "why": "尽きる見込みが知らせに載らない",
+  "by": "maynae",
+  "promise": "PRM-638"
+ },
+ {
+  "key": "376537e081572cbb",
+  "file": "packages/core/hooks/usage-note.mts",
+  "find": "{ told: r.told, seven: r.seven, projected: r.projected }",
+  "replace": "{ told: r.told, projected: r.projected }",
+  "expect_red": [
+   "TST-3200"
+  ],
+  "why": "記録に使用率が残らず、知らせの後の動きを比べられない",
+  "by": "maynae",
+  "promise": "PRM-639"
+ },
+ {
+  "key": "5aa380946669de10",
+  "file": "packages/core/hooks/usage-note.mts",
+  "find": "${resets}-${Number.isFinite(from) ? from : 0}-",
+  "replace": "${resets}-",
+  "expect_red": [
+   "TST-3201"
+  ],
+  "why": "無料リセットの後に 80% へ戻っても黙る",
+  "by": "maynae",
+  "promise": "PRM-640"
+ },
+ {
+  "key": "df26c08ad9ff406b",
+  "file": "packages/core/hooks/usage-note.mts",
+  "find": "left <= 0 || ",
+  "replace": "",
+  "expect_red": [
+   "TST-3202"
+  ],
+  "why": "終わった枠の % を、いまの値として知らせる",
+  "by": "maynae",
+  "promise": "PRM-641"
+ },
+ {
+  "key": "90b2387db79896c6",
+  "file": "packages/core/hooks/usage-note.mts",
+  "find": "< 6 * HOUR",
+  "replace": "< 60 * HOUR",
+  "expect_red": [
+   "TST-3202"
+  ],
+  "why": "古い % を、いまの値として知らせる",
+  "by": "maynae",
+  "promise": "PRM-641"
+ },
+ {
+  "key": "fbea1118bf6d898b",
+  "file": "packages/core/hooks/usage-note.mts",
+  "find": "!falsy(d.agent_id) || ",
+  "replace": "",
+  "expect_red": [
+   "TST-3203"
+  ],
+  "why": "子の体が知らせの 1 回を使い、親の会話に届かない",
+  "by": "maynae",
+  "promise": "PRM-642"
+ },
+ {
+  "key": "5a25a0c745973f70",
+  "file": "packages/core/hooks/usage-note.mts",
+  "find": ".startsWith(\"sdk\")",
+  "replace": ".startsWith(\"sdk-never\")",
+  "expect_red": [
+   "TST-3203"
+  ],
+  "why": "claude -p の走行が知らせの 1 回を使う",
+  "by": "maynae",
+  "promise": "PRM-642"
+ },
+ {
+  "key": "e57163e26311789b",
+  "file": "packages/core/hooks/usage-note.mts",
+  "find": "    record(d, \"crash\", \"note_failed\", { why: String(e).slice(0, 200) });\n    return;",
+  "replace": "    throw e;",
+  "expect_red": [
+   "TST-3204"
+  ],
+  "why": "印を書けないだけで門が落ち、利用者の発言を差し戻す",
+  "by": "maynae",
+  "promise": "PRM-643"
+ },
+ {
+  "key": "415aaf80cad2ec72",
+  "file": "packages/core/hooks/usage-note.mts",
+  "find": "if (r === \"unknown\" && !state().createOnce(FOLDER, `${sid(d)}-unknown`, \"\")) r = null;",
+  "replace": "",
+  "expect_red": [
+   "TST-3202"
+  ],
+  "why": "値の無い会話で、道具を使うたびに記録へ 1 行ずつ足す",
+  "by": "maynae",
+  "promise": "PRM-641"
+ },
+ {
+  "key": "9d59dbfe058f0a1f",
+  "file": "packages/core/hooks/usage-note.mts",
+  "find": "if (r === \"unknown\") return record(d, \"note\", \"usage_unknown\");",
+  "replace": "if (r === \"unknown\") return;",
+  "expect_red": [
+   "TST-3202"
+  ],
+  "why": "status line を置き忘れても、記録に何も残らず気づけない",
+  "by": "maynae",
+  "promise": "PRM-641"
+ },
+ {
+  "key": "d11a4d32ebd2613f",
+  "file": "packages/usage/usage-line.ts",
+  "find": "if (!beforeReset(newest, prev)) {",
+  "replace": "if (true) {",
+  "expect_red": [
+   "TST-3206"
+  ],
+  "why": "古い高い値が「いちばん新しい値」に戻り、下がりを 2 回に数えて知らせを繰り返す",
+  "by": "maynae",
+  "promise": "PRM-644"
+ },
+ {
+  "key": "f90ac114d56606ef",
+  "file": "packages/usage/usage-line.ts",
+  "find": "p.seven_resets !== resets",
+  "replace": "false",
+  "expect_red": [
+   "TST-3207"
+  ],
+  "why": "次の枠の値を古い値とみて捨てる",
+  "by": "maynae",
+  "promise": "PRM-644"
+ },
+ {
+  "key": "c56c9276a7b32ed1",
+  "file": "packages/usage/usage-line.ts",
+  "find": "const fell = from > resets * 1000 - WEEK_MS;",
+  "replace": "const fell = true;",
+  "expect_red": [
+   "TST-3207"
+  ],
+  "why": "枠の始めの 1 時間に急に増えた値を捨てる",
+  "by": "maynae",
+  "promise": "PRM-644"
+ },
+ {
+  "key": "8c840d5b88f86c18",
+  "file": "packages/usage/usage-line.ts",
+  "find": " - from < 3600_000",
+  "replace": "- from < Infinity",
+  "expect_red": [
+   "TST-3207"
+  ],
+  "why": "下がりの後ずっと、大きく増えた値を採らない",
+  "by": "maynae",
+  "promise": "PRM-644"
+ },
+ {
+  "key": "0153e1b9667b9293",
+  "file": "packages/usage/usage-line.ts",
+  "find": "seven - kept >= 5",
+  "replace": "seven - kept >= 50",
+  "expect_red": [
+   "TST-3207"
+  ],
+  "why": "少し高い古い値が戻る",
+  "by": "maynae",
+  "promise": "PRM-644"
  }
 ]

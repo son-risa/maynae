@@ -71,7 +71,7 @@ description: maynae は、AI エージェントが仕事の作法を守らなか
   <div class="rh-grid rh-grid--3">
     <article class="rh-card rh-feature">
       <h3>門（フック）</h3>
-      <p>25 本。道具を使う前後、ターンの終わり、ほかのフックの行事で走り、作法を守らない動きを止めるか、一言添えます。落ちた門は止める側に倒れ、呼び出しを通しません。</p>
+      <p>26 本。道具を使う前後、ターンの終わり、ほかのフックの行事で走り、作法を守らない動きを止めるか、一言添えます。落ちた門は止める側に倒れ、呼び出しを通しません。</p>
       <p class="rh-scope">範囲: いまは Claude Code のフックの形で書いています。</p>
       <p class="rh-src"><a href="../../packages/core/hooks/">packages/core/hooks/</a> <a href="../../adapters/claude-code/hooks/registry.json">registry.json</a></p>
     </article>

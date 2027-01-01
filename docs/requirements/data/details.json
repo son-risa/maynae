@@ -2443,15 +2443,16 @@
    "ja": "門の版が前に見た版と違えば、門の受け口は前の版と今の版を判定の記録に 1 行残し、印（<state>/guard.jsonl.version）を書き換える。"
   },
   {
-   "en": "The notices of plain-note, progress-note and token-advice begin with the name in MAYNAE_BRAND (maynae by default).",
+   "en": "The notices of plain-note, progress-note, token-advice and usage-note begin with the name in MAYNAE_BRAND (maynae by default).",
    "from": [
     "gate:plain-note",
     "gate:progress-note",
     "gate:token-advice",
+    "gate:usage-note",
     "ST-004"
    ],
    "id": "RD-165",
-   "ja": "plain-note・progress-note・token-advice の知らせの頭には、MAYNAE_BRAND の名（既定は maynae）を出す。"
+   "ja": "plain-note・progress-note・token-advice・usage-note の知らせの頭には、MAYNAE_BRAND の名（既定は maynae）を出す。"
   },
   {
    "en": "The state folder <state> is MAYNAE_STATE_DIR; when that is not set, $XDG_STATE_HOME/maynae; when neither is set, ~/.local/state/maynae.",
@@ -2568,6 +2569,66 @@
    ],
    "id": "RD-175",
    "ja": "前の巡の助言が「続けてよい」でないことだけで peer-guard が門番の起動を止めるとき、課題文に、行の頭から `ANOTHER ROUND:` と 10 字以上の理由を書いた行が在れば通す。引用や字下げの行・コードの柵の中・埋めていない `<…>` は数えない。理由を AI の物として判定の記録に残し、起動が通るときに、理由と前の巡の助言を利用者に知らせる。ほかの理由の止めは、この行では通らない。"
+  },
+  {
+   "id": "RD-176",
+   "from": [
+    "P-STATUSLINE-USAGE",
+    "ST-035",
+    "ST-039",
+    "usage/"
+   ],
+   "en": "The usage status line (usage/usage-line.ts) prints the 7-day percentage, and the 5-hour one when the input carries it, and appends at most one row per conversation per minute to <state>/usage/rate-<UTC date>.jsonl. Broken input or a folder it cannot write still gives one line and exit 0.",
+   "ja": "使用率の status line（usage/usage-line.ts）は、7 日枠の % と、入力に載っていれば 5 時間枠の % を 1 行で出し、<state>/usage/rate-<UTC の日付>.jsonl に、1 つの会話で 1 分に 1 行まで足す。入力が壊れていても、書けない置き場でも、1 行を出して 0 で終わる。"
+  },
+  {
+   "id": "RD-177",
+   "from": [
+    "P-STATUSLINE-USAGE",
+    "usage/"
+   ],
+   "en": "The status line replaces <state>/usage/latest.json whole, and only for a conversation that has spent since its last row. It adds the projection for the reset, counted from the start of the window or from a drop of 5 points or more, and none during the first day.",
+   "ja": "status line は <state>/usage/latest.json を丸ごと置き換える。置き換えるのは、前の行から費用が増えた会話だけ。リセットの時刻の見込みを添える。見込みは枠の始めか、5 ポイント以上下がった時から数え、始めの 1 日は出さない。"
+  },
+  {
+   "id": "RD-178",
+   "from": [
+    "ST-066",
+    "usage/"
+   ],
+   "en": "When the conversation spent more than MAYNAE_USAGE_HOURLY_USD (10 by default) dollars in the last hour, the status line adds the amount and the limit.",
+   "ja": "会話がこの 1 時間に MAYNAE_USAGE_HOURLY_USD（既定 10）ドルを超えて使ったとき、status line に額と目安を添える。"
+  },
+  {
+   "id": "RD-179",
+   "from": [
+    "gate:usage-note",
+    "R-104",
+    "R-105",
+    "P-ADDCONTEXT",
+    "P-SESSIONID",
+    "P-EVENTS",
+    "usage/",
+    "usage-note/",
+    "ST-065"
+   ],
+   "en": "After a tool and on the user's message, usage-note tells Claude the 7-day percentage and the time to the reset: once when the conversation first learns it, once at 80%, once at 90%, and once when the projection passes 100%. Ones due together make one note. A new window or a free reset starts over. Each note leaves one row (usage_told) in the decision log with the time, the percentage and which were told.",
+   "ja": "usage-note は、道具の後と利用者の発言のとき、7 日枠の使用率とリセットまでの時間を Claude に知らせる。会話で初めて分かったとき・80%・90%・見込みが 100% を超えたときに 1 回ずつ。同時に来た物は 1 つの知らせにまとめる。次の枠か無料リセットの後は数え直す。知らせるたびに、時刻・使用率・どれを知らせたかを判定の記録に 1 行（usage_told）残す。"
+  },
+  {
+   "id": "RD-180",
+   "from": [
+    "gate:usage-note",
+    "R-104",
+    "R-105",
+    "P-AGENTID",
+    "P-ENTRYPOINT-CLI",
+    "ST-046",
+    "usage/",
+    "usage-note/"
+   ],
+   "en": "usage-note never stops anything. It stays silent when there is no value, the value is broken or 6 hours old, or the window is over, and leaves one row per conversation (usage_unknown); it does nothing inside a subagent or in a claude -p run. When a mark cannot be written it gives no note and records note_failed.",
+   "ja": "usage-note は決して止めない。値が無い・壊れている・6 時間たった・枠が終わったときは黙り、そのことを会話ごとに 1 行だけ残す（usage_unknown）。子の体の中と claude -p の走行では何もしない。印を書けないときは知らせず、note_failed を記録する。"
   }
  ]
 }

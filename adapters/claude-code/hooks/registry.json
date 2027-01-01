@@ -134,6 +134,11 @@
     },
     {
       "matcher": "*",
+      "script": "usage-note.mts",
+      "role": "数える"
+    },
+    {
+      "matcher": "*",
       "script": "lang-guard.mts",
       "role": "数える"
     },
@@ -216,6 +221,10 @@
     },
     {
       "script": "progress-note.mts",
+      "role": "数える"
+    },
+    {
+      "script": "usage-note.mts",
       "role": "数える"
     },
     {

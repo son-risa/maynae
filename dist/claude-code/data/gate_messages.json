@@ -453,6 +453,18 @@
   "ja": "（ここで切りました。続きは `{{path}}` に）",
   "en": "(Cut here. The rest is in `{{path}}`)"
  },
+ "usage-note.now": {
+  "ja": "{{brand}} usage-note: 7 日枠の使用率はいま {{seven}}% です。リセットまで {{days}} 日 {{hours}} 時間。",
+  "en": "{{brand}} usage-note: {{seven}}% of the 7-day usage is spent. It resets in {{days}} days {{hours}} hours."
+ },
+ "usage-note.pace": {
+  "ja": "今までのペースのままだと、リセットの時刻には {{projected}}% になる見込みで、その前に尽きます。",
+  "en": "At the pace so far it would reach {{projected}}% by the reset, so it runs out before then."
+ },
+ "usage-note.care": {
+  "ja": "残りで終えられる仕事かを見てから始めてください。急がない重い仕事はリセットの後に回し、終えられないときは利用者に伝えてください。",
+  "en": "Before starting work, see whether it can finish within what is left. Put off heavy work that is not urgent until after the reset, and tell the person when it cannot finish."
+ },
  "token-advice.found_none": {
   "ja": "設定が無く、既定の約 967K で圧縮されます",
   "en": "not set; the default is about 967K"

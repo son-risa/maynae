@@ -202,7 +202,8 @@
         "hearsay-guard",
         "intent-guard",
         "lang-guard",
-        "peer-guard"
+        "peer-guard",
+        "usage-note"
       ],
       "if_broken": {
         "ja": "体と主の会話を取り違える。体だけを縛る門が主の会話を縛るか、主の会話だけに掛ける門が体に掛かる。",
@@ -271,7 +272,8 @@
         "peer-guard",
         "plain-note",
         "pr-guard",
-        "token-advice"
+        "token-advice",
+        "usage-note"
       ],
       "if_broken": {
         "ja": "印が混ざる。親の印で体を止める、体の印で親を通す、などが起きる。",
@@ -439,7 +441,8 @@
         "plain-note",
         "pr-guard",
         "progress-note",
-        "token-advice"
+        "token-advice",
+        "usage-note"
       ],
       "if_broken": {
         "ja": "知らせる門の一言がモデルに届かない。止めないので害は小さいが、知らせた記録だけが残り、効いていない。",
@@ -545,7 +548,8 @@
         "compact-note",
         "progress-note",
         "review-recorder",
-        "cut-note"
+        "cut-note",
+        "usage-note"
       ],
       "if_broken": {
         "ja": "来るはずの時に門が呼ばれない。行事の名前が変わると、その行事の門はまとめて掛からなくなる（素通り）。",
@@ -1304,7 +1308,8 @@
         "code: a comment in the gate that relies on it (not read in Claude Code's documentation)"
       ],
       "relies": [
-        "hearsay-guard"
+        "hearsay-guard",
+        "usage-note"
       ],
       "if_broken": {
         "ja": "まだ書いていない（門の頁から足した前提。崩れたときの影響は調べていない）",
@@ -1357,6 +1362,23 @@
       "if_broken": {
         "ja": "まだ書いていない（門の頁から足した前提。崩れたときの影響は調べていない）",
         "en": "Not written yet (added from the gate pages; what breaks has not been worked out)."
+      }
+    },
+    {
+      "id": "P-STATUSLINE-USAGE",
+      "kind": "見える物",
+      "ja": "契約の枠の使用率（rate_limits）は、Claude Code が status line の台本の標準入力だけに渡す。会話の最初の応答の後から載り、枠ごとに欠けうる。フックの入力には載らない。",
+      "en": "Claude Code passes the plan's usage percentages (rate_limits) only to the status line command, on stdin, from after the conversation's first response; either window may be absent. No hook input carries them.",
+      "basis": [
+        "docs: statusline, Available data (summary)",
+        "test: test_gate_usage-note.ts 'status line が書いた値を、入口を通した道具の後のフックが知らせる' (the input is the test's own)"
+      ],
+      "relies": [
+        "usage-note"
+      ],
+      "if_broken": {
+        "ja": "latest.json が古いままになり、6 時間で使われなくなる。usage-note は黙る（止めない）。",
+        "en": "latest.json goes stale and is not used after 6 hours. usage-note stays silent (it stops nothing)."
       }
     }
   ]
