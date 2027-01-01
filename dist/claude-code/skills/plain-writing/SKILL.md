@@ -70,7 +70,7 @@ Hits are candidates; read them and decide (the rewording may be on another line)
 
 **Reporting rules** (long caveats make a report go unread)
 - For each claim, add its source in one word (counted myself / a subagent's report / another record / estimate). Do not write another session's or a subagent's report as if you checked it yourself.
-- When you write "estimate" for a number you have not finished checking, say in the same sentence that it is unfinished (e.g. "looked at 40 of 100; an estimated 5 in total"). The gate hearsay-guard reads only Japanese words here: 「見込み」 together with 「途中」 or 「N 件中 M 件まで」 counts as stating scope; 「見込み」 alone does not.
+- When you write "estimate" for a number you have not finished checking, say in the same sentence that it is unfinished. Do not give the number first and add how far you got in the next sentence: the reader may take the number alone. Not "There will be about 20 in total. I have read 30 of the 200 so far." but "Having read 30 of the 200, I estimate about 20 in total" (「200 件中 30 件まで読んだ時点で、全体では 20 件くらいの見込みです」). The gate hearsay-guard reads only Japanese words here: 「見込み」 together with 「途中」 or 「N 件中 M 件まで」 counts as stating scope; 「見込み」 alone does not.
 - For a negative, name where you looked ("0 in [place]", not "none"). Write "all" as numbers ("12 of 12").
 - Put caveats in the sentence, in a few words. Do not list breakdowns of the checked scope or apologies as a table at the end of a report (breakdowns go in a separate record).
 
