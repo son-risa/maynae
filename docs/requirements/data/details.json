@@ -1713,29 +1713,10 @@
    "ja": "変更の査読（頼みの文に `SCOPE:` か `FOLLOWS:` の行がある）で、clusterer 以外の maynae の体を起こすとき、peer-guard は、`FIRST:` の行で最初に読む file（「.」か「/」を含む道）を 1〜10 本名指し、diff を貼らず、文を MAYNAE_TASK_MAX_CHARS 字（既定 4000）以内にしていなければ、起動を止める。どちらの行も無い頼みは見ない。"
   },
   {
-   "id": "RD-115",
-   "from": [
-    "gate:peer-guard",
-    "P-AGENTTYPE",
-    "P-TOOLINPUT",
-    "P-BODYRESULT",
-    "P-AGENTID",
-    "P-PREDENY",
-    "P-STOPBLOCK",
-    "P-TRANSCRIPTPATH",
-    "P-TRANSCRIPTSHAPE",
-    "P-TRANSCRIPTWRITER",
-    "P-QUEUED"
-   ],
-   "en": "When peer-guard stops the gatekeeper only because the previous round's advice is not \"continue\", it lets the start through if the round counter reports the user's own `allow ROUND`, and writes the reason that followed it to the decision log. `allow ROUND` does not lift a stop for any other reason (a missing record, problems in the record, a commit in another tree, a crash).",
-   "ja": "前の巡の助言が「続けてよい」でないことだけで peer-guard が門番の起動を止めるとき、巡を数える道具が利用者自身の `allow ROUND` を返していれば通し、その後ろに書かれた理由を判定の記録に残す。ほかの理由の止め（記録が無い・記録に誤りがある・commit が別の木にある・道具が落ちた）は `allow ROUND` では通らない。"
-  },
-  {
    "id": "RD-116",
    "from": [
     "gate:peer-guard",
     "R-044",
-    "R-045",
     "P-AGENTTYPE",
     "P-TOOLINPUT",
     "P-BODYRESULT",
@@ -1746,26 +1727,8 @@
     "P-TRANSCRIPTSHAPE",
     "X-07"
    ],
-   "en": "When the gatekeeper subagent is started with a `FOLLOWS:` line (the key of the previous round's review record), peer-guard runs the round counter on that record and refuses the start unless the advice is \"continue\". It also refuses, without advice, when the record is missing, has errors, its commit cannot be found, or the counter fails. If no round counter is configured (MAYNAE_ROUNDS_CORE_PROJECT or MAYNAE_ROUNDS_CORE), it lets the start through and records that. A `CAUSE: ci` line lets a round go on only when a CI failure is confirmed on the commit of a round closed with no findings or on a later one. Otherwise it stops.",
-   "ja": "門番の体（gatekeeper）を起こす頼みの文に `FOLLOWS:` の行（前の巡の査読の記録の鍵）があれば、peer-guard は巡を数える道具にその記録を通し、助言が「続けてよい」でなければ起動を止める。記録が無い・記録に誤りがある・記録の commit が見つからない・道具が落ちたときも、助言を出さずに止める。巡を数える道具を設定していない（MAYNAE_ROUNDS_CORE_PROJECT・MAYNAE_ROUNDS_CORE が無い）ときは通し、そのことを記録に残す。`CAUSE: ci` の行で巡を続けられるのは、指摘 0 で閉じた巡の commit か後の commit の CI が失敗したと確かめられたときだけで、ほかは止める。"
-  },
-  {
-   "id": "RD-117",
-   "from": [
-    "gate:peer-guard",
-    "P-AGENTTYPE",
-    "P-TOOLINPUT",
-    "P-BODYRESULT",
-    "P-AGENTID",
-    "P-PREDENY",
-    "P-STOPBLOCK",
-    "P-TRANSCRIPTPATH",
-    "P-TRANSCRIPTSHAPE",
-    "P-TRANSCRIPTWRITER",
-    "P-QUEUED"
-   ],
-   "en": "When peer-guard would stop the gatekeeper only because of the previous round's advice, and the round counter reports that the user turned rounds off with `ROUND off` for this branch, peer-guard lets the start through and writes each pass to the decision log with its target. It does not do this when any of the stops is for a reason other than advice.",
-   "ja": "前の巡の助言だけが理由で peer-guard が門番の起動を止めるところで、巡を数える道具が、利用者がこの枝で `ROUND off` と書いたと返していれば、peer-guard は通し、そのたびに対象と一緒に判定の記録に残す。助言でない理由の止めが 1 つでも混ざるときは通さない。"
+   "en": "When the gatekeeper subagent is started with a `FOLLOWS:` line (the key of the previous round's review record), peer-guard runs the round counter on that record. If the advice is not \"continue\", it does not stop the start: it tells the user and the AI the advice and writes it to the decision log. It refuses the start, without advice, when the record is missing, has errors, its commit cannot be found, or the counter fails, also when another record in the same task carries advice. If no round counter is configured (MAYNAE_ROUNDS_CORE_PROJECT or MAYNAE_ROUNDS_CORE), it lets the start through and records that.",
+   "ja": "門番の体（gatekeeper）を起こす頼みの文に `FOLLOWS:` の行（前の巡の査読の記録の鍵）があれば、peer-guard は巡を数える道具にその記録を通す。助言が「続けてよい」でなくても起動は止めず、助言を利用者と AI に知らせ、判定の記録に残す。記録が無い・記録に誤りがある・記録の commit が見つからない・道具が落ちたときは、助言を出さずに止める。同じ課題文のほかの記録に助言が付いていても止める。巡を数える道具を設定していない（MAYNAE_ROUNDS_CORE_PROJECT・MAYNAE_ROUNDS_CORE が無い）ときは通し、そのことを記録に残す。"
   },
   {
    "id": "RD-118",
@@ -2551,24 +2514,6 @@
    ],
    "id": "RD-174",
    "ja": "2027-01-11 まで、pr-guard は、workflow が開いた PR で、変わったのが変異試験の結果の file だけ、門が前の結果と照らして食い違いが無く、その照らしの 1 行が PR のコメントに在れば、査読の記録が無くても `gh pr ready` と `gh pr merge` を通す。1 行が無ければ止めて、貼る 1 行を見せる。的が増えただけでは食い違いとしない。数の合計が合わない・的の数が台帳と合わない・新しく赤でない的が在る・判定できない的が増えた・本線の結果が新しいか後の commit の物・持ち時間の中で file か PR を読めないときは、記録の無い着地として止める。"
-  },
-  {
-   "en": "When peer-guard stops the gatekeeper only because the previous round's advice is not \"continue\", it lets the start through if the task has a line that begins with `ANOTHER ROUND:` and gives a reason of 10 letters or more. Quoted or indented lines, lines in a code fence and an unfilled `<…>` do not count. It writes the reason to the decision log as the AI's and, once the launch passes, tells the user the reason and the advice. The line does not lift a stop for any other reason.",
-   "from": [
-    "gate:peer-guard",
-    "P-AGENTTYPE",
-    "P-TOOLINPUT",
-    "P-BODYRESULT",
-    "P-AGENTID",
-    "P-PREDENY",
-    "P-STOPBLOCK",
-    "P-TRANSCRIPTPATH",
-    "P-TRANSCRIPTSHAPE",
-    "P-TRANSCRIPTWRITER",
-    "P-QUEUED"
-   ],
-   "id": "RD-175",
-   "ja": "前の巡の助言が「続けてよい」でないことだけで peer-guard が門番の起動を止めるとき、課題文に、行の頭から `ANOTHER ROUND:` と 10 字以上の理由を書いた行が在れば通す。引用や字下げの行・コードの柵の中・埋めていない `<…>` は数えない。理由を AI の物として判定の記録に残し、起動が通るときに、理由と前の巡の助言を利用者に知らせる。ほかの理由の止めは、この行では通らない。"
   },
   {
    "id": "RD-176",

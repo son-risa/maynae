@@ -23,9 +23,9 @@
 //   条8 (Post + Stop) a report that claims observations with no tool call in the decision log stops the turn. / 裏づけの無い申告を止める。
 //   条9               the clusterer gets the bodies' text, not a summary (the tail must be there). / 要約だけを渡させない（尾で見る）。
 //   条10 (Start+Stop) heavy runtimes started and left running stop the turn (`allow VM` passes). / 起こした実行系を止めずに終わらせない。
-//   条11              a review round goes on only when the round counter says continue (`FOLLOWS:`). Past the advice: the user's word
-//                     (`allow ROUND`, `ROUND off`), or a written reason (`ANOTHER ROUND:`), which the user is told. /
-//                     査読の巡は助言を見て続ける。助言を越えるのは、利用者の語か、理由の行（利用者に知らせる）。
+//   条11              a review round is checked against the previous round's record (`FOLLOWS:`). Advice not to go on is told to the agent
+//                     and the person and does not stop; a record that cannot be read does. /
+//                     査読の巡は、前の巡の記録を見る。「続けない」という助言は AI と利用者に知らせるだけで止めない。記録を読めなければ止める。
 //   条12              a change review names the files to read first (`FIRST:`), pastes no diff and stays short. / 変更の査読の課題文の形。
 //   条13              before the gatekeeper runs, the records are searched by machine; the lines found are handed over when it starts. / 記録を探して置き、門番が始まるときに渡す。
 //
@@ -298,32 +298,6 @@ export const ALLOW_VM = new RegExp(`${NB}allow${S}+VM${NA}`, "u");
 //   条11: `FOLLOWS:` の行は前の巡の査読の記録の鍵。**読めない FOLLOWS の行を黙って飛ばさない**
 export const FOLLOWS_RE = new RegExp(`${LS}[${PY_WS}>*\\-\`]*FOLLOWS[:：]${S}*([0-9a-f]{12,64})${S}*\`?${S}*${LE}`, "giu");
 export const FOLLOWS_LINE = new RegExp(`${LS}[${PY_WS}>*\\-\`]*FOLLOWS[:：][^\\n]*${LE}`, "giu");
-//   条11: `CAUSE: ci` says this round was started by CI going red after a round closed with 0 findings (2026-12-05, from a product's PR) /
-//   条11: `CAUSE: ci` は、指摘 0 で閉じた巡の後に CI の赤から始まった巡だという印
-export const CAUSE_CI_RE = new RegExp(`${LS}[${PY_WS}>*\\-\`]*CAUSE[:：]${S}*\`?ci\`?${S}*${LE}`, "iu");
-//   条11: `ANOTHER ROUND: <why>` goes past the advice, and the user is told (2026-12-31, the owner). The two words keep a round number
-//   (`ROUND: 2`) from reading as a reason / 条11: `ANOTHER ROUND: <なぜもう 1 巡要るか>` は助言を越えて進み、利用者に知らせる（2026-12-31、オーナー）。
-//   2 語にしたのは、巡の番号（`ROUND: 2`）を理由と読まないため
-//   **Read narrowly, because a hit lifts a stop**: only a line that begins with the words, outside a code fence. A quoted, indented or
-//   backquoted line is an example or someone else's text. A `<…>` left from the gate's own form is not a reason, and only letters and digits count /
-//   **当たると止めが外れるので、狭く読む**: 行の頭から書いた、コードの柵の外の行だけ。引用・字下げ・逆引用符の行は、例かほかの人の文。
-//   門の文の形のままの `<…>` は理由と数えず、字と数字だけを数える
-export const ANOTHER_RE = /^ANOTHER ROUND[:：](.*)$/u;
-export const ANOTHER_MIN = 10;
-export function anotherWhy(task: string): string {
-  let fence = "";
-  for (const line of task.split(/\r?\n/u)) {
-    const mark = /^[ \t]*(`{3,}|~{3,})(.*)$/u.exec(line);
-    if (fence) {
-      if (mark && mark[1].startsWith(fence) && !mark[2].trim()) fence = "";
-      continue;
-    }
-    if (mark) { fence = mark[1]; continue; }
-    const why = (ANOTHER_RE.exec(line)?.[1] ?? "").replace(/<[^<>]*>/gu, "");
-    if ((why.match(/[\p{L}\p{N}]/gu) ?? []).length >= ANOTHER_MIN) return why.trim();
-  }
-  return "";
-}
 //   The tree under review (2026-10-18, another project): looked up only when the cwd does not hold the record's sha / 査読の対象の木
 export const TREE_RE = new RegExp(`${LS}[${PY_WS}>*\\-\`]*TREE[:：]${S}*\`?([^\`${PY_WS}]+)\`?${S}*${LE}`, "u");
 //   条12: the mark of a change review, the FIRST line (capitals only), a pasted diff, the length / 条12: 変更の査読の印・FIRST の行・diff・字数
@@ -590,12 +564,12 @@ function adviceIn(out: unknown): boolean {
   throw pyError("TypeError", `argument of type '${pyType(out)}' is not iterable`);
 }
 
-type Round = [string, unknown, unknown?, unknown?, { advice: unknown; sha: string; repo: unknown }?];
+type Round = [string, unknown];
 /** 条11: run the previous round's record through the round counter: continue, advice, problems, no_record, other_tree, crash,
- *  core_missing. With advice, the user's own `allow ROUND` text (third) and `ROUND off` (fourth). **The tool's rc is not the verdict**
+ *  core_missing, with the detail. **The tool's rc is not the verdict**
  *  (a record with errors gives rc 0; problems decides). **git looks in the working tree**; a sha not in it stops /
  *  条11: 前の巡の記録を道具に通す。**git は作業の木で引く。** 記録の sha がその木に無ければ止める */
-export function reviewRound(key: string, cwd: unknown, tree: string | null = null, transcript: unknown = ""): Round {
+export function reviewRound(key: string, cwd: unknown, tree: string | null = null): Round {
   const core = roundsCore();
   if (!core) return ["core_missing", ""];
   let rec: unknown;
@@ -617,7 +591,7 @@ export function reviewRound(key: string, cwd: unknown, tree: string | null = nul
   let r: Ran, out: unknown;
   try {
     //   **Waits 5 s** (dispatch cuts each gate at 10 s and a cut gate passes) / **待ちは 5 秒**
-    r = runText(["node", core, "--key", key, "--repo", repo, "--json", ...(falsy(transcript) ? [] : ["--transcript", transcript])], 5, null,
+    r = runText(["node", core, "--key", key, "--repo", repo, "--json"], 5, null,
       { ...process.env, MAYNAE_REVIEW_DIR: C.REVIEW_DIR });
     out = pyJsonParse(r.stdout || "{}");
   } catch (e) {
@@ -631,35 +605,7 @@ export function reviewRound(key: string, cwd: unknown, tree: string | null = nul
   if (pyEq(pyGet(out, "advice"), "continue")) return ["continue", ""];
   const f0 = pyGet(out, "findings");
   const fs = pyIter(falsy(f0) ? [] : f0).map((x) => `${pyStr(pyGet(x, "id"))} ${pyStr(pyGet(x, "kind"))} ${pyStr(pyGet(x, "place"))}`).join("; ");
-  return ["advice", `round ${pyStr(pyGet(out, "round"))} / advice ${pyStr(pyGet(out, "advice"))} / findings: ${fs || "0"}`, pyGet(out, "owner_allow"),
-    pyGet(out, "owner_mode"), { advice: pyGet(out, "advice"), sha, repo }];
-}
-
-/** 条11 `CAUSE: ci`: did a CI run on the closed record's commit, or on a later commit that holds it, conclude failure? Gives
- *  ["red", run] or [reason, detail]. **Anything it cannot check is not red** (the gate then stops) /
- *  閉じた記録の commit か、それを含む後の commit の CI が failure で終わったか。**確かめられなければ赤と読まない**（門は止める） */
-export function ciRedSince(sha: string, repo: unknown): [string, string] {
-  if (!sha) return ["no_sha", ""];
-  let r: Ran, out: unknown;
-  try {
-    //   **Waits 3 s** (the round counter may already have used 5 of dispatch's 10 s) / **待ちは 3 秒**
-    r = runText(["gh", "run", "list", "--limit", "40", "--json", "databaseId,headSha,conclusion"], 3, null,
-      { ...process.env, GH_PROMPT_DISABLED: "1" }, pyStr(repo));
-    out = pyJsonParse(r.stdout || "null");
-  } catch (e) {
-    return ["gh_failed", cut(why(e), 200)];
-  }
-  if (r.status !== 0 || !Array.isArray(out)) return ["gh_failed", cut(pyStrip(r.stderr || `rc=${r.status}`), 200)];
-  for (const run of out) {
-    if (!isDict(run) || pyGet(run, "conclusion") !== "failure") continue;
-    const head = pyGet(run, "headSha");
-    if (typeof head !== "string" || !/^[0-9a-f]{7,64}$/.test(head)) continue;
-    //   The run's commit is the record's commit or comes after it / run の commit が記録の commit そのものか、その後
-    let after = false;
-    try { after = runText(["git", "-C", repo, "merge-base", "--is-ancestor", sha, head], 2).status === 0; } catch { after = false; }
-    if (after) return ["red", `${pyStr(pyGet(run, "databaseId"))} @ ${head.slice(0, 12)}`];
-  }
-  return ["no_red", `${out.length} runs`];
+  return ["advice", `round ${pyStr(pyGet(out, "round"))} / advice ${pyStr(pyGet(out, "advice"))} / findings: ${fs || "0"}`];
 }
 
 type Match = RegExpExecArray;
@@ -825,11 +771,7 @@ export const DECISIONS = [
 
 //   The branches of this gate (the `rule` field; unique within the gate) / この機構が持つ枝（`rule` 欄に入る）
 export const RULES = [
-  "allow_round",
   "allow_vm",
-  "round_off",
-  "round_cause_ci",
-  "round_cause_unverified",
   "axis_split_defaulted",
   "cheap",
   "presearch_added",
@@ -867,7 +809,6 @@ export const RULES = [
   "task_too_long",
   "round_other_tree",
   "round_problems",
-  "round_reported",
   "trace_undecidable",
   "self_merged",
   "stale",
@@ -892,6 +833,11 @@ export function record(d: Payload, decision: string, rule: string, extra: Record
   let name: unknown = null;
   try { name = pyGet(falsy(ti) ? {} : ti, "name"); } catch { return; }
   rec(d, decision, rule, { subagent_type: st, name, ...extra });
+}
+
+/** 条11: the previous round's advice, to the person and to the agent, once the launch passes / 前の巡の助言を、起動が通るときに利用者と AI に知らせる */
+function tellRound(told: string | null): void {
+  if (told !== null) emit({ tell: told, note: { event: "PreToolUse", text: told } });
 }
 
 /** The Stop and SubagentStop form of stopping / Stop の止め方 */
@@ -1295,77 +1241,45 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
     }
   }
 
-  //   条11 — **a review round does not go on without reading the advice** (2026-10-11; one PR in another project took 7 rounds). **Past
-  //   the advice**: `allow ROUND` or `ROUND off` in the user's own words, read by the tool from the transcript (2026-10-22, the user), or a
-  //   reason in the task (`ANOTHER ROUND:`), told to the user when the launch passes (2026-12-31, the owner).
+  //   条11 — **a review round starts knowing what the previous round's record advises** (2026-10-11; one PR in another project took 7 rounds).
+  //   Advice not to go on is told to the agent and the person and does not stop (2027-01-02, the owner: of the 21 stops read, 2 saved a
+  //   needless round and 7 were rounds that found something to fix). A record that is missing, has errors, is in another tree, or
+  //   cannot be run still stops: there is then no advice to tell.
   //   **Only when the gatekeeper is launched**, before the cost exit below (otherwise it never runs) /
-  //   条11 — 査読の巡を、助言を見ずに続けさせない。**助言を越えるのは、利用者の語か、課題文の理由の行（起動が通るときに利用者に知らせる）。**
-  //   門番の起動のときだけ、費用の出口より前で見る
+  //   条11 — 査読の巡を、前の巡の助言を知ったうえで始めさせる。「続けない」という助言は AI と利用者に知らせるだけで止めない（2027-01-02、オーナー。
+  //   止めた 21 件を読むと、むだな巡を減らせたのは 2 件、続けて直す物が出たのは 7 件だった）。記録が無い・誤りがある・別の木・道具が落ちたときは、
+  //   知らせる助言が無いので今までどおり止める。門番の起動のときだけ、費用の出口より前で見る
   let told: string | null = null;
   if (bare(st) === GATE) {
     const fk = [...ptext.matchAll(FOLLOWS_RE)].map((x) => x[1]);
     if (fk.length) {
       const tr = TREE_RE.exec(ptext);
-      const tp = pyGet(d, "transcript_path");
-      const rv = fk.map((k) => reviewRound(k, pyGet(d, "cwd"), tr ? tr[1] : null, falsy(tp) ? "" : tp));
-      const badR = rv.filter((x) => x[0] !== "continue");
-      const ownHit = badR.find((x) => x[0] === "advice");
-      const own = ownHit === undefined ? null : ownHit[2];
-      const offs = badR.filter((x) => x[0] === "advice").map((x) => x[3]);
-      const off = offs.length && offs.every((o) => !falsy(o)) ? offs[0] : null;
-      const allAdvice = badR.every((x) => x[0] === "advice");
-      const again = anotherWhy(ptext);
-      if (badR.length && badR.some((x) => x[0] === "core_missing")) {
+      const rv = fk.map((k) => reviewRound(k, pyGet(d, "cwd"), tr ? tr[1] : null));
+      const advised = rv.filter((x) => x[0] === "advice").map((x) => x[1]);
+      const i0 = rv.findIndex((x) => x[0] !== "continue" && x[0] !== "advice");
+      if (rv.some((x) => x[0] === "core_missing")) {
         record(d, "note", "round_core_missing", { follows: fk, core: "missing" }, ti, st);
-      //   allow ROUND passes only a stop by advice; the others say how to fix / allow ROUND で通すのは助言で止めたときだけ
-      } else if (badR.length && own !== null && own !== undefined && allAdvice) {
-        record(d, "pass", "allow_round", { follows: fk, why: pySlice(own, 300), by: "user", advice: badR.map((x) => x[1]) }, ti, st);
-      //   `ROUND off` in the user's own words skips the advice stop across turns (2026-10-22, the user); read each time from the transcript /
-      //   利用者自身の `ROUND off` の枝では、助言の止めを飛ばす（毎回会話の記録から読む）
-      } else if (badR.length && !falsy(off) && allAdvice) {
-        record(d, "pass", "round_off", { follows: fk, target: pyGet(off, "target"), by: "user", advice: badR.map((x) => x[1]) }, ti, st);
-      //   `CAUSE: ci` passes only a round closed with 0 findings, and only when gh shows a failed CI run on that commit or a later one
-      //   (2026-12-05, from a product's PR). Other advice is unchanged; anything unchecked stops /
-      //   `CAUSE: ci` で通すのは「指摘 0 で閉じた」巡だけ。その commit か後の commit の CI が failure だと gh で確かめられたときだけ。確かめられなければ止める
-      } else if (badR.length && allAdvice && CAUSE_CI_RE.test(ptext) && badR.every((x) => pyEq(pyGet(x[4], "advice"), "closed"))) {
-        const ci = badR.map((x) => ciRedSince(x[4]!.sha, x[4]!.repo));
-        const miss = ci.find((x) => x[0] !== "red");
-        if (miss !== undefined) {
-          record(d, "deny", "round_cause_unverified", { follows: fk, why: miss[0], detail: miss[1] }, ti, st);
-          deny(text("peer-guard.round_cause_unverified", { why: miss[0], detail: miss[1] || "-" }));
-          return;
-        }
-        record(d, "pass", "round_cause_ci", { follows: fk, runs: ci.map((x) => x[1]) }, ti, st);
-      } else if (badR.length && allAdvice && again) {
-        record(d, "pass", "round_reported", { follows: fk, why: pySlice(again, 300), by: "ai", advice: badR.map((x) => x[1]) }, ti, st);
-        told = text("peer-guard.round_reported", { why: cut(again, 300), detail: pyJoinStr("\n  ", badR.map((x) => x[1])) });
-      } else if (badR.length) {
+      } else if (i0 >= 0) {
         //   The names are written as literals (the checks cannot read a built name) / 名前は字面で書く
-        //   A stop the reason line cannot lift is shown first / 理由の行で越えられない止めを先に見せる
-        const i0 = rv.findIndex((x) => x[0] !== "continue" && (allAdvice || x[0] !== "advice"));
         const k0 = fk[i0], info = rv[i0];
         const ex = { follows: fk, detail: info[1] };
-        if (info[0] === "advice") {
-          record(d, "deny", "round_advice", ex, ti, st);
-          deny(text("peer-guard.round_advice", { rec: k0.slice(0, 12), detail: info[1] }));
-          return;
-        } else if (info[0] === "problems") {
+        if (info[0] === "problems") {
           record(d, "deny", "round_problems", ex, ti, st);
           deny(text("peer-guard.round_problems", { rec: k0.slice(0, 12), detail: info[1] }));
-          return;
         } else if (info[0] === "no_record") {
           record(d, "deny", "round_no_record", ex, ti, st);
           deny(text("peer-guard.round_no_record", { detail: info[1] }));
-          return;
         } else if (info[0] === "other_tree") {
           record(d, "deny", "round_other_tree", ex, ti, st);
           deny(text("peer-guard.round_other_tree", { rec: k0.slice(0, 12), detail: info[1] }));
-          return;
         } else {
           record(d, "deny", "round_crash", ex, ti, st);
           deny(text("peer-guard.round_crash", { rec: k0.slice(0, 12), detail: info[1] }));
-          return;
         }
+        return;
+      } else if (advised.length) {
+        record(d, "note", "round_advice", { follows: fk, advice: advised }, ti, st);
+        told = text("peer-guard.round_advice", { detail: pyJoinStr("\n  ", advised) });
       } else {
         record(d, "pass", "round_continue", { follows: fk }, ti, st);
       }
@@ -1395,7 +1309,7 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
   //   条2 is **cut by cost** (cost was read before 条13) / 条2 は費用で切る
   if (cost !== null && cost < C.GATE_COST_KT) {
     record(d, "pass", "cheap", { cost_kt: cost, task_hash: taskH, material: found.length }, ti, st);
-    if (told !== null) emit({ tell: told });
+    tellRound(told);
     return;
   }
 
@@ -1492,7 +1406,7 @@ function preTool(d: Payload, ti: Payload, st: unknown, names: Set<string> | null
 
   const l1 = pyGet(v, "launched");
   record(d, "pass", "verdict", { task_hash: h, bodies: limit, nth: pyLen(falsy(l1) ? [] : l1) }, ti, st);
-  if (told !== null) emit({ tell: told });
+  tellRound(told);
 }
 
 export { main };
