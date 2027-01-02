@@ -37,7 +37,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "export const DECL_ROOTS_ENV = \"MAYNAE_AGENT_ROOTS\";"
    },
-   "reader": "packages/core/hooks/peer-guard.mts:393",
+   "reader": "packages/core/hooks/peer-guard.mts:367",
    "parent": null
   },
   {
@@ -617,7 +617,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "const own = env.MAYNAE_ROUNDS_CORE || \"\";"
    },
-   "reader": "packages/core/hooks/peer-guard.mts:500",
+   "reader": "packages/core/hooks/peer-guard.mts:474",
    "parent": null
   },
   {
@@ -637,7 +637,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "const proj = env.CLAUDE_PROJECT_DIR || \"\", rel = env.MAYNAE_ROUNDS_CORE_PROJECT || \"\";"
    },
-   "reader": "packages/core/hooks/peer-guard.mts:498",
+   "reader": "packages/core/hooks/peer-guard.mts:472",
    "parent": null
   },
   {
@@ -757,7 +757,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "for (const x0 of (process.env.MAYNAE_VM_FAKE || \"\").split(\",\")) {"
    },
-   "reader": "packages/core/hooks/peer-guard.mts:941",
+   "reader": "packages/core/hooks/peer-guard.mts:887",
    "parent": null
   },
   {
@@ -897,7 +897,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "const proj = env.CLAUDE_PROJECT_DIR || \"\", rel = env.MAYNAE_ROUNDS_CORE_PROJECT || \"\";"
    },
-   "reader": "packages/core/hooks/peer-guard.mts:498",
+   "reader": "packages/core/hooks/peer-guard.mts:472",
    "parent": null
   },
   {
@@ -1968,7 +1968,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "export function roundsCore(env: NodeJS.ProcessEnv"
    },
-   "how": "packages/core/hooks/peer-guard.mts:497"
+   "how": "packages/core/hooks/peer-guard.mts:471"
   },
   {
    "names": [

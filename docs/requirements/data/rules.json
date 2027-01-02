@@ -1037,8 +1037,8 @@
    "at": "packages/core/hooks/transcript-guard.mts:293",
    "why": "transcript-guard.mts:292 not_transcript が skip、293 が deny transcript_write。文に「通す語はありません」と在る",
    "doubt": {
-    "ja": "門の文（gate_messages.json の transcript-guard.transcript_write）は「門は利用者の一言（allow DISCARD など）を記録から読む」と書くが、allow DISCARD は記録でなく命令の文から読む（discard-guard.mts:592）。記録から読むのは allow NPM と allow ROUND。",
-    "en": "The gate's message says gates read the user's word (allow DISCARD and so on) from the transcript, but allow DISCARD is read from the command text (discard-guard.mts:592). Only allow NPM and allow ROUND are read from the transcript."
+    "ja": "門の文（gate_messages.json の transcript-guard.transcript_write）は「門は利用者の一言（allow DISCARD など）を記録から読む」と書くが、allow DISCARD は記録でなく命令の文から読む（discard-guard.mts:592）。記録から読むのは allow NPM と allow SECRET。",
+    "en": "The gate's message says gates read the user's word (allow DISCARD and so on) from the transcript, but allow DISCARD is read from the command text (discard-guard.mts:592). Only allow NPM and allow SECRET are read from the transcript."
    }
   },
   {
@@ -1294,7 +1294,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"name\", {}, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1232",
+   "at": "packages/core/hooks/peer-guard.mts:1178",
    "why": "peer-guard.mts:1165 の deny name と gate_messages.json の peer-guard.name の文を見た",
    "doubt": null
   },
@@ -1329,7 +1329,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"unreadable\", {}, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1214",
+   "at": "packages/core/hooks/peer-guard.mts:1160",
    "why": "peer-guard.mts:1147 の deny unreadable と gate_messages.json の peer-guard.unreadable の文を見た",
    "doubt": null
   },
@@ -1364,7 +1364,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"no_marker\", {}, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1405",
+   "at": "packages/core/hooks/peer-guard.mts:1319",
    "why": "peer-guard.mts:1334 の deny no_marker と gate_messages.json の peer-guard.no_marker の文を見た",
    "doubt": null
   },
@@ -1399,7 +1399,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"no_verdict\", { task_hash: h }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1416",
+   "at": "packages/core/hooks/peer-guard.mts:1330",
    "why": "peer-guard.mts:1398 の deny no_verdict と gate_messages.json の peer-guard.no_verdict の文を見た",
    "doubt": null
   },
@@ -1434,7 +1434,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"no_launch\", { task_hash: h, verdict: pyGet(v, \"verdict\") }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1423",
+   "at": "packages/core/hooks/peer-guard.mts:1337",
    "why": "peer-guard.mts:1352 の deny no_launch と gate_messages.json の peer-guard.no_launch の文を見た",
    "doubt": null
   },
@@ -1469,7 +1469,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"stale\", { task_hash: h, age_h: pyRound1((now() - old!) / 3600) }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1438",
+   "at": "packages/core/hooks/peer-guard.mts:1352",
    "why": "peer-guard.mts:1420 の deny stale と gate_messages.json の peer-guard.stale の文を見た",
    "doubt": null
   },
@@ -1504,7 +1504,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"need_second\", { task_hash: h, axis, verdicts: ok.length }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1465",
+   "at": "packages/core/hooks/peer-guard.mts:1379",
    "why": "peer-guard.mts:1447 の deny need_second と gate_messages.json の peer-guard.need_second の文を見た",
    "doubt": null
   },
@@ -1539,7 +1539,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"over_bodies\", { task_hash: h, limit, already }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1478",
+   "at": "packages/core/hooks/peer-guard.mts:1392",
    "why": "peer-guard.mts:1391 の deny over_bodies と gate_messages.json の peer-guard.over_bodies の文を見た",
    "doubt": null
   },
@@ -1574,7 +1574,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"foreign_material\", { task_hash: taskH, material: badF.slice(0, 3) }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1256",
+   "at": "packages/core/hooks/peer-guard.mts:1202",
    "why": "peer-guard.mts:1189 の deny foreign_material と gate_messages.json の peer-guard.foreign_material の文を見た",
    "doubt": null
   },
@@ -1609,7 +1609,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"relay_truncated\", { task_hash: taskH, missing: miss }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1247",
+   "at": "packages/core/hooks/peer-guard.mts:1193",
    "why": "peer-guard.mts:1180 の deny relay_truncated と gate_messages.json の peer-guard.relay_truncated の文を見た",
    "doubt": null
   },
@@ -1644,7 +1644,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"round_malformed\", { lines: fl.length, keys: fk.length }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1271",
+   "at": "packages/core/hooks/peer-guard.mts:1217",
    "why": "peer-guard.mts:1204 の deny round_malformed と gate_messages.json の peer-guard.round_malformed の文を見た",
    "doubt": null
   },
@@ -1679,7 +1679,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"task_no_first\", { first: first.length }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1280",
+   "at": "packages/core/hooks/peer-guard.mts:1226",
    "why": "peer-guard.mts:1213 の deny task_no_first と gate_messages.json の peer-guard.task_no_first の文を見た",
    "doubt": null
   },
@@ -1714,7 +1714,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"task_diff_pasted\", { line: cut(pyStrip(dm[0]), 40) }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1286",
+   "at": "packages/core/hooks/peer-guard.mts:1232",
    "why": "peer-guard.mts:1219 の deny task_diff_pasted と gate_messages.json の peer-guard.task_diff_pasted の文を見た",
    "doubt": null
   },
@@ -1749,7 +1749,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"task_too_long\", { chars, max: C.TASK_MAX_CHARS }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1292",
+   "at": "packages/core/hooks/peer-guard.mts:1238",
    "why": "peer-guard.mts:1224 の deny task_too_long と gate_messages.json の peer-guard.task_too_long の文を見た",
    "doubt": null
   },
@@ -1771,49 +1771,8 @@
     "en": "A review subagent x launch (Agent)"
    },
    "when": {
-    "ja": "前の巡の査読の記録が、次の巡を続けないと助言しているのに、次の巡の査読を起こすとき（記録の欄の誤り・記録が無い・別の作業の木・道具が動かない、のときも止める）。",
-    "en": "The record of the previous review round advises against another round, and another round is launched (also stopped when the record has errors, is missing, is in another working tree, or the tool fails)."
-   },
-   "decision": "止める",
-   "opener": {
-    "who": "利用者の語",
-    "word": "allow ROUND",
-    "read_from": {
-     "ja": "利用者自身の発言（会話の記録から読む）。ROUND off でも抜ける。課題文の `ANOTHER ROUND: <理由>` は AI が書けて、利用者に知らせる。どれも助言で止めたときだけ効く",
-     "en": "The user's own message (read from the transcript). ROUND off also lifts it. A line `ANOTHER ROUND: <why>` in the task, which the AI may write, lifts it too, and the user is told. All of them work only for a stop by advice"
-    }
-   },
-   "at_mark": {
-    "file": "packages/core/hooks/peer-guard.mts",
-    "find": "record(d, \"deny\", \"round_advice\", ex, ti, st);"
-   },
-   "at": "packages/core/hooks/peer-guard.mts:1349",
-   "why": "peer-guard.mts:1250 allow_round・1216 round_off が by: \"user\" で pass、1224-1251 が deny round_* なのを読んだ",
-   "doubt": {
-    "ja": "巡を数える道具（packages/core/bin/review-rounds.ts）は配布物に無い。無いと round_core_missing の知らせだけで止めない（peer-guard.mts:1247）。",
-    "en": "The round-counting tool (packages/core/bin/review-rounds.ts) is not shipped. Without it the gate only notes round_core_missing and does not stop (peer-guard.mts:1247)."
-   }
-  },
-  {
-   "id": "R-045",
-   "gate": "peer-guard",
-   "event": "PreToolUse Agent",
-   "reg_mark": [
-    {
-     "file": "adapters/claude-code/hooks/registry.json",
-     "find": "\"script\": \"peer-guard.mts\",\n      \"role\": \"判定\"\n    },\n    {\n      \"matcher\": \"*\","
-    }
-   ],
-   "reg": [
-    "adapters/claude-code/hooks/registry.json:8"
-   ],
-   "group": {
-    "ja": "査読の体 × 起こす（Agent）",
-    "en": "A review subagent x launch (Agent)"
-   },
-   "when": {
-    "ja": "CAUSE: ci と書いて巡を続けるのに、前の巡の後に CI が赤になったことを確かめられないとき。",
-    "en": "A round goes on with CAUSE: ci, but CI going red after the previous round cannot be confirmed."
+    "ja": "前の巡の査読の記録の鍵を書いて次の巡の査読を起こすのに、その記録が無い・欄に誤りがある・別の作業の木の物・道具が動かないとき。記録が次の巡を続けないと助言しているだけなら、止めずに利用者と AI に知らせる。",
+    "en": "Another review round is launched with the key of the previous round's record, and that record is missing, has errors, is in another working tree, or the tool fails. When the record only advises against another round, the gate does not stop; it tells the user and the AI."
    },
    "decision": "止める",
    "opener": {
@@ -1823,11 +1782,14 @@
    },
    "at_mark": {
     "file": "packages/core/hooks/peer-guard.mts",
-    "find": "record(d, \"deny\", \"round_cause_unverified\", { follows: fk, why: miss[0], detail: miss[1] }, ti, st);"
+    "find": "record(d, \"deny\", \"round_no_record\", ex, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1334",
-   "why": "peer-guard.mts:1261 の deny round_cause_unverified と 1228 round_cause_ci の pass を見た",
-   "doubt": null
+   "at": "packages/core/hooks/peer-guard.mts:1270",
+   "why": "peer-guard.mts の条11 で、round_problems・round_no_record・round_other_tree・round_crash が deny、round_advice が note なのを読んだ（2027-01-02）",
+   "doubt": {
+    "ja": "巡を数える道具（packages/core/bin/review-rounds.ts）は配布物に無い。無いと round_core_missing の知らせだけで止めない。",
+    "en": "The round-counting tool (packages/core/bin/review-rounds.ts) is not shipped. Without it the gate only notes round_core_missing and does not stop."
+   }
   },
   {
    "id": "R-046",
@@ -2013,7 +1975,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"note\", \"gate_recorded\", { task_hash: h, verdict: m[1] }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1190",
+   "at": "packages/core/hooks/peer-guard.mts:1136",
    "why": "peer-guard.mts:1118-1123 で gateStore して note gate_recorded を記録するのを読んだ",
    "doubt": null
   },
@@ -2048,7 +2010,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"note\", \"pending_bump\", { task_hash: h }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1170",
+   "at": "packages/core/hooks/peer-guard.mts:1116",
    "why": "peer-guard.mts:1095-1103 pending_bump、1068-1074 pending_cleared を読んだ",
    "doubt": null
   },
@@ -2083,7 +2045,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"note\", \"report_unbacked\", { claim: cut(m[0], 60), tool_calls: 0 }, ti, st);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1154",
+   "at": "packages/core/hooks/peer-guard.mts:1100",
    "why": "peer-guard.mts:1078-1091 で道具の数を判定の記録から数え、0 なら note report_unbacked を記録して控えるのを読んだ",
    "doubt": null
   },
@@ -2118,7 +2080,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "if (noted) record(d, \"note\", \"gate_sub_noted\", ex, {}, ns() + GATE);"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1048",
+   "at": "packages/core/hooks/peer-guard.mts:994",
    "why": "peer-guard.mts:973 gate_sub_ambiguous・943 gate_sub_noted が note なのを見た",
    "doubt": null
   },
@@ -2153,7 +2115,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "export function verdictFromOutput(p: unknown): RegExpExecArray | null {"
    },
-   "at": "packages/core/hooks/peer-guard.mts:752",
+   "at": "packages/core/hooks/peer-guard.mts:698",
    "why": "peer-guard.mts の verdictFromOutput と gateResolveAsync を読んだ。約束は PRM-470",
    "doubt": null
   },
@@ -2787,7 +2749,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"note\", \"vm_baseline\", { source: src, kept, running: nowRun }, {}, \"(start)\");"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1071",
+   "at": "packages/core/hooks/peer-guard.mts:1017",
    "why": "peer-guard.mts:1003 の note vm_baseline を見た。数えるのは ps（peer-guard.mts:870）",
    "doubt": null
   },
@@ -2825,7 +2787,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"vm_left\", { grew }, {}, \"(stop)\");"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1085",
+   "at": "packages/core/hooks/peer-guard.mts:1031",
    "why": "peer-guard.mts:1015 で ALLOW_VM を最後の返事に当て、978 allow_vm が pass、980 が deny vm_left なのを読んだ",
    "doubt": {
     "ja": "README_ja.md:41 は allow VM を利用者が書く語のように書くが、コードは最後の返事を読むので Claude が自分で書ける。数えられないとき（vm_undecidable）は通す。",
@@ -2863,7 +2825,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"unbacked_report\", { subagent_type: pyGet(last, \"subagent_type\"), claim: pySlice(falsy(cl) ? \"\" : cl, 60), seen: unb.length },"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1108",
+   "at": "packages/core/hooks/peer-guard.mts:1054",
    "why": "peer-guard.mts:1041 の deny unbacked_report と peer-guard.unbacked_report の文を見た",
    "doubt": null
   },
@@ -2898,7 +2860,7 @@
     "file": "packages/core/hooks/peer-guard.mts",
     "find": "record(d, \"deny\", \"self_merged\", { hashes: hot.map(([h]) => h), bodies: Object.fromEntries(hot.map(([h, , w]) => [h, w])) }, {}, \"(stop)\");"
    },
-   "at": "packages/core/hooks/peer-guard.mts:1136",
+   "at": "packages/core/hooks/peer-guard.mts:1082",
    "why": "peer-guard.mts:1050 no_pending_dir・1024 nothing_pending が skip、1031 が deny self_merged なのを見た",
    "doubt": null
   },

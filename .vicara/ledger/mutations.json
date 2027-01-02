@@ -768,19 +768,19 @@
   "promise": "PRM-84"
  },
  {
-  "key": "e372c0592bc03a88",
+  "key": "4296dc50d079cff3",
   "file": "packages/core/hooks/peer-guard.mts",
   "find": "    if (fk.length) {",
   "replace": "    if (false) {",
   "expect_red": [
-   "TST-1064"
+   "TST-3208"
   ],
   "why": "★ **条 11 が門番の起動で走らないと、前の巡の助言を見ずに次の巡を起こせる**（2026-10-11、D-32 の B）",
   "by": "skill",
-  "promise": "PRM-197"
+  "promise": "PRM-645"
  },
  {
-  "key": "34a464df8def8636",
+  "key": "98f058a0e9335178",
   "file": "packages/core/hooks/peer-guard.mts",
   "find": "  if (!falsy(pyGet(out, \"problems\"))) return",
   "replace": "  if (false) return",
@@ -789,10 +789,10 @@
   ],
   "why": "★ **道具の rc だけ見ると、欄に誤りのある記録の助言（場所を base と読み違えた答え）で通す**（2026-10-11、D-32 の B。maynaereview の査読）",
   "by": "skill",
-  "promise": "PRM-197"
+  "promise": "PRM-646"
  },
  {
-  "key": "21353e7e82c315a8",
+  "key": "866abf34cef489b7",
   "file": "packages/core/hooks/peer-guard.mts",
   "find": "  if (!has(repo)) {",
   "replace": "  if (false) {",
@@ -801,46 +801,46 @@
   ],
   "why": "★ **記録の commit が作業の木に無いまま道具を呼ぶと、場所を読み違えた助言を出す**（2026-10-11、D-32 の B。maynaereview の査読）",
   "by": "skill",
-  "promise": "PRM-197"
+  "promise": "PRM-646"
  },
  {
-  "key": "c9418c76ee0494ed",
+  "key": "c72a5ae2d0186194",
   "file": "packages/core/hooks/peer-guard.mts",
   "find": "FOLLOWS[:：]${S}*([0-9a-f]{12,64})",
   "replace": "FOLLOWS[:：]${S}*([0-9a-f]{64})",
   "expect_red": [
-   "TST-1064"
+   "TST-3208"
   ],
   "why": "★ **鍵の短い書き方を読まないと、FOLLOWS を書いても条 11 が黙って何もしない**（2026-10-11、D-32 の B）",
   "by": "skill",
-  "promise": "PRM-197"
+  "promise": "PRM-645"
  },
  {
-  "key": "7bf5d1f7639880a8",
+  "key": "4655219a2fd7f6a9",
   "file": "packages/core/hooks/peer-guard.mts",
   "find": "  if (failed || !adviceIn(out)) return",
   "replace": "  if (false) return",
   "expect_red": [
    "TST-1068"
   ],
-  "why": "★ **芯が落ちたのを助言と読むと、道具が動いていないのに allow ROUND を書かせる**（2026-10-11、D-32 の B。maynaereview の査読の repair）",
+  "why": "★ **芯が落ちたのを助言と読むと、道具が動いていないのに、知らせだけで次の巡が始まる**（2026-10-11、D-32 の B。2027-01-02 に言い方を今の門に合わせた）",
   "by": "skill",
-  "promise": "PRM-197"
+  "promise": "PRM-646"
  },
  {
-  "key": "c91d1f369c513a06",
+  "key": "0da0832bd0f4a683",
   "file": "packages/core/hooks/peer-guard.mts",
-  "find": "if (badR.length && badR.some((x) => x[0] === \"core_missing\")) {",
+  "find": "if (rv.some((x) => x[0] === \"core_missing\")) {",
   "replace": "if (false) {",
   "expect_red": [
    "TST-1069"
   ],
   "why": "★ **芯の無い置き場で止めると、入れた plugin の写し（amate など）で門番が起こせなくなる**（2026-10-11、D-32 の B。maynaereview の査読の unpinned）",
   "by": "skill",
-  "promise": "PRM-197"
+  "promise": "PRM-646"
  },
  {
-  "key": "5084d0f5cb0ed847",
+  "key": "548c044c6628bc13",
   "file": "packages/core/hooks/peer-guard.mts",
   "find": "const failed = r.status !== 0;",
   "replace": "const failed = false;",
@@ -849,7 +849,7 @@
   ],
   "why": "★ **rc を読まないと、助言を出してから落ちた芯の助言をそのまま信じる**（2026-10-11、棚卸し。#130 の 2 巡目の査読の unpinned）",
   "by": "skill",
-  "promise": "PRM-197"
+  "promise": "PRM-646"
  },
  {
   "key": "7b1530a6962553b4",
@@ -8077,102 +8077,6 @@
   "promise": "PRM-363"
  },
  {
-  "key": "3348c0e724d15b87",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "} else if (badR.length && own !== null && own !== undefined && allAdvice) {",
-  "replace": "} else if (badR.length && own !== null && own !== undefined) {",
-  "expect_red": [
-   "TST-1899"
-  ],
-  "why": "★ **助言でない止め（記録が無い・別の木）まで allow ROUND で通すと、打ち違えた鍵でも条 11 が何も見ずに抜ける**（2026-10-11、D-32 の B。maynaereview の査読の insurance 2）",
-  "by": "skill",
-  "promise": "PRM-626"
- },
- {
-  "key": "1ea513af525ae54f",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "const own = ownHit === undefined ? null : ownHit[2];",
-  "replace": "const own: unknown = null;",
-  "expect_red": [
-   "TST-1897"
-  ],
-  "why": "★ **利用者の許しで通せないと、助言に従えない正当な事情でも輪が止まり、逃げ道を探される**（2026-10-11、D-32 の B。10-22 に利用者の発言から読む形へ）",
-  "by": "skill",
-  "promise": "PRM-626"
- },
- {
-  "key": "2cbade2ad3bb72cb",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "pyGet(out, \"owner_allow\"),",
-  "replace": "\"\",",
-  "expect_red": [
-   "TST-1897"
-  ],
-  "why": "★ **利用者の発言を見ずに許しと読むと、利用者が書いていない許しが、利用者の物として記録に残る**（2026-10-22、オーナー。AI が理由を書いて進む道は別に在る: PRM-627）",
-  "by": "skill",
-  "promise": "PRM-626"
- },
- {
-  "key": "5a30ca9609a61f04",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "\"--json\", ...(falsy(transcript) ? [] : [\"--transcript\", transcript])]",
-  "replace": "\"--json\"]",
-  "expect_red": [
-   "TST-1897"
-  ],
-  "why": "★ **会話の記録を道具に渡さないと、利用者が allow ROUND と書いても通らず、輪が止まったままになる**（2026-10-22、オーナー）",
-  "by": "skill",
-  "promise": "PRM-626"
- },
- {
-  "key": "c43bf75349cb4702",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "} else if (badR.length && !falsy(off) && allAdvice) {",
-  "replace": "} else if (badR.length && !falsy(off)) {",
-  "expect_red": [
-   "TST-1899"
-  ],
-  "why": "★ **助言でない止めが混ざっても飛ばすと、記録の無い鍵（打ち違え）まで通る**（2026-10-22、オーナー: 巡の上限の入り切りを条11 に）",
-  "by": "skill",
-  "promise": "PRM-198"
- },
- {
-  "key": "58e8e9d822b583ad",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "const offs = badR.filter((x) => x[0] === \"advice\").map((x) => x[3]);",
-  "replace": "const offs: unknown[] = [];",
-  "expect_red": [
-   "TST-1898"
-  ],
-  "why": "★ **入り切りを読まないと、利用者が ROUND off と書いても止まり続け、毎ターン allow ROUND を書かせる**（2026-10-22、オーナー: 巡の上限の入り切りを条11 に）",
-  "by": "skill",
-  "promise": "PRM-198"
- },
- {
-  "key": "a0166f1b98ac525e",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "    pyGet(out, \"owner_mode\"), { advice: pyGet(out, \"advice\"), sha, repo }];",
-  "replace": "    null, { advice: pyGet(out, \"advice\"), sha, repo }];",
-  "expect_red": [
-   "TST-1898"
-  ],
-  "why": "★ **道具の答えを門まで運ばないと、入り切りが効かない**（2026-10-22、オーナー: 巡の上限の入り切りを条11 に）",
-  "by": "skill",
-  "promise": "PRM-198"
- },
- {
-  "key": "972e7135ebdf8c1c",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "const off = offs.length && offs.every((o) => !falsy(o)) ? offs[0] : null;",
-  "replace": "const off = offs.find((o) => !falsy(o)) ?? null;",
-  "expect_red": [
-   "TST-1900"
-  ],
-  "why": "★ **助言の記録の 1 つに off があれば飛ばすと、別の枝の記録まで ROUND off fix で通る**（2026-10-22、2 巡目の査読）",
-  "by": "skill",
-  "promise": "PRM-198"
- },
- {
   "key": "924611f7bcc7bfb2",
   "file": "packages/core/hooks/peer-guard.mts",
   "find": "join(C.PENDING, sid(d) + \"--\" + h + \".json\")",
@@ -12833,18 +12737,6 @@
   "promise": "PRM-519"
  },
  {
-  "key": "fb7ddd835e821883",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": " && badR.every((x) => pyEq(pyGet(x[4], \"advice\"), \"closed\"))",
-  "replace": "",
-  "expect_red": [
-   "TST-2456"
-  ],
-  "why": "`CAUSE: ci` と書けば、指摘 0 で閉じていない巡（stop_stocktake）も通る",
-  "by": "maynae",
-  "promise": "PRM-520"
- },
- {
   "key": "5265be07875a27e2",
   "file": "packages/core/hooks/peer-guard.mts",
   "find": "if (ALLOW_VM.test(reText(falsy(lm) ? \"\" : lm))) {",
@@ -15745,126 +15637,6 @@
   "promise": "PRM-622"
  },
  {
-  "key": "92fed3f61611bb27",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "} else if (badR.length && allAdvice && again) {",
-  "replace": "} else if (badR.length && again) {",
-  "expect_red": [
-   "TST-3179"
-  ],
-  "why": "記録が無い・誤りがある、の止めまで、AI の書いた 1 行で通る",
-  "by": "maynae",
-  "promise": "PRM-627"
- },
- {
-  "key": "43d5f31b043d8dd4",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "export const ANOTHER_MIN = 10;",
-  "replace": "export const ANOTHER_MIN = 1;",
-  "expect_red": [
-   "TST-3179"
-  ],
-  "why": "「要る」とだけ書いて助言を越える",
-  "by": "maynae",
-  "promise": "PRM-627"
- },
- {
-  "key": "4bb6da78893935df",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "/^ANOTHER ROUND[:：]",
-  "replace": "/^(?:ANOTHER )?ROUND[:：]",
-  "expect_red": [
-   "TST-3179"
-  ],
-  "why": "巡の番号の行（`ROUND: 3 巡目…`）を理由と読み、知らないうちに助言を越える",
-  "by": "maynae",
-  "promise": "PRM-627"
- },
- {
-  "key": "29376b1d489b9488",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "        told = text(\"peer-guard.round_reported\"",
-  "replace": "        void text(\"peer-guard.round_reported\"",
-  "expect_red": [
-   "TST-3178"
-  ],
-  "why": "助言を越えて進んだことが、利用者に知らされない",
-  "by": "maynae",
-  "promise": "PRM-627"
- },
- {
-  "key": "f3338937cc6bc8a9",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "why: pySlice(again, 300), by: \"ai\"",
-  "replace": "why: pySlice(again, 300), by: \"user\"",
-  "expect_red": [
-   "TST-3178"
-  ],
-  "why": "AI の書いた理由が、利用者の許しとして記録に残る",
-  "by": "maynae",
-  "promise": "PRM-627"
- },
- {
-  "key": "5e3d53bd7186c018",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "ANOTHER_RE.exec(line)",
-  "replace": "ANOTHER_RE.exec(line.replace(/^[>\\s`]+/u, \"\"))",
-  "expect_red": [
-   "TST-3179"
-  ],
-  "why": "貼った前の便や例の中の行を理由と読み、助言を越える",
-  "by": "maynae",
-  "promise": "PRM-627"
- },
- {
-  "key": "d06f380fa96c6cb2",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "{ fence = mark[1]; continue; }",
-  "replace": "continue;",
-  "expect_red": [
-   "TST-3179"
-  ],
-  "why": "コードの柵の中の例を理由と読み、助言を越える",
-  "by": "maynae",
-  "promise": "PRM-627"
- },
- {
-  "key": "28e5b680aaa26101",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": ".replace(/<[^<>]*>/gu, \"\")",
-  "replace": "",
-  "expect_red": [
-   "TST-3179"
-  ],
-  "why": "門の文の形を写しただけの `<why it is needed>` で助言を越える",
-  "by": "maynae",
-  "promise": "PRM-627"
- },
- {
-  "key": "e2c9200736e79d1e",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": "(why.match(/[\\p{L}\\p{N}]/gu) ?? [])",
-  "replace": "(why.trim())",
-  "expect_red": [
-   "TST-3179"
-  ],
-  "why": "点を並べただけの行を理由と読み、助言を越える",
-  "by": "maynae",
-  "promise": "PRM-627"
- },
- {
-  "key": "dadf8cf386c18516",
-  "file": "packages/core/hooks/peer-guard.mts",
-  "find": " && (allAdvice || x[0] !== \"advice\")",
-  "replace": "",
-  "expect_red": [
-   "TST-3179"
-  ],
-  "why": "記録の誤りが在るのに、もう書いてある理由の行を足せと案内する",
-  "by": "maynae",
-  "promise": "PRM-627"
- },
- {
   "key": "87b7f79ffddc6d0c",
   "file": "packages/usage/usage-line.ts",
   "find": "const num = (v: unknown): number | null => (typeof v === \"number\" && Number.isFinite(v) ? v : null);",
@@ -16523,5 +16295,65 @@
   "why": "少し高い古い値が戻る",
   "by": "maynae",
   "promise": "PRM-644"
+ },
+ {
+  "key": "1de812845d6627e2",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "x[0] !== \"continue\" && x[0] !== \"advice\"",
+  "replace": "x[0] !== \"continue\"",
+  "expect_red": [
+   "TST-3208"
+  ],
+  "why": "助言だけで門番の起動が止まる形に戻る",
+  "by": "maynae",
+  "promise": "PRM-645"
+ },
+ {
+  "key": "cffdbe01beaa111d",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "emit({ tell: told, note:",
+  "replace": "emit({ note:",
+  "expect_red": [
+   "TST-3208"
+  ],
+  "why": "助言を越えて巡が始まったことが、利用者に届かない",
+  "by": "maynae",
+  "promise": "PRM-645"
+ },
+ {
+  "key": "6840707bdb682477",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": ", note: { event: \"PreToolUse\", text: told } });",
+  "replace": " });",
+  "expect_red": [
+   "TST-3208"
+  ],
+  "why": "助言が AI に届かず、止めるかどうかを考えないまま巡が続く",
+  "by": "maynae",
+  "promise": "PRM-645"
+ },
+ {
+  "key": "a92269546b92128d",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "record(d, \"note\", \"round_advice\", { follows: fk, advice: advised }, ti, st);",
+  "replace": "",
+  "expect_red": [
+   "TST-3208"
+  ],
+  "why": "助言を越えた巡が記録に残らず、後から数えられない",
+  "by": "maynae",
+  "promise": "PRM-645"
+ },
+ {
+  "key": "8541e8d8fd1f8fb4",
+  "file": "packages/core/hooks/peer-guard.mts",
+  "find": "} else if (i0 >= 0) {",
+  "replace": "} else if (i0 >= 0 && !advised.length) {",
+  "expect_red": [
+   "TST-3209"
+  ],
+  "why": "助言の付いた記録を 1 つ混ぜると、無い記録の鍵でも通る",
+  "by": "maynae",
+  "promise": "PRM-646"
  }
 ]

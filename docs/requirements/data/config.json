@@ -13,8 +13,8 @@
     "en": "User"
    },
    "legend": {
-    "ja": "発言を打つ人です。道具は呼びません。人の手での編集は maynae の外です。allow NPM と allow ROUND はこの人の発言だけを読みます。",
-    "en": "The person who types messages. They call no tools; hand edits are outside maynae. allow NPM and allow ROUND read only this person's messages."
+    "ja": "発言を打つ人です。道具は呼びません。人の手での編集は maynae の外です。allow NPM と allow SECRET はこの人の発言だけを読みます。",
+    "en": "The person who types messages. They call no tools; hand edits are outside maynae. allow NPM and allow SECRET read only this person's messages."
    },
    "relations": false
   },

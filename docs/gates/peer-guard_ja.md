@@ -25,7 +25,7 @@
 - **止める**（`foreign_material`）: 課題文の `<<<FOUND hash=…` の札が、この課題のハッシュと違うとき。
 - `gatekeeper` の起動で: 読めない `FOLLOWS:` の行があれば**止めます**（`round_malformed`）。
 - 変更の査読（`SCOPE:` か `FOLLOWS:` の行がある）で: 1〜10 個の file を名指す `FIRST:` の行が無い（`task_no_first`）・diff を貼っている（`task_diff_pasted`）・課題文が `MAYNAE_TASK_MAX_CHARS` 字より長い（`task_too_long`）ときに**止めます**。
-- 査読の巡（`gatekeeper` の課題文に `FOLLOWS: <記録の鍵>`）。巡を数える道具が設定されているときだけ（設定の節を見てください）、前の巡の記録をその道具に通します。助言が「続けてよい」でない（`round_advice`）・記録に問題がある（`round_problems`）・記録が無い（`round_no_record`）・記録の commit がこの木に無い（`round_other_tree`）・道具が落ちた（`round_crash`）ときに**止めます**。`CAUSE: ci` と書いた巡は、指摘 0 で閉じた巡のあとで、その commit か後の commit の CI が失敗だと `gh` で確かめられたときだけ通します（`round_cause_ci`。確かめられなければ `round_cause_unverified`）。道具が無いときは止めず、`round_core_missing` と記録します。
+- 査読の巡（`gatekeeper` の課題文に `FOLLOWS: <記録の鍵>`）。巡を数える道具が設定されているときだけ（設定の節を見てください）、前の巡の記録をその道具に通します。助言が「続けてよい」でないときは、止めずに、助言を人と Claude に知らせます（`round_advice`。知らせの記録）。記録に問題がある（`round_problems`）・記録が無い（`round_no_record`）・記録の commit がこの木に無い（`round_other_tree`）・道具が落ちた（`round_crash`）ときに**止めます**。道具が無いときは止めず、`round_core_missing` と記録します。
 - 門番が走る前に、巡を数える道具の隣の手伝いが記録を探すことがあります（止めません。`presearch_*`）。起動の中身は変えません。Claude Code の auto mode は門より先に起動を調べ、門が変えた起動を断るからです。見つけた行は、課題文の始めを見出しにして、状態の置き場に置きます。
 - `agents/*.md` の `cost_kt` が `MAYNAE_GATE_COST_KT`（100）より小さい体は、ここで通ります（`cheap`）。配っている体では、門番が要るのは `peer`（200）だけです。
 - 費用の高い体は: 課題文が `<<<TASK … TASK>>>` で挟まれていない（`no_marker`）・そのハッシュの門番の判定が無い（`no_verdict`）・最後の判定か、`MAYNAE_GATE_TTL_SEC` の期限内の判定のどれか 1 つが `LAUNCH` でない（`no_launch`。後から `LAUNCH` が出ても消えません）・判定が全部 `MAYNAE_GATE_TTL_SEC` より古い（`stale`）・新しい `LAUNCH` が 2 つ無い（`need_second`）・この課題ですでに 2 体を起こした（`over_bodies`）ときに**止めます**。課題文を 1 字でも変えると、ハッシュが変わります。
@@ -41,8 +41,6 @@
 
 ## 通る道
 - `vm_left` は、Claude の最後の返事に `allow VM` と書けば通ります（門が読むのは返事で、人の言葉ではありません）。記録には `allow_vm` と残ります。
-- 巡の助言で止めたときは、人が書いた `allow ROUND` か `ROUND off` で通ります。巡を数える道具が、人の言葉からこれを読みます。記録には `allow_round`・`round_off` と残ります。
-- 門番の課題文に、行の頭から `ANOTHER ROUND:` と理由（10 字以上）を書いた行が在っても、巡の助言の止めは通ります。引用や字下げの行・コードの柵の中・埋めていない `<…>` は数えません。Claude が聞かずに書いてよい行です。理由と前の巡の助言を人に知らせ、記録に `round_reported` と残します。ほかの止め（記録が無い・誤りがある・別の木・道具が落ちた）は通りません。
 - ほかの規則には通す語がありません。同じ課題の塊で門番を（2 回）通す・`name` を外す・突き合わせに本文を渡す・実行系を止める、のどれかをしてください。
 
 ## 設定

@@ -693,7 +693,7 @@
  },
  "PRM-197": {
   "text": "門番の起動の課題文に FOLLOWS（前の巡の査読の記録の鍵）があれば、その記録の助言が「続けてよい」でなければ起動を止める。記録が無い・欄に誤りがある・記録の commit が作業の木に無いときは、助言を出さずに止める",
-  "state": "active",
+  "state": "retired",
   "kind": "own",
   "source": "failure",
   "module": "peer-guard",
@@ -706,7 +706,20 @@
    "date": "2026-10-22",
    "subject": "PRM-132 の後継（allow ROUND の部分を PRM-196 へ分けた残り。元の由来は 2d1f19b、2026-10-11）"
   },
-  "check": "peer-guard: **条11: 前の巡の記録の助言が「続けてよい」でなければ、門番の起動を止める。続けてよい・FOLLOWS 無しは通す**"
+  "check": "peer-guard: **条11: 前の巡の記録の助言が「続けてよい」でなくても門番の起動を止めず、助言を利用者と AI の両方に知らせ、判定の記録に残す**（続けてよい・FOLLOWS 無しは何も知らせない）",
+  "retirement": {
+   "reason": "助言で止めるのをやめ、知らせるだけにした（PRM-645）。記録を読めないときに止める分は PRM-646 に移す",
+   "date": "2027-01-02",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-645",
+    "PRM-646"
+   ]
+  },
+  "no_target": "引退した約束"
  },
  "PRM-199": {
   "text": "範囲の断りの門（hearsay-guard）は、止めた後の書き直しを判定しないが、判定せずに通したことを記録に残す。止める文は、最後の文しか返らない場面（claude -p・子の体・入口が分からないとき）では止められる前の答えの中身も省かずに書き直すよう頼み、止められた答えが画面に残る対話の画面（入口 cli の Stop）では範囲の 1 行だけを足すよう頼む",
@@ -2409,7 +2422,7 @@
    "date": "2026-10-22",
    "subject": "オーナーの決め: 査読の巡の上限を切るのは AI でなく利用者（AMATE ならオーナーだけ）"
   },
-  "check": "peer-guard: **条11: 道具が利用者の `allow ROUND` を返せば、助言の止めを通し、理由を判定の記録に残す**（門は道具に会話の記録を渡す）",
+  "check": "peer-guard: **条11: 前の巡の記録の助言が「続けてよい」でなくても門番の起動を止めず、助言を利用者と AI の両方に知らせ、判定の記録に残す**（続けてよい・FOLLOWS 無しは何も知らせない）",
   "retirement": {
    "reason": "助言を越えられるのは利用者だけ、という決めを改めた。もう 1 巡の理由は AI が課題文に書き、利用者には事後に知らせる。利用者の語で通す分は PRM-626 に移す",
    "date": "2026-12-31",
@@ -2426,7 +2439,7 @@
  },
  "PRM-198": {
   "text": "利用者自身がターンの頭の発言の行の頭に ROUND off と書いた枝では、ROUND on まで、ターンをまたいで条11 の助言の止めを飛ばし、そのたびに台帳に残す。対象は枝の名前か #PR、無ければすべての枝。他の枝・行の途中・利用者でない頭の語・助言でない止めが混ざるときは飛ばさない",
-  "state": "active",
+  "state": "retired",
   "kind": "own",
   "source": "requirement",
   "module": "peer-guard",
@@ -2439,7 +2452,19 @@
    "date": "2026-10-22",
    "subject": "オーナーの承認: 巡の上限の入り切りを maynae の門（peer-guard の条11）に入れてよい"
   },
-  "check": "peer-guard: **条11: 道具が利用者の `ROUND off` を返せば、助言の止めを飛ばし、判定の記録に残す**"
+  "check": "peer-guard: **条11: 前の巡の記録の助言が「続けてよい」でなくても門番の起動を止めず、助言を利用者と AI の両方に知らせ、判定の記録に残す**（続けてよい・FOLLOWS 無しは何も知らせない）",
+  "retirement": {
+   "reason": "助言で止めるのをやめたので、助言の止めを越えるための道は要らなくなった",
+   "date": "2027-01-02",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-645"
+   ]
+  },
+  "no_target": "引退した約束"
  },
  "PRM-66": {
   "text": "name を渡させない",
@@ -3909,7 +3934,7 @@
  },
  "PRM-520": {
   "text": "peer-guard は、課題文に CAUSE: ci があり、前の巡が指摘 0 で閉じていて、その commit か後の commit の CI の失敗を gh が示すときだけ、次の巡の起動を通す",
-  "state": "active",
+  "state": "retired",
   "kind": "own",
   "source": "review",
   "module": "peer-guard",
@@ -3922,7 +3947,19 @@
    "date": "2026-12-25",
    "subject": "the 858 loose tests are tied to promises; the cap goes to 0"
   },
-  "check": "peer-guard: **条11: `CAUSE: ci` が無ければ閉じた巡は今までどおり止め、閉じていない巡（stop_stocktake）は `CAUSE: ci` があっても止める**"
+  "check": "peer-guard: **条11: 前の巡の記録の助言が「続けてよい」でなくても門番の起動を止めず、助言を利用者と AI の両方に知らせ、判定の記録に残す**（続けてよい・FOLLOWS 無しは何も知らせない）",
+  "retirement": {
+   "reason": "助言で止めるのをやめたので、助言の止めを越えるための道は要らなくなった",
+   "date": "2027-01-02",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-645"
+   ]
+  },
+  "no_target": "引退した約束"
  },
  "PRM-521": {
   "text": "peer-guard は、門番の判定の行を、強調・見出し・箇条・コードの書き方が揺れても読み、散文は判定と読まない",
@@ -5674,7 +5711,7 @@
  },
  "PRM-626": {
   "text": "peer-guard は、前の巡の助言だけが理由の止めを、巡を数える道具が利用者自身の allow ROUND を返したとき（そのターンの頭の利用者自身の発言に在るとき）に通し、後ろの文を理由として、利用者の許しと判定の記録に残す。課題文・便・道具の出力・他のセッションや自動の知らせの中の allow ROUND では通さない",
-  "state": "active",
+  "state": "retired",
   "kind": "own",
   "source": "requirement",
   "module": "peer-guard",
@@ -5687,11 +5724,23 @@
    "date": "2026-10-22",
    "subject": "オーナーの決め: 査読の巡の上限を切るのは AI でなく利用者（AMATE ならオーナーだけ）"
   },
-  "check": "peer-guard: **条11: 道具が利用者の `allow ROUND` を返せば、助言の止めを通し、理由を判定の記録に残す**（門は道具に会話の記録を渡す）"
+  "check": "peer-guard: **条11: 前の巡の記録の助言が「続けてよい」でなくても門番の起動を止めず、助言を利用者と AI の両方に知らせ、判定の記録に残す**（続けてよい・FOLLOWS 無しは何も知らせない）",
+  "retirement": {
+   "reason": "助言で止めるのをやめたので、助言の止めを越えるための道は要らなくなった",
+   "date": "2027-01-02",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-645"
+   ]
+  },
+  "no_target": "引退した約束"
  },
  "PRM-627": {
   "text": "peer-guard は、門番の課題文に、10 字以上の理由を書いた ANOTHER ROUND: の行が在るとき、前の巡の助言だけが理由の止めを通す。理由を AI の物として判定の記録に残し、起動が通るときに理由と助言を利用者に知らせる。助言でない止めが 1 つでも混ざるとき・理由が短いとき・巡の番号だけの行・引用や字下げや柵の中の行・雛形のままの行では通さない",
-  "state": "active",
+  "state": "retired",
   "kind": "own",
   "source": "requirement",
   "module": "peer-guard",
@@ -5704,7 +5753,19 @@
    "date": "2026-12-31",
    "subject": "the owner's decision: another review round no longer needs the owner's word; the AI writes the reason and the owner is told"
   },
-  "check": "peer-guard: **条11: 課題文の `ANOTHER ROUND: <理由>` は助言の止めを通し、理由を AI の物として記録に残し、利用者に知らせる**"
+  "check": "peer-guard: **条11: 前の巡の記録の助言が「続けてよい」でなくても門番の起動を止めず、助言を利用者と AI の両方に知らせ、判定の記録に残す**（続けてよい・FOLLOWS 無しは何も知らせない）",
+  "retirement": {
+   "reason": "助言で止めるのをやめたので、助言の止めを越えるための道は要らなくなった",
+   "date": "2027-01-02",
+   "approval": {
+    "kind": "own",
+    "by": "オーナー"
+   },
+   "successors": [
+    "PRM-645"
+   ]
+  },
+  "no_target": "引退した約束"
  },
  "PRM-628": {
   "text": "status line の入力から 5 時間枠と 7 日枠の使用率を読み、画面の下に 1 行で出し、状態の置き場の usage/ に、1 つの会話で 1 分に 1 行まで、使用率・リセットの時刻・会話・モデル・会話の費用を足す。どちらの枠も無ければ書かない。壊れた入力・書けない置き場でも 1 行を出して 0 で終わる",
@@ -5994,5 +6055,39 @@
    "subject": "無料リセット 3 回のうち 2 回で、リセットの前の高い % が数分後に戻り、下がりを 2 回に数えて同じ知らせを繰り返す形になっていた"
   },
   "check": "usage-line: 入口: 無料リセットの後 1 時間は、リセットの前に始まった返事の古い高い値では戻らず、下がりを 1 回だけ数える"
+ },
+ "PRM-645": {
+  "text": "peer-guard は、前の巡の査読の記録の助言が「続けてよい」でないとき、門番の起動を止めずに、助言を利用者と AI の両方に知らせ、判定の記録に残す。助言が「続けてよい」のときと、前の巡の記録を書いていない課題文では、何も知らせない",
+  "state": "active",
+  "kind": "own",
+  "source": "requirement",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "maynae",
+   "commit": "df89a8f",
+   "date": "2027-01-02",
+   "subject": "the owner's decision: the advice on review rounds is told, not enforced; of the 21 stops read, 2 saved a needless round and 7 held back a round that found something to fix"
+  },
+  "check": "peer-guard: **条11: 前の巡の記録の助言が「続けてよい」でなくても門番の起動を止めず、助言を利用者と AI の両方に知らせ、判定の記録に残す**（続けてよい・FOLLOWS 無しは何も知らせない）"
+ },
+ "PRM-646": {
+  "text": "peer-guard は、門番の課題文に FOLLOWS（前の巡の査読の記録の鍵）があるのに、記録が無い・欄に誤りがある・記録の commit が作業の木に無い・巡を数える道具が落ちたときは、助言を出さずに起動を止める。ほかの記録の助言と混ざるときも止める。道具の無い置き場では止めずに通し、判定の記録に残す",
+  "state": "active",
+  "kind": "own",
+  "source": "failure",
+  "module": "peer-guard",
+  "spec": [
+   "D-32"
+  ],
+  "origin": {
+   "repo": "vicara",
+   "commit": "e80d430",
+   "date": "2026-10-22",
+   "subject": "PRM-132 の後継（allow ROUND の部分を PRM-196 へ分けた残り。元の由来は 2d1f19b、2026-10-11）"
+  },
+  "check": "peer-guard: **条11: 記録の欄に誤りがある・記録が無い・記録の commit が作業の木に無いときは、助言を出さずに止める**（道具の rc は読まない）"
  }
 }
